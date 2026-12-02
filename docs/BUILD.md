@@ -122,7 +122,8 @@ browser context pastes synthetic JSON through the clipboard and Ctrl+V into the 
 DOM text insertion does not enter these fields. Browser checks are independent CI gates;
 each runs after a successful export/setup even if another browser check fails, and screenshots
 and partial results are uploaded on failure.
-Each CI browser command has a ten-minute overall deadline as well as its individual waits.
+CI allows 10 minutes each for smoke and physics and 20 minutes each for authoring and learning.
+The 80-minute build job also covers setup, export and artifact uploads.
 Screenshots capture Chromium's actual view through CDP; Godot draws its own fonts, so these
 captures do not wait for DOM-font stabilization. Stages and partial results are written as work proceeds.
 The Web-only `WebClipboard` bridge preserves a trusted browser paste before Godot's native text
