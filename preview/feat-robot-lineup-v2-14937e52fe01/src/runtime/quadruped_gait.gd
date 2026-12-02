@@ -7,7 +7,7 @@ enum Gait { CRAWL, TROT }
 const LEGS: Array[StringName] = [&"front_left", &"front_right", &"rear_left", &"rear_right"]
 const CRAWL_OFFSETS: Array[float] = [0.0, 0.5, 0.75, 0.25]
 const TROT_OFFSETS: Array[float] = [0.0, 0.5, 0.5, 0.0]
-const STRIDE_DEGREES: float = 18.0
+const STRIDE_DEGREES: float = 20.0
 const LIFT_DEGREES: float = 22.0
 
 var body_part: int = -1

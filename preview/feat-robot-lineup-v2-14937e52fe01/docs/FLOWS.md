@@ -195,7 +195,11 @@ sequenceDiagram
     Panel->>Panel: ProjectStore.parse로 다시 검증
     Panel->>User: 작성자 표시 후 교체 확인
     User->>Panel: 확인
-    Panel->>Main: 로컬 사본 저장·출처 기록 → project_loaded / project_origin
+    alt 로컬 사본 저장 성공
+        Panel->>Main: 사본 출처 기록 후 project_loaded / project_origin
+    else 로컬 사본 저장 실패
+        Panel->>Panel: 오류 표시 후 현재 작업실 유지
+    end
     Note over Main: 불러온 코드는 실행을 눌러야만 실행
 ```
 
@@ -275,7 +279,7 @@ Lab 도움 메뉴는 불러오기(라이브러리·저장·열기·가져오기�
 자유 제작의 도움 메뉴에서 Arm, Rover, Pup, Claw Crane, Dash를 불러와요.
 실험 아래 연구 로봇 메뉴에는 두 이족 로봇, 두 휴머노이드와 키트 다리가 있어요.
 추천 로봇 카드는 이 예제와 같은 그래프 생성기를 쓰고, 앱에 포함된 이미지와 설명을 보여줘요.
-사본을 확인하면 작업실의 조립과 학습자 코드가 교체되고 My robots에 로컬 스냅샷을 남겨요.
+사본을 확인하면 My robots에 로컬 스냅샷을 먼저 저장해요. 저장에 성공하면 작업실의 조립과 학습자 코드를 교체해요.
 공개 라이브러리의 검색·좋아요·신고와 달리 추천 카드의 읽기와 복사에는 서버 호출이 없어요.
 코드 실행과 수동 조종은 사용자가 각각 실행 또는 키보드 조종을 선택할 때 시작해요.
 
