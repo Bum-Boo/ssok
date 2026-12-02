@@ -429,7 +429,10 @@ func _confirm_action() -> void:
 		if copy:
 			# Keep a local copy in My robots, remembering where it came from.
 			var saved: Dictionary = ProjectStore.save(record)
-			if saved.has("id") and library_client != null and not origin.is_empty():
+			if saved.has("error"):
+				_status(saved.error, true)
+				return
+			if library_client != null and not origin.is_empty():
 				library_client.session.origins[saved.id] = origin
 				library_client.session.save()
 		project_loaded.emit(record)
