@@ -112,6 +112,9 @@ func _run() -> void:
 	_point("project_name", main.projects.title_edit)
 	_point("save", main.projects.save_button)
 	_point("export", _button(main.projects, "Export project"))
+	# Save and Export live on the My robots tab of the Load window (ADR 0046).
+	var load_tabs: TabBar = main.projects.tabs.get_tab_bar()
+	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(ProjectPanel.TAB_MINE))
 	_point("close_projects", _button(main.projects, "Close"))
 	main.projects.title_edit.text = "Browser saved biped"
 	main.projects.save_current()

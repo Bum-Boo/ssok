@@ -130,6 +130,8 @@ def main() -> None:
                 stage(f"Paste dispatched to {name}")
 
             def export_document(name):
+                # Export is on the Load window's My robots tab; an import leaves Code · JSON open.
+                click("projects_mine_tab")
                 with page.expect_download(timeout=30000) as pending:
                     click("export")
                 download = pending.value
