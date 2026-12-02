@@ -12,13 +12,14 @@ ssok/
     app.gd
     main.gd
   src/
-    assembly/  (3 GDScript files)
+    assembly/  (5 GDScript files)
     blocks/  (1 GDScript files)
-    core/  (11 GDScript files)
+    core/  (12 GDScript files)
+    library/  (7 GDScript files)
     profiles/  (1 GDScript files)
-    runtime/  (22 GDScript files)
-    screens/  (5 GDScript files)
-    ui/  (18 GDScript files)
+    runtime/  (28 GDScript files)
+    screens/  (4 GDScript files)
+    ui/  (27 GDScript files)
   presets/
   assets/
     blender/
@@ -33,8 +34,13 @@ ssok/
     materials/
     meshes/
     modular_humanoid/
+    part_thumbnails/
     parts/
     policies/
+    power/
+    shaders/
+    stages/
+    workbench/
   addons/
     beehave/
     godot_state_charts/
@@ -45,8 +51,11 @@ ssok/
     blender/
     ci/
     docs/
+    fonts/
     godot/
+    library/
     localization/
+    lookdev/
     motion_lab/
     release/
     rl_lab/
@@ -68,12 +77,15 @@ ssok/
 
 | 파일 | 선언된 클래스 |
 |---|---|
+| [presets/beginner_builds.gd](../../presets/beginner_builds.gd) | BeginnerBuilds |
 | [presets/biped.gd](../../presets/biped.gd) | BipedPreset |
 | [presets/biped_gait.gd](../../presets/biped_gait.gd) | BipedGait |
 | [presets/biped_motion.gd](../../presets/biped_motion.gd) | BipedMotion |
 | [presets/construction_kit_humanoid.gd](../../presets/construction_kit_humanoid.gd) | ConstructionKitHumanoidPreset |
 | [presets/humanoid.gd](../../presets/humanoid.gd) | HumanoidPreset |
 | [presets/humanoid_motion.gd](../../presets/humanoid_motion.gd) | HumanoidMotion |
+| [presets/kit_car.gd](../../presets/kit_car.gd) | KitCarPreset |
+| [presets/kit_flag_arm.gd](../../presets/kit_flag_arm.gd) | KitFlagArmPreset |
 | [presets/modular_humanoid.gd](../../presets/modular_humanoid.gd) | ModularHumanoidPreset |
 | [presets/robot_car.gd](../../presets/robot_car.gd) | RobotCarPreset |
 | [presets/servo_arm.gd](../../presets/servo_arm.gd) | ServoArmPreset |
@@ -82,12 +94,15 @@ ssok/
 | [scenes/main.gd](../../scenes/main.gd) | (scene script) |
 | [src/assembly/assembly_mode.gd](../../src/assembly/assembly_mode.gd) | AssemblyMode |
 | [src/assembly/part_node.gd](../../src/assembly/part_node.gd) | PartNode |
+| [src/assembly/port_indicators.gd](../../src/assembly/port_indicators.gd) | PortIndicators |
 | [src/assembly/transform_gizmo.gd](../../src/assembly/transform_gizmo.gd) | TransformGizmo |
+| [src/assembly/wire_visuals.gd](../../src/assembly/wire_visuals.gd) | WireVisuals |
 | [src/blocks/servo_program.gd](../../src/blocks/servo_program.gd) | ServoProgram |
 | [src/core/app_controller.gd](../../src/core/app_controller.gd) | AppController |
 | [src/core/board_profile.gd](../../src/core/board_profile.gd) | BoardProfile |
 | [src/core/connection_graph.gd](../../src/core/connection_graph.gd) | ConnectionGraph |
 | [src/core/part_def.gd](../../src/core/part_def.gd) | PartDef |
+| [src/core/part_tray.gd](../../src/core/part_tray.gd) | PartTray |
 | [src/core/port.gd](../../src/core/port.gd) | Port |
 | [src/core/project_store.gd](../../src/core/project_store.gd) | ProjectStore |
 | [src/core/stage_catalog.gd](../../src/core/stage_catalog.gd) | StageCatalog |
@@ -95,14 +110,25 @@ ssok/
 | [src/core/stage_level.gd](../../src/core/stage_level.gd) | StageLevel |
 | [src/core/stage_levels.gd](../../src/core/stage_levels.gd) | StageLevels |
 | [src/core/stage_progress.gd](../../src/core/stage_progress.gd) | StageProgress |
+| [src/library/library_config.gd](../../src/library/library_config.gd) | LibraryConfig |
+| [src/library/library_rules.gd](../../src/library/library_rules.gd) | LibraryRules |
+| [src/library/library_session.gd](../../src/library/library_session.gd) | LibrarySession |
+| [src/library/library_thumbnail.gd](../../src/library/library_thumbnail.gd) | LibraryThumbnail |
+| [src/library/robot_tags.gd](../../src/library/robot_tags.gd) | RobotTags |
+| [src/library/share_code.gd](../../src/library/share_code.gd) | ShareCode |
+| [src/library/supabase_library.gd](../../src/library/supabase_library.gd) | SupabaseLibrary |
 | [src/profiles/learner_program.gd](../../src/profiles/learner_program.gd) | LearnerProgram |
 | [src/runtime/agent_camera_loop.gd](../../src/runtime/agent_camera_loop.gd) | AgentCameraLoop |
 | [src/runtime/agent_desktop_bridge.gd](../../src/runtime/agent_desktop_bridge.gd) | AgentDesktopBridge |
 | [src/runtime/agent_goal_inbox.gd](../../src/runtime/agent_goal_inbox.gd) | AgentGoalInbox |
 | [src/runtime/bundled_biped_motion.gd](../../src/runtime/bundled_biped_motion.gd) | BundledBipedMotion |
+| [src/runtime/contact_button.gd](../../src/runtime/contact_button.gd) | ContactButton |
 | [src/runtime/drive_motor.gd](../../src/runtime/drive_motor.gd) | DriveMotor |
+| [src/runtime/gear_constraint.gd](../../src/runtime/gear_constraint.gd) | GearConstraint |
 | [src/runtime/kit_humanoid_motion.gd](../../src/runtime/kit_humanoid_motion.gd) | KitHumanoidMotion |
 | [src/runtime/learned_biped_motion.gd](../../src/runtime/learned_biped_motion.gd) | LearnedBipedMotion |
+| [src/runtime/led_device.gd](../../src/runtime/led_device.gd) | LEDDevice |
+| [src/runtime/line_sensor.gd](../../src/runtime/line_sensor.gd) | LineSensor |
 | [src/runtime/manual_controller.gd](../../src/runtime/manual_controller.gd) | ManualController |
 | [src/runtime/mini_runtime.gd](../../src/runtime/mini_runtime.gd) | MiniRuntime |
 | [src/runtime/motion_lab_client.gd](../../src/runtime/motion_lab_client.gd) | MotionLabClient |
@@ -112,13 +138,14 @@ ssok/
 | [src/runtime/pickup_policy.gd](../../src/runtime/pickup_policy.gd) | PickupPolicy |
 | [src/runtime/pickup_scenario_store.gd](../../src/runtime/pickup_scenario_store.gd) | PickupScenarioStore |
 | [src/runtime/pickup_trial.gd](../../src/runtime/pickup_trial.gd) | PickupTrial |
+| [src/runtime/power_net.gd](../../src/runtime/power_net.gd) | PowerNet |
 | [src/runtime/robot_motion_program.gd](../../src/runtime/robot_motion_program.gd) | RobotMotionProgram |
 | [src/runtime/run_mode.gd](../../src/runtime/run_mode.gd) | RunMode |
 | [src/runtime/servo_drive.gd](../../src/runtime/servo_drive.gd) | ServoDrive |
+| [src/runtime/sonar_beam.gd](../../src/runtime/sonar_beam.gd) | SonarBeam |
 | [src/runtime/sonar_sensor.gd](../../src/runtime/sonar_sensor.gd) | SonarSensor |
 | [src/runtime/stage_evaluator.gd](../../src/runtime/stage_evaluator.gd) | StageEvaluator |
 | [src/runtime/wiring.gd](../../src/runtime/wiring.gd) | Wiring |
-| [src/screens/examples_screen.gd](../../src/screens/examples_screen.gd) | ExamplesScreen |
 | [src/screens/loading_screen.gd](../../src/screens/loading_screen.gd) | LoadingScreen |
 | [src/screens/menu_screen.gd](../../src/screens/menu_screen.gd) | MenuScreen |
 | [src/screens/stage_select_screen.gd](../../src/screens/stage_select_screen.gd) | StageSelectScreen |
@@ -130,17 +157,26 @@ ssok/
 | [src/ui/flag_mission.gd](../../src/ui/flag_mission.gd) | FlagMission |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
+| [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
+| [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |
+| [src/ui/part_card.gd](../../src/ui/part_card.gd) | PartCard |
 | [src/ui/pickup_lab_panel.gd](../../src/ui/pickup_lab_panel.gd) | PickupLabPanel |
 | [src/ui/project_panel.gd](../../src/ui/project_panel.gd) | ProjectPanel |
 | [src/ui/settings_panel.gd](../../src/ui/settings_panel.gd) | SettingsPanel |
 | [src/ui/ssok_locale.gd](../../src/ui/ssok_locale.gd) | SsokLocale |
 | [src/ui/ssok_theme.gd](../../src/ui/ssok_theme.gd) | SsokTheme |
+| [src/ui/stage_goal_display.gd](../../src/ui/stage_goal_display.gd) | StageGoalDisplay |
 | [src/ui/stage_hud.gd](../../src/ui/stage_hud.gd) | StageHud |
 | [src/ui/stage_panel.gd](../../src/ui/stage_panel.gd) | StagePanel |
 | [src/ui/tutorial_panel.gd](../../src/ui/tutorial_panel.gd) | TutorialPanel |
 | [src/ui/web_clipboard.gd](../../src/ui/web_clipboard.gd) | WebClipboard |
 | [src/ui/wiring_panel.gd](../../src/ui/wiring_panel.gd) | WiringPanel |
+| [src/ui/workbench_surface.gd](../../src/ui/workbench_surface.gd) | WorkbenchSurface |
+| [src/ui/workshop_framing.gd](../../src/ui/workshop_framing.gd) | WorkshopFraming |
+| [src/ui/workshop_guide.gd](../../src/ui/workshop_guide.gd) | WorkshopGuide |
+| [src/ui/workshop_look.gd](../../src/ui/workshop_look.gd) | WorkshopLook |
+| [src/ui/workshop_materials.gd](../../src/ui/workshop_materials.gd) | WorkshopMaterials |
 
 보드와 언어는 논리 계층이에요. 실제 BoardProfile은 `src/core/`, MiniRuntime은
 `src/runtime/`에 있어요. `src/profiles/`의 폴더 존재만으로 구현을 판단하지 않아요.

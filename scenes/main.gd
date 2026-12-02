@@ -15,8 +15,19 @@ const PART_COLORS := {
 }
 
 const PARTS_DIR := "res://assets/parts"
+## Window width from which the parts tray and the program panel fit side by side.
+const WIDE_LAYOUT: float = 1280.0
 const CONTROL_MANUAL: int = 0
 const CONTROL_CODE: int = 1
+## Help menu item ids. Experiments exist only in free building (ADR 0043).
+const HELP_TUTORIAL: int = 0
+const HELP_SETTINGS: int = 1
+const HELP_PROJECTS: int = 2
+const HELP_BUILD_ARM: int = 3
+const HELP_CONTROLS: int = 10
+const HELP_STAGES: int = 11
+const HELP_AI_CAMERA: int = 12
+const HELP_MOTION_LAB: int = 13
 
 var assembly: AssemblyMode
 var run_mode: RunMode
@@ -59,12 +70,22 @@ var settings: SettingsPanel
 var settings_button: Button
 var _settings_manual_enabled: bool = false
 var language_picker: OptionButton
-var _spawn_count := 0
+var _palette_drag: bool = false
+var _palette_dragged: bool = false
+var _palette_press_position: Vector2 = Vector2.ZERO
+var _port_indicators: PortIndicators
+## 3D cables, port highlights and the see-through frame of the wiring view.
+var wire_visuals: WireVisuals
 var program_tabs: TabContainer
 var part_search: LineEdit
 var part_category: OptionButton
 var part_buttons: Array[Button] = []
+var _part_catalog: Array[PartDef] = []
 var delete_button: Button
+## Describes the tray part under the pointer: picture, real product and ratings.
+var part_card: PartCard
+## category index -> [header Label, HFlowContainer of that category's tiles]
+var _tray_sections: Dictionary = {}
 var _workspace_state: Label
 var _side_panel: PanelContainer
 var _empty_panel: PanelContainer
@@ -73,19 +94,57 @@ var _no_parts: Label
 var _transform_buttons: Array[Button] = []
 var projects: ProjectPanel
 var projects_button: Button
+## Optional public robot library (ADR 0046); offline unless configured.
+var library: SupabaseLibrary
+## The library robot the open work was copied from, for remix lineage.
+var _library_parent: Dictionary = {}
+## Workspace key of the last run that ended without an error; sharing requires a match.
+var _clean_run_key: String = ""
+var _run_key: String = ""
+var _run_failed: bool = false
+var _run_entered_msec: int = 0
+var _run_thumbnail: Image
+var _capturing: bool = false
 var project_title: String = "My robot"
 var blocks: BlockProgramPanel
 var wiring_panel: WiringPanel
+## Lab examples and saved builds made before batteries existed keep running unpowered.
+var _power_free_preset: bool = false
+var _power_on: bool = true
+## A power problem is on screen; rewiring clears it instead of waiting for the next Run.
+var _power_notice: bool = false
 var examples_menu: MenuButton
 var _starter_controls: Array[Control] = []
 var _parts_scroll: ScrollContainer
 var _clean_workspace: String = ""
 var _pending_starter: Callable
 var _replace_dialog: ConfirmationDialog
-## Set by the app router before entering the tree: {"mode": "stage"|"lab"|"example", ...}.
+## Set by the app router before entering the tree: {"mode": "stage"|"lab", ...}.
 ## Empty keeps the full legacy workshop that tests and older entry points use.
 var session: Dictionary = {}
+var _used_solution: bool = false
+var _stage_replace_dialog: ConfirmationDialog
+var _stage_reset_dialog: ConfirmationDialog
 var stage_hud: StageHud
+var _workbench_environment: Environment
+var _auto_frame: bool = true
+var _framing_dirty: bool = true
+var _framing_area: Rect2
+var goal_display: StageGoalDisplay
+var _guide_phase: int = -1
+## The checklist opens a panel once; afterwards panels change only when the learner asks.
+var _guide_opened: bool = false
+var _framing_viewport: Vector2 = Vector2.ZERO
+var _panels_before_run: Array[bool] = []
+## Scene-only view: every panel hidden so the robot can simply be watched.
+var _cinema: bool = false
+var _cinema_button: Button
+var _panels_before_cinema: Array[bool] = []
+var _guide_dirty: bool = true
+var _scene_ui: bool = false
+var _guide_draft: String = ""
+var _guide_source: String = ""
+var _help_menu: MenuButton
 var exit_button: Button
 var _level: StageLevel
 var _exit_dialog: ConfirmationDialog
@@ -180,6 +239,7 @@ func _ready() -> void:
 	camera.fov = 45.0
 	navigation = BlenderCamera.new(camera)
 	add_child(navigation)
+	navigation.user_navigated.connect(func() -> void: _auto_frame = false)
 	_dress_scene()
 
 	assembly = AssemblyMode.new()
@@ -187,8 +247,22 @@ func _ready() -> void:
 	navigation.bounds_provider = _selection_bounds
 	navigation.scene_bounds_provider = _scene_bounds
 	assembly.status_changed.connect(_set_status)
+	assembly.placement_status_changed.connect(func(message: String, arguments: Array, translated_arguments: Array[int]) -> void:
+		_set_status(message, false, arguments, translated_arguments))
 	assembly.transform_active_changed.connect(func(active: bool) -> void: navigation.navigation_enabled = not active)
-	assembly.graph_changed.connect(func() -> void: _mark_ports(assembly))
+	navigation.placement_active_provider = func() -> bool: return assembly.placement_active
+	_port_indicators = PortIndicators.new()
+	add_child(_port_indicators)
+	wire_visuals = WireVisuals.new()
+	wire_visuals.name = "WireVisuals"
+	add_child(wire_visuals)
+	assembly.graph_changed.connect(func() -> void:
+		_colorize(assembly)
+		_refresh_port_indicators())
+	assembly.selection_changed.connect(func(_part: PartNode) -> void: _refresh_port_indicators())
+	assembly.placement_changed.connect(func() -> void:
+		_refresh_port_indicators()
+		_refresh_workspace())
 
 	run_mode = RunMode.new()
 	add_child(run_mode)
@@ -206,6 +280,7 @@ func _ready() -> void:
 			if is_instance_valid(blocks):
 				blocks.highlight_line(n))
 	runtime.finished.connect(func() -> void:
+		_on_clean_run_finished()
 		if stages != null and stages.evaluator.success:
 			_set_status("Challenge cleared. Change your build and try another solution.")
 		elif stages != null and stages.evaluator.status in ["not_met", "cancelled", "indeterminate"]:
@@ -215,9 +290,14 @@ func _ready() -> void:
 		if stage_hud != null:
 			_schedule_program_end_check())
 	runtime.failed.connect(func(n: int, msg: String) -> void:
+		_run_failed = true
 		_show_code_failure(n, msg, int(runtime.last_failure.get("column", 1)))
 		if is_instance_valid(stages):
 			stages.on_program_error())
+	runtime.stopped.connect(func() -> void:
+		# Stopping a program that ran cleanly for a while still counts as a run.
+		if mode_button.button_pressed and not _run_failed and Time.get_ticks_msec() - _run_entered_msec >= 1000:
+			_clean_run_key = _run_key)
 	add_child(runtime)
 	manual_controller = ManualController.new()
 	add_child(manual_controller)
@@ -247,20 +327,56 @@ func _ready() -> void:
 	SsokTheme.remember(self)
 	_adapt_layout()
 	_refresh_control_ui()
-	_set_status("Edit mode - select a part, then G to move or R to rotate; connections snap at ports")
+	_set_status("Drag a part onto a hole to attach it")
 	get_viewport().gui_release_focus()
 	_apply_session()
+	if session.get("mode", "") in ["stage", "lab"]:
+		_setup_scene_ui()
 	_clean_workspace = _workspace_key()
+	# A share link (?r=CODE) opens the library on that robot and asks before loading it.
+	var shared_code: String = str(session.get("library_code", ""))
+	if not shared_code.is_empty():
+		_open_projects.call_deferred(-1, shared_code)
 
 
 func _process(_delta: float) -> void:
+	# A tray button owns GUI input until release; placement still follows the pointer.
+	if assembly.placement_active:
+		_update_placement_ray()
+	elif assembly.transform_active:
+		_refresh_port_indicators()
 	_refresh_manual_status()
 	_follow_running_robot()
+	if _scene_ui and _guide_source != code_edit.text:
+		_guide_source = code_edit.text
+		_guide_dirty = true
+	if _scene_ui and blocks != null:
+		var draft: String = JSON.stringify(blocks.instructions)
+		if draft != _guide_draft:
+			_guide_draft = draft
+			_guide_dirty = true
+	if _scene_ui and _guide_dirty:
+		_refresh_guide()
+	# The camera is framed on load and on window resize, never because a part or panel moved.
+	if _scene_ui and _auto_frame and not run_mode.is_built():
+		if _framing_dirty or get_viewport().get_visible_rect().size != _framing_viewport:
+			_frame_workshop()
+		elif _camera_framing_rect() != _framing_area:
+			_framing_area = _camera_framing_rect()
+			if _interest_hidden():
+				_frame_workshop()
+	if goal_display != null:
+		var observed: Array[Dictionary] = []
+		if run_mode.is_built():
+			observed = stages.evaluator.measurements
+		goal_display.show_samples(observed, stages.evaluator.status if run_mode.is_built() else "idle")
 	if stage_hud != null and run_mode.is_built() and not stages.evaluator.measurements.is_empty():
 		stage_hud.show_measurement(stages.evaluator.measurements[0].value)
 
 
 func _follow_running_robot() -> void:
+	if _scene_ui and not _auto_frame:
+		return
 	if not run_mode.is_built() or not motion_program.is_supported():
 		_follow_body = null
 		return
@@ -358,7 +474,7 @@ func _build_ui() -> void:
 	exit_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	exit_button.pressed.connect(_request_exit)
 	bar.add_child(exit_button)
-	projects_button = SsokTheme.button("Projects", "folder-open")
+	projects_button = SsokTheme.button("Load", "folder-open")
 	projects_button.pressed.connect(_open_projects)
 	bar.add_child(projects_button)
 	_workspace_state = Label.new()
@@ -434,7 +550,7 @@ func _build_ui() -> void:
 	var caption := Label.new()
 	caption.text = "Python-style servo program"
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.theme_type_variation = &"SectionLabel"
+	caption.label_settings = SsokTheme.title_settings()
 	code_box.add_child(caption)
 	code_edit = CodeEdit.new()
 	code_edit.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -481,7 +597,13 @@ func _build_ui() -> void:
 	wiring_panel.name = "Wiring"
 	wiring_panel.assembly = assembly
 	wiring_panel.can_edit = func() -> bool: return not mode_button.button_pressed
+	wiring_panel.power_toggled.connect(_on_power_toggled)
+	wiring_panel.power_tier = _power_tier
 	program_tabs.add_child(wiring_panel)
+	wiring_panel.focus_changed.connect(func(_endpoints: Array[Dictionary]) -> void: _refresh_wire_visuals())
+	wiring_panel.xray_toggled.connect(func(_on: bool) -> void: _refresh_wire_visuals())
+	wiring_panel.visibility_changed.connect(_refresh_wire_visuals)
+	program_tabs.tab_changed.connect(func(_tab: int) -> void: _refresh_wire_visuals())
 	stages = StagePanel.new()
 	stages.name = "Stages"
 	stages.assembly = assembly
@@ -492,6 +614,7 @@ func _build_ui() -> void:
 	stages.outcome_changed.connect(func(message: String) -> void: _set_status(message))
 	stages.context_provider = func() -> Dictionary:
 		var context: Dictionary = StageDefinition.runtime_context(run_mode, assembly.graph, stages._resource_identity)
+		context.environment_walls = _level.wall_bounds() if _level != null else []
 		context.board = blocks.profile.id
 		context.board_api = blocks.profile.api.duplicate(true)
 		context.pin_constants = blocks.profile.pin_constants.duplicate(true)
@@ -507,7 +630,7 @@ func _build_ui() -> void:
 		flag_mission.visible = false)
 	program_tabs.add_child(stages)
 	program_tabs.current_tab = 2
-	run_button = SsokTheme.button("Run code", "play")
+	run_button = SsokTheme.button("Run", "play")
 	run_button.theme_type_variation = &"PrimaryButton"
 	run_button.add_theme_color_override("icon_normal_color", SsokTheme.BG_SUNKEN)
 	run_button.pressed.connect(_on_run_button_pressed)
@@ -536,6 +659,12 @@ func _build_ui() -> void:
 	add_child(projects)
 	projects.panel_closed.connect(_close_projects)
 	projects.project_loaded.connect(_load_project)
+	library = SupabaseLibrary.new()
+	library.name = "RobotLibrary"
+	add_child(library)
+	projects.configure_library(library, _share_state)
+	projects.project_origin.connect(func(origin: Dictionary) -> void: _library_parent = origin)
+	projects.recapture_requested.connect(_recapture_thumbnail)
 	projects.project_saved.connect(func(record: Dictionary) -> void:
 		project_title = record.title
 		_clean_workspace = _workspace_key())
@@ -663,7 +792,7 @@ func _build_palette() -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	panel.offset_left = 12
 	panel.offset_top = 86
-	panel.offset_right = 248
+	panel.offset_right = 304
 	panel.offset_bottom = -58
 	_ui_root.add_child(panel)
 	var box := VBoxContainer.new()
@@ -672,6 +801,11 @@ func _build_palette() -> void:
 	title.text = "Parts library"
 	title.label_settings = SsokTheme.title_settings()
 	box.add_child(title)
+	var placement_hint := Label.new()
+	placement_hint.name = "PlacementHint"
+	placement_hint.text = "Drag a part onto a hole to attach it"
+	placement_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	placement_hint.label_settings = SsokTheme.dim_settings()
 	part_search = LineEdit.new()
 	part_search.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	part_search.placeholder_text = tr("Search parts...")
@@ -680,7 +814,7 @@ func _build_palette() -> void:
 	part_search.text_changed.connect(func(_query: String) -> void: _filter_parts())
 	box.add_child(part_search)
 	part_category = OptionButton.new()
-	for category: String in ["All parts", "Structure", "Actuators", "Electronics", "Construction kit"]:
+	for category: String in PartTray.TABS:
 		part_category.add_item(category)
 	part_category.focus_mode = Control.FOCUS_ALL
 	part_category.item_selected.connect(func(_index: int) -> void: _filter_parts())
@@ -695,18 +829,50 @@ func _build_palette() -> void:
 	parts_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parts_box.add_theme_constant_override("separation", 3)
 	scroll.add_child(parts_box)
-	for definition: PartDef in _load_part_defs():
+	# Keep guidance at the top of the tray list without reducing its compact viewport.
+	parts_box.add_child(placement_hint)
+	# Hidden definitions used to stay loaded through their palette buttons. Keep those
+	# references so legacy snapshot validation does not reload their meshes every frame.
+	_part_catalog = _load_part_defs()
+	for definition: PartDef in PartTray.definitions(_part_catalog):
 		var category: int = _part_category(definition)
-		var icon_name: String = ["box", "box", "cog", "cpu"][category]
+		var icon_name: String = ["box", "box", "cog", "cpu", "box", "box"][category]
+		if not _tray_sections.has(category):
+			var header := Label.new()
+			header.text = PartTray.TABS[category]
+			header.theme_type_variation = &"SectionLabel"
+			parts_box.add_child(header)
+			var flow := HFlowContainer.new()
+			flow.add_theme_constant_override("h_separation", 6)
+			flow.add_theme_constant_override("v_separation", 6)
+			parts_box.add_child(flow)
+			_tray_sections[category] = [header, flow]
 		var button := SsokTheme.button(definition.display_name, icon_name)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# A picture of the real mesh replaces the generic icon wherever one has been rendered.
+		var picture: Texture2D = PartCard.thumbnail(definition.id)
+		if picture != null:
+			button.icon = picture
+			button.add_theme_constant_override("icon_max_width", 48)
+			# Pictures keep their own colours. Pure white is a palette colour that the theme
+			# would swap for a dark one in the dark appearance, turning every picture black.
+			for state: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_disabled_color"]:
+				button.add_theme_color_override(state, Color(0.996, 0.996, 0.996))
+		button.mouse_entered.connect(func() -> void: part_card.show_part(definition))
+		button.focus_entered.connect(func() -> void: part_card.show_part(definition))
+		# A tile: picture above, name below. The card under the tray gives the full name.
+		button.custom_minimum_size = Vector2(80, 78)
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", SsokTheme.font_size(12))
 		button.theme_type_variation = &"QuietButton"
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.tooltip_text = definition.display_name
 		button.set_meta("part_definition", definition)
 		button.set_meta("category", category)
-		button.pressed.connect(_on_palette_pressed.bind(definition))
-		parts_box.add_child(button)
+		button.button_down.connect(_begin_palette_drag.bind(definition))
+		(_tray_sections[category][1] as Control).add_child(button)
 		part_buttons.append(button)
 	_no_parts = Label.new()
 	_no_parts.text = "No matching parts"
@@ -754,6 +920,9 @@ func _build_palette() -> void:
 	learned_biped_button.pressed.connect(func() -> void: _request_starter(_on_learned_biped_pressed))
 	box.add_child(learned_biped_button)
 	_starter_controls = [answer_button, biped_button, humanoid_button, modular_button, kit_bridge_button, learned_biped_button]
+	part_card = PartCard.new()
+	part_card.name = "PartCard"
+	box.add_child(part_card)
 	delete_button = SsokTheme.button("Delete selected", "trash")
 	delete_button.theme_type_variation = &"QuietButton"
 	delete_button.pressed.connect(_on_delete_pressed)
@@ -794,10 +963,13 @@ func _replace_with_starter() -> void:
 func _adapt_layout() -> void:
 	if examples_menu == null:
 		return
+	if _scene_ui:
+		_layout_scene_ui()
+		return
 	var header: Control = _ui_root.get_node("WorkspaceHeader")
 	header.offset_bottom = 12.0 + maxf(62.0, 36.0 * SsokTheme.ui_scale + 24.0)
 	var compact_header: bool = get_viewport().get_visible_rect().size.x < 1200.0 or SsokTheme.ui_scale >= 1.5
-	projects_button.text = "" if compact_header else "Projects"
+	projects_button.text = "" if compact_header else "Load"
 	mode_button.text = "" if compact_header else "Run mode (physics)"
 	stop_button.text = "" if compact_header else "Stop"
 	motion_lab_button.text = "" if compact_header else "AI motion lab"
@@ -860,6 +1032,33 @@ func _left_edge() -> float:
 	return library.get_global_rect().end.x if library.visible else 0.0
 
 
+func _workshop_bounds() -> AABB:
+	return WorkshopFraming.interest_bounds(assembly.graph, _level, session.get("level", {}).get("kind", session.get("level", {}).get("id", "")))
+
+
+## True when a panel now covers part of what the learner is working on.
+func _interest_hidden() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var bounds: AABB = _workshop_bounds() if session.get("mode", "") == "stage" else assembly.get_scene_bounds()
+	if camera == null or assembly.graph.parts.is_empty() and session.get("mode", "") != "stage":
+		return false
+	var area: Rect2 = _camera_framing_rect()
+	if not area.has_area():
+		return false
+	for index: int in 8:
+		var point: Vector3 = bounds.get_endpoint(index)
+		if camera.is_position_behind(point) or not area.has_point(camera.unproject_position(point)):
+			return true
+	return false
+
+
+func _frame_workshop() -> void:
+	navigation.frame_bounds(_workshop_bounds())
+	_framing_area = _camera_framing_rect()
+	_framing_viewport = get_viewport().get_visible_rect().size
+	_framing_dirty = false
+
+
 func _camera_framing_rect() -> Rect2:
 	var program: Rect2 = _side_panel.get_global_rect()
 	var tools_panel: Control = _ui_root.get_node("ViewportTools") as Control
@@ -870,19 +1069,12 @@ func _camera_framing_rect() -> Rect2:
 	if stage_hud != null and stage_hud.goal_card.visible:
 		top = maxf(top, stage_hud.goal_card.get_global_rect().end.y)
 	var top_left: Vector2 = Vector2(_left_edge() + 12.0, top + 12.0)
-	var bottom_right: Vector2 = Vector2(program.position.x - 12.0, program.end.y - 12.0)
-	return Rect2(top_left, bottom_right - top_left)
+	var bottom_right: Vector2 = Vector2(program.position.x - 12.0 if _side_panel.visible else get_viewport().get_visible_rect().size.x - 12.0, get_viewport().get_visible_rect().size.y - 24.0)
+	return Rect2(top_left, (bottom_right - top_left).max(Vector2.ZERO))
 
 
 func _part_category(definition: PartDef) -> int:
-	if not definition.board_profile_id.is_empty() or definition.id in [&"motor_driver", &"tb6612_driver"]:
-		return 3
-	var id: String = String(definition.resource_path.get_file().get_basename())
-	if id in ["servo", "tt_motor"] or definition.actuator_torque_nm > 0.0:
-		return 2
-	if id in ["arduino_uno", "board", "hc_sr04", "learning_hc_sr04", "humanoid_board", "modular_controller", "kit_controller", "kit_controller_16", "kit_optical_sensor"]:
-		return 3
-	return 1
+	return PartTray.category_for(definition.id)
 
 
 func _filter_parts() -> void:
@@ -894,11 +1086,18 @@ func _filter_parts() -> void:
 		var definition: PartDef = button.get_meta("part_definition")
 		var matches: bool = query.is_empty() or query in definition.display_name.to_lower() or query in tr(definition.display_name).to_lower() or query in definition.resource_path.get_file()
 		var category_matches: bool = part_category.selected == 0 or part_category.selected == button.get_meta("category")
-		if part_category.selected == 4:
-			category_matches = String(definition.id).begins_with("kit_")
-		button.visible = matches and category_matches
+		var allowed: Array = session.get("level", {}).get("parts", []) if session.get("mode") == "stage" else []
+		var stage_matches: bool = allowed.is_empty() or String(definition.id) in allowed
+		button.visible = matches and category_matches and stage_matches
 		count += int(button.visible)
 	_no_parts.visible = count == 0
+	# A category with nothing to show hides its heading too.
+	for section: Array in _tray_sections.values():
+		var any: bool = false
+		for tile: Node in (section[1] as Control).get_children():
+			any = any or (tile as Control).visible
+		(section[0] as Control).visible = any
+		(section[1] as Control).visible = any
 
 
 func _refresh_workspace() -> void:
@@ -916,27 +1115,22 @@ func _refresh_workspace() -> void:
 		runtime.sleep_scale = graph_profile.sleep_unit_seconds
 	if _empty_panel != null:
 		_empty_panel.visible = _show_empty_card()
-	var can_edit: bool = not mode_button.button_pressed and not assembly.transform_active and assembly.selected_part != null
+	var can_edit: bool = not mode_button.button_pressed and not assembly.transform_active and not assembly.placement_active and assembly.selected_part != null
 	if delete_button != null:
 		delete_button.disabled = not can_edit
 	for button: Button in _transform_buttons:
 		button.disabled = not can_edit
-	for part: PartNode in assembly._part_nodes:
-		if String(part.part_def.id).begins_with("kit_"):
-			var hints: MultiMeshInstance3D = part.get_node_or_null("PortHints") as MultiMeshInstance3D
-			if hints != null:
-				hints.visible = part == assembly.selected_part or assembly.transform_active
 
 
 func _begin_toolbar_transform(kind: StringName) -> void:
-	if not mode_button.button_pressed and assembly.selected_part != null:
+	if not mode_button.button_pressed and not assembly.placement_active and assembly.selected_part != null:
 		get_viewport().gui_release_focus()
 		assembly.begin_transform(kind)
 
 
 func _load_part_defs() -> Array[PartDef]:
 	var definitions: Array[PartDef] = []
-	for directory: String in [PARTS_DIR, HumanoidPreset.CATALOG, "res://assets/modular_humanoid/parts/", "res://assets/construction_kit/parts/", YawBipedPreset.CATALOG]:
+	for directory: String in [PARTS_DIR, HumanoidPreset.CATALOG, "res://assets/modular_humanoid/parts/", "res://assets/construction_kit/parts/", "res://assets/power/parts/", YawBipedPreset.CATALOG]:
 		var names: PackedStringArray = ResourceLoader.list_directory(directory)
 		names.sort()
 		for file_name: String in names:
@@ -950,22 +1144,73 @@ func _load_part_defs() -> Array[PartDef]:
 
 func _on_palette_pressed(definition: PartDef) -> void:
 	_ensure_assembly_mode()
-	var column := _spawn_count % 4
-	var row := _spawn_count / 4
-	_spawn_count += 1
-	var position := Vector3(-0.1 + 0.07 * column, ServoArmPreset.FLOOR_TOP + 0.03, 0.08 + 0.07 * row)
-	var part := assembly.spawn_part(definition, Transform3D(Basis.IDENTITY, position))
-	if part == null:
+	if assembly.begin_place(definition):
+		_update_placement_ray()
+		get_viewport().gui_release_focus()
+
+
+func _begin_palette_drag(definition: PartDef) -> void:
+	_on_palette_pressed(definition)
+	_palette_drag = assembly.placement_active
+	_palette_dragged = false
+	_palette_press_position = get_viewport().get_mouse_position()
+
+
+func _update_placement_ray() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
 		return
-	_colorize(part)
-	_mark_ports(part)
-	assembly.select_part(part)
-	_set_status("Added %s - G to move, R to rotate, Enter to confirm", false, [definition.display_name], [0])
-	get_viewport().gui_release_focus()
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	assembly.update_place_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+
+
+func _finish_palette_drag(position: Vector2) -> void:
+	_palette_drag = false
+	if not assembly.placement_active:
+		return
+	# A short tray click picks up the part for the next viewport click.
+	if not _palette_dragged and position.distance_to(_palette_press_position) < 4.0:
+		return
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	if library.visible and library.get_global_rect().has_point(position):
+		assembly.cancel_place()
+	elif get_viewport().gui_get_hovered_control() == null:
+		_update_placement_ray()
+		assembly.commit_place()
+
+
+func _refresh_port_indicators() -> void:
+	if _port_indicators == null:
+		return
+	var selected: int = assembly.selected_part.graph_index if is_instance_valid(assembly.selected_part) else -1
+	_port_indicators.refresh(assembly.graph, selected, assembly.placement_state(), run_mode != null and run_mode.is_built())
+	_refresh_wire_visuals()
+
+
+func wiring_view_open() -> bool:
+	return wiring_panel != null and wiring_panel.is_visible_in_tree() and program_tabs.get_current_tab_control() == wiring_panel
+
+
+## Cables always show; the frame turns see-through and problem ports light up while
+## the learner works on wiring, and power problems also light up once Run reports them.
+func _refresh_wire_visuals() -> void:
+	if wire_visuals == null or wiring_panel == null or not wiring_panel.is_node_ready():
+		return
+	var running: bool = run_mode != null and run_mode.is_built()
+	var wiring: bool = wiring_view_open()
+	assembly.set_structure_xray(wiring and not running and wiring_panel.xray_toggle.button_pressed)
+	wire_visuals.focus = wiring_panel.focus if wiring and not running else ([] as Array[Dictionary])
+	var problems: Array[Dictionary] = []
+	if (wiring or running or _power_notice) and _power_tier() >= 1:
+		for problem: Dictionary in PowerNet.evaluate(assembly.graph, _power_on).problems:
+			if problem.part >= 0:
+				problems.append({"part": problem.part, "port": PowerNet.POWER_IN})
+	wire_visuals.problems = problems
+	wire_visuals.refresh(assembly.graph)
 
 
 func _on_delete_pressed() -> void:
-	if mode_button.button_pressed or assembly.transform_active:
+	if mode_button.button_pressed or assembly.transform_active or assembly.placement_active:
 		_set_status("Return to edit mode and finish the current transform before deleting")
 		return
 	if assembly.remove_selected():
@@ -979,7 +1224,7 @@ func _on_answer_pressed() -> void:
 
 
 func _on_biped_pressed() -> void:
-	_load_preset(BipedPreset.build(), BipedPreset.ANSWER_CODE, "Biped loaded - Run mode for WASD / stick movement, or Run code for the stepping example")
+	_load_preset(BipedPreset.build(), BipedPreset.ANSWER_CODE, "Biped loaded - Run mode for WASD / stick movement, or “Run” for the stepping example")
 
 
 func _on_learned_biped_pressed() -> void:
@@ -997,8 +1242,8 @@ func _on_humanoid_pressed() -> void:
 
 func _on_modular_pressed() -> void:
 	var graph: ConnectionGraph = ConstructionKitHumanoidPreset.build()
-	_load_preset(graph, ConstructionKitHumanoidPreset.answer_code(graph), "Construction-kit humanoid loaded. Each beam, plate, bracket and connector is a separate part. Select a part to inspect its holes; G moves it.")
-	part_category.select(4)
+	_load_preset(graph, ConstructionKitHumanoidPreset.answer_code(graph), "Construction-kit humanoid loaded. Select a part to inspect its holes.")
+	part_category.select(1)
 	_filter_parts()
 	control_source.select(CONTROL_MANUAL)
 	program_tabs.current_tab = 1
@@ -1006,15 +1251,27 @@ func _on_modular_pressed() -> void:
 
 func _on_kit_bridge_pressed() -> void:
 	_load_preset(ConstructionKitHumanoidPreset.build_bridge(), "", "Kit bridge loaded: the same beams, plates and fasteners, assembled into a different structure.")
-	part_category.select(4)
+	part_category.select(1)
 	_filter_parts()
 
 
 func _load_preset(graph: ConnectionGraph, code: String, message: String) -> void:
 	_ensure_assembly_mode()
+	if session.get("mode") == "stage" and _level != null and not _level.wall_bounds().is_empty():
+		for index: int in range(graph.parts.size() - 1, -1, -1):
+			if graph.parts[index].part_def.id == &"stage_wall":
+				graph.parts.remove_at(index)
+				graph.links = graph.links.filter(func(link: Dictionary) -> bool: return link.a_part != index and link.b_part != index)
+				for link: Dictionary in graph.links:
+					if link.a_part > index:
+						link.a_part -= 1
+					if link.b_part > index:
+						link.b_part -= 1
 	assembly.load_graph(graph)
+	_library_parent = {}
+	_power_free_preset = not graph.parts.is_empty() and not _has_power_source(graph)
 	_colorize(assembly)
-	_mark_ports(assembly)
+	_refresh_port_indicators()
 	code_edit.text = code
 	var profile: BoardProfile = BoardProfile.new()
 	for part: Dictionary in graph.parts:
@@ -1025,8 +1282,14 @@ func _load_preset(graph: ConnectionGraph, code: String, message: String) -> void
 	runtime.sleep_scale = profile.sleep_unit_seconds
 	blocks.reset_source(code)
 	stages.clear_goal()
+	if _scene_ui and session.get("mode", "") == "stage":
+		stages.load_goal(StageLevels.stage_definition(session.level))
 	_clean_workspace = _workspace_key()
-	navigation.frame_bounds(assembly.get_scene_bounds())
+	if session.get("mode", "") in ["stage", "lab"]:
+		_auto_frame = true
+		_framing_dirty = true
+	else:
+		navigation.frame_bounds(assembly.get_scene_bounds())
 	_set_status(message)
 	get_viewport().gui_release_focus()
 
@@ -1037,11 +1300,19 @@ func _ensure_assembly_mode() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _palette_drag and event is InputEventMouseMotion and event.position.distance_to(_palette_press_position) > 4.0:
+		_palette_dragged = true
+	if _palette_drag and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_finish_palette_drag(event.position)
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB \
 			and not event.is_command_or_control_pressed() and not event.alt_pressed \
-			and get_viewport().gui_get_focus_owner() == null \
+			and get_viewport().gui_get_focus_owner() == null and not assembly.placement_active \
 			and not (projects.visible or tutorial.visible or motion_lab.visible or pickup_lab.visible or _replace_dialog.visible or _delete_dialog.visible):
 		projects_button.grab_focus()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") and stage_hud != null and stage_hud.close_hint(true):
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel") and get_viewport().gui_get_focus_owner() == code_edit:
@@ -1062,7 +1333,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	if key_event.is_command_or_control_pressed() and key_event.keycode == KEY_S:
-		_open_projects()
+		_open_projects(ProjectPanel.TAB_MINE)
 		get_viewport().set_input_as_handled()
 		return
 	if focus != null:
@@ -1070,12 +1341,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().gui_release_focus()
 			get_viewport().set_input_as_handled()
 		return
+	var plain: bool = not key_event.is_command_or_control_pressed() and not key_event.alt_pressed and not key_event.shift_pressed
+	if _scene_ui and plain and (key_event.keycode == KEY_H or (_cinema and key_event.keycode == KEY_ESCAPE)):
+		_set_cinema(not _cinema)
+		get_viewport().set_input_as_handled()
+		return
 	if mode_button.button_pressed:
 		if key_event.keycode == KEY_ESCAPE:
 			_on_stop_pressed()
 			get_viewport().set_input_as_handled()
 		return
-	if assembly.transform_active:
+	if assembly.transform_active or assembly.placement_active:
+		return
+	if _scene_ui and plain and not _cinema and key_event.keycode in [KEY_T, KEY_N]:
+		_toggle_overlay(_ui_root.get_node("PartsLibrary") if key_event.keycode == KEY_T else _side_panel)
+		get_viewport().set_input_as_handled()
 		return
 	if key_event.keycode == KEY_DELETE:
 		_on_delete_pressed()
@@ -1088,12 +1368,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _on_mode_toggled(run: bool) -> void:
 	_cancel_agent("mode_changed")
+	if not run:
+		_end_run_record()
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
+	assembly.cancel_place()
+	_palette_drag = false
 	assembly.cancel_transform()
 	if run:
+		_begin_run_record()
+		run_mode.power_tier = _power_tier()
+		run_mode.power_on = _power_on
 		run_mode.build(assembly.graph)
+		_port_indicators.set_run_mode(run_mode)
+		wire_visuals.set_run_mode(run_mode)
 		_colorize(run_mode)
 		assembly.visible = false
 		assembly.process_mode = Node.PROCESS_MODE_DISABLED
@@ -1109,11 +1398,17 @@ func _on_mode_toggled(run: bool) -> void:
 		_follow_body = null
 		manual_controller.configure(null)
 		motion_program.configure(null, null)
+		_port_indicators.set_run_mode(null)
+		wire_visuals.set_run_mode(null)
 		run_mode.teardown()
 		assembly.visible = true
 		assembly.process_mode = Node.PROCESS_MODE_INHERIT
-		_set_status("Edit mode - G move / R rotate / X,Y,Z constrain / Esc cancel")
+		_set_status("Drag a part onto a hole to attach it")
 	_refresh_control_ui()
+	_refresh_port_indicators()
+	_guide_dirty = true
+	if _scene_ui:
+		_panels_for_run(run)
 	get_viewport().gui_release_focus()
 
 
@@ -1126,9 +1421,7 @@ func _on_run_pressed() -> void:
 	if not validation.is_empty():
 		_show_code_failure(validation.line, runtime._translated_error(validation), int(validation.get("column", 1)))
 		return
-	# Block users keep their blocks in view; the running block is highlighted there.
-	if program_tabs.current_tab != 2 and not program_tabs.is_tab_hidden(0):
-		program_tabs.current_tab = 0
+	# Execution keeps the learner's selected programming view.
 	control_source.select(CONTROL_CODE)
 	manual_controller.set_enabled(false)
 	if not mode_button.button_pressed:
@@ -1139,12 +1432,74 @@ func _on_run_pressed() -> void:
 	if not validation.is_empty():
 		_show_code_failure(validation.line, runtime._translated_error(validation), int(validation.get("column", 1)))
 		return
+	if _report_power():
+		runtime.stop()
+		_refresh_control_ui()
+		return
 	if not stages.on_run():
 		runtime.stop()
 		_refresh_control_ui()
 		return
+	# Each program start is its own run, also when re-running without leaving physics mode.
+	_begin_run_record()
 	runtime.run(code_edit.text)
 	_refresh_control_ui()
+
+
+static func _has_power_source(graph: ConnectionGraph) -> bool:
+	for part: Dictionary in graph.parts:
+		if part.part_def.power_source_voltage > 0.0:
+			return true
+	return false
+
+
+## Stages declare their electrical tier. Free building requires power, except for a
+## loaded example or saved build that has no battery at all.
+func _power_tier() -> int:
+	var mode: String = session.get("mode", "")
+	if mode == "stage":
+		return int(session.get("level", {}).get("power_tier", 0))
+	if mode != "lab":
+		return 0
+	return 0 if _power_free_preset and not _has_power_source(assembly.graph) else 1
+
+
+## Shows the first power problem. Returns true when the program cannot start at all.
+func _report_power() -> bool:
+	var problems: Array[Dictionary] = run_mode.power_problems()
+	if problems.is_empty():
+		return false
+	var problem: Dictionary = problems[0]
+	_power_notice = true
+	_refresh_wire_visuals()
+	var label: String = ""
+	if problem.part >= 0:
+		label = assembly.graph.parts[problem.part].part_def.display_name
+	match problem.code:
+		PowerNet.NO_SOURCE:
+			_set_status("There is no battery. Add a battery holder and connect it to the board.", true)
+		PowerNet.SWITCH_OFF:
+			_set_status("The battery switch is off. Turn it on in the Wiring tab.", true)
+		PowerNet.NOT_CONNECTED:
+			_set_status("%s has no power. Connect its power port to the battery or to a powered part.", true, [label], [0])
+		_:
+			_set_status("%s gets no power because the part feeding it has none.", true, [label], [0])
+	var board: int = PowerNet.board_part(assembly.graph)
+	return board >= 0 and not run_mode.part_powered(board)
+
+
+func _on_power_toggled(on: bool) -> void:
+	_power_on = on
+	_refresh_wire_visuals()
+	if not run_mode.is_built():
+		return
+	run_mode.power_on = on
+	run_mode.refresh_power()
+	if not on and run_mode.power_tier >= 1:
+		runtime.stop()
+		run_mode.stop_motors()
+		_report_power()
+		_refresh_control_ui()
 
 
 func _show_code_failure(line: int, message: String, column: int) -> void:
@@ -1153,6 +1508,13 @@ func _show_code_failure(line: int, message: String, column: int) -> void:
 		code_edit.set_line_background_color(index, Color(0.6, 0.15, 0.1, 0.5) if index == line - 1 else Color.TRANSPARENT)
 	code_edit.set_caret_line(clampi(line - 1, 0, code_edit.get_line_count() - 1))
 	code_edit.set_caret_column(maxi(0, column - 1))
+	if _scene_ui and not _cinema:
+		_side_panel.show()
+		if program_tabs.get_current_tab_control().name not in ["Blocks", "Code"]:
+			program_tabs.current_tab = 2
+		if get_viewport().get_visible_rect().size.x < WIDE_LAYOUT:
+			(_ui_root.get_node("PartsLibrary") as Control).hide()
+		_layout_scene_ui()
 	blocks.highlight_line(line)
 
 
@@ -1175,7 +1537,7 @@ func _apply_control_source() -> void:
 			else:
 				_set_status("W/S forward/back · A/D turn · left stick · Space stop")
 		else:
-			_set_status("Code control - press Run code; movement inputs are disabled")
+			_set_status("Code control - press “Run”; movement inputs are disabled")
 	_refresh_control_ui()
 
 
@@ -1201,6 +1563,8 @@ func _open_motion_lab() -> void:
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
+	assembly.cancel_place()
+	_palette_drag = false
 	assembly.cancel_transform()
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED
 	navigation.navigation_enabled = false
@@ -1226,6 +1590,8 @@ func _open_tutorial() -> void:
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
+	assembly.cancel_place()
+	_palette_drag = false
 	assembly.cancel_transform()
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED
 	navigation.navigation_enabled = false
@@ -1261,7 +1627,7 @@ func _apply_blocks(source: String) -> bool:
 		SsokLocale.bind(blocks.feedback, "Code changed after these blocks were loaded. Read from code before applying.")
 		return false
 	code_edit.text = source
-	_set_status("Code updated. Run code to try your program.")
+	_set_status("Code updated. Press “Run” to try your program.")
 	return true
 
 
@@ -1273,8 +1639,12 @@ func _apply_preferences() -> void:
 		return
 	SsokTheme.remember(self)
 	SsokTheme.configure(dark, Preferences.values.text_scale, Preferences.values.code_scale)
+	_apply_scene_appearance()
+	_port_indicators.apply_theme()
+	_refresh_port_indicators()
 	_ui_root.theme.merge_with(SsokTheme.build())
 	SsokTheme.adapt(self)
+	_guide_dirty = true
 	code_edit.syntax_highlighter = SsokTheme.code_highlighter()
 	_adapt_layout.call_deferred()
 
@@ -1285,6 +1655,8 @@ func _open_settings() -> void:
 		return
 	_settings_manual_enabled = manual_controller.is_enabled()
 	manual_controller.set_enabled(false)
+	assembly.cancel_place()
+	_palette_drag = false
 	assembly.cancel_transform()
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED
 	navigation.navigation_enabled = false
@@ -1295,20 +1667,31 @@ func _close_settings() -> void:
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED if mode_button.button_pressed else Node.PROCESS_MODE_INHERIT
 	navigation.navigation_enabled = true
 	manual_controller.set_enabled(_settings_manual_enabled and mode_button.button_pressed)
-	settings_button.grab_focus()
+	if _scene_ui:
+		stage_hud.help_action.grab_focus()
+	else:
+		settings_button.grab_focus()
 
 
-func _open_projects() -> void:
+## `tab` < 0 opens the public library first when it is configured (ADR 0046).
+func _open_projects(tab: int = -1, shared_code: String = "") -> void:
 	_cancel_agent("projects_opened")
 	if settings.visible or tutorial.visible or _delete_dialog.visible or motion_lab.visible or pickup_lab.visible or projects.visible:
 		return
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
+	assembly.cancel_place()
+	_palette_drag = false
 	assembly.cancel_transform()
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED
 	navigation.navigation_enabled = false
-	projects.open_panel()
+	if not shared_code.is_empty():
+		projects.open_shared_code(shared_code)
+	elif tab == -2:
+		projects.open_share()
+	else:
+		projects.open_panel(tab)
 
 
 func _close_projects() -> void:
@@ -1322,7 +1705,7 @@ func _load_project(record: Dictionary) -> void:
 	if not ProjectStore.valid(record):
 		return
 	project_title = record.title
-	_load_preset(ProjectStore.graph_from(record), record.source, "Project opened. Code runs only when you press Run code.")
+	_load_preset(ProjectStore.graph_from(record), record.source, "Project opened. Code runs only when you press “Run”.")
 	control_source.select(CONTROL_CODE)
 	_refresh_control_ui()
 
@@ -1403,7 +1786,7 @@ func _refresh_control_ui() -> void:
 		return
 	if stage_hud != null:
 		var attempt_active: bool = mode_button.button_pressed
-		run_button.text = "Reset robot" if attempt_active else "Run code"
+		run_button.text = "Reset robot" if attempt_active else "Run"
 		run_button.icon = SsokTheme.icon("rotate-ccw" if attempt_active else "play")
 	var running: bool = mode_button.button_pressed
 	stop_button.disabled = not running
@@ -1412,14 +1795,14 @@ func _refresh_control_ui() -> void:
 		wiring_panel.refresh_actions()
 	if _help_label != null:
 		var camera_help: String = "MMB orbit · Shift+MMB pan · wheel zoom · Numpad 1/3/7 views · Numpad . frame"
-		var edit_help: String = "LMB select · G move / R rotate · X/Y/Z axis · number: mm / degrees · Enter/LMB confirm · Esc/RMB cancel · Ctrl+Z undo"
+		var edit_help: String = "Line up a hole and click to attach. R rotates, Tab picks another hole."
 		var run_help: String = "W/S forward/back · A/D turn · left stick · Space/gamepad A brake · Esc stop input"
 		if motion_program is HumanoidMotion:
 			run_help = "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 		elif motion_program is BundledBipedMotion:
 			run_help = BundledBipedMotion.HELP
 		if control_source.selected == CONTROL_CODE:
-			run_help = "Code control · Run code to start · Stop input / code to cancel · Esc stops"
+			run_help = "Code control · “Run” to start · Stop input / code to cancel · Esc stops"
 		_help_label.text = tr(camera_help) + "\n" + tr(run_help if running else edit_help)
 
 
@@ -1442,7 +1825,7 @@ func _refresh_manual_status() -> void:
 		return
 	_movement_instructions.visible = true
 	if not mode_button.button_pressed:
-		_manual_status.text = "Choose a control source, then enter Run mode.\nPart dimensions are fixed; G uses mm and R uses degrees."
+		_manual_status.text = "Place it on the floor, or move it over a part to attach."
 	elif control_source.selected == CONTROL_CODE:
 		_manual_status.text = "Code owns the motors. Keyboard/gamepad control is off."
 	elif not motion_program.is_supported():
@@ -1475,6 +1858,7 @@ func _on_language_selected(index: int) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_guide_dirty = true
 		language_picker.select(SsokLocale.LOCALES.find(SsokLocale.normalize(TranslationServer.get_locale())))
 		language_picker.tooltip_text = tr("Language")
 		_refresh_control_ui()
@@ -1488,64 +1872,29 @@ func _notification(what: int) -> void:
 		_adapt_layout.call_deferred()
 
 
+func _apply_scene_appearance() -> void:
+	var dark: bool = Preferences.dark_appearance()
+	WorkbenchSurface.apply_theme(self, dark)
+	WorkshopLook.apply(self, _workbench_environment, dark)
+
+
 func _dress_scene() -> void:
 	var env := Environment.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.50, 0.64, 0.86)
-	sky_material.sky_horizon_color = Color(0.84, 0.89, 0.95)
-	sky_material.ground_horizon_color = Color(0.84, 0.89, 0.95)
-	sky_material.ground_bottom_color = Color(0.42, 0.44, 0.47)
+	_workbench_environment = env
 	var sky := Sky.new()
-	sky.sky_material = sky_material
-	env.background_mode = Environment.BG_SKY
+	sky.sky_material = ProceduralSkyMaterial.new()
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(1, 1, 1)
-	env.ambient_light_energy = 0.35
+	WorkshopLook.install(self)
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
 	var floor_mesh := $Floor/MeshInstance3D as MeshInstance3D
 	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_color = Color(0.52, 0.49, 0.44)
+	floor_material.albedo_color = Color(0.76, 0.85, 0.81)
 	floor_material.roughness = 0.9
 	floor_mesh.material_override = floor_material
-
-
-## Batch the per-hole hints so a kit with hundreds of attachment points stays usable.
-static func _mark_ports(root: Node) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(1.0, 0.85, 0.2, 0.55)
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.emission_enabled = true
-	material.emission = Color(1.0, 0.8, 0.1)
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.0025
-	sphere.height = 0.005
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	var groups: Dictionary = {}
-	for marker in root.find_children("*", "Marker3D", true, false):
-		if marker.has_meta(&"ssok_port_marker"):
-			continue
-		marker.set_meta(&"ssok_port_marker", true)
-		var part: Node3D = marker.get_parent() as Node3D
-		if not groups.has(part):
-			groups[part] = []
-		groups[part].append(marker.transform)
-	for part: Node3D in groups:
-		var hints := MultiMeshInstance3D.new()
-		hints.name = "PortHints"
-		hints.visible = not (part is PartNode and String(part.part_def.id).begins_with("kit_"))
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = sphere
-		multi.instance_count = groups[part].size()
-		for index: int in range(multi.instance_count):
-			multi.set_instance_transform(index, groups[part][index])
-		hints.multimesh = multi
-		hints.material_override = material
-		part.add_child(hints)
+	WorkbenchSurface.decorate(floor_mesh)
+	_apply_scene_appearance()
 
 
 ## Fallback tint for placeholder meshes that ship without materials.
@@ -1569,13 +1918,14 @@ func _practice_flag_arm() -> void:
 	graph.links.remove_at(1)
 	graph.parts[2].transform.origin = Vector3(-0.13, 0.11, 0)
 	_load_preset(graph, ServoArmPreset.microbit_code(), "Connect the loose arm, then wire its servo to a board pin.")
-	flag_mission.visible = true
+	flag_mission.begin_practice()
+	flag_mission.visible = not _scene_ui
 	program_tabs.current_tab = 2
 
 
 func _on_microbit_arm_pressed() -> void:
 	_load_preset(ServoArmPreset.build_microbit(), ServoArmPreset.microbit_code(), "answer loaded - the finished servo arm")
-	flag_mission.visible = true
+	flag_mission.visible = not _scene_ui
 
 
 func _apply_session() -> void:
@@ -1594,8 +1944,6 @@ func _apply_session() -> void:
 			_enter_stage(session.get("level", {}))
 		"lab":
 			_enter_lab()
-		"example":
-			_enter_example(int(session.get("example", 0)))
 	_adapt_layout.call_deferred()
 
 
@@ -1617,6 +1965,9 @@ func _install_level(path: String) -> void:
 		remove_child(default_floor)
 		default_floor.queue_free()
 	add_child(_level)
+	var ground: MeshInstance3D = _level.get_node("Ground/Mesh")
+	WorkbenchSurface.decorate(ground)
+	_apply_scene_appearance()
 
 
 func _enter_stage(level: Dictionary) -> void:
@@ -1634,15 +1985,30 @@ func _enter_stage(level: Dictionary) -> void:
 	(_side_panel.find_child("ProgramTitle", true, false) as Control).visible = false
 	_install_level(level.scene)
 	var library: Control = _ui_root.get_node("PartsLibrary") as Control
-	var allowed: Array = level.get("parts", [])
-	library.visible = not allowed.is_empty()
-	for button: Button in part_buttons:
-		var definition: PartDef = button.get_meta("part_definition")
-		button.visible = String(definition.id) in allowed
-	flag_mission.show_visual = level.id == "raise-flag"
-	_load_preset(StageLevels.starting_graph(level, stage), level.get("starter_code", stage.scene.source), "Read the mission, then change the program.")
+	library.visible = true
+	_filter_parts()
+	flag_mission.show_visual = false
+	var kind: String = level.get("kind", level.id)
+	if kind == "wall-brake":
+		_level.install_wall(0.8)
+		stages.evaluator.environment_walls = _level.wall_bounds()
+	if kind == "light-on" and _level.has_node("Markers"):
+		(_level.get_node("Markers") as Node3D).visible = false
+	var saved: Dictionary = StageProgress.load_workspace(level.id)
+	_used_solution = saved.get("used_solution", false)
+	if not saved.is_empty():
+		_load_preset(ProjectStore.graph_from(saved.project), saved.project.source, "Look at the environment, choose parts and build a robot to solve the challenge.")
+	elif level.get("start", "empty") == "partial":
+		# Semi-assembled start: everything is built except the power cables.
+		_load_preset(StageLevels.starting_graph(level, stage, false), level.get("starter_code", ""), "The robot is almost ready. Connect the power in the Wiring tab.")
+	else:
+		_load_preset(ConnectionGraph.new(), level.get("starter_code", ""), "Look at the environment, choose parts and build a robot to solve the challenge.")
 	stages.load_goal(stage)
-	_set_tabs(level.get("tabs", ["Blocks", "Code"]))
+	var tabs: Array = level.get("tabs", ["Blocks", "Code", "Wiring", "Controls"])
+	_set_tabs(tabs)
+	if not StageLevels.has_code(level):
+		# Wiring-only levels open straight onto the power checklist.
+		_reveal_tab("Wiring")
 	control_source.select(CONTROL_CODE)
 	stage_hud = StageHud.new()
 	stage_hud.theme = _ui_root.theme
@@ -1650,35 +2016,35 @@ func _enter_stage(level: Dictionary) -> void:
 	_ui_root.add_child(stage_hud)
 	stage_hud.start_pressed.connect(func() -> void:
 		get_viewport().gui_release_focus()
-		_set_status("Change the program, then press Run code."))
+		_set_status("Look at the environment, choose parts and build a robot to solve the challenge."))
 	stage_hud.retry_requested.connect(_reset_attempt)
 	stage_hud.next_requested.connect(func() -> void:
 		var next: Dictionary = StageLevels.next_after(level.id)
-		if not next.is_empty():
+		if not next.is_empty() and _save_stage_workspace():
 			next_stage_requested.emit(next.id))
-	stage_hud.list_requested.connect(func() -> void: exit_requested.emit())
+	stage_hud.list_requested.connect(_request_exit)
 	stage_hud.exit_pressed.connect(_request_exit)
+	_build_stage_actions()
 	stages.outcome_changed.connect(_on_stage_outcome)
+	goal_display = StageGoalDisplay.new()
+	_ui_root.add_child(goal_display)
+	goal_display.camera = $Camera3D
+	goal_display.area_provider = _camera_framing_rect
+	goal_display.summary_changed.connect(stage_hud.show_goal_summary)
+	goal_display.configure(level, stage)
+	goal_display.anchor = WorkshopFraming.goal_anchor(_level, kind)
 	if _level != null:
 		navigation.set_view_angles(deg_to_rad(_level.view_yaw_degrees), deg_to_rad(_level.view_pitch_degrees))
-		navigation.frame_bounds(_level.play_area)
+		_framing_dirty = true
 	_refresh_control_ui()
 
 
 func _enter_lab() -> void:
 	motion_lab_button.visible = false
 	stages.set_lab_only(true)
-	_set_tabs(["Blocks", "Code", "Wiring", "Controls", "Stages", "AI"])
+	# Building, wiring and programming are the everyday tabs; the rest open from Help.
+	_set_tabs(["Blocks", "Code", "Wiring"])
 	_set_status("Free building: add parts from the library, wire them, then program your robot.")
-	if session.get("open_projects", false):
-		_open_projects.call_deferred()
-
-
-func _enter_example(index: int) -> void:
-	_set_tabs(["Controls", "Blocks", "Code", "Wiring"])
-	# A fresh workshop has nothing to lose, so load without the replace prompt.
-	_clean_workspace = _workspace_key()
-	_load_example_id(index)
 
 
 func _request_exit() -> void:
@@ -1688,8 +2054,13 @@ func _request_exit() -> void:
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
-	# Stage progress is kept separately; a stage attempt itself needs no save prompt.
-	if session.get("mode", "") == "stage" or _workspace_key() == _clean_workspace:
+	if session.get("mode", "") == "stage":
+		_ensure_assembly_mode()
+		stages.on_stop()
+		if _save_stage_workspace():
+			exit_requested.emit()
+		return
+	if _workspace_key() == _clean_workspace:
 		exit_requested.emit()
 	else:
 		_exit_dialog.popup_centered()
@@ -1701,18 +2072,23 @@ func _on_run_button_pressed() -> void:
 		_reset_attempt()
 		return
 	if stage_hud != null:
+		stage_hud.close_hint()
 		stage_hud.show_problem("")
 	_on_run_pressed()
 
 
 func _reset_attempt() -> void:
+	_auto_frame = true
+	_framing_dirty = true
 	runtime.stop()
 	stages.on_stop()
 	_ensure_assembly_mode()
 	if stage_hud != null:
+		stage_hud.result.visible = false
+		stage_hud.run_action.visible = true
 		stage_hud.show_measurement(null)
 		stage_hud.show_problem("")
-	_set_status("Robot reset. Change the program, then press Run code.")
+	_set_status("Robot reset. Change your build or code, then press “Run”.")
 
 
 ## A finished program leaves the robot still; waiting for the full time limit would only
@@ -1730,10 +2106,396 @@ func _schedule_program_end_check() -> void:
 func _on_stage_outcome(message: String) -> void:
 	if stage_hud == null:
 		return
+	if stages.evaluator.success and not _run_failed:
+		# The goal was met by a run without errors, which is enough to share it.
+		_clean_run_key = _run_key
+		_capture_thumbnail()
+	stage_hud.share_available = _share_state().eligible
 	if stages.evaluator.success:
 		var level_id: String = session.get("level", {}).get("id", "")
-		if StageProgress.mark_cleared(level_id) != OK:
+		if StageProgress.mark_cleared(level_id, _used_solution) != OK:
 			_set_status("Stage cleared, but progress could not be saved.", true)
-		stage_hud.show_success("The goal was met in the physics run.")
+		var next: Dictionary = StageLevels.next_after(level_id)
+		if next.is_empty():
+			stage_hud.show_success("The goal was met in the physics run.")
+		else:
+			stage_hud.show_success("The goal was met in the physics run.", [], next.get("unlock_text", ""))
 	elif stages.evaluator.status in ["not_met", "indeterminate"]:
 		stage_hud.show_failure(message)
+
+
+func _setup_scene_ui() -> void:
+	_scene_ui = true
+	# Break minimum-height propagation from editor tabs into the viewport overlay.
+	for panel: PanelContainer in [_side_panel, _ui_root.get_node("PartsLibrary")]:
+		var content: Control = panel.get_child(0)
+		var scroll := ScrollContainer.new()
+		scroll.name = "OverlayScroll"
+		scroll.follow_focus = true
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		panel.remove_child(content)
+		panel.add_child(scroll)
+		scroll.add_child(content)
+		content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		content.custom_minimum_size.y = 300
+
+	_filter_parts()
+	flag_mission.visible = false
+	_empty_panel.visible = false
+	_help_panel.visible = false
+	for node_name: String in ["WorkspaceHeader", "WorkspaceFooter", "ViewportTools"]:
+		(_ui_root.get_node(node_name) as Control).hide()
+	if session.get("mode") == "stage":
+		(_ui_root.get_node("ViewportTools") as Control).show()
+	if stage_hud == null:
+		stage_hud = StageHud.new()
+		stage_hud.configure({"goal": "Build, wire and program your own robot."}, false)
+		_ui_root.add_child(stage_hud)
+		stage_hud.exit_pressed.connect(_request_exit)
+	stage_hud.goal_card.resized.connect(func() -> void: _position_scene_panels.call_deferred())
+	stage_hud.share_requested.connect(func() -> void: _open_projects(-2))
+	stage_hud.run_requested.connect(_on_run_button_pressed)
+	stage_hud.phase_requested.connect(_on_phase_chip)
+	stage_hud.parts_requested.connect(func() -> void: _toggle_overlay(_ui_root.get_node("PartsLibrary")))
+	stage_hud.program_requested.connect(func() -> void: _toggle_overlay(_side_panel))
+	_help_menu = MenuButton.new()
+	_help_menu.text = "Help"
+	_help_menu.name = "HelpMenu"
+	var popup: PopupMenu = _help_menu.get_popup()
+	if session.get("mode") == "lab":
+		# Free building holds saved projects, finished examples and the experiments (ADR 0043).
+		popup.add_item("Load", HELP_PROJECTS)
+		var example_popup := PopupMenu.new()
+		example_popup.name = "Examples"
+		for index: int in examples_menu.get_popup().item_count:
+			example_popup.add_item(examples_menu.get_popup().get_item_text(index))
+		example_popup.id_pressed.connect(_load_example_id)
+		popup.add_submenu_node_item("Load an example", example_popup)
+		popup.add_separator()
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Build this arm yourself", HELP_BUILD_ARM], ["Controls", HELP_CONTROLS], ["Stages", HELP_STAGES], ["Settings", HELP_SETTINGS]]:
+			popup.add_item(entry[0], entry[1])
+		popup.add_separator()
+		var experiments := PopupMenu.new()
+		experiments.name = "Experiments"
+		experiments.add_item("AI camera", HELP_AI_CAMERA)
+		experiments.add_item("AI motion lab", HELP_MOTION_LAB)
+		experiments.id_pressed.connect(_on_help_selected)
+		popup.add_submenu_node_item("Experiments", experiments)
+	else:
+		# A stage keeps to its challenge: no examples and no experiments.
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS], ["Build this arm yourself", HELP_BUILD_ARM]]:
+			popup.add_item(entry[0], entry[1])
+		popup.set_item_disabled(popup.get_item_index(HELP_BUILD_ARM), true)
+	popup.id_pressed.connect(_on_help_selected)
+	stage_hud.help_requested.connect(func() -> void:
+		popup.position = Vector2i(stage_hud.goal_card.get_global_rect().end.x - 260, stage_hud.goal_card.get_global_rect().end.y)
+		popup.popup())
+	_ui_root.add_child(_help_menu)
+	_help_menu.hide()
+	for control: Control in _starter_controls + _starter_section:
+		control.hide()
+	examples_menu.hide()
+	run_button.theme_type_variation = &"Button"
+	run_button.hide()
+	_side_panel.hide()
+	(_ui_root.get_node("PartsLibrary") as Control).hide()
+	assembly.graph_changed.connect(func() -> void:
+		_guide_dirty = true
+		if _power_notice:
+			_power_notice = false
+			stage_hud.show_problem(""))
+	code_edit.text_changed.connect(func() -> void: _guide_dirty = true)
+	_cinema_button = SsokTheme.button("Hide panels", "maximize")
+	_cinema_button.name = "CinemaButton"
+	_cinema_button.tooltip_text = "Hide panels"
+	_cinema_button.focus_mode = Control.FOCUS_NONE
+	_cinema_button.clip_text = false
+	_cinema_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	_cinema_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_cinema_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cinema_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cinema_button.offset_bottom = -12
+	_cinema_button.pressed.connect(func() -> void: _set_cinema(not _cinema))
+	_ui_root.add_child(_cinema_button)
+	_layout_scene_ui()
+	# Start with the scene unobstructed, then open only the relevant tool.
+	_refresh_guide.call_deferred()
+
+
+func _refresh_guide() -> void:
+	_guide_dirty = false
+	var source: String = code_edit.text
+	if blocks.has_draft():
+		var generated: Dictionary = ServoProgram.generate(blocks.instructions, blocks.profile)
+		source = generated.get("source", "") if not generated.has("error") and code_edit.text == blocks._source_at_load else ""
+	var state: Dictionary = WorkshopGuide.snapshot(assembly.graph, source, runtime, mode_button.button_pressed, _power_tier())
+	stage_hud.show_workflow(state)
+	stage_hud.run_action.text = "Reset robot" if mode_button.button_pressed else "Run"
+	stage_hud.run_action.tooltip_text = stage_hud.run_action.text
+	if state.current != _guide_phase:
+		_guide_phase = state.current
+		if not _guide_opened:
+			_guide_opened = true
+			_open_guide_phase(_guide_phase)
+
+
+## A step chip toggles the panel for that step: parts, wiring, or program.
+func _on_phase_chip(index: int) -> void:
+	if _cinema:
+		return
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	if index == 0:
+		_toggle_overlay(library)
+		return
+	if index == 3:
+		library.hide()
+		_side_panel.hide()
+		_layout_scene_ui()
+		return
+	var wiring: bool = index == 1
+	var current: String = String(program_tabs.get_current_tab_control().name)
+	if _side_panel.visible and wiring == (current == "Wiring") and current in ["Wiring", "Blocks", "Code"]:
+		_toggle_overlay(_side_panel)
+		return
+	if not _side_panel.visible:
+		_toggle_overlay(_side_panel)
+	if wiring:
+		program_tabs.current_tab = 3
+	elif current not in ["Blocks", "Code"]:
+		program_tabs.current_tab = 2
+	_layout_scene_ui()
+
+
+## Tabs kept out of the bar (controls guide, stage authoring, AI) open from the Help menu.
+func _reveal_tab(tab_name: String) -> void:
+	for index: int in program_tabs.get_tab_count():
+		if String(program_tabs.get_tab_control(index).name) == tab_name:
+			program_tabs.set_tab_hidden(index, false)
+			program_tabs.current_tab = index
+	if not _side_panel.visible:
+		_toggle_overlay(_side_panel)
+
+
+func _open_guide_phase(index: int) -> void:
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	library.visible = index == 0
+	_side_panel.visible = index in [1, 2]
+	if index == 1:
+		program_tabs.current_tab = 3
+	elif index == 2 and program_tabs.get_current_tab_control().name not in ["Blocks", "Code"]:
+		program_tabs.current_tab = 2
+	_layout_scene_ui()
+
+
+func _toggle_overlay(panel: Control) -> void:
+	panel.visible = not panel.visible
+	# A narrow window has room for one panel; a wide one keeps tray and program side by side.
+	if panel.visible and get_viewport().get_visible_rect().size.x < WIDE_LAYOUT:
+		var other: Control = _side_panel if panel != _side_panel else _ui_root.get_node("PartsLibrary")
+		other.hide()
+	_layout_scene_ui()
+
+
+func _panels_for_run(run: bool) -> void:
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	if run:
+		if _panels_before_run.is_empty():
+			_panels_before_run = [library.visible, _side_panel.visible]
+		library.hide()
+		_side_panel.hide()
+	elif _panels_before_run.size() == 2:
+		library.visible = _panels_before_run[0]
+		_side_panel.visible = _panels_before_run[1]
+		_panels_before_run = []
+	_layout_scene_ui()
+
+
+func _set_cinema(on: bool) -> void:
+	if on == _cinema or stage_hud == null:
+		return
+	_cinema = on
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	var tools: Control = _ui_root.get_node("ViewportTools")
+	if on:
+		_panels_before_cinema = [library.visible, _side_panel.visible, tools.visible]
+		for panel: Control in [library, _side_panel, tools]:
+			panel.hide()
+	else:
+		library.visible = _panels_before_cinema[0]
+		_side_panel.visible = _panels_before_cinema[1]
+		tools.visible = _panels_before_cinema[2]
+	stage_hud.visible = not on
+	_cinema_button.text = "Show panels" if on else "Hide panels"
+	_cinema_button.tooltip_text = _cinema_button.text
+	_cinema_button.reset_size()
+	_layout_scene_ui()
+
+
+func _layout_scene_ui() -> void:
+	if not is_inside_tree() or stage_hud == null:
+		return
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	stage_hud.layout(Rect2(12, 12, size.x - 24, 0))
+	_position_scene_panels()
+
+
+func _position_scene_panels() -> void:
+	if not is_inside_tree():
+		return
+	var size: Vector2 = get_viewport().get_visible_rect().size
+	var top: float = stage_hud.goal_card.get_global_rect().end.y + 12.0
+	var library: Control = _ui_root.get_node("PartsLibrary")
+	library.offset_top = top
+	var tools: Control = _ui_root.get_node("ViewportTools")
+	if tools.visible:
+		tools.position = Vector2(_left_edge() + 12.0, top)
+	var height: float = size.y - top - 12
+	library.offset_bottom = top + height - size.y
+	_side_panel.offset_top = top
+	_side_panel.offset_bottom = top + height - size.y
+	var width: float = minf(size.x - 24, maxf(520, 520 * SsokTheme.ui_scale))
+	_side_panel.offset_left = -width - 12
+	_side_panel.offset_right = -12
+
+
+func _on_help_selected(id: int) -> void:
+	match id:
+		HELP_TUTORIAL:
+			_open_tutorial()
+		HELP_SETTINGS:
+			_open_settings()
+		HELP_PROJECTS:
+			_open_projects()
+		HELP_BUILD_ARM:
+			_request_starter(_practice_flag_arm)
+		HELP_CONTROLS:
+			_reveal_tab("Controls")
+		HELP_STAGES:
+			_reveal_tab("Stages")
+		HELP_AI_CAMERA:
+			_reveal_tab("AI")
+		HELP_MOTION_LAB:
+			_open_motion_lab()
+
+
+func _build_stage_actions() -> void:
+	_stage_replace_dialog = ConfirmationDialog.new()
+	_stage_replace_dialog.theme = _ui_root.theme
+	_stage_replace_dialog.dialog_autowrap = true
+	_stage_replace_dialog.title = "Show solution"
+	_stage_replace_dialog.dialog_text = "Replace your assembly and code with the author solution?"
+	_stage_replace_dialog.confirmed.connect(_load_stage_solution)
+	add_child(_stage_replace_dialog)
+	_stage_reset_dialog = ConfirmationDialog.new()
+	_stage_reset_dialog.theme = _ui_root.theme
+	_stage_reset_dialog.dialog_autowrap = true
+	_stage_reset_dialog.title = "Build from scratch"
+	_stage_reset_dialog.dialog_text = "Clear this stage's assembly and code and start from an empty workbench?"
+	_stage_reset_dialog.confirmed.connect(_clear_stage_build)
+	add_child(_stage_reset_dialog)
+	stage_hud.solution_requested.connect(func() -> void: _stage_replace_dialog.popup_centered(Vector2i(mini(SsokTheme.font_size(420), int(get_viewport().get_visible_rect().size.x) - 48), 0)))
+	stage_hud.load_hint_answer_requested.connect(func() -> void:
+		stage_hud.close_hint()
+		_load_stage_solution()
+		stage_hud.run_action.grab_focus())
+	stage_hud.reset_build_requested.connect(func() -> void: _stage_reset_dialog.popup_centered(Vector2i(mini(SsokTheme.font_size(420), int(get_viewport().get_visible_rect().size.x) - 48), 0)))
+
+
+func _load_stage_solution() -> void:
+	var stage: Dictionary = StageLevels.stage_definition(session.level)
+	var graph: ConnectionGraph = StageLevels.starting_graph(session.level, stage)
+	_used_solution = true
+	_reset_attempt()
+	_load_preset(graph, stage.author_solution.source, "Author solution loaded. Try it, then build your own.")
+	_save_stage_workspace()
+
+
+func _clear_stage_build() -> void:
+	_used_solution = false
+	_reset_attempt()
+	_load_preset(ConnectionGraph.new(), "", "Look at the environment, choose parts and build a robot to solve the challenge.")
+	_save_stage_workspace()
+
+
+func _save_stage_workspace() -> bool:
+	if session.get("mode", "") != "stage":
+		return true
+	var record: Dictionary = _prepare_project_document()
+	if record.has("error"):
+		_set_status(record.error, true)
+		return false
+	if StageProgress.save_workspace(session.level.id, record, _used_solution) != OK:
+		_set_status("Could not save this stage. Your build is kept here. Try again before leaving.", true)
+		return false
+	return true
+
+
+# --- Robot library (ADR 0046) -------------------------------------------------
+
+func _begin_run_record() -> void:
+	_run_key = _workspace_key()
+	_run_failed = false
+	_run_entered_msec = Time.get_ticks_msec()
+	if library != null and library.enabled():
+		var key: String = _run_key
+		get_tree().create_timer(1.5, false).timeout.connect(func() -> void:
+			if mode_button.button_pressed and _run_key == key and not _run_failed:
+				_capture_thumbnail())
+
+
+## Driving by hand for a second without errors also counts as a clean run.
+func _end_run_record() -> void:
+	var manual: bool = control_source.selected == CONTROL_MANUAL and motion_program.is_supported()
+	if manual and not _run_failed and not _run_key.is_empty() and Time.get_ticks_msec() - _run_entered_msec >= 1000:
+		_clean_run_key = _run_key
+
+
+func _on_clean_run_finished() -> void:
+	if _run_failed or not mode_button.button_pressed:
+		return
+	_clean_run_key = _run_key
+	if library == null or not library.enabled():
+		return
+	await _capture_thumbnail()
+	if session.get("mode", "") == "lab" and stage_hud != null and _share_state().eligible and not runtime.is_running():
+		stage_hud.show_run_finished()
+
+
+func _share_state() -> Dictionary:
+	var eligible: bool = library != null and library.enabled() and not _clean_run_key.is_empty() and _clean_run_key == _workspace_key()
+	return {"eligible": eligible, "image": _run_thumbnail, "parent": _library_parent}
+
+
+func _capture_thumbnail() -> void:
+	if library == null or not library.enabled() or DisplayServer.get_name() == "headless" or _capturing:
+		return
+	_capturing = true
+	var image: Image = await _grab_scene()
+	_capturing = false
+	if image != null:
+		_run_thumbnail = image
+
+
+## One frame without the interface, read back from the viewport.
+func _grab_scene() -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var shown: bool = _ui_root.visible
+	_ui_root.visible = false
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	_ui_root.visible = shown
+	return LibraryThumbnail.from_image(image)
+
+
+func _recapture_thumbnail() -> void:
+	var dialog_open: bool = projects.upload_dialog.visible
+	projects.visible = false
+	var image: Image = await _grab_scene()
+	projects.visible = true
+	if dialog_open:
+		projects.upload_dialog.visible = true
+	if image != null:
+		_run_thumbnail = image
+	projects.upload_dialog.set_image(_run_thumbnail)

@@ -18,6 +18,7 @@ build/venv/bin/python -m playwright install chromium
 build/venv/bin/python tools/ci/browser_smoke.py
 build/venv/bin/python tools/ci/browser_authoring.py
 build/venv/bin/python tools/ci/browser_physics.py
+build/venv/bin/python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
 ```
 
 On a minimal Linux image, use `python -m playwright install --with-deps chromium` to install
@@ -42,6 +43,8 @@ The build creates:
   screenshots of project controls, blocks and the compact desktop layout.
 - `build/browser-physics/` with the actual WebAssembly walking/release measurements, source
   fingerprints and browser screenshots.
+- `build/browser-learning/` with all five course starters, measured outcomes, the downloaded
+  challenge and the stopped-loop capture.
 
 The export resource audit rejects developer tools, tests, documentation, Blender source files
 and environment files in the application pack. The project license, third-party notices, README
@@ -51,6 +54,19 @@ also bundled at their original relative paths, so those links work offline. They
 the application pack; development and training still use a complete source checkout.
 The Web preset explicitly disables threads, extensions, PWA service workers and simulated
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
+
+The layout capture first follows the default router through all Stage sessions and Lab.
+The smoke gate opens the default title, selects the flag stage, confirms Show solution,
+then uses Run and Reset robot. Current route anchors use `game_*` and `lab_*`;
+legacy unprefixed anchors remain for the opt-in `ssok_workshop`/`ssok_verify` tools.
+The learning gate sets `?ssok_verify=1&ssok_workshop=0` to observe the course from the title.
+It follows Next stage, loads answers through Hint or Show solution, and checks tier 1 power
+connections and physics measurements. It opens the standalone challenge panel separately to
+verify the portable wall challenge download and Stop a running loop.
+The removed opening briefing has no `game_start_*` anchors; native verification now confirms
+the solution and opens the Code workflow chip. Layout failures exit nonzero, with a 90-second
+script deadline and a 105-second build-process deadline. Regenerate anchors from the exact source
+and isolated user data; saved projects must not leak into capture.
 
 ## Verification and failure reporting
 
@@ -68,6 +84,9 @@ The camera-rest and scoped-Stop bridge regressions require rendering. The full s
 replaces those with headless smoke checks: on a Linux host without a display, run
 `xvfb-run -a -s "-screen 0 1600x1000x24" python tools/ci/verify.py --godot /absolute/godot`.
 CI installs Xvfb/Mesa and runs the same full inventory. Tokens are ephemeral fixture credentials.
+The rendered idle-drift check uses normal desktop frame pacing so 600 physics ticks measure
+ten seconds under the real decision watchdog. The rendered drive/Stop lifecycle case also
+exercises slower simulation under the suite's fixed 60 FPS setting.
 The checks share that temporary root; a test that changes a persisted language or preference
 must restore the original bytes (or remove a newly created file) before returning.
 On Windows with a legacy default code page, use inherited UTF8 for Python child suites.
@@ -103,7 +122,8 @@ browser context pastes synthetic JSON through the clipboard and Ctrl+V into the 
 DOM text insertion does not enter these fields. Browser checks are independent CI gates;
 each runs after a successful export/setup even if another browser check fails, and screenshots
 and partial results are uploaded on failure.
-Each CI browser command has a ten-minute overall deadline as well as its individual waits.
+CI allows 10 minutes each for smoke and physics and 20 minutes each for authoring and learning.
+The 80-minute build job also covers setup, export and artifact uploads.
 Screenshots capture Chromium's actual view through CDP; Godot draws its own fonts, so these
 captures do not wait for DOM-font stabilization. Stages and partial results are written as work proceeds.
 The Web-only `WebClipboard` bridge preserves a trusted browser paste before Godot's native text
@@ -200,8 +220,8 @@ The owner authorized shared `ai-macmini` on2026-10-11 for allowlisted ssok game/
 The native Windows verifier is developer tooling. Run `tools/ci/windows/verify_installer.ps1`
 from a PowerShell STA session with `-Installer`, `-Work` (a new path) and `-Layout` pointing to
 that exact build's `export-logs/browser-layout.json`. It refuses an existing ssok install,
-uses native Windows mouse/keyboard input from the default title and stage map to enter
-reference programs and clear all three stages, checking fresh isolated progress records,
+uses native Windows mouse/keyboard input from the default title and stage map to confirm
+each author solution, enter reference programs and clear all three stages, checking fresh isolated progress records,
 captures only the foreground task app and restores the clipboard, and tests per-user installation, shortcuts, registration,
 uninstallation and preservation of an extra synthetic user file.
 
@@ -215,8 +235,10 @@ Windows builds use an existing NSIS 3 compiler or automatically download SHA256-
 Debian NSIS 3.08 tools into the isolated output directory without administrator access.
 `--makensis /path/to/makensis` selects an existing compiler, and a rootless extracted NSIS uses
 `NSISDIR=/path/to/usr/share/nsis`. Default builds export all four targets. Every target's
-PCK is audited for development-only resources. Windows runtime verification runs separately
-on native Windows; Mac validation status is recorded separately rather than inferred.
+PCK is audited for development-only resources and the bundled workshop font. The Web preset
+also excludes construction-kit and modular-humanoid source OBJ directories, whose baked mesh
+resources stay in the pack. Windows runtime verification runs separately on native Windows;
+Mac validation status is recorded separately rather than inferred.
 
 ## Optional foreground AI operator
 
@@ -245,6 +267,17 @@ to that existing release.
 Existing release assets are not silently overwritten. A tag or a build alone is not evidence of
 a successful public deployment: open the final URL anonymously and run the browser smoke with
 `--url https://OWNER.github.io/ssok/` after publication.
+
+## Preview deployment
+
+Push a `feat/**` or `ci/**` branch containing `.github/workflows/preview.yml` to export Web only.
+The workflow summary links to `https://bum-boo.github.io/ssok/preview/<branch-slug>/`.
+A preview is built with the commit id as its version and leaves out `docs/evidence` to stay within the Pages size limit.
+Slugs replace non-alphanumeric runs in the lowercase branch with `-` and keep up to 80 characters,
+then append `-` and the first 12 SHA-256 hex characters of the original name; pushes replace that preview.
+Rerun the latest branch run with **Actions → Preview ssok on the web → Re-run all jobs**;
+or use **Run workflow** on that branch once the workflow is present on the default branch.
+Pages must still serve `gh-pages` at `/`; root/release files are preserved and a Pages build is requested.
 
 ## Upstream references
 

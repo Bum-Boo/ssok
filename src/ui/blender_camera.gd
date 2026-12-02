@@ -9,11 +9,14 @@ extends Node
 @export var min_distance: float = 0.005
 @export var max_distance: float = 20.0
 
+signal user_navigated
+
 var navigation_enabled: bool = true:
 	set(value):
 		navigation_enabled = value
 		if not value:
 			_stop_navigation()
+var placement_active_provider: Callable
 var bounds_provider: Callable
 var scene_bounds_provider: Callable
 var framing_rect_provider: Callable
@@ -162,7 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().gui_release_focus()
 				handled = true
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-				if button.pressed and get_viewport().gui_get_hovered_control() == null:
+				if button.pressed and get_viewport().gui_get_hovered_control() == null and not _placement_active():
 					var direction: float = -1.0 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
 					_zoom(direction * zoom_step * maxf(button.factor, 1.0))
 					handled = true
@@ -180,10 +183,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key.pressed and not key.echo and get_viewport().gui_get_focus_owner() == null:
 			handled = _handle_key(key)
 	if handled:
+		user_navigated.emit()
 		get_viewport().set_input_as_handled()
 
 
 func _handle_key(event: InputEventKey) -> bool:
+	if _placement_active():
+		return false
 	if event.alt_pressed or event.meta_pressed or event.shift_pressed:
 		return false
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
@@ -314,3 +320,7 @@ func _viewport_aspect() -> float:
 
 func _stop_navigation() -> void:
 	_navigating = false
+
+
+func _placement_active() -> bool:
+	return placement_active_provider.is_valid() and bool(placement_active_provider.call())

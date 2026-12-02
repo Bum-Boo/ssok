@@ -7,25 +7,25 @@ const STEPS: Array[Dictionary] = [
 	{
 		"title": "Build with interchangeable parts",
 		"icon": "box",
-		"body": "Choose Answer: construction-kit humanoid or Answer: kit bridge. Both use the same 20 mm-pitch beams, plates, brackets and connectors. Select one part, move it with G and snap a matching hole to another part. The Blender file includes a parts tray, assembled examples and an exploded view; no torso or limb is one joined frame.",
+		"body": "Start in Lab with an empty workbench. Drag a plate from the tray onto the floor, then drag a beam onto one of its holes. The same 20 mm-pitch beams, plates and brackets can form many different structures.",
 		"hint": "The kit uses ssok's own virtual dimensions, not a certified commercial standard. Motors are complete units; structural beams, plates and covers remain separate.",
 	},
 	{
 		"title": "Start with a robot",
 		"icon": "box",
-		"body": "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nIn the left library, choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code.",
+		"body": "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nOpen Help → Load an example. Choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code.",
 		"hint": "Look around: middle mouse to orbit, Shift + middle mouse to pan, wheel to zoom.",
 	},
 	{
 		"title": "Add and connect parts",
 		"icon": "cpu",
-		"body": "In edit mode, search the Parts library or use its category filter, then click a part to add it. Select it in the 3D view and press G to move it near a compatible yellow port. Confirm to snap.\n\nMechanical connections hold parts together. Electrical connections map servos to board pins; code must use the pins actually wired in your robot.",
+		"body": "In edit mode, find a part in the tray and drag it onto a hole. You can also click a tray part, then click the 3D view to place it. A preview shows where it will attach.\n\nMechanical connections hold parts together. Electrical connections map servos to board pins; code must use the pins actually wired in your robot.",
 		"hint": "Ctrl + Z undoes an addition, deletion or transform. Selection alone does not disconnect parts.",
 	},
 	{
-		"title": "Edit with familiar shortcuts",
+		"title": "Place and turn parts",
 		"icon": "move",
-		"body": "Select a part, then press G to move or R to rotate. Press X, Y or Z to constrain the world axis. Type a distance in millimetres or an angle in degrees.\n\nTry G, X, 10, Enter to move 10 mm. Enter confirms; Esc cancels and restores connections. This is object editing, not Blender mesh or vertex editing.",
+		"body": "While placing, R or the wheel turns the part by 90 degrees. Shift + R turns the other way. Tab picks another anchor hole; F flips to the other face. Click to attach. Esc or right-click cancels.\n\nDrag a placed part to attach it somewhere else. Cancelling restores its original position and connections.",
 		"hint": "Use Frame robot to fit the view. Part scaling is not supported; the vertical axis is Y.",
 	},
 	{
@@ -37,13 +37,13 @@ const STEPS: Array[Dictionary] = [
 	{
 		"title": "Run your own servo code",
 		"icon": "code-xml",
-		"body": "For a first code exercise, load the servo arm example and inspect its program in the Code tab. Run code enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose.",
+		"body": "For a first code exercise, load the servo arm example and inspect its program in the Code tab. “Run” enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose.",
 		"hint": "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code.",
 	},
 	{
 		"title": "Build a program from blocks",
 		"icon": "code-xml",
-		"body": "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. Run code starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact.",
+		"body": "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. “Run” starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact.",
 		"hint": "Use Tab and Shift + Tab to move between controls. Esc leaves the code editor and closes dialogs. Robot controls pause while a UI control has focus.",
 	},
 	{
@@ -141,7 +141,8 @@ func _ready() -> void:
 	_step_icon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_step_icon.modulate = SsokTheme.ACCENT
 	content.add_child(_step_icon)
-	heading = _label(content, 25)
+	heading = _label(content, 16)
+	heading.label_settings = SsokTheme.title_settings()
 	body_label = _label(content, 16)
 	var hint_card := PanelContainer.new()
 	content.add_child(hint_card)

@@ -16,6 +16,15 @@ const GENERIC_API: Array[Dictionary] = [
 
 
 const LEARNING_API: Array[Dictionary] = [
+	{"id": "led", "label": "Connect LED", "arguments": [{"name": "name", "type": "identifier", "default": "led"}, {"name": "pin", "type": "integer", "default": 2, "min": 0, "max": 255}]},
+	{"id": "led_on", "label": "Turn LED on", "arguments": [{"name": "name", "type": "identifier", "default": "led"}]},
+	{"id": "led_off", "label": "Turn LED off", "arguments": [{"name": "name", "type": "identifier", "default": "led"}]},
+	{"id": "led_set", "label": "Set LED brightness", "arguments": [{"name": "name", "type": "identifier", "default": "led"}, {"name": "brightness", "type": "number", "default": 0.5, "min": 0, "max": 1}]},
+	{"id": "button", "label": "Connect contact button", "arguments": [{"name": "name", "type": "identifier", "default": "button"}, {"name": "pin", "type": "integer", "default": 1, "min": 0, "max": 255}]},
+	{"id": "button_pressed", "label": "Read button contact", "arguments": [{"name": "variable", "type": "identifier", "default": "pressed"}, {"name": "name", "type": "identifier", "default": "button"}]},
+	{"id": "line_sensor", "label": "Connect line sensor", "arguments": [{"name": "name", "type": "identifier", "default": "line"}, {"name": "pin", "type": "integer", "default": 1, "min": 0, "max": 255}]},
+	{"id": "line_value", "label": "Read reflected light", "arguments": [{"name": "variable", "type": "identifier", "default": "light"}, {"name": "name", "type": "identifier", "default": "line"}]},
+	{"id": "line_dark", "label": "Detect dark line", "arguments": [{"name": "variable", "type": "identifier", "default": "dark"}, {"name": "name", "type": "identifier", "default": "line"}]},
 	{"id": "motor", "label": "Connect wheel motor", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "pin", "type": "integer", "default": 0, "min": 0, "max": 255}]},
 	{"id": "motor_on", "label": "Run wheel motor", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "direction", "type": "choice", "default": "forward", "choices": ["forward", "reverse"]}, {"name": "speed", "type": "number", "default": 40, "min": 0, "max": 100}]},
 	{"id": "motor_stop", "label": "Stop wheel motor", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "mode", "type": "choice", "default": "brake", "choices": ["brake", "coast"]}]},
@@ -27,6 +36,13 @@ const LEARNING_API: Array[Dictionary] = [
 	{"id": "elif", "label": "Else if", "arguments": [{"name": "expression", "type": "expression", "default": "True"}]},
 	{"id": "else", "label": "Else", "arguments": []},
 	{"id": "stop", "label": "Stop all motors", "arguments": []},
+	{"id": "for", "label": "Repeat range", "arguments": [{"name": "name", "type": "identifier", "default": "i"}, {"name": "expression", "type": "expression", "default": "3"}]},
+	{"id": "break", "label": "Break loop", "arguments": []},
+	{"id": "motor_pair", "label": "Connect wheel motor", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "first", "type": "integer", "default": 0, "min": 0, "max": 255}, {"name": "second", "type": "integer", "default": 8, "min": 0, "max": 255}]},
+	{"id": "forward", "label": "Motor forward", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "speed", "type": "number", "default": 40, "min": 0, "max": 100}]},
+	{"id": "backward", "label": "Motor backward", "arguments": [{"name": "name", "type": "identifier", "default": "left"}, {"name": "speed", "type": "number", "default": 40, "min": 0, "max": 100}]},
+	{"id": "motor_brake", "label": "Stop wheel motor", "arguments": [{"name": "name", "type": "identifier", "default": "left"}]},
+	{"id": "sensor_value", "label": "Sensor value", "arguments": [{"name": "variable", "type": "identifier", "default": "distance"}, {"name": "name", "type": "identifier", "default": "sonar"}]},
 ]
 
 var sleep_unit_seconds: float = 1.0

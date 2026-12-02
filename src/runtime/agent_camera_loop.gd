@@ -10,9 +10,12 @@ signal operation_finished(result: Dictionary)
 const MAX_STEP_TICKS: int = 30
 const SETTLE_TICKS: int = 12
 const SETTLE_LIMIT: int = 240
+const OPERATION_STALL_MS: int = 10000
 const DECISION_TIMEOUT_MS: int = 60000
 const HOLD_P: float = 8.0
 const HOLD_I: float = 16.0
+const HOLD_POSITION_P: float = 1200.0 # Duty percent per meter of axle travel.
+const READY_BRAKE_DEADBAND: float = 0.6 # Duty percent below which the gearbox stays braked.
 var app: Node3D
 var controller: AppController
 var enabled: bool = false
@@ -38,6 +41,7 @@ var _step_pending: bool = false
 var _consumed: bool = true
 var _deadline: int = 0
 var _hold_integral: Dictionary = {}
+var _hold_positions: Dictionary[DriveMotor, Vector3] = {}
 var _forward_driving: bool = false
 
 
@@ -118,7 +122,9 @@ func drive_step(args: Dictionary) -> Dictionary:
 	state = "driving"
 	_forward_driving = args.action == "forward"
 	_hold_integral.clear()
-	_deadline = Time.get_ticks_msec() + 10000
+	if _forward_driving:
+		_hold_positions.clear()
+	_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	for motor: DriveMotor in _channels:
 		if args.action == "forward":
 			motor.motor_on("forward", 25.0)
@@ -150,6 +156,7 @@ func cancel(reason: String = "local_stop") -> void:
 	_capture_after_settle = false
 	_step_pending = false
 	_hold_integral.clear()
+	_hold_positions.clear()
 	_forward_driving = false
 	state = "stopped" if reason in ["local_stop", "new_session"] else "fault"
 	if _viewport != null:
@@ -160,20 +167,28 @@ func cancel(reason: String = "local_stop") -> void:
 
 
 func _process(_delta: float) -> void:
+	_check_watchdog()
+
+
+func _check_watchdog() -> bool:
 	if not enabled:
-		return
+		return false
 	if not _context_valid():
 		cancel("context_changed")
-	elif Time.get_ticks_msec() > _deadline:
+		return false
+	if Time.get_ticks_msec() > _deadline:
 		cancel("decision_timeout" if state == "ready" else "operation_timeout")
+		return false
+	return true
 
 
 func _physics_process(delta: float) -> void:
-	if not enabled:
+	if not _check_watchdog():
 		return
-	if not _context_valid():
-		cancel("context_changed")
-		return
+	# Driving and settling spend physics ticks. A slow renderer can stretch those
+	# ticks over many seconds; only a gap in progress should trip the wall clock.
+	if state == "driving" or state == "settling":
+		_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	if state != "driving" or not _forward_driving:
 		_hold_brake(delta)
 	if state == "driving":
@@ -185,6 +200,9 @@ func _physics_process(delta: float) -> void:
 		_settle_elapsed += 1
 		_stable = _stable + 1 if _at_rest() else 0
 		if _stable >= SETTLE_TICKS:
+			if _hold_positions.is_empty():
+				for motor: DriveMotor in _channels:
+					_hold_positions[motor] = motor.wheel.global_position
 			_settle_tick = Engine.get_physics_frames()
 			if _capture_after_settle:
 				state = "capturing"
@@ -204,7 +222,7 @@ func _start_settle() -> void:
 	_stable = 0
 	_settle_elapsed = 0
 	state = "settling"
-	_deadline = Time.get_ticks_msec() + 10000
+	_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	state_changed.emit(describe())
 
 
@@ -228,15 +246,23 @@ func _brake() -> void:
 
 
 func _hold_brake(delta: float) -> void:
-	# Passive back-EMF braking permits slow roll during model latency. Use bounded
-	# wheel-speed feedback through the existing motors, never body/scene overrides.
+	# Relative wheel speed cannot detect all axle travel during a hold. Project each
+	# axle's displacement onto its rolling direction to correct creep and heading.
 	for motor: DriveMotor in _channels:
 		var axis: Vector3 = (motor.housing.global_basis * motor.axis_local).normalized()
 		var speed: float = (motor.wheel.angular_velocity - motor.housing.angular_velocity).dot(axis)
 		var integral: float = clampf(float(_hold_integral.get(motor, 0.0)) + speed * delta * HOLD_I, -25.0, 25.0)
 		_hold_integral[motor] = integral
-		var duty: float = clampf(-speed * HOLD_P - integral, -25.0, 25.0)
-		motor.motor_on("reverse" if duty < 0.0 else "forward", absf(duty))
+		var position: Vector3 = motor.wheel.global_position
+		var reference: Vector3 = _hold_positions.get(motor, position)
+		var travel: float = (position - reference).dot(axis.cross(Vector3.UP).normalized())
+		var duty: float = clampf(-speed * HOLD_P - integral - travel * HOLD_POSITION_P, -25.0, 25.0)
+		# Preserve the measured settling and capture controller. Only the ready hold
+		# needs to keep gearbox friction when the requested drive duty is tiny.
+		if state == "ready" and absf(duty) < READY_BRAKE_DEADBAND:
+			motor.stop()
+		else:
+			motor.motor_on("reverse" if duty < 0.0 else "forward", absf(duty))
 
 
 func _exit_tree() -> void:
@@ -261,6 +287,8 @@ func _ensure_camera() -> void:
 	_camera.far = 20.0
 	_camera.fov = 60.0
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# The robot's camera sees the world, not the workshop's sensing overlays.
+	_camera.cull_mask &= ~SonarBeam.LAYER
 	_viewport.add_child(_camera)
 	_camera.current = true
 
@@ -272,7 +300,7 @@ func _capture(generation: int) -> void:
 	_camera.global_transform = app.run_mode.part_global_transform(_part) * _mount
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
-	if not enabled or generation != control_generation or not _context_valid():
+	if generation != control_generation or not _check_watchdog():
 		return
 	if not _at_rest():
 		cancel("capture_not_settled")

@@ -5,15 +5,31 @@ extends Node3D
 ## Every body and joint here is derived; teardown() must leave no trace.
 
 ## Parts that sit on the table and never move (frozen as static bodies).
-@export var anchored_part_ids: Array[StringName] = [&"base", &"board", &"arduino_uno", &"stage_wall"]
+@export var anchored_part_ids: Array[StringName] = [&"base", &"board", &"arduino_uno", &"stage_wall", &"kit_env_line_straight", &"kit_env_line_corner", &"kit_env_ramp_10", &"kit_env_ramp_20", &"kit_env_cup"]
+
+## Rolling resistance of a kit-hole ball caster: the coefficient its sliding sphere used to have.
+const BALL_ROLLING_RESISTANCE: float = 0.01
 
 var bodies: Array[RigidBody3D] = []
 ## graph part index -> ServoDrive, for every part that owns a rotating port in a link.
 var servos: Dictionary = {}
 var motors: Dictionary = {}
 var sonars: Dictionary = {}
+var gears: Dictionary = {}
+var line_sensors: Dictionary = {}
+var buttons: Dictionary = {}
+var leds: Dictionary = {}
+## graph part index -> SonarBeam, created on the first program reading.
+var sonar_beams: Dictionary = {}
+var _part_visuals: Dictionary = {}
 var _graph: ConnectionGraph
+## 0 keeps the original always-powered behaviour; 1 requires a connected, switched-on source.
+var power_tier: int = 0
+var power_on: bool = true
+var power: Dictionary = {}
 var _body_offsets: Array[Transform3D] = []
+## Kit-hole caster balls, which roll instead of sliding (see _make_joint).
+var _rolling_balls: Array[RigidBody3D] = []
 
 
 func build(graph: ConnectionGraph) -> void:
@@ -27,6 +43,8 @@ func build(graph: ConnectionGraph) -> void:
 		var b: PartDef = graph.parts[link.b_part].part_def
 		var pa: Port = _port(a, link.a_port)
 		var pb: Port = _port(b, link.b_port)
+		if _is_gear_shaft(a, pa.id) or _is_gear_shaft(b, pb.id):
+			continue
 		if not a.merge_fixed_connections or not b.merge_fixed_connections:
 			continue
 		if pa.kind != Port.Kind.MECH or pb.kind != Port.Kind.MECH or pa.rotates or pb.rotates:
@@ -48,8 +66,42 @@ func build(graph: ConnectionGraph) -> void:
 				members.append(j)
 		_make_cluster(members)
 		built_groups[groups[i]] = true
+	for i: int in graph.parts.size():
+		if graph.parts[i].part_def.gear_ratio > 0.0:
+			_make_gear(i)
+		if graph.parts[i].part_def.device_kind == "Button":
+			var button := ContactButton.new()
+			button.run_mode = self
+			button.part_index = i
+			add_child(button)
+			buttons[i] = button
+	for part: int in graph.parts.size():
+		if graph.parts[part].part_def.device_kind == "LED":
+			var led := LEDDevice.new()
+			led.configure(_part_visuals[part])
+			leds[part] = led
 	for link: Dictionary in graph.links:
 		_make_joint(link)
+	refresh_power()
+
+
+## Re-evaluates power for the built robot, for example after the switch is flipped.
+func refresh_power() -> void:
+	power = PowerNet.evaluate(_graph, power_on) if power_tier >= 1 and _graph != null else {}
+	for part: int in servos:
+		servos[part].supply_ok = part_powered(part)
+	for part: int in motors:
+		motors[part].supply_ok = part_powered(part)
+
+
+func part_powered(part: int) -> bool:
+	return power.is_empty() or part < 0 or part >= power.powered.size() or power.powered[part]
+
+
+func power_problems() -> Array[Dictionary]:
+	var problems: Array[Dictionary] = []
+	problems.assign(power.get("problems", []))
+	return problems
 
 
 func teardown() -> void:
@@ -60,12 +112,49 @@ func teardown() -> void:
 	servos.clear()
 	motors.clear()
 	sonars.clear()
+	gears.clear()
+	line_sensors.clear()
+	buttons.clear()
+	leds.clear()
+	sonar_beams.clear()
+	_part_visuals.clear()
 	_body_offsets.clear()
+	_rolling_balls.clear()
 	_graph = null
 
 
 func is_built() -> bool:
 	return _graph != null
+
+
+func _physics_process(_delta: float) -> void:
+	for ball: RigidBody3D in _rolling_balls:
+		if is_instance_valid(ball):
+			_apply_ball_rolling(ball)
+
+
+## Rolling resistance from the ball's last contact load. It opposes the ball's motion along
+## the surface and at most stops it, so it can neither push an idle car nor reverse it.
+func _apply_ball_rolling(ball: RigidBody3D) -> void:
+	var state: PhysicsDirectBodyState3D = PhysicsServer3D.body_get_direct_state(ball.get_rid())
+	if state == null:
+		return
+	var load: float = 0.0
+	var largest: float = 0.0
+	var normal: Vector3 = Vector3.UP
+	for contact: int in state.get_contact_count():
+		var contact_normal: Vector3 = state.get_contact_local_normal(contact)
+		var pressed: float = absf(state.get_contact_impulse(contact).dot(contact_normal))
+		load += pressed
+		if pressed > largest:
+			largest = pressed
+			normal = contact_normal if contact_normal.y >= 0.0 else -contact_normal
+	if load <= 0.0:
+		return
+	var rolling: Vector3 = ball.linear_velocity - normal * ball.linear_velocity.dot(normal)
+	var speed: float = rolling.length()
+	if speed > 0.0:
+		ball.apply_central_impulse(-rolling / speed * minf(BALL_ROLLING_RESISTANCE * load, ball.mass * speed))
 
 
 func part_global_transform(part: int) -> Transform3D:
@@ -90,7 +179,7 @@ func _make_cluster(members: Array[int]) -> void:
 			continue
 		total_mass += definition.mass_kg
 		mass_center += offset.origin * definition.mass_kg
-		_add_part_geometry(body, definition, offset)
+		_add_part_geometry(body, definition, offset, member)
 		if definition.id in anchored_part_ids:
 			body.freeze = true
 	if members.size() > 1:
@@ -155,10 +244,12 @@ func _make_body(entry: Dictionary, index: int) -> RigidBody3D:
 	body.name = "%s_%d" % [def.id, index]
 	body.mass = def.mass_kg
 	body.can_sleep = false
-	body.collision_layer = 3
+	body.collision_layer = 4 if def.surface_marker else 3
+	if def.surface_marker:
+		body.collision_mask = 0
 	body.contact_monitor = true
 	body.max_contacts_reported = 16
-	_add_part_geometry(body, def, Transform3D.IDENTITY)
+	_add_part_geometry(body, def, Transform3D.IDENTITY, index)
 	if def.id in anchored_part_ids:
 		body.freeze = true
 		body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
@@ -167,11 +258,29 @@ func _make_body(entry: Dictionary, index: int) -> RigidBody3D:
 	return body
 
 
-func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transform3D) -> void:
+func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transform3D, part: int) -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = definition.mesh
 	mesh.transform = offset
+	WorkshopMaterials.dress(mesh)
 	body.add_child(mesh)
+	_part_visuals[part] = mesh
+	if not definition.collision_points.is_empty():
+		var shape := CollisionShape3D.new()
+		var convex := ConvexPolygonShape3D.new()
+		convex.points = definition.collision_points
+		shape.shape = convex
+		shape.transform = offset
+		body.add_child(shape)
+		return
+	if definition.sphere_radius > 0.0:
+		var shape := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = definition.sphere_radius
+		shape.shape = sphere
+		shape.transform = offset
+		body.add_child(shape)
+		return
 	if definition.caster_radius > 0.0:
 		var shape := CollisionShape3D.new()
 		var sphere := SphereShape3D.new()
@@ -205,6 +314,7 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		box.size = bounds.size.max(Vector3.ONE * 0.0001)
 		shape.shape = box
 		shape.transform = offset * Transform3D(Basis.IDENTITY, bounds.get_center())
+		shape.set_meta("button_surface", part if definition.device_kind == "Button" and bounds.get_center().z > 0.009 else -1)
 		body.add_child(shape)
 
 
@@ -215,8 +325,8 @@ func _make_joint(link: Dictionary) -> void:
 	var b_port := _port(b_def, link.b_port)
 	if a_port.kind != Port.Kind.MECH or b_port.kind != Port.Kind.MECH:
 		return
-	var body_a := bodies[link.a_part]
-	var body_b := bodies[link.b_part]
+	var body_a: RigidBody3D = _connection_body(link.a_part, link.a_port)
+	var body_b: RigidBody3D = _connection_body(link.b_part, link.b_port)
 	if body_a == body_b:
 		return
 	var a_transform: Transform3D = _graph.parts[link.a_part].transform
@@ -232,7 +342,12 @@ func _make_joint(link: Dictionary) -> void:
 		hinge.global_transform = Transform3D(_basis_with_z(axis), anchor)
 		joint = hinge
 		var owner: int = link.a_part if a_port.rotates else link.b_part
-		if _graph.parts[owner].part_def.dc_motor:
+		if _graph.parts[owner].part_def.passive_hinge:
+			hinge.set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
+			# Godot's hinge angle is the opposite of the connected body's bearing-relative angle.
+			hinge.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, -deg_to_rad(_graph.parts[owner].part_def.actuator_max_deg))
+			hinge.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, -deg_to_rad(_graph.parts[owner].part_def.actuator_min_deg))
+		elif _graph.parts[owner].part_def.dc_motor:
 			var drive := DriveMotor.new()
 			drive.housing = bodies[owner]
 			drive.wheel = body_b if a_port.rotates else body_a
@@ -247,10 +362,34 @@ func _make_joint(link: Dictionary) -> void:
 			add_child(drive)
 			servos[owner] = drive
 	else:
+		# A ball caster carries its floor load through the ball centre, but its kit holes sit
+		# 10 mm beside the ball. Anchored at a hole, that load becomes a torque against the
+		# joint's angular lock: the 5 g caster jitters and a heavier one makes the car creep.
+		# Kit-hole casters therefore anchor at the ball centre, with a 20 g solver mass for the
+		# chassis-to-caster mass ratio. The real ball rolls: sliding friction under that
+		# joint-held contact ratchets an idle car forward, so the sphere slides freely and
+		# _apply_ball_rolling() resists only its motion. Legacy mounts sit above the ball and
+		# keep their catalog dynamics.
+		if a_port.tag == &"kit_m4" and b_port.tag == &"kit_m4":
+			for side: Array in [[a_def, body_a, a_transform], [b_def, body_b, b_transform]]:
+				if (side[0] as PartDef).caster_radius <= 0.0:
+					continue
+				var ball: RigidBody3D = side[1]
+				ball.mass = maxf(ball.mass, 0.020)
+				ball.physics_material_override = PhysicsMaterial.new()
+				ball.physics_material_override.friction = 0.0
+				if ball not in _rolling_balls:
+					_rolling_balls.append(ball)
+				anchor = (side[2] as Transform3D).origin
 		var fixed := Generic6DOFJoint3D.new()
 		add_child(fixed)
 		fixed.global_transform = Transform3D(Basis.IDENTITY, anchor)
 		joint = fixed
+	if (a_port.rotates and a_def.passive_hinge) or (b_port.rotates and b_def.passive_hinge):
+		# Catalog angle limits use the bearing as the reference, regardless of link ordering.
+		joint.node_a = (body_a if a_port.rotates else body_b).get_path()
+		joint.node_b = (body_b if a_port.rotates else body_a).get_path()
+		return
 	joint.node_a = body_a.get_path()
 	joint.node_b = body_b.get_path()
 	if a_port.rotates or b_port.rotates:
@@ -288,6 +427,8 @@ func sleep_scale() -> float:
 
 
 func stop_motors() -> void:
+	for led: LEDDevice in leds.values():
+		led.off()
 	for drive: DriveMotor in motors.values():
 		drive.stop()
 
@@ -296,7 +437,13 @@ func device(kind: String, args: Array) -> Variant:
 	if kind == "Servo":
 		return servo_on_pin(int(args[0]))
 	if kind == "Motor":
-		return motor_on_pin(int(args[0]))
+		return motor_on_pins(int(args[0]), int(args[1])) if args.size() == 2 else motor_on_pin(int(args[0]))
+	if kind == "LED":
+		return leds.get(single_signal_part(int(args[0]), "LED"))
+	if kind == "Button":
+		return buttons.get(single_signal_part(int(args[0]), "Button"))
+	if kind == "LineSensor":
+		return line_on_pin(int(args[0]))
 	if kind == "Sonar":
 		return sonar_on_pins(int(args[0]), int(args[1]))
 	return null
@@ -338,6 +485,17 @@ func motor_on_pin(pin: int) -> DriveMotor:
 			drive.voltage_drop = _graph.parts[driver].part_def.driver_voltage_drop
 			return drive
 	return null
+
+
+func motor_on_pins(first: int, second: int) -> DriveMotor:
+	var drive: DriveMotor = motor_on_pin(first)
+	if drive == null:
+		return null
+	var wires: Dictionary = Wiring.pin_map(_graph)
+	if not wires.has(second) or wires[first].part != wires[second].part:
+		return null
+	var pairs: Dictionary = {&"input_0": &"input_8", &"input_12": &"input_16", &"input_3": &"input_4", &"input_6": &"input_7"}
+	return drive if wires[second].port == pairs.get(wires[first].port) else null
 
 
 func sonar_on_pins(trigger: int, echo: int) -> SonarSensor:
@@ -393,6 +551,19 @@ func robot_rids(start: int) -> Array[RID]:
 	return result
 
 
+## Visual feedback for a program's sensor reading; physics and observations are unaffected.
+func show_sonar_reading(part: int, valid: bool, distance_cm: float) -> void:
+	if not is_built() or part < 0 or part >= bodies.size():
+		return
+	if not sonar_beams.has(part):
+		var beam := SonarBeam.new()
+		beam.run_mode = self
+		beam.part_index = part
+		add_child(beam)
+		sonar_beams[part] = beam
+	sonar_beams[part].ping(valid, distance_cm)
+
+
 func sonar_for_part(part: int) -> SonarSensor:
 	var mapping: Dictionary = Wiring.pin_map(_graph)
 	var trigger: int = -1
@@ -404,3 +575,169 @@ func sonar_for_part(part: int) -> SonarSensor:
 			elif mapping[pin].port == &"echo_pin":
 				echo = pin
 	return sonar_on_pins(trigger, echo) if trigger >= 0 and echo >= 0 else null
+
+
+static func _is_gear_shaft(definition: PartDef, port: StringName) -> bool:
+	return definition.gear_ratio > 0.0 and port in [&"input", &"output"]
+
+
+func _connection_body(part: int, port: StringName) -> RigidBody3D:
+	if gears.has(part) and _is_gear_shaft(_graph.parts[part].part_def, port):
+		return gears[part].input if port == &"input" else gears[part].output
+	return bodies[part]
+
+
+func _make_gear(part: int) -> void:
+	var definition: PartDef = _graph.parts[part].part_def
+	var drive := GearConstraint.new()
+	drive.housing = bodies[part]
+	drive.housing.mass -= 0.01
+	drive.ratio = definition.gear_ratio
+	# Motors run before the passive transmission; no commanded torque is added here.
+	drive.process_physics_priority = 1
+	add_child(drive)
+	gears[part] = drive
+	for port_id: StringName in [&"input", &"output"]:
+		var port: Port = _port(definition, port_id)
+		var shaft: RigidBody3D
+		# Merge each rigidly attached axle/load into the rotor, so its actual inertia
+		# participates in the gear impulse rather than lagging through a fixed joint.
+		for link: Dictionary in _graph.links:
+			for side: String in ["a", "b"]:
+				var other: String = "b" if side == "a" else "a"
+				if link[side + "_part"] == part and link[side + "_port"] == port_id:
+					var other_def: PartDef = _graph.parts[link[other + "_part"]].part_def
+					if not _port(other_def, link[other + "_port"]).rotates and other_def.gear_ratio == 0.0:
+						shaft = bodies[link[other + "_part"]]
+		var rotor_pose: Transform3D = _graph.parts[part].transform * Transform3D(Basis.IDENTITY, port.local_position)
+		if shaft == null:
+			shaft = RigidBody3D.new()
+			shaft.mass = 0.005
+			shaft.can_sleep = false
+			shaft.collision_layer = 3
+			add_child(shaft)
+			shaft.global_transform = rotor_pose
+		else:
+			shaft.mass += 0.005
+		var rotor_offset: Transform3D = shaft.global_transform.affine_inverse() * rotor_pose
+		var shape := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = 0.004
+		cylinder.height = 0.008
+		shape.shape = cylinder
+		shape.transform = rotor_offset * Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3.ZERO)
+		shaft.add_child(shape)
+		var visual := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.008 if port_id == &"input" else 0.008 * drive.ratio
+		mesh.bottom_radius = mesh.top_radius
+		mesh.height = 0.006
+		visual.mesh = mesh
+		visual.transform = shape.transform
+		visual.material_override = load("res://assets/materials/detail_teal.tres")
+		shaft.add_child(visual)
+		var marker := MeshInstance3D.new()
+		var bar := BoxMesh.new()
+		bar.size = Vector3(mesh.top_radius, 0.002, 0.002)
+		marker.mesh = bar
+		marker.transform = rotor_offset * Transform3D(Basis.IDENTITY, Vector3(mesh.top_radius / 2, 0, 0.004))
+		shaft.add_child(marker)
+		shaft.add_collision_exception_with(drive.housing)
+		var bearing := HingeJoint3D.new()
+		add_child(bearing)
+		bearing.global_transform = rotor_pose
+		bearing.node_a = drive.housing.get_path()
+		bearing.node_b = shaft.get_path()
+		if port_id == &"input":
+			drive.input = shaft
+		else:
+			drive.output = shaft
+	drive.input.add_collision_exception_with(drive.output)
+
+
+func single_signal_part(pin: int, kind: String) -> int:
+	if _graph == null:
+		return -1
+	var wires: Dictionary = Wiring.pin_map(_graph)
+	if not wires.has(pin) or wires[pin].port != &"signal_pin":
+		return -1
+	var part: int = wires[pin].part
+	return part if _graph.parts[part].part_def.device_kind == kind else -1
+
+
+func line_on_pin(pin: int) -> LineSensor:
+	var part: int = single_signal_part(pin, "LineSensor")
+	if part < 0:
+		return null
+	if not line_sensors.has(part):
+		var sensor := LineSensor.new()
+		sensor.run_mode = self
+		sensor.part_index = part
+		line_sensors[part] = sensor
+	return line_sensors[part]
+
+
+## Brightness comes from the hit part's material, with white as the unmarked-floor default.
+func surface_brightness(hit: Dictionary) -> float:
+	var collider: Node = hit.collider
+	var nearest: float = INF
+	var brightness: float = 1.0
+	for index: int in bodies.size():
+		if bodies[index] != collider:
+			continue
+		var visual: MeshInstance3D = _part_visuals[index]
+		var distance: float = visual.global_position.distance_squared_to(hit.position)
+		if distance >= nearest:
+			continue
+		nearest = distance
+		var material: StandardMaterial3D = visual.mesh.surface_get_material(0) as StandardMaterial3D
+		if material != null:
+			var color: Color = material.albedo_color
+			brightness = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b
+	return brightness
+
+
+## Environment-based observation: unique free environment-object bodies inside any cup.
+## Mechanical attachment to a non-object part makes an object part of that assembly.
+## Cup orientation is respected; no robot/ball SKU or stage target ID is required.
+func cup_object_count() -> int:
+	var inside: Array[RID] = []
+	if _graph == null:
+		return 0
+	# A role alone is insufficient when an object has been bolted to a robot.
+	# Use graph mechanical connectivity, including unmerged/jointed bodies.
+	var assembly_rids: Array[RID] = []
+	for part: int in bodies.size():
+		if _graph.parts[part].part_def.environment_role == "object":
+			continue
+		for rid: RID in robot_rids(part):
+			if rid not in assembly_rids:
+				assembly_rids.append(rid)
+	for cup: int in bodies.size():
+		var definition: PartDef = _graph.parts[cup].part_def
+		if definition.environment_role != "cup":
+			continue
+		var to_cup: Transform3D = part_global_transform(cup).affine_inverse()
+		var candidates: Array[RID] = []
+		for part: int in bodies.size():
+			var body: RigidBody3D = bodies[part]
+			if _graph.parts[part].part_def.environment_role != "object" or body.freeze or body.get_rid() in assembly_rids or body.get_rid() in inside or body.get_rid() in candidates:
+				continue
+			candidates.append(body.get_rid())
+			var fully_inside: bool = true
+			for member: int in bodies.size():
+				if bodies[member] != body:
+					continue
+				var bounds: AABB = _graph.parts[member].part_def.mesh.get_aabb()
+				var pose: Transform3D = to_cup * part_global_transform(member)
+				var radius: float = _graph.parts[member].part_def.sphere_radius
+				if radius > 0.0:
+					# A rotated sphere stays spherical; rotating its mesh AABB would inflate it.
+					bounds = AABB(pose.origin - Vector3.ONE * radius, Vector3.ONE * radius * 2)
+					pose = Transform3D.IDENTITY
+				for corner: int in 8:
+					if not definition.cup_inner_bounds.grow(float(ProjectSettings.get_setting("physics/3d/solver/contact_max_allowed_penetration", 0.001))).has_point(pose * bounds.get_endpoint(corner)):
+						fully_inside = false
+			if fully_inside:
+				inside.append(body.get_rid())
+	return inside.size()

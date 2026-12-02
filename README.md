@@ -35,12 +35,14 @@ godot --path .
 1. Choose **Try the flag mission** and load the servo arm, or assemble and wire one yourself.
 2. Choose **Run code**. The flag follows the real servo arm; the goal uses its observed height. **Build this arm yourself** starts assembly and wiring practice.
 3. Return to edit mode. **Blocks** opens first; change an angle, apply it to code, and try again. Code and free assembly remain available.
-4. Open **Projects** to save a snapshot. Reopen it later, or export its JSON to another device.
+4. Open **Load** to save a snapshot in **My robots**, reopen it later, or export its JSON to another device. When the build has a robot library configured, the **Library** tab shows robots others shared; load a copy by card or share code, and share your own after it runs without errors.
 5. Open **Stages** for the flag, finish-line car or sonar braking challenge, or **Free building · Lab** to create and export your own verified challenge.
 6. The **construction-kit humanoid** and its **AI motion lab** remain available as research exhibits.
 
 No account, API key or paid model is needed for local assembly, coding, physics, storage or
-pickup experiments. Optional external AI services keep their keys outside the application.
+pickup experiments. The optional robot library needs no account either: it uses an anonymous
+ID kept on the device and a nickname, and stays offline until opened ([ADR 0046](docs/adr/0046-opt-in-public-robot-library.md),
+[server setup](supabase/README.md)). Optional external AI services keep their keys outside the application.
 
 [Flag mission and reused components](docs/FLAG_MISSION.md) · [Controls](docs/CONTROLS.md) · [Interface preferences](docs/INTERFACE_PREFERENCES.md) · [Projects and blocks](docs/AUTHORING.md) ·
 [Stages, motors, sonar and bounded learner language](docs/LEARNING_STAGES.md) · [App control API design](docs/APP_CONTROL_API.md) ·

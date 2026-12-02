@@ -14,13 +14,17 @@ static var BORDER: Color = Color("303b49")
 
 
 static var ERROR: Color = Color("ff9292")
+static var SHAFT: Color = Color("e6bb84")
+## 3D wire colours: power cables warm, signal wires cool, readable on both workbench themes.
+static var POWER_WIRE: Color = Color("ff9f43")
+static var SIGNAL_WIRE: Color = Color("6cb8ff")
 static var ui_scale: float = 1.0
 static var code_scale: float = 1.0
 static var dark: bool = true
 
 
 static func palette() -> Dictionary:
-	return {"BG": BG, "BG_RAISED": BG_RAISED, "BG_SUNKEN": BG_SUNKEN, "ACCENT": ACCENT, "ACCENT_DOWN": ACCENT_DOWN, "TEXT": TEXT, "TEXT_DIM": TEXT_DIM, "BORDER": BORDER, "ERROR": ERROR}
+	return {"BG": BG, "BG_RAISED": BG_RAISED, "BG_SUNKEN": BG_SUNKEN, "ACCENT": ACCENT, "ACCENT_DOWN": ACCENT_DOWN, "TEXT": TEXT, "TEXT_DIM": TEXT_DIM, "BORDER": BORDER, "ERROR": ERROR, "SHAFT": SHAFT}
 
 
 static func configure(use_dark: bool, text_scale: float, source_scale: float) -> void:
@@ -36,10 +40,14 @@ static func configure(use_dark: bool, text_scale: float, source_scale: float) ->
 	TEXT_DIM = Color("a3afbe" if dark else "4c5b6b")
 	BORDER = Color("303b49" if dark else "9aabbc")
 	ERROR = Color("ff9292" if dark else "a51d36")
+	SHAFT = Color("e6bb84" if dark else "895214")
+	POWER_WIRE = Color("ff9f43" if dark else "b85400")
+	SIGNAL_WIRE = Color("6cb8ff" if dark else "1d63c4")
 
 
 static func font_size(base: int) -> int:
-	return roundi(base * ui_scale)
+	var tier: int = 14 if base <= 14 else (16 if base <= 22 else 28)
+	return roundi(tier * ui_scale)
 
 
 static func remember(node: Node) -> void:
@@ -137,8 +145,8 @@ static func populate(theme: Theme) -> void:
 	theme.set_font(&"font", &"CodeEdit", SsokLocale.code_font)
 	theme.default_font_size = font_size(14)
 
-	theme.set_stylebox(&"panel", &"PanelContainer", _flat(BG, 12, BORDER, 10))
-	theme.set_stylebox(&"panel", &"Panel", _flat(BG, 12, BORDER, 10))
+	theme.set_stylebox(&"panel", &"PanelContainer", _flat(Color(BG, 0.94), 12, BORDER, 10))
+	theme.set_stylebox(&"panel", &"Panel", _flat(Color(BG, 0.94), 12, BORDER, 10))
 	var window_border: StyleBoxFlat = _flat(BG, 0, BORDER, 8)
 	window_border.expand_margin_top = font_size(36)
 	theme.set_stylebox(&"embedded_border", &"Window", window_border)
@@ -150,10 +158,11 @@ static func populate(theme: Theme) -> void:
 	var close_texture: ImageTexture = ImageTexture.create_from_image(close_image)
 	theme.set_icon(&"close", &"Window", close_texture)
 	theme.set_icon(&"close_pressed", &"Window", close_texture)
+	theme.set_font(&"title_font", &"Window", title_settings().font)
 	theme.set_font_size(&"title_font_size", &"Window", font_size(16))
 	theme.set_constant(&"title_height", &"Window", font_size(36))
 
-	theme.set_stylebox(&"normal", &"Button", _flat(BG_RAISED, 8, Color.TRANSPARENT, 7))
+	theme.set_stylebox(&"normal", &"Button", _flat(Color.TRANSPARENT, 8, BORDER, 7))
 	theme.set_stylebox(&"hover", &"Button", _flat(BG_RAISED.lightened(0.12) if dark else BG_RAISED.darkened(0.06), 8, ACCENT, 7))
 	theme.set_stylebox(&"pressed", &"Button", _flat(ACCENT_DOWN, 8, Color.TRANSPARENT, 7))
 	theme.set_stylebox(&"focus", &"Button", _flat(Color.TRANSPARENT, 8, ACCENT, 7))
@@ -257,8 +266,8 @@ static func button(text: String, icon_name: String = "") -> Button:
 
 static func title_settings() -> LabelSettings:
 	var settings := LabelSettings.new()
-	settings.font = SsokLocale.ui_font
-	settings.font_size = font_size(17)
+	settings.font = SsokLocale.ui_bold_font
+	settings.font_size = font_size(16)
 	settings.font_color = TEXT
 	return settings
 

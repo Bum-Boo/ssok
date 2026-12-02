@@ -204,6 +204,12 @@ func observe_graph() -> void:
 	_refresh_text()
 
 
+## Direct practice entry must not depend on a legacy arm having been loaded earlier.
+func begin_practice() -> void:
+	if _phase == &"Intro" and _chart != null and _chart.is_inside_tree():
+		_chart.send_event(&"begin")
+
+
 func on_run_mode_changed(running: bool) -> void:
 	if not running:
 		_tree.interrupt()
@@ -310,8 +316,8 @@ func _refresh_text() -> void:
 			description = "Connect the servo to a board pin. The program uses your actual wiring."
 			button = "Open wiring"
 		&"Ready":
-			description = "Run the code. Watch the flag move down and return to its mark."
-			button = "Run code"
+			description = "Press “Run”. Watch the flag move down and return to its mark."
+			button = "Run"
 		&"Running":
 			description = "The flag is moving. The real arm position decides success."
 			button = "Stop"

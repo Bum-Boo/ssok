@@ -11,7 +11,7 @@ See [the integration record](evidence/merge_2026-09-30/README.md) for fresh veri
 
 The challenge author picker lists every instance with its part number. It no longer collapses
 multiple instances into one part-kind entry. Rules exported in schema v2 include `target_index`;
-`-1` keeps builtin stages open to any single matching part kind. Multiple matches block the attempt.
+`-1` keeps builtin stages open to any single matching part kind. Multiple matches block these legacy selectors. The aggregate extension below deliberately selects a set.
 A chosen indexed target is bound at goal loading; deleting it and inserting the same kind does not
 redirect scoring. Index layout changes require choosing the target again and recreating the challenge.
 Previous v1 documents remain readable; all numbers are normalized through JSON on creation.
@@ -48,3 +48,49 @@ actual counts, baseline failures and remaining integration work; no public deplo
 
 English, Korean, Simplified Chinese and Japanese messages change together. No AI service or paid
 call is used by this change. The scene graph, rendering engine and physical actuator model are unchanged.
+
+## Own-build aggregate extension (2026-10-22)
+
+Stage v2 additionally accepts part_id="*", target_index=-1 for min_x, max_height, robot_speed,
+wall_distance and wall_contact. min_x/max_height use conservative transformed mesh bounds;
+robot_speed is maximum body linear speed; wall_distance is shortest AABB surface separation in
+metres from any robot part to environment walls. Legacy stage_wall graph props are excluded from
+the robot set and remain usable as walls. max_height also supports a catalog-kind set (task flags).
+All new aggregates require v2/index -1. The original six metrics, indexed tokens, v1 parsing,
+fingerprint invalidation and terminal outcomes remain valid.
+
+Built-in stages start empty or restore a validated local workspace; answer loading is an explicit
+confirmed replacement. Flag success observes task flags rather than servo readiness. Finish success
+observes all parts rather than one upright chassis. Wall success observes environment geometry,
+stationary hold and persistent actual contact history rather than requiring a sonar sensor.
+See [ADR 0036](adr/0036-own-build-stages-and-aggregate-goals.md) and [work D](WORK_SUMMARY_D.md).
+
+### Kit answers and curated tray (2026-11-05)
+
+ADR 0039 replaces the full-catalog tray and chassis/arm answer composition. Lab and all three
+stages share the ordered 48-part `PartTray` allowlist. A nonempty `level.parts` further restricts
+that list; hidden parts remain in the snapshot catalog for legacy projects and presets.
+`KitCarPreset` builds its chassis from kit plates/beams and attaches the two TT motors, wheels,
+caster, micro:bit, driver and sonar with mechanical graph links. The original car and braking
+programs retain their pin/channel wiring and +X travel. `KitFlagArmPreset` connects a weighted
+kit plate base, servo, kit beam and hole-mounted flag; its original `Servo(pin0)` program remains.
+Answer loading lowers the moving arm about the new graph output shaft, without changing stage
+metrics, limits, physics parameters or runtime conversion. Legacy presets and camera checks
+remain available. Source-specific measurements and test output are in [work M2](WORK_SUMMARY_M2.md).
+
+All three author solutions use curated tray parts, as checked by `parts_tray_check`.
+The wall answer uses the compact kit car with 65 mm wheels, the original `BRAKE_CODE`,
+and the same distance, speed, hold and contact rules. Run mode applies a minimum
+20 g solver mass to the caster on a fixed kit-hole connection, anchors that joint at the
+ball centre and replaces the ball's sliding friction with rolling resistance 0.01 that only
+opposes its motion. Undriven TT motors resist back-driving with gearbox friction (10% of stall
+torque). The legacy mount keeps the catalog mass of 5 g and its sliding sphere. See
+[work M2](WORK_SUMMARY_M2.md) for the comparison and the
+[integration record](evidence/integration_v1_2026-11-26/README.md) for the hold measurements.
+
+D-2 adds `cup_count` only for v2, `part_id="*"`, `target_index=-1`. It observes
+`RunMode.cup_object_count()`: unique movable bodies with `environment_role="object"` wholly
+inside any cup, independent of SKU and cup orientation. Cups and robot/structural bodies are
+excluded, as are object bodies mechanically connected to any non-object part. A merged free
+object body counts once and all its members must fit. Zero is valid; unavailable/nonfinite physics cannot clear. Existing min/max
+and hold rules apply. No built-in stage is added.
