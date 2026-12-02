@@ -141,7 +141,8 @@ func _ready() -> void:
 	copy.pressed.connect(func() -> void:
 		var code: String = str(_robot.get("share_code", ""))
 		if ShareCode.is_valid(code):
-			DisplayServer.clipboard_set("%s %s" % [code, client.config.share_link(code)])
+			if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+				DisplayServer.clipboard_set("%s %s" % [code, client.config.share_link(code)])
 			_status("Copied %s and its link.", [code]))
 	result_box.add_child(copy)
 	var footer := HBoxContainer.new()
