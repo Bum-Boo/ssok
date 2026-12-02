@@ -39,6 +39,7 @@ ssok/
     power/
     shaders/
     stages/
+    workbench/
   addons/
     beehave/
     godot_state_charts/

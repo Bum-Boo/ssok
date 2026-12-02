@@ -18,6 +18,7 @@ build/venv/bin/python -m playwright install chromium
 build/venv/bin/python tools/ci/browser_smoke.py
 build/venv/bin/python tools/ci/browser_authoring.py
 build/venv/bin/python tools/ci/browser_physics.py
+build/venv/bin/python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
 ```
 
 On a minimal Linux image, use `python -m playwright install --with-deps chromium` to install
@@ -42,6 +43,8 @@ The build creates:
   screenshots of project controls, blocks and the compact desktop layout.
 - `build/browser-physics/` with the actual WebAssembly walking/release measurements, source
   fingerprints and browser screenshots.
+- `build/browser-learning/` with all five course starters, measured outcomes, the downloaded
+  challenge and the stopped-loop capture.
 
 The export resource audit rejects developer tools, tests, documentation, Blender source files
 and environment files in the application pack. The project license, third-party notices, README
@@ -56,9 +59,13 @@ The layout capture first follows the default router through all Stage sessions a
 The smoke gate opens the default title, selects the flag stage, confirms Show solution,
 then uses Run and Reset robot. Current route anchors use `game_*` and `lab_*`;
 legacy unprefixed anchors remain for the opt-in `ssok_workshop`/`ssok_verify` tools.
+The learning gate sets `?ssok_verify=1&ssok_workshop=0` to observe the course from the title.
+It follows Next stage, loads answers through Hint or Show solution, and checks tier 1 power
+connections and physics measurements. It opens the standalone challenge panel separately to
+verify the portable wall challenge download and Stop a running loop.
 The removed opening briefing has no `game_start_*` anchors; native verification now confirms
-the solution and opens the Code workflow chip. Layout failures exit nonzero, with a 45-second
-script deadline and a 60-second build-process deadline. Regenerate anchors from the exact source
+the solution and opens the Code workflow chip. Layout failures exit nonzero, with a 90-second
+script deadline and a 105-second build-process deadline. Regenerate anchors from the exact source
 and isolated user data; saved projects must not leak into capture.
 
 ## Verification and failure reporting

@@ -9,6 +9,9 @@ const MAT_POSITION: Vector3 = Vector3(0.25, 0.041, 0)
 const DESK_SIZE: float = 7.0
 const MAT_SHADER: Shader = preload("res://assets/shaders/cutting_mat.gdshader")
 const DESK_SHADER: Shader = preload("res://assets/shaders/workbench_desk.gdshader")
+const WRENCH: ArrayMesh = preload("res://assets/workbench/handtool_wrench_adjustable_a01.obj")
+const NUT: ArrayMesh = preload("res://assets/workbench/factory_nut_m4_loose.obj")
+const STEEL: StandardMaterial3D = preload("res://assets/materials/detail_steel.tres")
 
 
 static func decorate(ground: MeshInstance3D) -> void:
@@ -54,7 +57,23 @@ static func decorate(ground: MeshInstance3D) -> void:
 	top.set_shader_parameter("fade_center", Vector2(center.x, center.z))
 	desk.material_override = top
 	parent.add_child(desk)
+	_place_prop(desk, &"Wrench", WRENCH, Vector2(-0.38, -0.785), -11.0)
+	_place_prop(desk, &"NutA", NUT, Vector2(-0.254, -0.764), 19.0)
+	_place_prop(desk, &"NutB", NUT, Vector2(-0.237, -0.776), -8.0)
 	_stabilize_road_paint(parent.get_parent())
+
+
+static func _place_prop(desk: Node3D, label: StringName, mesh: ArrayMesh, at: Vector2, yaw: float) -> void:
+	var prop := MeshInstance3D.new()
+	prop.name = label
+	prop.mesh = mesh
+	prop.position = Vector3(at.x, -mesh.get_aabb().position.y, at.y)
+	prop.rotation.y = deg_to_rad(yaw)
+	prop.material_override = WorkshopMaterials.variant(STEEL)
+	# Layer 20 is visible at the workbench and excluded from the robot's observation camera.
+	prop.layers = SonarBeam.LAYER
+	prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	desk.add_child(prop)
 
 
 static func _stabilize_road_paint(level: Node) -> void:
