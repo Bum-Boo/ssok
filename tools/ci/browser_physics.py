@@ -69,9 +69,12 @@ def main() -> None:
                 page.mouse.click(*layout["points"]["game_title_lab"])
                 page.wait_for_function("window.__ssokPhysics !== undefined")
                 page.mouse.click(*layout["points"]["lab_help"])
-                for key in ("End", "ArrowRight", "End", "ArrowRight", "Home", "ArrowDown", "Enter"):
+                # Up wraps to the last item from the newly opened menu, and opening a
+                # submenu with Right focuses its first item.
+                for key in ("ArrowUp", "ArrowRight", "ArrowUp", "ArrowRight", "ArrowDown", "Enter"):
                     page.keyboard.press(key)
                     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                page.wait_for_function("window.__ssokLearning?.scene?.graph?.parts?.[0]?.id === 'yaw_biped_body'")
                 page.mouse.click(*layout["points"]["lab_manual_start"])
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 page.mouse.click(*layout["points"]["world_focus"])
