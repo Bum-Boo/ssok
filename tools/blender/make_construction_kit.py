@@ -90,7 +90,11 @@ def sensor(part):
 def build_part(part):
     spec = part["geometry"]
     kind = spec["type"]
-    if kind == "plate":
+    lineup = kind == "lineup" or part.get("visual_source") == "lineup"
+    if lineup:
+        from lineup_meshes import build
+        obj = build(part)
+    elif kind == "plate":
         obj = box(part["id"], (0, 0, 0), part["size"], part["material"])
     elif kind == "bent_bracket":
         obj = manufactured_bracket(part)
@@ -109,7 +113,7 @@ def build_part(part):
         obj = sensor(part)
     else:
         raise ValueError(f"Unknown geometry: {kind}")
-    for hole in part["holes"]:
+    for hole in ([] if lineup else part["holes"]):
         axis = "XYZ"[max(range(3), key=lambda i: abs(hole["normal"][i]))]
         cutter = cylinder("Temporary drill", hole["position"], hole["diameter_m"] / 2,
                           hole["thickness_m"] + .002, axis, part["material"], 16)
@@ -297,7 +301,12 @@ def main():
                 obj.data.materials[index] = MATERIALS[material.name.split(".")[0]]
         else:
             obj = build_part(part)
-            export_part(obj, args.out / (part["id"] + ".obj"))
+            destination = args.out / (part["id"] + ".obj")
+            if part["geometry"]["type"] == "lineup" or part.get("visual_source") == "lineup":
+                from lineup_meshes import export_lineup
+                export_lineup(obj, destination)
+            else:
+                export_part(obj, destination)
         library[part["id"]] = obj
         print(f"Authored {part['id']}: {len(part['holes'])} real holes", flush=True)
     tray, tray_stage = presentation_scene("04 - PARTS TRAY", (0, 0, .55), 2.2, (1600, 1400))
