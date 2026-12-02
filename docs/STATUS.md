@@ -1,5 +1,7 @@
 # 현재 방향과 문서 기준
 
+2026-12-02 통합 브랜치에 항목 97의 접촉 버튼·작업대 소품 세 개와 CC BY 4.0 출처를 반영했어요. 항목 56의 브라우저 검사는 같은 서보의 재배선과 초급 다섯 단계의 전원 연결·실제 목표 달성을 확인해요. [자산 내역](evidence/simready_workbench_2026-12-02/README.md) · [통합 검증](evidence/integration_v1_2026-11-26/README.md)
+
 2026-11-26 통합 브랜치 `Aura-the-Guillotine/ssok-integrate-v1`(로컬, push 전): 1단계 단순화·E2 부품 정격·벽 앞 정지 키트 답지·3D 배선·E3 초급 과정을 `feat/part-cards-20261112` 위에 합쳤어요. 타이틀은 플레이/자유 제작 두 갈래이고 예제·실험은 Lab 도움 메뉴에 있어요([ADR 0043](adr/0043-two-way-title-and-lab-owned-extras.md)). 스테이지는 불 켜기 → 결승선 → 깃발 → 벽 앞 정지 → 첫 로봇 5단계 초급 과정이에요. 1~4단계는 전원선만 빠진 반조립으로 시작하고, 1~2단계는 배선 탭만 보이며, 트레이는 단계별로 누적 해금돼요. 모두 전기 1단계예요([ADR 0044](adr/0044-beginner-course-progressive-unlocks.md)). 항목 54로 1~3단계 목표 줄에 힌트 버튼을 추가했어요. 전원선·기존 배선과 3단계 코드를 보고, 완성 정답을 바로 불러올 수 있어요. 4단계 답지는 소형 키트 차에 배터리를 얹은 그래프예요. 배선 탭은 3D 전원/신호 케이블, 판 구조 반투명, 포트 하이라이트와 미전원 표시를 보여 줘요. 그래픽 A안(미니어처 공작실)도 합쳤어요: 상세 부품 메시 12종과 썸네일, 데스크 램프 조명과 GL Compatibility용 공용 부품 셰이더, 절차적 커팅매트·책상, LED 후광·초음파 감지 콘·스냅 링([ADR 0045](adr/0045-miniature-workshop-look.md)). 키트 구멍 캐스터는 공 중심 고정·굴림 저항으로, 구동하지 않는 TT 모터는 기어박스 마찰로 정지 상태를 지켜요(주인 결정 항목 44). 그래픽 A안 통합 후 헤드리스 108/108과 Web 무스레드 export가 통과했어요. 팩 감사와 분기별 렌더 대기는 [통합 기록](evidence/integration_v1_2026-11-26/README.md)에 있어요. 2026-11-05 모듈형 조립(M1·M2): 구멍을 겨냥해 끼우는 조작, 48종 트레이, 키트 구멍이 있는 장치 9종이에요. 깃발·결승선·벽 앞 정지 답지는 키트 부품만 써요. 벽 답지는 소형 키트 차를 쓰고, 키트 구멍으로 고정한 캐스터에만 20 g 질량 보정을 적용해요. [ADR 0039](adr/0039-hole-targeted-snap-building.md), [작업 M1](WORK_SUMMARY_M1.md), [작업 M2](WORK_SUMMARY_M2.md), [백서](whitepaper/ssok-modular-construction.ko.md).
 
 2026-10-22 작업 D-3 로컬 후보: 현재 라우터 Stage/Lab의 브라우저 앵커와 종료 기한을 복구하고 컵 관측을 자유 환경 물체로 제한했어요. 115 suites 89 PASS/26 환경 FAIL로 D-2 통과 집합을 유지했어요. Web export는 DNS/템플릿·소켓 제약, Windows 실기는 미검증이에요. [원인·실측·인계](WORK_SUMMARY_D3.md).
@@ -50,9 +52,7 @@
 2026-10-11 관측 제동 전환 r4: stock/생략 prototype 둘 다3px변동·combined실패. 앱 적용 근거부족, 소스변경0. [단일변수 실험·한계·인계](evidence/agent_camera_2026-10-10/completion/verified-r2/observation-continuity-r4/README.md).
 
 2026-10-11 물리/영상 경계 진단 r3:30/10/12 여백26px·거리14.0431cm 실패를 반복했고, 1틱 추가는22px·13.7652cm로 영상 미달. 재관측22↔24px/0.655mm 변동을 확인했어요.
-조건의 좁은 경계와 자세 변화는 관측했지만 불가능성·원인·물리 개선을 확정하지 않았어요.
-앱/목표/물리/패키지 변경0, 기존AI 이미지9/9·물리0/9 유지.
-[진단·실패·한계·인계](evidence/agent_camera_2026-10-10/completion/verified-r2/physical-compatibility-r3/README.md).
+조건의 좁은 경계와 자세 변화는 관측했지만 불가능성·원인·물리 개선을 확정하지 않았어요. 앱/목표/물리/패키지 변경0, 기존AI 이미지9/9·물리0/9 유지. [진단·실패·한계·인계](evidence/agent_camera_2026-10-10/completion/verified-r2/physical-compatibility-r3/README.md).
 
 2026-10-11 Windows 안정화 검토 초안 r2: 고정 카메라 이미지9/9·독립 물리0/9(14cm 기준 유지). Windows full81/0·실제POSIX3/0, clean4exports/6hashes, 같은Web5/5·실제설치17/0을 통과했어요. 패키지 소스f31f8d5/version0.3.1-camera-r2;426입력 동일. 최종 문서 후속과 앱 패키지를 구분해요.
 Settings 잘림은 Opus 속성2개 수정/독립리뷰, Astra16화면·80설정·16키보드·실시간4언어 검증 통과.

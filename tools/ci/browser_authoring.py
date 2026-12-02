@@ -43,6 +43,10 @@ READ_DOCUMENTS = """async () => {
 }"""
 
 
+def endpoints(link):
+    return {(link["a_part"], link["a_port"]), (link["b_part"], link["b_port"])}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=Path("build/web"))
@@ -93,7 +97,6 @@ def main() -> None:
 
             page.on("console", record_console)
             page.on("pageerror", lambda error: logs.append({"type": "error", "text": str(error)}))
-            page.add_init_script("window.readSsokDocuments = " + READ_DOCUMENTS)
             page.add_init_script("window.addEventListener('paste', event => console.log('SSOK_TEST_PASTE ' + event.clipboardData.getData('text').length))")
 
             def click(name):
@@ -134,6 +137,18 @@ def main() -> None:
                 download.save_as(path)
                 return json.loads(path.read_text())
 
+            def wait_for_saved_project(title, evidence):
+                deadline = time.monotonic() + 30
+                while True:
+                    documents = page.evaluate(READ_DOCUMENTS)
+                    saved = next((doc for doc in documents if doc["title"] == title), None)
+                    if saved is not None or time.monotonic() >= deadline:
+                        break
+                    page.wait_for_timeout(250)
+                (output / evidence).write_text(json.dumps(documents, indent=2) + "\n")
+                assert saved is not None, f"{title!r} was not persisted to IndexedDB"
+                return saved
+
             try:
                 page.goto(url, wait_until="networkidle", timeout=120000)
                 page.bring_to_front()
@@ -143,17 +158,7 @@ def main() -> None:
                 click("projects")
                 replace_text("project_name", "Browser saved biped")
                 click("save")
-                deadline = time.monotonic() + 30
-                saved = None
-                documents = []
-                while time.monotonic() < deadline:
-                    documents = page.evaluate(READ_DOCUMENTS)
-                    saved = next((d for d in documents if d["title"] == "Browser saved biped"), None)
-                    if saved:
-                        break
-                    page.wait_for_timeout(250)
-                (output / "persisted-documents.json").write_text(json.dumps(documents, indent=2) + "\n")
-                assert saved is not None, "Named project was not persisted to IndexedDB"
+                saved = wait_for_saved_project("Browser saved biped", "persisted-documents.json")
                 assert len(saved["graph"]["parts"]) == 11, "The saved graph must be the actual biped"
                 assert "Servo(" in saved["source"], "Learner code is missing from saved project"
                 checks.append("Real user:// project persisted to browser IndexedDB")
@@ -165,7 +170,8 @@ def main() -> None:
                 click("saved_first")
                 click("open")
                 capture("02-replace-confirmation")
-                click("project_confirm")
+                # ConfirmationDialog focuses OK; Windows and Linux order its buttons differently.
+                page.keyboard.press("Enter", delay=100)
                 page.wait_for_timeout(300)
                 capture("03-reopened")
                 click("projects")
@@ -178,7 +184,7 @@ def main() -> None:
                 replace_text("transfer_text", json.dumps(transferred))
                 click("import")
                 capture("05-import-confirmation")
-                click("project_confirm")
+                page.keyboard.press("Enter", delay=100)
                 page.wait_for_timeout(300)
                 click("projects")
                 imported = export_document("after-valid-import")
@@ -232,15 +238,16 @@ def main() -> None:
                 click("run_mode")
                 click("wiring_tab")
                 capture("10-wiring-before")
-                click("wire_disconnect_first")
-                click("wire_pin")
-                # Mouse-opened Godot menus start without keyboard item focus.
-                # Navigate past the freed original pin to the next free pin, 10.
-                for _ in range(2):
-                    page.keyboard.press("ArrowDown")
+                click("wire_disconnect_hip")
+                # Wiring retains the previously selected unwired input (the sonar).
+                # Choose the freed hip signal and then its new pin in the actual menus.
+                for control, steps in (("wire_source", "source_steps"), ("wire_pin", "pin_steps")):
+                    click(control)
+                    for _ in range(layout["wire_choices"][steps]):
+                        page.keyboard.press("ArrowDown")
+                        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                    page.keyboard.press("Enter")
                     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-                page.keyboard.press("Enter")
-                page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 click("wire_connect")
                 capture("11-wiring-after")
                 click("projects")
@@ -250,9 +257,13 @@ def main() -> None:
                 removed = [link for link in old_links if link not in new_links]
                 added = [link for link in new_links if link not in old_links]
                 assert len(removed) == len(added) == 1, "Rewiring must replace exactly one electrical connection"
-                first_signal = next(link for link in old_links if "signal_pin" in (link["a_port"], link["b_port"]))
-                assert removed == [first_signal] and "pin_10" in (added[0]["a_port"], added[0]["b_port"]), "Selected pin was not reflected in the graph"
-                assert added[0]["a_part"] == first_signal["a_part"] and added[0]["a_port"] == first_signal["a_port"], "Rewiring changed the selected motor endpoint"
+                parts = saved["graph"]["parts"]
+                board = next(i for i, part in enumerate(parts) if part["id"] == "arduino_uno")
+                original = endpoints(removed[0])
+                assert (board, "pin_5") in original, f"Disconnected the wrong board pin: {original}"
+                (motor,) = original - {(board, "pin_5")}
+                assert parts[motor[0]]["id"] == "servo" and motor[1] == "signal_pin", f"Disconnected the wrong device: {motor}"
+                assert endpoints(added[0]) == {motor, (board, "pin_10")}, f"Wrong reconnection for {motor}: {added[0]}"
                 checks.append("Wiring controls move the selected motor signal to pin 10 while preserving every part transform")
                 click("close_projects")
                 page.keyboard.press("Control+z")
@@ -260,7 +271,8 @@ def main() -> None:
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 click("projects")
                 undone = export_document("after-wire-undo")
-                assert len(undone["graph"]["links"]) == len(old_links) - 1, "Undo did not remove the newly connected wire"
+                disconnected = dict(saved["graph"], links=[link for link in old_links if link != removed[0]])
+                assert undone["graph"] == disconnected, "Undo did not restore the exact disconnected graph"
                 click("close_projects")
                 page.keyboard.press("Control+Shift+z")
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
@@ -268,6 +280,21 @@ def main() -> None:
                 redone = export_document("after-wire-redo")
                 assert redone["graph"] == rewired["graph"], "Redo did not restore the chosen wire and original transforms"
                 checks.append("Actual keyboard Undo/Redo restores electrical edits in the exported graph")
+                click("save")
+                snapshot = wait_for_saved_project(transferred["title"], "persisted-after-wire.json")
+                assert snapshot["graph"] == rewired["graph"] and snapshot["source"] == executed["source"], "Saved rewire mismatch"
+                page.reload(wait_until="networkidle", timeout=120000)
+                ready()
+                click("projects")
+                click("saved_first")
+                click("open")
+                page.keyboard.press("Enter", delay=100)
+                page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                click("projects")
+                restored = export_document("reopened-after-wire")
+                assert restored["title"] == transferred["title"], "Opened the wrong saved snapshot"
+                assert restored["graph"] == rewired["graph"] and restored["source"] == executed["source"], "Reopened project lost a wire, transform or code"
+                checks.append("Saved rewiring and code survive a page reload and confirmed project reopen")
                 click("close_projects")
                 page.set_viewport_size({"width": 1152, "height": 577})
                 capture("12-compact-workshop")

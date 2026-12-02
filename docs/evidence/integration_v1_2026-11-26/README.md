@@ -255,3 +255,17 @@ OBJ 임포트 80개 항목(2,527,650바이트)에만 적용했어요. 베이크 
 Python 14개 스위트가 모두 통과했어요(109/109). `maintain.py --check --base 53301aa`,
 `test_maintain` 10개와 `test_release_documents` 1개도 통과했어요. 측정과 검증 로그는
 `build/ci56-r3-task878f/`, `build/ci56-r3-web-task878f/`, `build/verification-ci56-r3-final-task878f/`에 있어요.
+
+## 2026-12-02 · 접촉 버튼 통합과 브라우저 E2E (항목 97·56)
+
+`f9275d1b`에서 `384b7f32`까지 fast-forward로 [접촉 버튼, 작업대 소품과 CC BY 4.0 출처](../simready_workbench_2026-12-02/README.md)를 반영했어요.
+
+- [기존 Linux 실행](https://github.com/Bum-Boo/ssok/actions/runs/45778165119)의 JSON에서 2번 부품인 서보의 5번 핀 선을 뺐지만 10번 핀에 연결된 것은 10번 부품인 초음파 센서의 Trigger였어요. 배선 패널이 기존 입력 선택을 유지했어요. 수정한 검사는 끊은 서보의 Signal 입력을 직접 고르고 같은 보드의 10번 핀에 연결해요. 한 쌍의 연결만 바뀌었는지, 모든 부품 자세와 Undo·Redo 결과가 맞는지 내려받은 그래프로 확인해요.
+- 기존 학습 검사는 독립 과제의 깃발 답지 8개 부품에 과거 기준 4개를 적용했어요. 새 검사는 타이틀에서 초급 다섯 단계를 차례로 열고 시작 코드, 답지 부품, 전원 경로와 실제 목표 측정값을 대조해요. 전원선이 빠진 LED 보드의 실행 차단, 1~3단계의 힌트 답지, 4~5단계의 확인 대화상자를 거쳐요. 독립 과제 패널에서는 벽까지 포함한 답지를 실제로 실행한 뒤 받은 파일의 코드·링크·부품 자세를 검사하고 무한 루프를 Stop으로 중단해요.
+- Windows headless Chromium의 스크린샷은 합성 표면에서 캡처해요. 플랫폼마다 위치가 다른 대화상자의 확인 버튼은 키보드 포커스로 선택해요. 과제 JSON과 브라우저 관측 JSON이 자세를 서로 다른 소수 자릿수로 출력하므로 12개 성분을 Godot의 단정밀도로 변환해 비트 단위로 비교해요. 사용자 문구·번역과 저장 형식 변경은 없어요.
+
+Windows의 Playwright 1.63.0과 headless Chromium 153.0.8010.12(SwiftShader)에서 작성 10개와 학습 8개 검사가 통과했어요. 재배선한 스냅샷이 IndexedDB에 기록될 때까지 기다린 뒤 페이지를 다시 로드하고 확인 버튼으로 열었어요. 다시 내보낸 그래프와 코드가 일치했어요. 벽 앞 정지 단계에서는 최근접 거리가 5.18 cm이고 벽 접촉은 0이었어요. 독립 과제 다운로드에는 환경 벽을 포함한 부품 14개와 링크 20개가 들어 있었어요. 별도 Web 시작·보행 검사도 통과했어요.
+
+`build/ci-items-97-56/` 아래 `persistent-authoring/result.json`, `verified-learning/result.json`, `checked-smoke/`, `verified-physics/`가 브라우저 근거예요. `release/export-logs/`에는 오류·경고 0건의 무스레드 Web export, 화면 앵커 107개, 팩 감사 1,025개 항목·실패 0건이 기록돼요. Web ZIP 안의 출처 고지와 CC BY 4.0 전문은 저장소 파일과 바이트 단위로 일치했어요.
+
+같은 통합 작업 트리에서 Windows Godot 4.7.2 콘솔을 격리한 임시 APPDATA와 `--headless`로 실행했어요. `verify.py`의 import·메인 씬 로드 2개, Godot 스위트 93개, Python 스위트 14개가 모두 통과했어요(109/109). 렌더 창 전용 17개는 Linux CI 대상이며 POSIX 파일 권한 하위 사례 1개는 Windows 조건부 생략이에요. 전체 결과는 `verification/results.json`, 문서 테스트 11개의 결과는 `documentation-tests.log`에 있어요.

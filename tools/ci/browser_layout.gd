@@ -5,6 +5,8 @@ const DEADLINE_SECONDS: int = 90
 
 var _points: Dictionary = {}
 var _native_solutions: Dictionary = {}
+var _course_builds: Dictionary = {}
+var _wire_choices: Dictionary = {}
 var _started_ms: int = 0
 var _failed: bool = false
 
@@ -74,6 +76,7 @@ func _run() -> void:
 	main.program_tabs.current_tab = 4
 	await _settle()
 	_point("stage_picker", main.stages._picker)
+	var challenge_ids: Array = main.stages._catalog.map(func(stage: Dictionary) -> String: return stage.id)
 	_point("stage_load", _button(main.stages, "Load challenge"))
 	_point("stage_answer", _button(main.stages, "Try author solution"))
 	main.stages.get_child(0).scroll_vertical = 1000000
@@ -96,9 +99,9 @@ func _run() -> void:
 	_point("code_editor", main.code_edit)
 	main.program_tabs.current_tab = 3
 	await _settle()
-	_point("wire_disconnect_first", main.wiring_panel.connections.get_child(0).get_child(1))
-	_point("wire_pin", main.wiring_panel.pin_choice)
-	_point("wire_connect", main.wiring_panel.connect_button)
+	await _biped_wiring(main)
+	if _failed:
+		return
 	main.program_tabs.current_tab = 0
 	main._open_projects()
 	var requested_size: Vector2i = root.size - 2 * main.projects.position
@@ -192,9 +195,52 @@ func _run() -> void:
 	if output == null:
 		_fail("Cannot write browser layout: " + args[0])
 		return
-	output.store_string(JSON.stringify({"viewport": [root.size.x, root.size.y], "points": _points, "block_wait_index": wait_operation, "program_tab_count": program_tab_count, "native_solutions": _native_solutions}, "  ") + "\n")
+	var layout := {"viewport": [root.size.x, root.size.y], "points": _points, "wire_choices": _wire_choices,
+		"challenge_ids": challenge_ids, "block_wait_index": wait_operation, "program_tab_count": program_tab_count,
+		"native_solutions": _native_solutions, "course_builds": _course_builds}
+	output.store_string(JSON.stringify(layout, "  ") + "\n")
 	print("Browser layout: %d control anchors" % _points.size())
 	quit()
+
+
+func _biped_wiring(main: Node3D) -> void:
+	var graph: ConnectionGraph = main.assembly.graph
+	var panel: WiringPanel = main.wiring_panel
+	var motor: Dictionary = Wiring.pin_map(graph)[BipedPreset.PIN_LEFT_HIP]
+	var label: String = WiringPanel.port_label(motor.part, graph.parts[motor.part].part_def.display_name, motor.port)
+	var disconnect: Button
+	for row: HBoxContainer in panel.connections.get_children():
+		if label in (row.get_child(0) as Label).text.split(" → "):
+			disconnect = row.get_child(1) as Button
+			break
+	if disconnect == null:
+		_fail("Missing biped hip signal wire")
+		return
+	_point("wire_disconnect_hip", disconnect)
+	disconnect.pressed.emit()
+	await _settle()
+	var source: int = panel.sources.find(motor)
+	if source < 0:
+		_fail("Disconnected hip signal is not available in Wiring")
+		return
+	_point("wire_source", panel.source_choice)
+	_wire_choices.source_steps = source + 1
+	panel.source_choice.select(source)
+	panel.source_choice.item_selected.emit(source)
+	var board: int = PowerNet.board_part(graph)
+	var pin: int = panel.pins.find({"part": board, "port": &"pin_10"})
+	if pin < 0 or panel.pin_choice.is_item_disabled(pin):
+		_fail("Board pin 10 is not available for the hip signal")
+		return
+	# Keyboard navigation skips occupied pins in the open menu.
+	var steps: int = 0
+	for index: int in range(pin + 1):
+		steps += int(not panel.pin_choice.is_item_disabled(index))
+	_wire_choices.pin_steps = steps
+	_point("wire_pin", panel.pin_choice)
+	_point("wire_connect", panel.connect_button)
+	main.assembly.undo()
+	await _settle()
 
 
 func _native_routes() -> void:
@@ -242,6 +288,8 @@ func _native_routes() -> void:
 		# Run becomes Reset robot in this session; no separate Stop button is visible.
 		_point("game_stop_" + level.id, workshop.stage_hud.run_action)
 		_native_solutions[level.id] = workshop.code_edit.text
+		_course_builds[level.id] = {"starter_code": level.starter_code,
+			"answer_parts": workshop.assembly.graph.parts.map(func(part: Dictionary) -> String: return part.part_def.id)}
 		router.show_stages()
 		await _settle()
 	print("Browser layout: Lab")

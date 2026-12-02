@@ -10,6 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import shutil
+import sys
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -32,8 +33,9 @@ def capture_view(page, path: Path) -> None:
     page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))")
     session = page.context.new_cdp_session(page)
     try:
+        # Windows headless Chromium has a compositor surface but no window to capture.
         captured = session.send("Page.captureScreenshot", {
-            "format": "png", "fromSurface": False, "captureBeyondViewport": False})
+            "format": "png", "fromSurface": sys.platform == "win32", "captureBeyondViewport": False})
         path.write_bytes(base64.b64decode(captured["data"]))
     finally:
         session.detach()
@@ -56,7 +58,7 @@ def main() -> None:
     logs, errors = [], []
     result = {"url": url, "passed": False, "errors": errors,
         "viewport": [1400, 950],
-        "scope": "Export loading, canvas rendering, router, empty stage, confirmed author solution, program run and reset; screenshots require review"}
+        "scope": "Export loading, canvas rendering, router, semi-assembled stage, confirmed author solution, program run and retry; screenshots require review"}
 
     def persist():
         (output / "console.json").write_text(json.dumps(logs, indent=2) + "\n")
@@ -93,19 +95,20 @@ def main() -> None:
                 capture(page, "02-stage-list")
                 click("game_stage_raise-flag")
                 page.wait_for_timeout(1000)
-                capture(page, "03-empty-stage")
+                capture(page, "03-stage-starter")
                 click("game_solution_raise-flag")
                 page.keyboard.press("ArrowDown")
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
                 capture(page, "04-solution-confirmation")
-                click("game_confirm_raise-flag")
+                page.keyboard.press("Enter", delay=100)  # Focused OK on either platform.
                 capture(page, "05-author-solution")
                 click("game_run_raise-flag")
                 page.wait_for_timeout(10000)
                 capture(page, "06-flag-result")
-                # Reset is the current stage's stop-and-return-to-edit action.
-                click("game_stop_raise-flag")
+                # The cleared card focuses Next; Try again is the following button.
+                page.keyboard.press("Tab")
+                page.keyboard.press("Enter", delay=100)
                 capture(page, "07-reset")
                 errors.extend(item["text"] for item in logs if item["type"] == "error" or item["text"].startswith(("ERROR:", "SCRIPT ERROR:")))
                 result.update(single_threaded=True, browser=browser.version)

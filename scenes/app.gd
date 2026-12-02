@@ -24,12 +24,12 @@ func _ready() -> void:
 	show_title()
 
 
-## Browser gates click workshop coordinates, so `?ssok_workshop=1` (or the existing
-## `?ssok_verify=1` evidence mode) opens the full legacy workshop without menus.
+## Evidence-only URLs historically opened the standalone workshop. An explicit
+## ssok_workshop=0 keeps the title, course and Lab available to the same observer.
 func _direct_workshop_requested() -> bool:
 	if not OS.has_feature("web"):
 		return false
-	return bool(JavaScriptBridge.eval("(() => { const q = new URLSearchParams(window.location.search); return q.get('ssok_workshop') === '1' || q.get('ssok_verify') === '1'; })()", true))
+	return bool(JavaScriptBridge.eval("(() => { const q = new URLSearchParams(window.location.search); return (q.get('ssok_workshop') ?? q.get('ssok_verify')) === '1'; })()", true))
 
 
 func _replace(node: Node, screen_name: String) -> void:
