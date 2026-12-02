@@ -114,7 +114,7 @@ func _run() -> void:
 ## Lab bench: the kit car with an LED on its deck and a wall ahead of its sonar, running.
 func _capture_vfx() -> void:
 	var main: Node3D = await _open({"mode": "lab"})
-	var graph: ConnectionGraph = KitCarPreset.build(0.42)
+	var graph: ConnectionGraph = RoverPreset.build(0.42)
 	var led_def: PartDef = load("res://assets/construction_kit/parts/kit_led.tres")
 	var sonar: int = -1
 	for index: int in graph.parts.size():
@@ -150,7 +150,7 @@ func _capture_vfx() -> void:
 ## A short beam carried over the car's deck: free-hole rings, the snap target and the ghost.
 func _capture_snap() -> void:
 	var main: Node3D = await _open({"mode": "lab"})
-	main._load_preset(KitCarPreset.build(0.0), "", "")
+	main._load_preset(RoverPreset.build(0.0), "", "")
 	await _settle(6)
 	main._ui_root.visible = false
 	_place_camera(main, SNAP_VIEW)

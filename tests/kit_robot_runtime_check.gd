@@ -44,8 +44,8 @@ func _graph_checks(graph: ConnectionGraph) -> void:
 
 
 func _run() -> void:
-	_graph_checks(KitCarPreset.build())
-	_graph_checks(KitFlagArmPreset.build())
+	_graph_checks(RoverPreset.build())
+	_graph_checks(ArmPreset.beginner())
 	var world := Node3D.new()
 	root.add_child(world)
 	var floor_body := StaticBody3D.new()
@@ -60,7 +60,7 @@ func _run() -> void:
 	var vm := MiniRuntime.new()
 	vm.hardware = run
 	world.add_child(vm)
-	var graph: ConnectionGraph = KitCarPreset.build(0.8)
+	var graph: ConnectionGraph = RoverPreset.build(0.8)
 	run.build(graph)
 	_check(run.profile().id == "microbit", "kit car resolves microbit profile")
 	_check(run.motor_on_pin(0) != null and run.motor_on_pin(12) != null and run.motors.size() == 2, "microbit driver wiring resolves two TT motors")
@@ -77,7 +77,7 @@ func _run() -> void:
 	var moved: float = sensor.distance_cm()
 	_check(sensor.last_valid and absf(moved - baseline - 20.0) < 1.0, "sonar follows real wall displacement by 20 cm")
 	var before: Vector3 = run.part_global_transform(0).origin
-	vm.run(RobotCarPreset.ANSWER_CODE)
+	vm.run(RoverPreset.ANSWER_CODE)
 	for tick: int in 150:
 		await physics_frame
 	var dx: float = run.part_global_transform(0).origin.x - before.x

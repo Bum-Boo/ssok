@@ -25,8 +25,8 @@ func _run() -> void:
 		link.b_port = port
 	graph.links.reverse()
 	_check(QuadrupedGait.discover(graph) == discovered, "torque-servo discovery is independent of link order")
-	_check(not QuadrupedGait.recognizes(RobotCarPreset.build()) and not QuadrupedGait.recognizes(BipedPreset.build())
-		and not QuadrupedGait.recognizes(KitFlagArmPreset.build()), "vehicle, biped and arm remain outside quadruped ownership")
+	_check(not QuadrupedGait.recognizes(RoverPreset.build()) and not QuadrupedGait.recognizes(BipedPreset.build())
+		and not QuadrupedGait.recognizes(ArmPreset.beginner()), "vehicle, biped and arm remain outside quadruped ownership")
 	_phase_checks()
 
 	var run := RunMode.new()

@@ -53,10 +53,10 @@ func _run() -> void:
 	await _frames(20)
 	# Thumbnails from real example robots, rendered by the workshop itself.
 	var robots: Array = [
-		["라인 따라가는 차", "robo", KitCarPreset.build(), ["race"]],
-		["깃발 드는 팔", "maker", KitFlagArmPreset.build(), ["mission"]],
+		["라인 따라가는 차", "robo", RoverPreset.build(), ["race"]],
+		["깃발 드는 팔", "maker", ArmPreset.beginner(), ["mission"]],
 		["걷는 로봇 1호", "jun", BipedPreset.build(), ["dance", "free"]],
-		["서보 팔", "minji", ServoArmPreset.build(), ["carry"]],
+		["서보 팔", "minji", ArmPreset.build(), ["carry"]],
 	]
 	for entry: Array in robots:
 		_main._load_preset(entry[2], "", "")
@@ -71,13 +71,13 @@ func _run() -> void:
 			"title": entry[0], "nickname": entry[1], "owner_id": USER if index == 1 else "00000000-0000-4000-8000-0000000000cc",
 			"auto_tags": RobotTags.auto_tags(MotionSnapshot.encode(entry[2])), "user_tags": entry[3], "like_count": [12, 7, 3, 0][index],
 			"created_at": "2026-12-0%dT10:00:00+00:00" % (2 - mini(index, 1)), "thumbnail_path": "%s/thumb%08d.png" % [USER, index], "parent_id": null})
-	_project = ProjectStore.document("라인 따라가는 차", KitCarPreset.build(), "")
+	_project = ProjectStore.document("라인 따라가는 차", RoverPreset.build(), "")
 	# Two local snapshots so My robots is not empty (custom user dir; see the caller).
-	_main._load_preset(KitCarPreset.build(), "# 라인 따라가기\n", "")
+	_main._load_preset(RoverPreset.build(), "# 라인 따라가기\n", "")
 	_main.project_title = "내 자동차"
 	await _frames(20)
 	for title: String in ["내 자동차", "깃발 팔 연습"]:
-		ProjectStore.save(ProjectStore.document(title, KitCarPreset.build(), ""))
+		ProjectStore.save(ProjectStore.document(title, RoverPreset.build(), ""))
 
 	if not _old_panel.is_empty():
 		await _capture_before()

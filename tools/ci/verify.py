@@ -141,9 +141,14 @@ def main() -> int:
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--output", type=Path, default=PROJECT / "build/verification")
     parser.add_argument("--match", help="Run selected check names (regular expression); not a full release check")
+    parser.add_argument("--headless-only", action="store_true", help="Skip Godot checks that require a rendered desktop")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
-    selected = [c for c in checks(args.godot, args.python) if not args.match or re.search(args.match, c.name)]
+    selected = [
+        check for check in checks(args.godot, args.python)
+        if (not args.match or re.search(args.match, check.name))
+        and (not args.headless_only or check.command[0] != args.godot or "--headless" in check.command)
+    ]
     if args.list:
         for check in selected:
             print(check.name)

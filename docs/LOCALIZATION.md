@@ -113,3 +113,10 @@ Beam/Plate 크기 이름을 영어·한국어·일본어·중국어 간체와 �
 중국어 “닉네임”은 번들 글꼴(GB2312 1급)에 `昵`이 없어 `网名`으로 옮겼어요. 기존 “Projects”, “Saved projects”,
 “Import / export” 항목은 이전 빌드 문서와의 대조를 위해 카탈로그에 남겨요. 실제 GL 글리프·잘림은
 [캡처 기록](evidence/robot_library_2026-12-02/README.md)의 한국어·영어 화면에서만 확인했어요.
+
+
+## 2026-12-03 로봇 라인업
+
+`tools/localization/robot_lineup_messages.json`이 추천 로봇 설명, 연구 로봇 메뉴와 초급 로버·그리퍼 안내의 영어 원문과 세 번역을 관리해요.
+브랜드 모델 이름은 네 언어에서 동일하고, 각 카드의 설명은 선택 언어로 표시돼요.
+`localization_check`가 네 언어의 전환, 메시지, 자리표시자와 글꼴 글리프를 검사해요.

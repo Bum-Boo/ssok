@@ -31,6 +31,8 @@ var _browse: VBoxContainer
 var _unavailable: Label
 var _empty: Label
 var _scroll: ScrollContainer
+var _featured_grid: GridContainer
+var _online_filters: Array[Control] = []
 var _detail_thumb: TextureRect
 var _detail_title: Label
 var _detail_byline: Label
@@ -73,9 +75,9 @@ func available() -> bool:
 
 func _refresh_availability() -> void:
 	_unavailable.visible = not available()
-	_browse.visible = available() and not detail.visible
-	if not available():
-		detail.visible = false
+	_browse.visible = not detail.visible
+	for control: Control in _online_filters:
+		control.visible = available()
 
 
 func _build_browse() -> void:
@@ -85,6 +87,7 @@ func _build_browse() -> void:
 	add_child(_browse)
 	var filters: HFlowContainer = _row()
 	_browse.add_child(filters)
+	_online_filters.append(filters)
 	search_edit = LineEdit.new()
 	search_edit.name = "LibrarySearch"
 	search_edit.placeholder_text = "Search titles or nicknames"
@@ -115,6 +118,7 @@ func _build_browse() -> void:
 	filters.add_child(search)
 	var code_row: HFlowContainer = _row()
 	_browse.add_child(code_row)
+	_online_filters.append(code_row)
 	var code_label := Label.new()
 	code_label.text = "Have a share code?"
 	code_row.add_child(code_label)
@@ -138,6 +142,22 @@ func _build_browse() -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(list)
+	var featured_heading := Label.new()
+	featured_heading.text = "Featured robots"
+	featured_heading.theme_type_variation = &"SectionLabel"
+	list.add_child(featured_heading)
+	_featured_grid = GridContainer.new()
+	_featured_grid.name = "FeaturedRobots"
+	_featured_grid.add_theme_constant_override("h_separation", 10)
+	_featured_grid.add_theme_constant_override("v_separation", 10)
+	list.add_child(_featured_grid)
+	for robot: Dictionary in RobotLineup.ROBOTS:
+		_featured_grid.add_child(_card(robot, true))
+	var community_heading := Label.new()
+	community_heading.text = "Shared robots"
+	community_heading.theme_type_variation = &"SectionLabel"
+	list.add_child(community_heading)
+	_online_filters.append(community_heading)
 	grid = GridContainer.new()
 	grid.name = "LibraryCards"
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -272,7 +292,7 @@ func refresh() -> void:
 
 func show_list() -> void:
 	detail.visible = false
-	_browse.visible = available()
+	_browse.visible = true
 	current = {}
 
 
@@ -315,9 +335,9 @@ func _show_empty(source: String) -> void:
 	_empty.visible = true
 
 
-func _card(robot: Dictionary) -> Control:
+func _card(robot: Dictionary, featured: bool = false) -> Control:
 	var card := PanelContainer.new()
-	card.name = "Card_" + str(robot.get("share_code", "")).replace("-", "")
+	card.name = "Featured_" + str(robot.id) if featured else "Card_" + str(robot.get("share_code", "")).replace("-", "")
 	card.custom_minimum_size.x = CARD_WIDTH * SsokTheme.ui_scale
 	card.focus_mode = Control.FOCUS_ALL
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -332,7 +352,10 @@ func _card(robot: Dictionary) -> Control:
 		var click: InputEventMouseButton = event as InputEventMouseButton
 		if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
 			card.accept_event()
-			open_robot(str(robot.get("id", ""))))
+			if featured:
+				_open_featured(robot)
+			else:
+				open_robot(str(robot.get("id", ""))))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 2)
@@ -350,6 +373,10 @@ func _card(robot: Dictionary) -> Control:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.add_theme_font_size_override("font_size", SsokTheme.font_size(16))
 	box.add_child(title)
+	if featured:
+		picture.texture = RobotLineup.thumbnail(robot)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return card
 	var byline := Label.new()
 	byline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	byline.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -407,6 +434,7 @@ func _load_thumbnails(page: Array, generation: int) -> void:
 func _fit_columns() -> void:
 	var width: float = _scroll.size.x - 12.0
 	grid.columns = maxi(1, int(width / (CARD_WIDTH * SsokTheme.ui_scale + 10.0)))
+	_featured_grid.columns = grid.columns
 
 
 func open_code(text: String, ask_to_load: bool = false) -> void:
@@ -434,7 +462,28 @@ func open_code(text: String, ask_to_load: bool = false) -> void:
 			request_copy()
 
 
+func _open_featured(robot: Dictionary) -> void:
+	_generation += 1
+	current = robot.duplicate()
+	current["featured"] = true
+	current["project"] = RobotLineup.project(robot)
+	_browse.hide()
+	detail.show()
+	_detail_title.text = robot.title
+	SsokLocale.bind(_detail_byline, robot.description)
+	_detail_byline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_thumb.texture = RobotLineup.thumbnail(robot)
+	_detail_tags.text = _tag_text({"auto_tags": RobotTags.auto_tags(current.project.get("graph", {}))})
+	for control: Control in [_detail_code, _parent_button, like_button, copy_button, report_button,
+		delete_button, _remix_heading, _remix_list]:
+		control.hide()
+	load_button.grab_focus.call_deferred()
+	status_changed.emit("", [], false)
+
+
 func open_robot(id: String) -> void:
+	if not available():
+		return
 	_generation += 1
 	var generation: int = _generation
 	status_changed.emit("Opening the robot...", [], false)
@@ -452,6 +501,8 @@ func _show_detail(robot: Dictionary, generation: int) -> void:
 	_browse.visible = false
 	detail.visible = true
 	_detail_title.text = str(robot.get("title", ""))
+	for control: Control in [_detail_code, like_button, copy_button, _remix_list]:
+		control.show()
 	SsokLocale.bind(_detail_byline, "by %s · shared %s", [str(robot.get("nickname", "")), _date(robot)])
 	_detail_tags.text = _tag_text(robot)
 	SsokLocale.bind(_detail_code, "Share code: %s", [str(robot.get("share_code", ""))])
@@ -504,7 +555,7 @@ func _update_like() -> void:
 
 
 func _toggle_like() -> void:
-	if current.is_empty() or _busy:
+	if current.is_empty() or current.get("featured", false) or _busy:
 		return
 	var id: String = str(current.get("id", ""))
 	var liked: bool = not _liked.get(id, false)
@@ -528,7 +579,7 @@ func _toggle_like() -> void:
 
 
 func _report(reason: String) -> void:
-	if current.is_empty():
+	if current.is_empty() or current.get("featured", false):
 		return
 	var response: Dictionary = await client.report(str(current.get("id", "")), reason)
 	if not is_inside_tree():

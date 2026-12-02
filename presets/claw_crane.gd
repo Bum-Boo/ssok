@@ -1,0 +1,42 @@
+class_name ClawCranePreset
+extends RefCounted
+
+const ANSWER_CODE: String = """turntable = Servo(2)
+boom = Servo(3)
+jaw = Servo(4)
+turntable.write_relative(0)
+boom.write_relative(0)
+jaw.write_relative(0)
+sleep(0.5)
+jaw.write_relative(48)
+sleep(0.5)
+boom.write_relative(60)
+sleep(1)
+turntable.write_relative(94)
+sleep(1)
+jaw.write_relative(0)
+sleep(1)
+"""
+
+
+static func build() -> ConnectionGraph:
+	var graph := ConnectionGraph.new()
+	var setup: Dictionary = ArmPreset.base(graph)
+	var bracket: int = PresetBuild.attach(graph, setup.turntable, "mount_4_front", "kit_angle_bracket", "base_2_back")
+	var tower: int = PresetBuild.attach(graph, bracket, "upright_3_front", "kit_beam_140", "h0_back")
+	var boom_servo: int = PresetBuild.attach(graph, tower, "h3_front", "kit_servo_desk", "mount_0_back")
+	var boom_basis: Basis = Basis(Vector3.BACK, deg_to_rad(-115))
+	var boom: int = PresetBuild.attach(graph, boom_servo, "output", "kit_servo_link_100", "horn_a", boom_basis)
+	var boom_tip: int = PresetBuild.attach(graph, boom, "tip_b_front", "kit_beam_100", "h0_back", boom_basis)
+	var grip_basis := Basis(Vector3.BACK, PI)
+	var grip: int = PresetBuild.attach(graph, boom_tip, "h4_front", "kit_gripper_base", "mount_1_back", grip_basis)
+	var jaw: int = ArmPreset.gripper(graph, grip)
+	var counterweight: int = PresetBuild.attach(graph, tower, "h1_back", "kit_angle_bracket", "upright_3_front")
+	PresetBuild.attach(graph, counterweight, "base_2_front", "kit_weight_300", "mount_0_back", PresetBuild.FLAT)
+	PresetBuild.attach(graph, counterweight, "base_4_front", "kit_weight_100", "mount_0_back", PresetBuild.FLAT)
+	var board: int = PresetBuild.profile_board(graph, setup.plate, "h24_front", "h5_front")
+	PresetBuild.servo_wiring(graph, board, [setup.yaw, boom_servo, jaw])
+	var pickup: Vector3 = graph.parts[grip].transform * Vector3(0.015, 0.042, 0.013)
+	PresetBuild.add(graph, "kit_env_ball", Vector3(pickup.x, 0.0705, pickup.z))
+	PresetBuild.add(graph, "kit_env_cup", Vector3(0.08, 0.05, -0.20))
+	return BeginnerBuilds.wire_power(graph)

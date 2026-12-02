@@ -18,6 +18,7 @@ var _picture: PackedByteArray
 var _project: Dictionary
 ## Frames the mocked server waits before answering, like a real network.
 var _delay_frames: int = 0
+var _empty_community: bool = false
 
 
 func _initialize() -> void:
@@ -29,7 +30,7 @@ func _run() -> void:
 	var picture := Image.create(480, 270, false, Image.FORMAT_RGB8)
 	picture.fill(Color(0.3, 0.5, 0.7))
 	_picture = picture.save_png_to_buffer()
-	_project = ProjectStore.document("Line racer", KitCarPreset.build(), "# shared code\
+	_project = ProjectStore.document("Line racer", RoverPreset.build(), "# shared code\
 ")
 	await _check_offline()
 	await _check_online()
@@ -59,7 +60,34 @@ func _check_offline() -> void:
 	_check(not panel._shared_section.visible, "no sharing controls offline")
 	panel.tabs.current_tab = ProjectPanel.TAB_LIBRARY
 	await process_frame
-	_check(panel.browser._unavailable.visible and not panel.browser._browse.visible, "library tab explains it is not set up")
+	_check(panel.browser._unavailable.visible and panel.browser._browse.visible, "library tab explains it is not set up")
+	var browser: LibraryBrowser = panel.browser
+	var previous: Array = ProjectStore.list_projects().map(func(item: Dictionary) -> String: return item.id)
+	_check(browser._featured_grid.get_child_count() == 5, "all five featured cards appear offline")
+	for robot: Dictionary in RobotLineup.ROBOTS:
+		browser._open_featured(robot)
+		await process_frame
+		_check(browser.detail.visible and browser.current.title == robot.title and browser._detail_thumb.texture != null,
+			robot.title + " opens its bundled description and thumbnail")
+		_check(not browser.like_button.visible and not browser.report_button.visible and not browser.delete_button.visible,
+			robot.title + " has only read-only actions and copy")
+		browser.load_button.pressed.emit()
+		await process_frame
+		_check(panel._confirmation.visible and panel._pending_origin.is_empty() and not main.runtime.is_running(),
+			robot.title + " asks before loading a local copy without a server origin")
+		panel._confirmation.hide()
+		panel._confirmation.confirmed.emit()
+		await process_frame
+		var preset: Dictionary = RobotLineup.build(robot.id)
+		_check(MotionSnapshot.encode(main.assembly.graph) == MotionSnapshot.encode(preset.graph)
+			and main.code_edit.text == preset.code and not main.runtime.is_running() and main._library_parent.is_empty(),
+			robot.title + " confirmed copy loads the graph and code without starting it")
+		main._open_projects(ProjectPanel.TAB_LIBRARY)
+		browser.show_list()
+		await process_frame
+	for item: Dictionary in ProjectStore.list_projects():
+		if item.id not in previous and item.title in RobotLineup.ROBOTS.map(func(robot: Dictionary) -> String: return robot.title):
+			ProjectStore.remove(item.id)
 	_check(_requests.is_empty(), "no request offline")
 	var help: PopupMenu = main._help_menu.get_popup()
 	_check(help.get_item_text(help.get_item_index(main.HELP_PROJECTS)) == "Load", "Help entry renamed to Load")
@@ -89,6 +117,16 @@ func _check_online() -> void:
 	var card: Control = panel.browser.grid.get_child(0)
 	_check(card.get_child(0).get_child(0) is TextureRect and (card.get_child(0).get_child(0) as TextureRect).texture != null, "card thumbnail downloaded")
 	_check((card.get_child(0).get_child(1) as Label).text == "Line racer", "card title is user text, untranslated")
+
+	_empty_community = true
+	panel.browser.refresh()
+	await process_frame
+	await process_frame
+	_check(panel.browser.rows.is_empty() and panel.browser._featured_grid.get_child_count() == 5
+		and panel.browser._empty.visible, "a configured library with zero shares still displays all featured cards")
+	_empty_community = false
+	panel.browser.refresh()
+	await process_frame
 
 	# Sort and tag filters rebuild the query.
 	_requests.clear()
@@ -297,6 +335,8 @@ func _mock(request: Dictionary) -> Dictionary:
 			row["project"] = _project
 			row["parent"] = {"id": "11111111-2222-4333-8444-777777777777", "share_code": "ABC-234", "title": "Original bot", "nickname": "first"}
 			return _json(200, [row])
+		if _empty_community:
+			return _json(200, [])
 		return _json(200, [_row(ROBOT, "K7Q-29M", "Line racer", "robo", AUTHOR), _row(OTHER, "Q2W-8RT", "Faster racer", "maker", USER)])
 	return {"status": 404}
 

@@ -5,10 +5,13 @@ captures of the simulator and do not show the exact parts of the answer robots.
 
 | File | Card |
 |---|---|
-| `raise-flag.jpg` | Stage 1, Raise the flag |
-| `finish-line.jpg` | Stage 2, Cross the finish line |
-| `wall-brake.jpg` | Stage 3, Brake before the wall |
-| `lab.jpg` | Free building (Lab) |
+| `lab.jpg` | Stage 1, Light the Rover's eye |
+| `finish-line.jpg` | Stage 2, Cross the finish line and Stage 5, My first robot |
+| `raise-flag.jpg` | Stage 3, Raise the gripper |
+| `wall-brake.jpg` | Stage 4, Brake before the wall |
+
+These files still contain the November illustrations. The next art pass should show the new
+Rover for stages 1, 2, 4 and 5 and the beginner Arm for stage 3.
 
 ## Provenance
 

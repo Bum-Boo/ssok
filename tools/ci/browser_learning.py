@@ -15,14 +15,14 @@ from browser_smoke import Handler, capture_view, load_layout
 
 
 # Each pair is the part supplying power and the part receiving it. Drive channels
-# ending at a TT motor's "power" port are already wired in the starter car.
+# ending at a TT motor's "power" port are already wired in the starter Rover.
 BOARD_POWER = ("battery_holder_4aa", "microbit")
 CAR_POWER = [("battery_holder_4aa", "motor_driver"), ("motor_driver", "microbit")]
 SENSOR_CAR_POWER = [*CAR_POWER, ("microbit", "hc_sr04")]
 COURSE = {
     "light-on": (["led_lit"], [BOARD_POWER]),
     "finish-line": (["min_x"], CAR_POWER),
-    "raise-flag": (["max_height"], [BOARD_POWER, ("microbit", "kit_motor_12")]),
+    "raise-flag": (["max_height"], [BOARD_POWER, ("microbit", "kit_servo_desk")]),
     "wall-brake": (["wall_distance", "robot_speed", "wall_contact"], SENSOR_CAR_POWER),
     "first-robot": (["min_x"], SENSOR_CAR_POWER),
 }

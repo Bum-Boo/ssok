@@ -18,7 +18,6 @@ func _run() -> void:
 	if "--screenshots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
 		# Native pointer events can interleave synthetic gestures; capture independently.
 		main._load_preset(ConnectionGraph.new(), "", "")
-		main.flag_mission.hide()
 		var capture_plate: PartNode = main.assembly.spawn_part(load("res://assets/construction_kit/parts/kit_plate_120_80.tres"), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.06, 0)))
 		await _capture_placements(capture_plate)
 		main.free()
@@ -130,7 +129,6 @@ func _run() -> void:
 	var beam: PartNode = main.assembly.spawn_part(load("res://assets/construction_kit/parts/kit_beam_60.tres"), Transform3D(Basis.IDENTITY, Vector3(0, 0.06, 0)))
 	await physics_frame
 	await process_frame
-	main.flag_mission.hide()
 	var screen: Vector2 = root.get_camera_3d().unproject_position(beam.global_position)
 	await _motion(screen)
 	await _button(MOUSE_BUTTON_LEFT, true)

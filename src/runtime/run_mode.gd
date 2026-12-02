@@ -715,6 +715,9 @@ func cup_object_count() -> int:
 		if definition.environment_role != "cup":
 			continue
 		var to_cup: Transform3D = part_global_transform(cup).affine_inverse()
+		# Solver resting contact can round a fraction of a micrometre past its penetration limit.
+		var penetration: float = ProjectSettings.get_setting("physics/3d/solver/contact_max_allowed_penetration", 0.001)
+		var interior: AABB = definition.cup_inner_bounds.grow(penetration + 0.000001)
 		var candidates: Array[RID] = []
 		for part: int in bodies.size():
 			var body: RigidBody3D = bodies[part]
@@ -733,7 +736,7 @@ func cup_object_count() -> int:
 					bounds = AABB(pose.origin - Vector3.ONE * radius, Vector3.ONE * radius * 2)
 					pose = Transform3D.IDENTITY
 				for corner: int in 8:
-					if not definition.cup_inner_bounds.grow(float(ProjectSettings.get_setting("physics/3d/solver/contact_max_allowed_penetration", 0.001))).has_point(pose * bounds.get_endpoint(corner)):
+					if not interior.has_point(pose * bounds.get_endpoint(corner)):
 						fully_inside = false
 			if fully_inside:
 				inside.append(body.get_rid())

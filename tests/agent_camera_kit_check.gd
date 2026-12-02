@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var graph: ConnectionGraph = KitCarPreset.build()
+	var graph: ConnectionGraph = RoverPreset.build()
 	var config: Dictionary = AgentCameraLoop.robot_configuration(graph)
 	_check(not config.is_empty(), "stock kit rover is eligible without car_chassis")
 	if not config.is_empty():
@@ -17,7 +17,7 @@ func _run() -> void:
 		_check(graph.parts[config.camera_part].part_def.id == &"hc_sr04", "camera follows the mounted sonar")
 		var pose: Transform3D = graph.parts[config.camera_part].transform * config.mount
 		_check((-pose.basis.z).dot(Vector3.RIGHT) > 0.99, "camera faces the kit rover's forward direction")
-	_check(not AgentCameraLoop.robot_configuration(RobotCarPreset.build()).is_empty(), "legacy chassis remains eligible")
+	_check(not AgentCameraLoop.robot_configuration(LegacyProjectFixture.car()).is_empty(), "legacy chassis remains eligible")
 	var app: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
@@ -50,7 +50,7 @@ func _run() -> void:
 	graph.links.erase(wheel_link)
 	_check(AgentCameraLoop.robot_configuration(graph).is_empty(), "two wired motors with only one driven wheel are ineligible")
 	graph.links.append(wheel_link)
-	var spare: PartDef = RobotCarPreset.build().parts[0].part_def
+	var spare: PartDef = LegacyProjectFixture.car().parts[0].part_def
 	graph.parts.append({"part_def": spare, "transform": Transform3D.IDENTITY})
 	_check(not AgentCameraLoop.robot_configuration(graph).get("legacy", true), "a spare legacy chassis does not shadow the eligible rover")
 	for link: Dictionary in graph.links.duplicate():

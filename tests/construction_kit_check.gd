@@ -88,11 +88,11 @@ func _check_definition(specification: Dictionary) -> void:
 	var faces: PackedVector3Array = definition.mesh.get_faces()
 	if specification.geometry.type == "lineup":
 		_check(faces.size() / 3 <= int(specification.geometry.triangle_limit), "baked lineup triangle budget: " + identity)
-		_check(PartTray.category_for(definition.id) == -1, "lineup loads independently of tray: " + identity)
+		_check(PartTray.category_for(definition.id) > 0, "lineup is available in the tray: " + identity)
 		var thumb := load("res://assets/part_thumbnails/%s.png" % identity) as Texture2D
 		_check(thumb != null and thumb.get_size() == Vector2(128,128), "128 px lineup thumbnail: " + identity)
 		if identity == "kit_gripper_finger":
-			_check(definition.passive_hinge and definition.ports.all(func(p: Port) -> bool: return p.rotates), "either jaw face supplies a passive hinge")
+			_check(definition.passive_hinge and definition.ports.filter(func(p: Port) -> bool: return p.rotates).size() == 2, "either jaw face supplies a passive hinge")
 			_check("grip_surface" in definition.get_meta(&"contact_tags", []), "reversible jaw declares contact")
 		if identity == "kit_servo_desk":
 			_check(definition.needs_power and definition.actuator_torque_nm == 2.5 and definition.actuator_min_deg == -150.0 and definition.actuator_max_deg == 150.0, "desktop servo ratings")

@@ -15,7 +15,7 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	await process_frame
-	for control: Control in [main.projects_button, main.mode_button, main.run_button, main.language_picker, main.control_source, main.part_category, main.biped_button]:
+	for control: Control in [main.projects_button, main.mode_button, main.run_button, main.language_picker, main.control_source, main.part_category, main.examples_menu]:
 		_check(control.focus_mode == Control.FOCUS_ALL, "primary controls participate in keyboard navigation")
 	await _key(root, KEY_TAB)
 	_check(root.gui_get_focus_owner() == main.projects_button, "first Tab enters the toolbar from the 3D workspace")
@@ -37,7 +37,7 @@ func _run() -> void:
 	_check(not main.projects.visible and main.navigation.navigation_enabled, "Escape in the project name closes Projects and restores navigation")
 	if main.projects.visible:
 		main.projects.close_panel()
-	main._on_answer_pressed()
+	main._load_preset(LegacyProjectFixture.arm(), LegacyProjectFixture.arm_code(), "")
 	main.program_tabs.current_tab = 0
 	main.code_edit.grab_focus()
 	var source: String = main.code_edit.text

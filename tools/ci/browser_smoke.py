@@ -105,7 +105,7 @@ def main() -> None:
                 capture(page, "05-author-solution")
                 click("game_run_raise-flag")
                 page.wait_for_timeout(10000)
-                capture(page, "06-flag-result")
+                capture(page, "06-gripper-result")
                 # The cleared card focuses Next; Try again is the following button.
                 page.keyboard.press("Tab")
                 page.keyboard.press("Enter", delay=100)

@@ -36,12 +36,6 @@ msgstr "パーツ"
 msgid "Delete selected"
 msgstr "選択パーツを削除"
 
-msgid "Answer: servo arm"
-msgstr "作例：サーボアーム"
-
-msgid "Answer: biped"
-msgstr "作例：二足ロボット"
-
 msgid "Delete selected part?"
 msgstr "選択したパーツを削除しますか？"
 
@@ -165,9 +159,6 @@ msgstr "操作方法を選んで実行モードに入ります。\nパーツの�
 msgid "Code owns the motors. Keyboard/gamepad control is off."
 msgstr "コードがモーターを制御します。キーボード/ゲームパッド操作は無効です。"
 
-msgid "Load Answer: biped for the movement example."
-msgstr "移動を試すには「作例：二足ロボット」を読み込んでください。"
-
 msgid "Keyboard ready · no gamepad detected"
 msgstr "キーボード準備完了 · ゲームパッド未検出"
 
@@ -248,9 +239,6 @@ msgstr "探索開始"
 
 msgid "Cancel search"
 msgstr "探索中止"
-
-msgid "Load Answer: biped, configure the bridge, then check the connection."
-msgstr "二足ロボットの作例を読み込み、ブリッジを設定して接続を確認してください。"
 
 msgid "Evaluation history appears here (baseline, then candidates)."
 msgstr "評価履歴がここに表示されます（基準、次に候補）。"
@@ -696,26 +684,17 @@ msgstr "「ロボットにフォーカス」を使うと全体が見えるよ。
 msgid "Drive with WASD"
 msgstr "WASD で操作しよう"
 
-msgid "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program."
-msgstr "二足ロボットのサンプルを読み込み、右側で WASD / ゲームパッド移動を選んで、上部の実行モードをオンにしよう。操作の前に 3D ビューをクリックしてね。\n\nW / S で前進・後退、A / D で旋回。ゲームパッドの左スティックも同じ指令を送るよ。Space でブレーキ、Esc または停止で入力を無効化。二足歩行は実験用なので、遅かったり方向がずれたりするよ。別のロボットには専用の関節プログラムが必要だよ。"
-
 msgid "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume."
 msgstr "このガイドを開くとコードと移動入力は止まるけれど、物理演算は続くよ。閉じた後、WASD 操作を選び直すか実行モードを切り替えると再開できるよ。"
 
 msgid "Run your own servo code"
 msgstr "自分のサーボコードを実行しよう"
 
-msgid "For a first code exercise, load the servo arm example and inspect its program in the Code tab. “Run” enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose."
-msgstr "初めてのコーディング練習にはサーボアームのサンプルを読み込み、コードタブでプログラムを見てみよう。「実行」で物理演算がオンになり、プログラムが配線されたサーボを制御するよ。\n\nコードと WASD が同時にロボットを動かすことはないよ。エディタで文字を入力してもロボットは動かないよ。停止でプログラムを中止し、編集モードに戻ると組み立て時の姿勢に戻るよ。"
-
 msgid "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code."
 msgstr "エディタは小さな Python 風サーボ言語に対応しているけれど、完全な Python 実行環境ではないよ。サンプルを読み込むと現在のコードが置き換わるよ。"
 
 msgid "Explore the AI motion lab"
 msgstr "AI 動作ラボを見てみよう"
-
-msgid "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly."
-msgstr "AI 動作ラボを開いてみよう。接続で任意の外部ブリッジを確認し、探索で目標と試行回数を設定、結果で測定値を比較するよ。まずは有料モデル呼び出しのないブリッジの mock モードから始めよう。\n\n実際の GPT 呼び出しにはサーバー側の API キー、モデルへのアクセス権、明示的な有料呼び出しへの同意が必要だよ。モデルの訓練ではなく、制限された歩行パラメータの探索だよ。同じロボットの組み立てを保った編集モードでのみ、有効な最良結果を適用できるよ。"
 
 msgid "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore."
 msgstr "このガイドがサービスに接続したり、試行を開始したり、有料呼び出しに同意したりすることはないよ。準備ができたら閉じて試してみよう。"
@@ -768,9 +747,6 @@ msgstr "箱を持っているよ。E で離せるよ。停止でも手を離す�
 msgid "Box released under gravity."
 msgstr "箱を離したよ。重力で落下するよ。"
 
-msgid "Answer: humanoid (experimental)"
-msgstr "作例：人型ロボット（実験用）"
-
 msgid "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 msgstr "人型ロボットを読み込んだよ。W/S で歩行、Shift で走行実験、E で持ち上げ・解放。A/D の旋回はまだ非対応だよ。"
 
@@ -782,9 +758,6 @@ msgstr "人型の物理プロトタイプ\nW/S：歩行 · Shift：走行実験\
 
 msgid "Try the physics humanoid"
 msgstr "物理ベースの人型ロボットを試そう"
-
-msgid "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity."
-msgstr "「作例：人型ロボット（実験用）」を選び、実行モードをオンにして 3D ビューをクリックしてね。W/S で歩行、Shift を押しながら走行実験。ゲームパッドの B で走行、X で操作できるよ。A/D の旋回はまだ非対応だよ。\n\n箱の近くで E を押してみよう。ロボットがしゃがんで両腕を伸ばし、両手が箱に触れてからつかむよ。もう一度 E を押すと離し、箱は重力で落下するよ。"
 
 msgid "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. AI search still supports only the four-servo biped."
 msgstr "関節 10 個の簡略化した物理プロトタイプで、人の動きを学習したモデルではないよ。走行はまだ不安定で転倒することがあるよ。停止・コード操作への切り替え・ガイド表示で箱を離すよ。転倒後は編集モードでリセットしてね。AI 探索は 4 サーボの二足ロボットのみ対応だよ。"
@@ -1182,12 +1155,6 @@ msgstr "10 チャンネルコントローラー"
 msgid "Optical sensor module"
 msgstr "光学センサーモジュール"
 
-msgid "Answer: construction-kit humanoid"
-msgstr "お手本：組立キットのヒューマノイド"
-
-msgid "Answer: kit bridge"
-msgstr "お手本：キットの橋"
-
 msgid "Construction kit"
 msgstr "組立キット"
 
@@ -1416,9 +1383,6 @@ msgstr "トルク制限マイクロサーボ"
 msgid "Sixteen-channel controller"
 msgstr "16チャンネルコントローラー"
 
-msgid "Answer: learned biped"
-msgstr "例：学習済み二足歩行"
-
 msgid "Learned biped loaded. Choose Run mode, then hold W to walk forward."
 msgstr "歩行学習済み二足ロボットを読み込みました。実行モードで W を押し続けると前進します。"
 
@@ -1475,50 +1439,11 @@ msgstr "各軸の部品座標は作業スペースの原点から100 m以内に�
 msgid "Raise the flag"
 msgstr "旗を上げよう"
 
-msgid "Try the flag mission"
-msgstr "旗を上げてみる"
-
-msgid "Connect the arm to the servo. You can start with the finished example."
-msgstr "アームをサーボにつなぎましょう。完成例から始めてもかまいません。"
-
-msgid "Load servo arm"
-msgstr "サーボアームを読み込む"
-
-msgid "Connect the servo to a board pin. The program uses your actual wiring."
-msgstr "サーボをボードのピンにつなぎましょう。プログラムは実際の配線に従って動きます。"
-
-msgid "Press “Run”. Watch the flag move down and return to its mark."
-msgstr "「実行」を押そう。旗が下がって目印に戻る様子を見よう。"
-
-msgid "The flag is moving. The real arm position decides success."
-msgstr "旗が動いています。実際のアームの位置で成功を判定します。"
-
-msgid "The flag reached its mark and stayed there. Change one angle and try again."
-msgstr "旗が目標の高さに達し、その位置を保ちました。角度を一つ変えて、もう一度試しましょう。"
-
 msgid "Try again"
 msgstr "もう一度試す"
 
-msgid "Build a small robot, wire its motor, and raise the flag."
-msgstr "小さなロボットを作り、モーターをつないで旗を上げましょう。"
-
-msgid "The flag has not reached its mark. Change an angle and try again."
-msgstr "旗がまだ目標の高さに届いていません。角度を変えて、もう一度試しましょう。"
-
-msgid "Raise a flag with your robot."
-msgstr "ロボットで旗を上げよう。"
-
-msgid "Start with the servo arm, or build your own from the parts library."
-msgstr "サーボアームから始めるか、パーツ一覧から選んで自分で組み立てましょう。"
-
-msgid "Try the servo arm"
-msgstr "サーボアームで始める"
-
 msgid "Add ':' after the condition."
 msgstr "条件の後にコロン（:）を付けてください。"
-
-msgid "Build this arm yourself"
-msgstr "自分でアームを組み立てる"
 
 msgid "Build your own solution. Success uses measured results."
 msgstr "自分の方法で解いてみましょう。実際の動きで成功を判定します。"
@@ -1841,26 +1766,14 @@ msgstr "試行を停止しました。組み立てとコードは保持されて
 msgid "Servo angle"
 msgstr "サーボの角度"
 
-msgid "Raise the flag up to the green line."
-msgstr "旗を緑の線まで上げよう。"
-
-msgid "The castle flag is lying down. Turn the servo so the arm lifts the flag up to the green line."
-msgstr "お城の旗が倒れています。サーボを回して、アームで旗を緑の線まで持ち上げよう。"
-
 msgid "Change the angle in the servo block."
 msgstr "サーボのブロックの角度を変えよう。"
 
 msgid "Press “Run”."
 msgstr "「実行」を押そう。"
 
-msgid "Keep the flag on the green line for one second."
-msgstr "旗を緑の線に1秒とどめよう。"
-
 msgid "0 degrees keeps the arm down. Try a bigger angle, like 90."
 msgstr "0度だとアームは下がったままです。90のような大きい角度を試そう。"
-
-msgid "Flag height"
-msgstr "旗の高さ"
 
 msgid "Motor power and time"
 msgstr "モーターの力と時間"
@@ -2331,9 +2244,6 @@ msgstr "削除"
 
 msgid "Now"
 msgstr "いまやること"
-
-msgid "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nOpen Help → Load an example. Choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code."
-msgstr "各手順を試すにはガイドを閉じ、ヘルプメニューから開き直してください。アプリを閉じるまで位置を記憶します。\n\nヘルプ → 作例を読み込むから、移動には二足ロボット、簡単なコーディングにはサーボアームを選びます。作例を読み込むと現在の組み立てとコードが置き換わります。"
 
 msgid "Target: at least %.3f m"
 msgstr "目標: %.3f m以上"
@@ -2812,17 +2722,8 @@ msgstr "距離センサーと条件ブロック"
 msgid "Every beginner part, with building, wiring and code together"
 msgstr "初級のすべての部品、組み立て・配線・コードを一緒に"
 
-msgid "Turn on the light"
-msgstr "ライトをつけよう"
-
 msgid "Closing a circuit"
 msgstr "回路をつなぐ"
-
-msgid "Light the LED by connecting the battery."
-msgstr "電池をつないで LED を光らせよう。"
-
-msgid "The board, LED and battery are already on the plate. Only the power cable is missing."
-msgstr "ボード、LED、電池はもう板の上にあるよ。足りないのは電源ケーブルだけ。"
 
 msgid "Open the Wiring tab."
 msgstr "配線タブを開こう。"
@@ -2845,29 +2746,17 @@ msgstr "LED の明るさ"
 msgid "Motors need power"
 msgstr "モーターにも電源が必要"
 
-msgid "The car is built and its program is ready. Power the motor driver and the board so the wheels turn."
-msgstr "車はできていて、プログラムも用意してあるよ。モータードライバーとボードに電源を入れて車輪を回そう。"
-
 msgid "Connect the battery to the motor driver, then the driver to the board."
 msgstr "電池をモータードライバーに、ドライバーをボードにつなごう。"
 
 msgid "Motors get power through the motor driver. Connect battery → driver → board."
 msgstr "モーターはモータードライバーから電源をもらうよ。電池 → ドライバー → ボードの順につなごう。"
 
-msgid "The servo arm is built. Power it, then use the new Blocks and Code tabs to raise the flag."
-msgstr "サーボアームはできているよ。電源を入れて、新しく開いたブロック・コードタブで旗を上げよう。"
-
 msgid "Connect the battery to the board and the board to the servo."
 msgstr "電池をボードに、ボードをサーボにつなごう。"
 
 msgid "Open Blocks or Code."
 msgstr "ブロックかコードを開こう。"
-
-msgid "Change the servo angle so the flag rises."
-msgstr "サーボの角度を変えて旗を上げよう。"
-
-msgid "The car has a distance sensor. Use a condition block to stop 5 to 10 cm from the wall."
-msgstr "車には距離センサーがついているよ。条件ブロックで壁の 5〜10 cm 手前で止まろう。"
 
 msgid "Power the driver, the board and the distance sensor."
 msgstr "ドライバー、ボード、距離センサーに電源を入れよう。"
@@ -2893,17 +2782,11 @@ msgstr "ロボットを一から作って、ゴールラインの先まで走ら
 msgid "An empty workbench this time. Use everything you learned: build, wire power and signals, then write the program."
 msgstr "今回は空の作業台だよ。学んだことを全部使おう。組み立てて、電源と信号を配線して、プログラムを書こう。"
 
-msgid "Build a car from the parts tray."
-msgstr "部品トレイから車を作ろう。"
-
 msgid "Wire power and the motor signals."
 msgstr "電源とモーターの信号を配線しよう。"
 
 msgid "Write code using your wired pins."
 msgstr "配線したピンを使ってコードを書こう。"
-
-msgid "Start from the car you powered in stage 2. Remember the battery."
-msgstr "ステージ 2 で電源を入れた車から始めよう。電池を忘れずに。"
 
 msgid "Next stage unlocks: %s"
 msgstr "次のステージで使えるもの: %s"
@@ -2922,9 +2805,6 @@ msgstr "追加する電源線"
 
 msgid "Wires already connected at the start"
 msgstr "最初からつながっている配線"
-
-msgid "Open Code and use this program to raise the flag."
-msgstr "「コード」タブを開き、下のプログラムで旗を上げましょう。"
 
 msgid "Turn on the battery switch, then press “Run”."
 msgstr "電池のスイッチを入れて、「実行」を押しましょう。"
@@ -3285,3 +3165,123 @@ msgstr "トルク"
 
 msgid "Angle range"
 msgstr "回転範囲"
+
+msgid "Featured robots"
+msgstr "おすすめロボット"
+
+msgid "Shared robots"
+msgstr "共有ロボット"
+
+msgid "Research robots"
+msgstr "研究用ロボット"
+
+msgid "Biped"
+msgstr "二足歩行ロボット"
+
+msgid "Learned biped"
+msgstr "学習済み二足歩行ロボット"
+
+msgid "Humanoid"
+msgstr "ヒューマノイド"
+
+msgid "Kit bridge"
+msgstr "キットの橋"
+
+msgid "Covers"
+msgstr "カバー"
+
+msgid "Start with SSOK Arm"
+msgstr "SSOK Arm から始める"
+
+msgid "Load a robot to inspect its parts, wiring and code."
+msgstr "ロボットを読み込んで、部品、配線、コードを確認しましょう。"
+
+msgid "Load SSOK Arm"
+msgstr "SSOK Arm を読み込む"
+
+msgid "Example loaded."
+msgstr "お手本を読み込みました。"
+
+msgid "Drive with keyboard"
+msgstr "キーボードで操作する"
+
+msgid "Load SSOK Pup for the walking example."
+msgstr "歩行のお手本は SSOK Pup を読み込んでください。"
+
+msgid "A desktop arm with a turntable, articulated links and a powered gripper."
+msgstr "回転台、関節リンク、電動グリッパーを備えた卓上ロボットアームです。"
+
+msgid "An exploration rover with grouser wheels, an ultrasonic mast and an LED headlight."
+msgstr "突起付き車輪、超音波センサーマスト、LED ヘッドライトを備えた探査ローバーです。"
+
+msgid "An eight-servo robot dog that crawls on four rubber feet."
+msgstr "8 個のサーボで四つのゴム足を動かして歩くロボット犬です。"
+
+msgid "A rotating crane with a counterweighted boom that moves a ball into a cup."
+msgstr "カウンターウェイト付きのブームでボールをつかみ、カップに入れる旋回クレーンです。"
+
+msgid "A three-wheel racer that steers using two line sensors."
+msgstr "二つのラインセンサーで進路を調整する三輪レーサーです。"
+
+msgid "Load a copy of %s? Save a snapshot first to keep your current assembly and code."
+msgstr "%s のコピーを読み込みますか？現在の組立とコードを残すには先にスナップショットを保存してください。"
+
+msgid "Light the Rover's eye"
+msgstr "ローバーの目を光らせる"
+
+msgid "Connect the battery to light the Rover's LED eye."
+msgstr "バッテリーをつないで、ローバーの LED の目を光らせましょう。"
+
+msgid "The Rover's board and LED are already wired. Connect the battery to the board."
+msgstr "ローバーの基板と LED は配線済みです。バッテリーを基板につなぎましょう。"
+
+msgid "The Rover and its program are ready. Power the motor driver and the board so the wheels turn."
+msgstr "ローバーとプログラムは準備済みです。モータードライバーと基板に電源をつないで車輪を回しましょう。"
+
+msgid "Raise the gripper"
+msgstr "グリッパーを持ち上げる"
+
+msgid "Raise the gripper to the green line."
+msgstr "グリッパーを緑のラインまで持ち上げましょう。"
+
+msgid "Power the arm, then use Blocks or Code to raise the gripper."
+msgstr "アームに電源をつなぎ、ブロックかコードでグリッパーを持ち上げましょう。"
+
+msgid "Change the shoulder angle to raise the gripper."
+msgstr "肩関節の角度を変えてグリッパーを持ち上げましょう。"
+
+msgid "Press “Run” and hold the gripper at the green line for one second."
+msgstr "「実行」を押し、グリッパーを緑のラインに 1 秒間保ちましょう。"
+
+msgid "Gripper height"
+msgstr "グリッパーの高さ"
+
+msgid "Open Code and use this program to raise the gripper."
+msgstr "コードを開き、このプログラムでグリッパーを持ち上げましょう。"
+
+msgid "The Rover reads distance from its mast. Use a condition block to stop 5 to 10 cm from the wall."
+msgstr "ローバーはマストのセンサーで距離を測ります。条件ブロックを使い、壁から 5〜10 cm の場所で止めましょう。"
+
+msgid "Build a wheeled robot from the parts tray."
+msgstr "部品トレイの部品で車輪付きロボットを組み立てましょう。"
+
+msgid "Start from the Rover you powered in stage 2. Remember the battery."
+msgstr "ステージ 2 で電源をつないだローバーを参考にしましょう。バッテリーも忘れずに。"
+
+msgid "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code."
+msgstr "ガイドを閉じて試し、本のアイコンから続きを開けます。\n\n「ヘルプ → お手本を読み込む」を開きます。歩行は SSOK Pup、サーボのコードは SSOK Arm で試せます。"
+
+msgid "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands."
+msgstr "SSOK Pup を読み込みます。「ヘルプ → 操作」で「キーボードで操作する」を選び、3D ビューをクリックします。\n\nW/S で前進・後退、A/D で旋回。Shift を押している間は速歩になります。ゲームパッドのスティックでも操作できます。"
+
+msgid "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose."
+msgstr "SSOK Arm を読み込み、コード画面でプログラムを確認します。「実行」を押すと配線したピンを通じてサーボが動きます。\n\n「停止」でプログラムが終了します。編集モードに戻ると初期姿勢に戻ります。"
+
+msgid "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it."
+msgstr "「ヘルプ → 実験 → 研究用ロボット」でヒューマノイドを選びます。W/S で歩き、Shift を押して走行を試せます。箱の近くで E を押すと持ち上げたり放したりできます。"
+
+msgid "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent."
+msgstr "「ヘルプ → 実験 → 研究用ロボット」で組立キットのヒューマノイドを選びます。AI 動作ラボでローカルのつかみ試験を行うか、Luna に接続します。計測結果を保存し、再試行してから適用してください。有料の呼び出しには明示的な同意が必要です。"
+
+msgid "Load Biped under Experiments > Research robots, configure the bridge, then check the connection."
+msgstr "「実験 → 研究用ロボット」で二足歩行ロボットを読み込み、ブリッジを設定して接続を確認します。"

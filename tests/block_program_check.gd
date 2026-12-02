@@ -27,7 +27,7 @@ func _run() -> void:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main._on_answer_pressed()
+	main._load_preset(LegacyProjectFixture.arm(), LegacyProjectFixture.arm_code(), "")
 	_check(main.blocks.operation_picker.item_count == profile.api.size(), "block palette generated from board descriptor")
 	main.code_edit.text = generated.source
 	main._on_run_pressed()
@@ -58,7 +58,7 @@ func _run() -> void:
 	main.blocks._apply()
 	_check(main.code_edit.text.contains("arm = Servo(9)"), "fresh blocks update editor without running")
 	_check(not main.mode_button.button_pressed, "applying blocks does not start physics")
-	main._on_answer_pressed()
+	main._load_preset(LegacyProjectFixture.arm(), LegacyProjectFixture.arm_code(), "")
 	var clean_source: String = main.code_edit.text
 	main.blocks.instructions.append(profile.defaults("sleep"))
 	_check(main._workspace_key() != main._clean_workspace, "unapplied blocks mark the workspace as unsaved")
@@ -78,7 +78,7 @@ func _run() -> void:
 	main.blocks.read_source(main.code_edit.text)
 	main.blocks.instructions.append({"op": "sleep", "args": {"seconds": "invalid"}})
 	_check(main._prepare_project_document().has("error") and main.blocks.has_draft(), "invalid block values remain recoverable and cannot be silently omitted from save")
-	main._load_preset(ServoArmPreset.build(), "unsupported source", "")
+	main._load_preset(LegacyProjectFixture.arm(), "unsupported source", "")
 	_check(not main.blocks.has_draft() and main.blocks.instructions.is_empty(), "opening a project cannot retain another project's block draft")
 	main.blocks._apply()
 	_check(main.code_edit.text == "unsupported source", "an unrepresentable imported program cannot be cleared by empty blocks")

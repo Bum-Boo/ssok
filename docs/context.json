@@ -140,8 +140,8 @@
         "src/runtime/contact_gripper.gd",
         "src/runtime/quadruped_gait.gd",
         "src/runtime/robot_topology.gd",
-        "presets/kit_car.gd",
-        "presets/kit_flag_arm.gd",
+        "presets/rover.gd",
+        "presets/claw_crane.gd",
         "tests/kit_robot_runtime_check.gd",
         "tests/stage_own_build_check.gd"
       ],
@@ -162,14 +162,14 @@
     "product": {
       "docs": [
         "docs/POLICIES.md",
-        "docs/FLAG_MISSION.md",
+        "docs/adr/0047-robot-lineup-shells-and-desk-servos.md",
         "docs/LOCALIZATION.md",
         "docs/INTERFACE_PREFERENCES.md",
         "docs/STAGE_CONTRACTS.md"
       ],
       "sources": [
         "scenes/main.gd",
-        "src/ui/flag_mission.gd",
+        "presets/robot_lineup.gd",
         "src/ui/stage_panel.gd",
         "src/runtime/stage_evaluator.gd"
       ],
@@ -395,13 +395,13 @@
       ],
       "class": "RunMode"
     },
-    "src/ui/flag_mission.gd": {
+    "presets/robot_lineup.gd": {
+      "class": "RobotLineup",
       "methods": [
-        "_build_chart",
-        "_observed_flag_raised",
-        "begin_practice"
-      ],
-      "class": "FlagMission"
+        "build",
+        "project",
+        "thumbnail"
+      ]
     },
     "scenes/main.gd": {
       "methods": [
@@ -498,14 +498,14 @@
         "definitions"
       ]
     },
-    "presets/kit_car.gd": {
-      "class": "KitCarPreset",
+    "presets/rover.gd": {
+      "class": "RoverPreset",
       "methods": [
         "build"
       ]
     },
-    "presets/kit_flag_arm.gd": {
-      "class": "KitFlagArmPreset",
+    "presets/claw_crane.gd": {
+      "class": "ClawCranePreset",
       "methods": [
         "build"
       ]
@@ -521,37 +521,35 @@
         "src/core/project_store.gd": "87b443ce5e3a48ee2ade5348f1bb3c0f8503c96d35f751a6525aec475b19e4ae",
         "src/runtime/motion_snapshot.gd": "3e0d45cb3e3878ed043d90d0c248233bcb41c2c174bf52dfb7eabf073c78524a",
         "src/core/stage_definition.gd": "9fdd97158ac829b23f7910cdd496dc3ba4c3f6ee70c1bbdbda7d676706bff1ca",
-        "src/core/board_profile.gd": "15e06c1157d9183d62abb29426c99c874df387cce2f2850d7707ee6a5cc91e96",
-        "assets/construction_kit/catalog.json": "356b625cbfc571939ff3319e73943ef56e138baf0287406fba788a6d46f33b93",
+        "src/core/board_profile.gd": "07151068da83c4b7cac2f3671d1b2e7726ace74164daf17a431e07df2a5f1d0e",
+        "assets/construction_kit/catalog.json": "331fa5f861f2672012506d27911640940d6aa7364954590c340a64bd3d27d9b7",
         "tools/godot/make_part_defs.gd": "4c63c734d503d69ddb2613b80ad9da81654a51249fcb122497d3ba6d25090d37",
-        "tools/godot/make_learning_parts.gd": "8910abc63fbc6a8df6c9311ced41f9778d86a74b67fa1e4431fd1c4140b8de90"
+        "tools/godot/make_learning_parts.gd": "1fe015f3f2cd46cfdacc17a9b9fce54683110834d3ed5e666431ebf339c5f45c"
       }
     },
     "execution-flow": {
       "document": "docs/FLOWS.md",
       "sources": {
-        "scenes/main.gd": "d349ee8d9a2cc0fc3a0466aa030b37becae9039aebeb2090cf905fe2e2cf458b",
+        "scenes/main.gd": "efa1ab37d38542873ef431fccead7c50f436f683a144e8f3f7e699a2395eb31e",
         "src/runtime/mini_runtime.gd": "ac4d6c41534d0713b7c8fcf31ef89e0f4849b15a08dc08e9d5adbe6fca709546",
-        "src/runtime/run_mode.gd": "f4a61a569339560b4bf6251d0070ffb2e53e920c50eb78161daa13229ae3523a",
+        "src/runtime/run_mode.gd": "7da8fced767f0fecfc5a921b8b2c66d94f941d68602318c8b83980a3afa87c97",
         "src/ui/block_program_panel.gd": "4f0e2bde8356c36797a3ded83607337a3d992749acfe6abd0b9474032faf7925",
-        "src/ui/project_panel.gd": "b6caa88b3ab145eb4b41a54e2ae5fbb06971f4eaa92701561a542f4101bbca5c",
+        "src/ui/project_panel.gd": "1210f6143c176b2889d6e0bb279d792dc48fc3efdb251c2b29516e0caa79a9f7",
         "src/profiles/learner_program.gd": "811d7b1a41f6fc8e12ceaca3de0c864e4cf86d50f813039846acd7d32300aca9",
         "src/runtime/stage_evaluator.gd": "b04a82892e7d5f277e7e12a54007fcbb08b399c6e9bc07ed0b01e9198da0e661",
         "src/ui/stage_panel.gd": "578b0b0a6f64605bfb51a68bdd58c3a4f30471d8731e44880abb0044f6e8455b",
         "src/runtime/agent_camera_loop.gd": "88fa4b5abe907a94763aa4eaf217ff26057c058f034afcf14e4a0e26c02c4334",
         "src/runtime/agent_desktop_bridge.gd": "18dff9d719cd2a803e3b4cf21a0ebfd6390922e0bed5756b21d1df82f560bc7d",
         "src/runtime/agent_goal_inbox.gd": "7cf568d6fb008b9edf76846427d228c098f273b79e08f4021c15449f53b10d4c",
-        "src/core/part_tray.gd": "93805076f3adb35e82ce297d2bc31b38abc17368226a4a60fa0dbecebe617af2",
-        "src/core/stage_catalog.gd": "e7d5a264ad0d3863907c3a989b4c49eaf0133161981d451f1aff14864fd828bf",
-        "src/core/stage_levels.gd": "5721b67edb159e3d18764ba2989d5de09d82ac0fc562ecb5fbe86277e97ef66a",
-        "presets/kit_car.gd": "34ec62281a908cdd2142e2cfab41b3a8da5e190bfe9108eb73dbdeaa432021b2",
-        "presets/kit_flag_arm.gd": "a204f97ca17ae041a4c2172c83a08b2b7355c3bab68a81d4a0f10d0fd8570c42"
-      }
-    },
-    "flag-flow": {
-      "document": "docs/FLOWS.md",
-      "sources": {
-        "src/ui/flag_mission.gd": "be77d2a376c412c29c1ab489b4b69b19459f978a519a5abd9d15030b90024130"
+        "src/core/part_tray.gd": "75dca2099edf223be3c5317ee1064e3e4293ae6b37ad88c78fb0ab67bb23f680",
+        "src/core/stage_catalog.gd": "ab4b94dca4c006e30bbeb76e47c1e04fdab11a4495c0baa6d31ffcffc0b7a191",
+        "src/core/stage_levels.gd": "93ea9a81e896c97e68812a30f684f3852a76f0737c9d809670e639be1f89d41d",
+        "presets/rover.gd": "8258a5bfef69645faef9b40dc2ae08fc399a638d1fcd92a579a8974fc63a1c4b",
+        "presets/claw_crane.gd": "b1782ecf3a4ca827a23b41039fbed2941d68c8c4ffceae49c31aab78bf838d6f",
+        "src/ui/library_browser.gd": "7e60d48d41c70d0e2d6d106eec52457429427f77192c7c9413ba439d78ad9f86",
+        "presets/arm.gd": "f5c7b5323dad4ac41d9b2f8c2784dfd563db3d379a04a34ea5530e921a461d80",
+        "presets/pup.gd": "17090aea3671796af26c37c81c14c6be522180da2e4f351cab8ca2aafa2cc31e",
+        "src/runtime/contact_gripper.gd": "0c55bfeebf351b9034ba4f29ad7c06f3e646339f75044cf71674b87926844bce"
       }
     }
   }

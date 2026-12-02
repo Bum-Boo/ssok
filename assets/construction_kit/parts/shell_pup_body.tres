@@ -76,3 +76,4 @@ actuator_max_deg = 140.0
 merge_fixed_connections = true
 collision_boxes = Array[AABB]([AABB(-0.04, 0, -0.061, 0.08, 0.038, 0.122)])
 collision_points = PackedVector3Array()
+metadata/quadruped_body = true

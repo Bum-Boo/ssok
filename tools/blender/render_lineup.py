@@ -134,7 +134,21 @@ def photograph(scene, objects, name, direction, resolution):
 
 if __name__ == "__main__":
     scene = setup()
-    if "robots" in sys.argv:
+    if "featured" in sys.argv:
+        featured = json.loads((SCRATCH / "featured.json").read_text(encoding="utf8"))
+        views = {
+            "arm": (0.85, 0.65, 1.25),
+            "rover": (1.25, 0.72, -0.85),
+            "pup": (0.92, 0.62, 1.3),
+            "claw-crane": (0.9, 0.68, 1.1),
+            "dash": (1.25, 0.68, -0.92),
+        }
+        for name, records in featured.items():
+            objects = [instance(part["id"], Matrix(part["transform"])) for part in records]
+            photograph(scene, objects, name, views[name], (384, 216))
+            for obj in objects:
+                bpy.data.objects.remove(obj, do_unlink=True)
+    elif "robots" in sys.argv:
         from lineup_poses import assemblies
 
         for name, records, direction in assemblies(DATA, SCRATCH):

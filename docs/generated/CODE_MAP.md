@@ -19,12 +19,13 @@ ssok/
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (27 GDScript files)
+    ui/  (26 GDScript files)
   presets/
   assets/
     blender/
     branding/
     construction_kit/
+    featured_robots/
     fonts/
     humanoid/
     icons/
@@ -77,18 +78,21 @@ ssok/
 
 | 파일 | 선언된 클래스 |
 |---|---|
+| [presets/arm.gd](../../presets/arm.gd) | ArmPreset |
 | [presets/beginner_builds.gd](../../presets/beginner_builds.gd) | BeginnerBuilds |
 | [presets/biped.gd](../../presets/biped.gd) | BipedPreset |
 | [presets/biped_gait.gd](../../presets/biped_gait.gd) | BipedGait |
 | [presets/biped_motion.gd](../../presets/biped_motion.gd) | BipedMotion |
+| [presets/claw_crane.gd](../../presets/claw_crane.gd) | ClawCranePreset |
 | [presets/construction_kit_humanoid.gd](../../presets/construction_kit_humanoid.gd) | ConstructionKitHumanoidPreset |
+| [presets/dash.gd](../../presets/dash.gd) | DashPreset |
 | [presets/humanoid.gd](../../presets/humanoid.gd) | HumanoidPreset |
 | [presets/humanoid_motion.gd](../../presets/humanoid_motion.gd) | HumanoidMotion |
-| [presets/kit_car.gd](../../presets/kit_car.gd) | KitCarPreset |
-| [presets/kit_flag_arm.gd](../../presets/kit_flag_arm.gd) | KitFlagArmPreset |
 | [presets/modular_humanoid.gd](../../presets/modular_humanoid.gd) | ModularHumanoidPreset |
-| [presets/robot_car.gd](../../presets/robot_car.gd) | RobotCarPreset |
-| [presets/servo_arm.gd](../../presets/servo_arm.gd) | ServoArmPreset |
+| [presets/preset_build.gd](../../presets/preset_build.gd) | PresetBuild |
+| [presets/pup.gd](../../presets/pup.gd) | PupPreset |
+| [presets/robot_lineup.gd](../../presets/robot_lineup.gd) | RobotLineup |
+| [presets/rover.gd](../../presets/rover.gd) | RoverPreset |
 | [presets/yaw_biped.gd](../../presets/yaw_biped.gd) | YawBipedPreset |
 | [scenes/app.gd](../../scenes/app.gd) | (scene script) |
 | [scenes/main.gd](../../scenes/main.gd) | (scene script) |
@@ -157,7 +161,6 @@ ssok/
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
-| [src/ui/flag_mission.gd](../../src/ui/flag_mission.gd) | FlagMission |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
 | [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |

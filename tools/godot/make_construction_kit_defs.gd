@@ -36,9 +36,12 @@ func _initialize() -> void:
 		definition.wheel_radius = entry.get("wheel_radius", 0.0)
 		definition.wheel_width = entry.get("wheel_width", 0.0)
 		definition.needs_power = entry.get("needs_power", false)
+		definition.board_profile_id = entry.get("board_profile_id", "")
 		definition.passive_hinge = entry.get("passive_hinge", false)
 		if entry.has("contact_tags"):
 			definition.set_meta(&"contact_tags", PackedStringArray(entry.contact_tags))
+		if entry.get("quadruped_body", false):
+			definition.set_meta(&"quadruped_body", true)
 		definition.mesh = mesh
 		definition.merge_fixed_connections = true
 		definition.physics_frame_priority = int(entry.get("physics_frame_priority", 100 if entry.kind == "controller" else 0))

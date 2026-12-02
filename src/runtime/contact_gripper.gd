@@ -12,7 +12,9 @@ var _joints: Array[PinJoint3D] = []
 
 
 static func is_jaw(definition: PartDef) -> bool:
-	if definition.get_meta(&"grip_surface", false) == true or String(definition.id).begins_with("kit_gripper_finger"):
+	if (definition.get_meta(&"grip_surface", false) == true
+			or &"grip_surface" in definition.get_meta(&"contact_tags", PackedStringArray())
+			or String(definition.id).begins_with("kit_gripper_finger")):
 		return true
 	for port: Port in definition.ports:
 		if port.tag in [&"grip_surface", &"gripper_finger"]:

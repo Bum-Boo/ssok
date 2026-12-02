@@ -41,10 +41,10 @@ func _run() -> void:
 	root.add_child(main)
 	await _settle()
 
-	var graph: ConnectionGraph = KitCarPreset.build()
+	var graph: ConnectionGraph = RoverPreset.build()
 	var holder: PartDef = load("res://assets/power/parts/battery_holder_4aa.tres")
 	graph.parts.append({"part_def": holder, "transform": graph.parts[0].transform.translated(Vector3(-0.02, 0.03, 0))})
-	main._load_preset(graph, RobotCarPreset.ANSWER_CODE, "")
+	main._load_preset(graph, RoverPreset.ANSWER_CODE, "")
 	await _settle()
 	main.navigation.frame_bounds(main.assembly.get_scene_bounds())
 	main._on_phase_chip(1)

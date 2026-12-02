@@ -1,6 +1,7 @@
 # 로봇 라인업 런타임 연결 규약
 
 2026-12-03 B1. 기준 소스는 `v0.3.2-library` (`9248d30`)예요. 이 문서는 신규 부품과 프리셋을 연결하는 B2의 입력이에요.
+B2는 아래 계약을 사용해 다섯 프리셋을 연결했어요. [ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md)에 조립과 화면 결정을 기록했어요.
 런타임은 [ADR 0009](adr/0009-humanoid-actuation-and-contact-grasps.md)의 접촉 구속,
 [ADR 0011](adr/0011-elementary-construction-kit.md)의 그래프 체인과
 [ADR 0029](adr/0029-rendered-desktop-agent-camera-loop.md)의 카메라 제어권을 사용해요.
@@ -61,7 +62,7 @@ sleep(0.20)
 ```
 
 micro:bit 프로파일에서는 동일 시간에 `sleep(200)`을 써요.
-보행 위상, 배선과 목표각 전달은 합성 그래프로 검증해요. 실제 Pup의 보행 안정성과 지면별 성능은 프리셋 형상과 질량이 정해진 뒤 측정해요.
+보행 위상, 배선과 목표각 전달은 합성 그래프로 검증해요. 프리셋의 기본 작업대 크롤 보행은 `robot_lineup_presets_check`에서 실제 물리로 측정해요.
 
 ## Rover와 Dash의 AI 카메라
 

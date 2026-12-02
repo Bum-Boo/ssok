@@ -11746,7 +11746,8 @@
           ],
           "tag": "board_digital_pwm",
           "accepts": [
-            "pwm_signal"
+            "pwm_signal",
+            "digital_io"
           ],
           "kind": "ELEC"
         },
@@ -11764,7 +11765,8 @@
           ],
           "tag": "board_digital_pwm",
           "accepts": [
-            "pwm_signal"
+            "pwm_signal",
+            "digital_io"
           ],
           "kind": "ELEC"
         },
@@ -12019,6 +12021,204 @@
             "kit_m4"
           ],
           "hole_id": "mount_3"
+        },
+        {
+          "id": "power_in",
+          "position": [
+            -0.05,
+            -0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_sink",
+          "accepts": [
+            "power_source"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_1",
+          "position": [
+            -0.045,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_2",
+          "position": [
+            -0.034999999999999996,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_3",
+          "position": [
+            -0.024999999999999998,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_4",
+          "position": [
+            -0.015,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_5",
+          "position": [
+            -0.0049999999999999975,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_6",
+          "position": [
+            0.0050000000000000044,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_7",
+          "position": [
+            0.015,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_8",
+          "position": [
+            0.02500000000000001,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_9",
+          "position": [
+            0.035,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_10",
+          "position": [
+            0.045,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
         }
       ],
       "collision_boxes": [
@@ -12034,7 +12234,9 @@
             0.0202
           ]
         }
-      ]
+      ],
+      "board_profile_id": "generic-servo",
+      "needs_power": true
     },
     {
       "id": "kit_passive_hinge",
@@ -17590,6 +17792,40 @@
           "accepts": [
             "kit_axle_8"
           ]
+        },
+        {
+          "id": "servo_mount_left",
+          "position": [
+            -0.003,
+            0,
+            0.003
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ]
+        },
+        {
+          "id": "servo_mount_right",
+          "position": [
+            0.037,
+            0,
+            0.003
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ]
         }
       ],
       "collision_boxes": [
@@ -17679,6 +17915,40 @@
             "kit_axle_8"
           ],
           "rotates": true
+        },
+        {
+          "id": "fixed_pivot",
+          "position": [
+            0,
+            0,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8"
+          ]
+        },
+        {
+          "id": "fixed_pivot_reverse",
+          "position": [
+            0,
+            0,
+            0.004
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8"
+          ]
         }
       ],
       "collision_boxes": [
@@ -18649,7 +18919,8 @@
             0.122
           ]
         }
-      ]
+      ],
+      "quadruped_body": true
     },
     {
       "id": "shell_pup_head",

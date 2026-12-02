@@ -15,13 +15,13 @@ const LABELS: Dictionary = {
 	"free": "Free play", "push": "Pushing", "art": "Art",
 }
 
-const _WHEELS: Array[String] = ["wheel_65", "kit_wheel_40", "kit_wheel_90", "car_chassis"]
+const _WHEELS: Array[String] = ["wheel_65", "kit_wheel_40", "kit_wheel_90", "kit_wheel_grouser_90", "car_chassis"]
 const _LEGS: Array[String] = ["leg_link", "foot", "biped_body", "yaw_biped_body", "yaw_leg_link",
 	"humanoid_thigh", "humanoid_shin", "humanoid_foot", "modular_thigh_frame", "modular_shin_frame",
-	"modular_foot", "modular_leg_bracket", "modular_hip_servo", "modular_knee_servo", "modular_ankle_servo"]
-const _ARM_PARTS: Array[String] = ["arm_link", "servo_bracket", "humanoid_upper_arm", "humanoid_forearm",
+	"kit_foot_tip", "modular_foot", "modular_leg_bracket", "modular_hip_servo", "modular_knee_servo", "modular_ankle_servo"]
+const _ARM_PARTS: Array[String] = ["arm_link", "kit_gripper_base", "servo_bracket", "humanoid_upper_arm", "humanoid_forearm",
 	"modular_upper_arm_frame", "modular_forearm_frame", "modular_gripper_hand", "modular_arm_bracket"]
-const _SERVOS: Array[String] = ["servo", "torque_micro_servo"]
+const _SERVOS: Array[String] = ["servo", "torque_micro_servo", "kit_servo_desk"]
 const _SENSORS: Array[String] = ["hc_sr04", "learning_hc_sr04", "kit_line_sensor", "kit_contact_button", "kit_optical_sensor"]
 const _LIGHTS: Array[String] = ["kit_led"]
 const _GEARS: Array[String] = ["kit_gear_2", "kit_gear_3"]

@@ -13,7 +13,7 @@ const STEPS: Array[Dictionary] = [
 	{
 		"title": "Start with a robot",
 		"icon": "box",
-		"body": "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nOpen Help → Load an example. Choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code.",
+		"body": "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code.",
 		"hint": "Look around: middle mouse to orbit, Shift + middle mouse to pan, wheel to zoom.",
 	},
 	{
@@ -31,13 +31,13 @@ const STEPS: Array[Dictionary] = [
 	{
 		"title": "Drive with WASD",
 		"icon": "gamepad-2",
-		"body": "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program.",
+		"body": "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands.",
 		"hint": "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume.",
 	},
 	{
 		"title": "Run your own servo code",
 		"icon": "code-xml",
-		"body": "For a first code exercise, load the servo arm example and inspect its program in the Code tab. “Run” enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose.",
+		"body": "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose.",
 		"hint": "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code.",
 	},
 	{
@@ -55,13 +55,13 @@ const STEPS: Array[Dictionary] = [
 	{
 		"title": "Explore the AI motion lab",
 		"icon": "flask-conical",
-		"body": "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly.",
+		"body": "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it.",
 		"hint": "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore.",
 	},
 	{
 		"title": "Try the physics humanoid",
 		"icon": "gamepad-2",
-		"body": "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity.",
+		"body": "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent.",
 		"hint": "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. The pickup lab searches bounded parameters.",
 	},
 	{

@@ -835,7 +835,7 @@ func update_place_ray(origin: Vector3, direction: Vector3) -> void:
 	_place.reason = ""
 	var definition: PartDef = _place.definition
 	if hit.is_empty():
-		var floor_point: Variant = Plane(Vector3.UP, ServoArmPreset.FLOOR_TOP).intersects_ray(origin, direction.normalized())
+		var floor_point: Variant = Plane(Vector3.UP, PresetBuild.FLOOR_TOP).intersects_ray(origin, direction.normalized())
 		if floor_point is not Vector3:
 			_place.blocked = true
 			_place.reason = "Place it on the floor, or move it over a part to attach."
@@ -845,7 +845,7 @@ func update_place_ray(origin: Vector3, direction: Vector3) -> void:
 				pose.basis = resting_basis(definition)
 			pose.basis = Basis(Vector3.UP, _place.twist * PI * 0.5) * pose.basis
 			var bounds: AABB = Transform3D(pose.basis, Vector3.ZERO) * definition.mesh.get_aabb()
-			pose.origin = Vector3(snappedf(floor_point.x, 0.01), ServoArmPreset.FLOOR_TOP - bounds.position.y, snappedf(floor_point.z, 0.01))
+			pose.origin = Vector3(snappedf(floor_point.x, 0.01), PresetBuild.FLOOR_TOP - bounds.position.y, snappedf(floor_point.z, 0.01))
 			_place.transform = pose
 	else:
 		var target: PartNode = hit.part

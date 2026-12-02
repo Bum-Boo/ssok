@@ -61,8 +61,8 @@ func _check_graph_resolution() -> void:
 	root.add_child(hardware)
 	var motion: BipedMotion = BipedMotion.new()
 	root.add_child(motion)
-	hardware.build(ServoArmPreset.build())
-	_assert(not motion.configure(hardware, ServoArmPreset.build()), "servo arm must not claim a biped gait")
+	hardware.build(ArmPreset.build())
+	_assert(not motion.configure(hardware, ArmPreset.build()), "servo arm must not claim a biped gait")
 	var graph: ConnectionGraph = BipedPreset.build()
 	for link: Dictionary in graph.links:
 		if String(link.b_port).begins_with("pin_"):

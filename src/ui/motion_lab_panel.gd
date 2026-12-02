@@ -162,7 +162,7 @@ func _build_controls() -> void:
 	start_button = _button(actions, "Start search", start_search)
 	start_button.theme_type_variation = &"PrimaryButton"
 	cancel_button = _button(actions, "Cancel search", cancel_search)
-	status_label = _label(layout, "Load Answer: biped, configure the bridge, then check the connection.")
+	status_label = _label(layout, "Load Biped under Experiments > Research robots, configure the bridge, then check the connection.")
 	status_label.add_theme_color_override("font_color", SsokTheme.ACCENT)
 	box = _tab_page("3. Results")
 	history_label = _label(box, "Evaluation history appears here (baseline, then candidates).")

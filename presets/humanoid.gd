@@ -2,7 +2,7 @@ class_name HumanoidPreset
 extends RefCounted
 
 const CATALOG: String = "res://assets/humanoid/"
-const FLOOR_TOP: float = ServoArmPreset.FLOOR_TOP
+const FLOOR_TOP: float = PresetBuild.FLOOR_TOP
 const LEG_LENGTH: float = 0.24
 const HIP_HEIGHT: float = 0.54
 

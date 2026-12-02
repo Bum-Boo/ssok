@@ -270,21 +270,14 @@ Lab 도움 메뉴는 불러오기(라이브러리·저장·열기·가져오기�
 바뀐 표시 계약은 [ADR 0030](adr/0030-scene-first-workshop-guidance.md)과 [0031](adr/0031-workshop-presentation-corrections.md),
 두 갈래 타이틀과 Lab 도움 메뉴는 [ADR 0043](adr/0043-two-way-title-and-lab-owned-extras.md)이에요.
 
-## 깃발 임무
+## 로봇 예제와 추천 사본
 
-```mermaid
-stateDiagram-v2
-    [*] --> Intro
-    Intro --> Assembly: 시작 / 예제 선택
-    Assembly --> Wire: 팔 기계 연결 확인
-    Wire --> Ready: 실제 전기 연결 확인
-    Ready --> Running: 실행 시작
-    Running --> Success: 실제 팔 끝의 목표 높이와 유지 시간 관측
-    Running --> Ready: Stop
-    Success --> Ready: 편집 복귀 / 재도전
-```
-
-이것은 대표 경로예요. 그래프를 관찰해 기계 연결이 없어지면 Assembly, 배선이 없어지면 Wire로 돌아가는 경로가 모든 관련 상태에 추가돼요. 실제 전이는 [FlagMission._build_chart](../src/ui/flag_mission.gd), 실제 판정은 `_observed_flag_raised()`를 확인해요. 정확한 높이·유지 조건은 [FLAG_MISSION](FLAG_MISSION.md)에 있어요. 깃발 완료가 학습 효과나 다른 로봇의 성공을 인증하지 않아요. 세션 작업실에서는 옛 깃발 패널과 팔에 따라다니는 장식 깃발을 숨겨요. 이 절은 유지한 독립 튜토리얼 경로예요. 스테이지는 별도 과제 깃발 부품과 StageEvaluator를 사용해요.
+자유 제작의 도움 메뉴에서 Arm, Rover, Pup, Claw Crane, Dash를 불러와요.
+실험 아래 연구 로봇 메뉴에는 두 이족 로봇, 두 휴머노이드와 키트 다리가 있어요.
+추천 로봇 카드는 이 예제와 같은 그래프 생성기를 쓰고, 앱에 포함된 이미지와 설명을 보여줘요.
+사본을 확인하면 작업실의 조립과 학습자 코드가 교체되고 My robots에 로컬 스냅샷을 남겨요.
+공개 라이브러리의 검색·좋아요·신고와 달리 추천 카드의 읽기와 복사에는 서버 호출이 없어요.
+코드 실행과 수동 조종은 사용자가 각각 실행 또는 키보드 조종을 선택할 때 시작해요.
 
 ## Stage 판정과 공유
 
@@ -308,38 +301,20 @@ flowchart LR
 
 ## 소스와 확인할 검사
 
-[main.gd](../scenes/main.gd), [MiniRuntime](../src/runtime/mini_runtime.gd), [RunMode](../src/runtime/run_mode.gd), [BlockProgramPanel](../src/ui/block_program_panel.gd), [ProjectPanel](../src/ui/project_panel.gd), [FlagMission](../src/ui/flag_mission.gd)가 근거예요. 검사는 [core_authoring](../tests/core_authoring_check.gd), [control_flow](../tests/control_flow_check.gd), [flag_mission](../tests/flag_mission_check.gd)를 작업 범위에 맞춰 실행해요. Stage 관련 검사는 `stage_contract_check`, `stage_authoring_check`, `stage_ui_check`, `sonar_stage_check`, 화면 흐름은 `game_flow_check`예요. 실제 통합 결과는 [증거](evidence/merge_2026-09-30/README.md)에 기록해요.
+[main.gd](../scenes/main.gd), [MiniRuntime](../src/runtime/mini_runtime.gd), [RunMode](../src/runtime/run_mode.gd), [BlockProgramPanel](../src/ui/block_program_panel.gd), [ProjectPanel](../src/ui/project_panel.gd), [RobotLineup](../presets/robot_lineup.gd)가 근거예요. 검사는 [core_authoring](../tests/core_authoring_check.gd), [control_flow](../tests/control_flow_check.gd), [robot_lineup_presets](../tests/robot_lineup_presets_check.gd)를 작업 범위에 맞춰 실행해요. Stage 관련 검사는 `stage_contract_check`, `stage_authoring_check`, `stage_ui_check`, `sonar_stage_check`, 화면 흐름은 `game_flow_check`예요. 실제 통합 결과는 [증거](evidence/merge_2026-09-30/README.md)에 기록해요.
 
 ## 설정과 언어 전환
 
-톱니바퀴 → 수동 입력 중립화·조립/카메라 입력 정지 → 설정 창 → 검증된 선호 변경 → 공유 Theme/기존 override 갱신 → 로컬 저장·결과 안내 → Esc/닫기 → 수동 입력 사용 가능 상태 복원·톱니바퀴 포커스 복귀예요. 실행 VM과 물리는 유지해요. 언어는 원문 키를 가진 기존 컨트롤을 다시 번역하며 블록 카드를 재생성하지 않아요. 화면 글자와 코드 글자 배율은 독립적이에요. [설정 계약](INTERFACE_PREFERENCES.md)과 ADR 0026을 함께 확인해요. 기존 실행·Stop·깃발 상태 전이는 그대로예요.
+톱니바퀴 → 수동 입력 중립화·조립/카메라 입력 정지 → 설정 창 → 검증된 선호 변경 → 공유 Theme/기존 override 갱신 → 로컬 저장·결과 안내 → Esc/닫기 → 수동 입력 사용 가능 상태 복원·톱니바퀴 포커스 복귀예요. 실행 VM과 물리는 유지해요. 언어는 원문 키를 가진 기존 컨트롤을 다시 번역하며 블록 카드를 재생성하지 않아요. 화면 글자와 코드 글자 배율은 독립적이에요. [설정 계약](INTERFACE_PREFERENCES.md)과 ADR 0026을 함께 확인해요.
 
-## 2026-10-22 빈 작업대 스테이지
+## 초급 과정과 저장 진행도
 
-진입은 레벨 환경 설치 → 스테이지별 저장 복원(없으면 빈 그래프/코드) → 공통 키트 부품 트레이와 조립 칩이에요.
-조립·배선·코드·실행 도구를 계속 열 수 있고, A-5 목표 스트립/접이식 도구/글꼴 위계는 유지해요.
-답지 메뉴 → 덮어쓰기 확인 → author_solution 그래프/코드 + 과제 깃발 → 답지 사용 상태 저장 순서예요.
-lower_arm 보정은 이 답지 로드에만 적용해요. 처음부터 만들기도 확인 뒤 빈 그래프/코드로 돌아가요.
-Back/list/next → 초안 확인 → StageProgress 작업 저장 → 라우팅이며, 저장 실패면 현재 편집기에 남아요.
-
-깃발은 종류별 최고 높이 0.155 m를 1초, 결승선은 모든 로봇 부품 경계의 최소 X가 0.5 m 이상인지 봐요.
+진입하면 레벨 환경을 설치하고 스테이지별 저장 작업을 복원해요. 저장 작업이 없으면 1~4단계는 전원선이 빠진 상태로,
+5단계는 빈 작업대로 시작해요. 답지와 시작 자세는 같고 답지는 전원선과 예제 코드가 준비되어 있어요.
+목표 ID 다섯 개와 진행 기록은 유지해요. 3단계의 `raise-flag`는 `kit_gripper_base`의 변환된 메시 상단이
+0.155 m에 1초 동안 닿는지 봐요. 결승선은 모든 로봇 부품 경계의 최소 X가 0.5 m 이상인지 확인해요.
 벽 앞 정지는 환경 벽과의 최소 경계 거리 0.05~0.10 m, 최대 선속도 0.015 m/s 이하 0.3초, 실제 접촉 이력 없음이에요.
-센서/서보/섀시 종류나 upright를 성공 전제에 넣지 않아요. 기존 명시적 부품 규칙/초음파 규칙은 가져온 과제에서 계속 유효해요.
-새 규칙·집합 선택·진행 저장은 [ADR 0036](adr/0036-own-build-stages-and-aggregate-goals.md), 현재 검증은 [작업 D](WORK_SUMMARY_D.md)예요.
 
-M2 트레이는 `PartTray`의 허용 목록만 순서대로 구성해요. 탭은 전체/구조/움직임/전자/센서/환경이고,
-검색과 탭 및 `level.parts` 제한을 함께 적용해요. 빈 `level.parts`는 공통 48종 전체를 허용해요.
-`_setup_scene_ui()`를 다시 호출해도 숨긴 카탈로그 부품을 되살리지 않아요.
-카탈로그 로더와 `MotionSnapshot`은 전체 정의를 계속 읽으므로 옛 저장 파일·프리셋을 복원할 수 있어요.
-트레이 밖의 정의도 작업실이 참조를 유지해 revision 검사 때 숨긴 메쉬를 반복 로드하지 않아요.
-
-깃발·결승선의 `author_solution`은 `KitFlagArmPreset` 또는 `KitCarPreset`의 그래프예요.
-벽 장면과 답지는 65 mm 바퀴와 전방 초음파 센서를 단 소형 키트 차(`KitCarPreset.build_wall`)를 써요. 런 모드는 키트 구멍으로 고정한 볼 캐스터를 공 중심에 고정하고 강체 질량을 최소 20 g으로 적용해 떨림을 줄여요. 그 공은 미끄럼 마찰 대신 움직임에만 반대하는 굴림 저항 0.01을 받고, 구동하지 않는 TT 모터는 기어박스 마찰을 받아 전원 없는 차가 제자리에 있어요. 레거시 마운트는 카탈로그의 5 g과 미끄럼 구를 그대로 써요.
-초급 과정(ADR 0044)의 `starting_graph()`는 이 답지에 배터리를 모터 드라이버 위에 얹고 전원선을 더하며, 답지 코드는 `BRAKE_CODE` 그대로예요. 4단계 트레이는 이 차의 60×40 판·60 mm 빔·65 mm 바퀴를 열어요.
-차의 판·빔·장치는 키트 구멍, 바퀴는 모터 축으로 연결하고 배선은 기존 차 답지와 같아요.
-깃발 팔은 판·추·서보·빔·깃발을 연결해요. `StageLevels.starting_graph()`는 새 출력축을 기준으로
-답지의 팔을 내리며 편집 그래프나 실행 물리 규칙을 바꾸지 않아요.
-답지 코드·목표 기준은 유지하고 형상·배치의 실제 결과는 [M2 요약](WORK_SUMMARY_M2.md)에 기록해요.
-팔 내림 부호는 기존 `actuator_drives_connected_body` 방향에 맞춰 골라 0도는 낮고 90도는 높게 해요.
-옛 깃발 연습은 `FlagMission.begin_practice()`로 시작해 이전 답지에 `arm_link`가 있었는지와 무관하게
-느슨한 팔 연결 → 배선 → 관측 흐름으로 들어가요.
+트레이는 `PartTray` 허용 목록의 전체·구조·구동·전자·센서·환경·외장 탭을 사용해요.
+단계별 `level.parts` 제한과 검색을 같이 적용해요. 옛 프로젝트는 전체 정의를 읽는 카탈로그로 복원해요.
+[ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md).

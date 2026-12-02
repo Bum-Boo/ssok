@@ -10,4 +10,4 @@ func _open() -> void:
 	root.title = "ssok"
 	var main: Node3D = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(main)
-	main.modular_button.pressed.emit()
+	main._on_modular_pressed()

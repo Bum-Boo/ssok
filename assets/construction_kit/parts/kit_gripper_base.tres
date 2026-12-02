@@ -52,12 +52,28 @@ local_normal = Vector3(0, 0, 1)
 tag = &"kit_shaft_8"
 accepts = Array[StringName]([&"kit_axle_8"])
 
+[sub_resource type="Resource" id="Resource_3t611"]
+script = ExtResource("2_rqu3f")
+id = &"servo_mount_left"
+local_position = Vector3(-0.003, 0, 0.003)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_0b07a"]
+script = ExtResource("2_rqu3f")
+id = &"servo_mount_right"
+local_position = Vector3(0.037, 0, 0.003)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
 [resource]
 script = ExtResource("3_0sarl")
 id = &"kit_gripper_base"
 display_name = "Gripper carriage"
 mesh = ExtResource("1_andef")
-ports = Array[ExtResource("2_rqu3f")]([SubResource("Resource_mdoja"), SubResource("Resource_mtwb7"), SubResource("Resource_qbyuj"), SubResource("Resource_d8lf4"), SubResource("Resource_1r717"), SubResource("Resource_83tbw")])
+ports = Array[ExtResource("2_rqu3f")]([SubResource("Resource_mdoja"), SubResource("Resource_mtwb7"), SubResource("Resource_qbyuj"), SubResource("Resource_d8lf4"), SubResource("Resource_1r717"), SubResource("Resource_83tbw"), SubResource("Resource_3t611"), SubResource("Resource_0b07a")])
 mass_kg = 0.024
 actuator_min_deg = -140.0
 actuator_max_deg = 140.0

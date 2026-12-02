@@ -1,6 +1,7 @@
 # 0044 — Beginner course: semi-assembled starts, progressive unlocks and tier 1 power
 
 - Status: accepted
+- Partially superseded by [0047](0047-robot-lineup-shells-and-desk-servos.md) for the beginner robots, part unlocks and the stage 3 observed part.
 - Date: 2026-11-26
 - Implements: step E3 of [ssok-redesign-20261111](../design/ssok-redesign-20261111.md) (sections 3, 6 and 7) and the owner's confirmed direction that the course unlocks parts and tools gradually, like an ordinary game or simulator.
 - Partially supersedes: [0036](0036-own-build-stages-and-aggregate-goals.md), only "new stage entries have empty graph/source and the full Lab part catalog" and "keep Blocks, Code, Wiring, Controls" for every stage. Course levels now declare their own start, tray and tabs.

@@ -49,7 +49,7 @@ func _check_share_codes() -> void:
 
 
 func _check_tags() -> void:
-	var car: Dictionary = MotionSnapshot.encode(KitCarPreset.build())
+	var car: Dictionary = MotionSnapshot.encode(RoverPreset.build())
 	var graph := {"parts": [{"id": "kit_wheel_40"}, {"id": "kit_motor_12"}, {"id": "hc_sr04"}, {"id": "microbit"}, {"id": "kit_led"}]}
 	_check(RobotTags.auto_tags(graph) == ["wheeled", "sensor", "light", "microbit"], "wheeled sensor robot tags: " + str(RobotTags.auto_tags(graph)))
 	_check(RobotTags.auto_tags({"parts": [{"id": "servo"}, {"id": "kit_beam_60"}, {"id": "arduino_uno"}]}) == ["arm", "arduino"], "servo arm tags")
@@ -58,7 +58,7 @@ func _check_tags() -> void:
 	_check(RobotTags.auto_tags({}).is_empty() and RobotTags.auto_tags({"parts": "bad"}).is_empty(), "malformed graph yields no tags")
 	var biped: Dictionary = MotionSnapshot.encode(BipedPreset.build())
 	_check(RobotTags.auto_tags(biped).has("legged"), "biped example is legged")
-	var arm: Dictionary = MotionSnapshot.encode(ServoArmPreset.build())
+	var arm: Dictionary = MotionSnapshot.encode(ArmPreset.build())
 	_check(RobotTags.auto_tags(arm).has("arm"), "servo arm example has the arm tag")
 	_check(RobotTags.auto_tags(car).has("wheeled"), "kit car is wheeled")
 	_check(RobotTags.valid_user_tags(["race"]) and RobotTags.valid_user_tags(["race", "carry", "art"]), "one to three user tags")
@@ -145,7 +145,7 @@ func _check_client() -> void:
 	_check((await client.mine()).rows.is_empty() and _requests.is_empty(), "my robots needs no request without an identity")
 
 	# Upload: anonymous sign-in -> thumbnail -> insert.
-	var document: Dictionary = ProjectStore.document("Arm", ServoArmPreset.build(), "arm = Servo(9)\n")
+	var document: Dictionary = ProjectStore.document("Arm", ArmPreset.build(), "arm = Servo(9)\n")
 	var picture: Dictionary = LibraryThumbnail.encode(Image.create(LibraryThumbnail.WIDTH, LibraryThumbnail.HEIGHT, false, Image.FORMAT_RGB8))
 	var rejected: Dictionary = await client.upload(document, "x".repeat(41), "robo", ["race"], picture)
 	_check(not rejected.ok and rejected.error == LibraryRules.ERROR_TITLE and _requests.is_empty(), "client rules stop an upload before any request")

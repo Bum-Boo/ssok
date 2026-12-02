@@ -1,4 +1,9 @@
-# First playable mission: raise the flag
+# Historical first playable mission: raise the flag
+
+The FlagMission overlay and arm practice entry were retired in December 2026. Stage 3 preserves
+the historical `raise-flag` progress ID and now measures the Arm gripper. See
+[ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md) for the current implementation.
+The details below describe the September 2026 source.
 
 The workshop opens with a servo-arm challenge and the block editor. A learner can load the finished arm, run its program, change an angle, and retry; the code tab and free assembly stay available. Connecting the servo shaft to the arm and wiring the servo to a board pin moves the mission through assembly, wiring, and ready states. The orange flag is a visual marker on the graph-derived arm tip. It has no mass or collision.
 

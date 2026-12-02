@@ -89,7 +89,7 @@ func _run() -> void:
 	state = assembly.placement_state()
 	_check(state.target_part == -1 and not state.blocked, "empty space chooses floor")
 	var floor_bounds: AABB = state.transform * beam_def.mesh.get_aabb()
-	_check(is_equal_approx(floor_bounds.position.y, ServoArmPreset.FLOOR_TOP), "floor placement rests mesh on workbench")
+	_check(is_equal_approx(floor_bounds.position.y, PresetBuild.FLOOR_TOP), "floor placement rests mesh on workbench")
 	_check(is_equal_approx(state.transform.origin.x, 0.5) and is_equal_approx(state.transform.origin.z, 0.51), "floor placement uses 10 mm grid")
 	var links_before := assembly.graph.links.size()
 	_check(assembly.commit_place() == 0 and assembly.graph.links.size() == links_before, "floor commit adds no links")

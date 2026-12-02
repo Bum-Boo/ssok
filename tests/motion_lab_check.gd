@@ -181,7 +181,7 @@ func _check_trials() -> void:
 	invalid = await trial.run_trial(graph, MotionPolicy.defaults())
 	Engine.time_scale = 1.0
 	_assert(invalid.has("error"), "global time acceleration rejected")
-	invalid = await trial.run_trial(ServoArmPreset.build(), MotionPolicy.defaults())
+	invalid = await trial.run_trial(ArmPreset.build(), MotionPolicy.defaults())
 	_assert(invalid.has("error") and trial.get_child_count() == 0, "unsupported robot fails and cleans up")
 	_run_background(trial, graph)
 	_assert(trial.is_running(), "trial marks itself busy before its first await")

@@ -23,7 +23,6 @@ const CONTROL_CODE: int = 1
 const HELP_TUTORIAL: int = 0
 const HELP_SETTINGS: int = 1
 const HELP_PROJECTS: int = 2
-const HELP_BUILD_ARM: int = 3
 const HELP_CONTROLS: int = 10
 const HELP_STAGES: int = 11
 const HELP_AI_CAMERA: int = 12
@@ -36,12 +35,6 @@ var code_edit: CodeEdit
 var status: Label
 var mode_button: Button
 var run_button: Button
-var answer_button: Button
-var biped_button: Button
-var learned_biped_button: Button
-var humanoid_button: Button
-var kit_bridge_button: Button
-var modular_button: Button
 var navigation: BlenderCamera
 var manual_controller: ManualController
 var motion_program: RobotMotionProgram
@@ -53,9 +46,9 @@ var pickup_lab: PickupLabPanel
 var tutorial: TutorialPanel
 var _highlighted_line: int = -1
 var stages: StagePanel
-var flag_mission: FlagMission
 var tutorial_button: Button
 var _manual_status: Label
+var _manual_start: Button
 var _movement_instructions: Label
 var _help_label: Label
 var _delete_dialog: ConfirmationDialog
@@ -114,7 +107,6 @@ var _power_on: bool = true
 ## A power problem is on screen; rewiring clears it instead of waiting for the next Run.
 var _power_notice: bool = false
 var examples_menu: MenuButton
-var _starter_controls: Array[Control] = []
 var _parts_scroll: ScrollContainer
 var _clean_workspace: String = ""
 var _pending_starter: Callable
@@ -321,8 +313,6 @@ func _ready() -> void:
 	add_child(preload("res://src/ui/browser_evidence.gd").new())
 	_build_palette()
 	_build_help_hud()
-	_ui_root.move_child(flag_mission, _ui_root.get_child_count() - 1)
-	_layout_flag_mission()
 	navigation.framing_rect_provider = _camera_framing_rect
 	get_viewport().size_changed.connect(_adapt_layout)
 	Preferences.changed.connect(_apply_preferences)
@@ -429,29 +419,6 @@ func _build_ui() -> void:
 	_ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_root.theme = SsokTheme.build()
 	layer.add_child(_ui_root)
-	flag_mission = FlagMission.new()
-	flag_mission.theme = _ui_root.theme
-	flag_mission.configure(assembly, run_mode, self)
-	flag_mission.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	flag_mission.offset_left = 452
-	flag_mission.offset_right = -382
-	flag_mission.offset_top = 86
-	flag_mission.offset_bottom = 252
-	flag_mission.starter_requested.connect(func() -> void: _request_starter(_on_microbit_arm_pressed))
-	flag_mission.practice_requested.connect(func() -> void:
-		_request_starter(_practice_flag_arm))
-	flag_mission.connect_arm_requested.connect(func() -> void:
-		if not mode_button.button_pressed and assembly.graph.parts.size() >= 3:
-			assembly.connect_parts(2, &"mount_base", 1, &"output_shaft"))
-	flag_mission.wiring_requested.connect(func() -> void: program_tabs.current_tab = 3)
-	flag_mission.run_requested.connect(_on_run_pressed)
-	flag_mission.stop_requested.connect(_on_stop_pressed)
-	flag_mission.retry_requested.connect(func() -> void:
-		if mode_button.button_pressed:
-			mode_button.button_pressed = false
-		code_edit.grab_focus())
-	_ui_root.add_child(flag_mission)
-
 	var top := PanelContainer.new()
 	top.name = "WorkspaceHeader"
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -557,7 +524,6 @@ func _build_ui() -> void:
 	code_edit = CodeEdit.new()
 	code_edit.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	code_edit.tooltip_text = "Esc leaves the code editor. Tab moves between controls."
-	code_edit.text = ServoArmPreset.ANSWER_CODE
 	code_edit.gutters_draw_line_numbers = true
 	code_edit.highlight_current_line = true
 	code_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -576,6 +542,15 @@ func _build_ui() -> void:
 	controls_title.text = "Move your robot"
 	controls_title.label_settings = SsokTheme.title_settings()
 	controls.add_child(controls_title)
+	_manual_start = SsokTheme.button("Drive with keyboard", "gamepad-2")
+	_manual_start.visible = session.get("mode", "") == "lab"
+	_manual_start.pressed.connect(func() -> void:
+		control_source.select(CONTROL_MANUAL)
+		_on_control_source_selected(CONTROL_MANUAL)
+		if not mode_button.button_pressed:
+			mode_button.button_pressed = true
+		get_viewport().gui_release_focus())
+	controls.add_child(_manual_start)
 	_manual_status = Label.new()
 	_manual_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.add_child(_manual_status)
@@ -625,11 +600,8 @@ func _build_ui() -> void:
 	stages.stage_requested.connect(func(stage: Dictionary) -> void:
 		_request_starter(func() -> void:
 			_load_preset(ProjectStore.graph_from(stage.scene), stage.scene.source, "Challenge loaded. Build your own solution.")
-			stages.load_goal(stage)
-			flag_mission.visible = stage.id == "raise-flag"))
-	stages.lab_requested.connect(func() -> void:
-		_ensure_assembly_mode()
-		flag_mission.visible = false)
+			stages.load_goal(stage)))
+	stages.lab_requested.connect(_ensure_assembly_mode)
 	program_tabs.add_child(stages)
 	program_tabs.current_tab = 2
 	run_button = SsokTheme.button("Run", "play")
@@ -770,21 +742,20 @@ func _build_help_hud() -> void:
 	box.add_theme_constant_override("separation", 16)
 	_empty_panel.add_child(box)
 	var title := Label.new()
-	title.text = "Raise a flag with your robot."
+	title.text = "Start with SSOK Arm"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_font_size_override("font_size", SsokTheme.font_size(22))
 	box.add_child(title)
 	var detail := Label.new()
-	detail.text = "Start with the servo arm, or build your own from the parts library."
+	detail.text = "Load a robot to inspect its parts, wiring and code."
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(detail)
-	var start := SsokTheme.button("Try the servo arm", "box")
+	var start := SsokTheme.button("Load SSOK Arm", "box")
 	start.theme_type_variation = &"PrimaryButton"
 	start.add_theme_color_override("icon_normal_color", SsokTheme.BG_SUNKEN)
-	start.pressed.connect(func() -> void: flag_mission._action.pressed.emit())
+	start.pressed.connect(func() -> void: _load_example_id(0))
 	box.add_child(start)
 	_refresh_workspace()
-	flag_mission.minimum_size_changed.connect(_adapt_layout.call_deferred)
 	_empty_panel.minimum_size_changed.connect(_adapt_layout.call_deferred)
 
 
@@ -838,7 +809,7 @@ func _build_palette() -> void:
 	_part_catalog = _load_part_defs()
 	for definition: PartDef in PartTray.definitions(_part_catalog):
 		var category: int = _part_category(definition)
-		var icon_name: String = ["box", "box", "cog", "cpu", "box", "box"][category]
+		var icon_name: String = ["box", "box", "cog", "cpu", "box", "box", "box"][category]
 		if not _tray_sections.has(category):
 			var header := Label.new()
 			header.text = PartTray.TABS[category]
@@ -890,38 +861,12 @@ func _build_palette() -> void:
 	_starter_section = [starter_separator, examples]
 	examples_menu = MenuButton.new()
 	examples_menu.text = "Load an example"
+	examples_menu.focus_mode = Control.FOCUS_ALL
 	examples_menu.custom_minimum_size.y = 36
-	for starter: String in ["Answer: servo arm", "Answer: biped", "Answer: humanoid (experimental)", "Answer: construction-kit humanoid", "Answer: kit bridge", "Answer: learned biped"]:
-		examples_menu.get_popup().add_item(starter)
+	for robot: Dictionary in RobotLineup.ROBOTS:
+		examples_menu.get_popup().add_item(robot.title)
 	examples_menu.get_popup().id_pressed.connect(_load_example_id)
 	box.add_child(examples_menu)
-	answer_button = SsokTheme.button("Answer: servo arm", "box")
-	answer_button.pressed.connect(func() -> void: _request_starter(_on_microbit_arm_pressed))
-	box.add_child(answer_button)
-	biped_button = SsokTheme.button("Answer: biped", "box")
-	biped_button.pressed.connect(func() -> void: _request_starter(_on_biped_pressed))
-	box.add_child(biped_button)
-	humanoid_button = SsokTheme.button("Answer: humanoid (experimental)", "box")
-	humanoid_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	humanoid_button.tooltip_text = "Answer: humanoid (experimental)"
-	humanoid_button.pressed.connect(func() -> void: _request_starter(_on_humanoid_pressed))
-	box.add_child(humanoid_button)
-	modular_button = SsokTheme.button("Answer: construction-kit humanoid", "box")
-	modular_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	modular_button.tooltip_text = "Answer: construction-kit humanoid"
-	modular_button.pressed.connect(func() -> void: _request_starter(_on_modular_pressed))
-	box.add_child(modular_button)
-	kit_bridge_button = SsokTheme.button("Answer: kit bridge", "box")
-	kit_bridge_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	kit_bridge_button.tooltip_text = "Answer: kit bridge"
-	kit_bridge_button.pressed.connect(func() -> void: _request_starter(_on_kit_bridge_pressed))
-	box.add_child(kit_bridge_button)
-	learned_biped_button = SsokTheme.button("Answer: learned biped", "box")
-	learned_biped_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	learned_biped_button.tooltip_text = "Answer: learned biped"
-	learned_biped_button.pressed.connect(func() -> void: _request_starter(_on_learned_biped_pressed))
-	box.add_child(learned_biped_button)
-	_starter_controls = [answer_button, biped_button, humanoid_button, modular_button, kit_bridge_button, learned_biped_button]
 	part_card = PartCard.new()
 	part_card.name = "PartCard"
 	box.add_child(part_card)
@@ -932,9 +877,27 @@ func _build_palette() -> void:
 
 
 func _load_example_id(index: int) -> void:
-	var actions: Array[Callable] = [_on_microbit_arm_pressed, _on_biped_pressed, _on_humanoid_pressed, _on_modular_pressed, _on_kit_bridge_pressed, _on_learned_biped_pressed]
-	if index >= 0 and index < actions.size():
-		_request_starter(actions[index])
+	if index >= 0 and index < RobotLineup.ROBOTS.size():
+		var id: String = RobotLineup.ROBOTS[index].id
+		_request_starter(_load_lineup.bind(id))
+
+
+func _load_lineup(id: String) -> void:
+	var preset: Dictionary = RobotLineup.build(id)
+	if not preset.is_empty():
+		_load_preset(preset.graph, preset.code, "Example loaded.")
+
+
+func _add_research_robots(experiments: PopupMenu) -> void:
+	var research := PopupMenu.new()
+	research.name = "ResearchRobots"
+	var titles: Array[String] = ["Biped", "Learned biped", "Humanoid", "Construction-kit humanoid", "Kit bridge"]
+	var actions: Array[Callable] = [_on_biped_pressed, _on_learned_biped_pressed, _on_humanoid_pressed,
+		_on_modular_pressed, _on_kit_bridge_pressed]
+	for title: String in titles:
+		research.add_item(title)
+	research.id_pressed.connect(func(index: int) -> void: _request_starter(actions[index]))
+	experiments.add_submenu_node_item("Research robots", research)
 
 
 func _workspace_key() -> String:
@@ -989,36 +952,18 @@ func _adapt_layout() -> void:
 	_side_panel.offset_top = library.offset_top
 	var tools: Control = _ui_root.get_node("ViewportTools")
 	tools.position = Vector2(_left_edge() + 12.0, library.offset_top)
-	_layout_flag_mission()
 	_empty_panel.visible = _show_empty_card()
 	if _empty_panel.visible:
 		var available_left: float = _left_edge() + 12.0
 		var available_width: float = _side_panel.get_global_rect().position.x - available_left - 12.0
 		var card_width: float = minf(400.0, available_width)
 		_empty_panel.size = Vector2(card_width, _empty_panel.get_combined_minimum_size().y)
-		_empty_panel.position = Vector2(available_left + (available_width - card_width) * 0.5, flag_mission.get_global_rect().end.y + 16.0)
-	var compact: bool = get_viewport().get_visible_rect().size.y < 800
-	examples_menu.visible = compact and session.is_empty()
-	for starter: Control in _starter_controls:
-		starter.visible = not compact and session.is_empty()
+		_empty_panel.position = Vector2(available_left + (available_width - card_width) * 0.5, tools.get_global_rect().end.y + 16.0)
+	examples_menu.visible = session.is_empty()
 	if stage_hud != null:
 		var area_left: float = _left_edge() + 12.0
 		var area_right: float = _side_panel.get_global_rect().position.x - 12.0
 		stage_hud.layout(Rect2(area_left, library.offset_top, minf(440.0, area_right - area_left), 0))
-
-
-func _layout_flag_mission() -> void:
-	if flag_mission == null or not _ui_root.has_node("ViewportTools"):
-		return
-	var left: float = _left_edge()
-	var tools: Rect2 = (_ui_root.get_node("ViewportTools") as Control).get_global_rect()
-	var program: Rect2 = _side_panel.get_global_rect()
-	var width: float = program.position.x - left - 24.0
-	var beside_tools: bool = width >= 750.0 and SsokTheme.ui_scale <= 1.3
-	flag_mission.offset_left = tools.end.x + 12.0 if beside_tools else left + 12.0
-	flag_mission.offset_right = program.position.x - 12.0 - get_viewport().get_visible_rect().size.x
-	flag_mission.offset_top = tools.position.y if beside_tools else tools.end.y + 12.0
-	flag_mission.offset_bottom = flag_mission.offset_top + flag_mission.get_combined_minimum_size().y
 
 
 func _show_empty_card() -> bool:
@@ -1066,8 +1011,6 @@ func _camera_framing_rect() -> Rect2:
 	var tools_panel: Control = _ui_root.get_node("ViewportTools") as Control
 	var top: float = tools_panel.get_global_rect().end.y if tools_panel.visible else program.position.y - 12.0
 	# Hidden overlays must not shrink the framed area.
-	if flag_mission.visible:
-		top = maxf(top, flag_mission.get_global_rect().end.y)
 	if stage_hud != null and stage_hud.goal_card.visible:
 		top = maxf(top, stage_hud.goal_card.get_global_rect().end.y)
 	var top_left: Vector2 = Vector2(_left_edge() + 12.0, top + 12.0)
@@ -1221,10 +1164,6 @@ func _on_delete_pressed() -> void:
 		_set_status("click a part first, then delete it")
 
 
-func _on_answer_pressed() -> void:
-	_load_preset(ServoArmPreset.build(), ServoArmPreset.ANSWER_CODE, "answer loaded - the finished servo arm")
-
-
 func _on_biped_pressed() -> void:
 	_load_preset(BipedPreset.build(), BipedPreset.ANSWER_CODE, "Biped loaded - Run mode for WASD / stick movement, or “Run” for the stepping example")
 
@@ -1233,6 +1172,8 @@ func _on_learned_biped_pressed() -> void:
 	_load_preset(YawBipedPreset.build(), "# This example uses a frozen learned policy in manual control.\n# Switch to learner code to program the graph-wired motors yourself.\n", "Learned biped loaded. Choose Run mode, then hold W to walk forward.")
 	control_source.select(CONTROL_MANUAL)
 	program_tabs.current_tab = 1
+	if _scene_ui:
+		_reveal_tab("Controls")
 	_refresh_control_ui()
 
 
@@ -1391,9 +1332,7 @@ func _on_mode_toggled(run: bool) -> void:
 		manual_controller.configure(run_mode)
 		motion_program.configure(run_mode, assembly.graph)
 		_apply_control_source()
-		flag_mission.on_run_mode_changed(true)
 	else:
-		flag_mission.on_run_mode_changed(false)
 		stages.on_stop()
 		navigation.track_displacement(-_follow_offset)
 		_follow_offset = Vector3.ZERO
@@ -1429,7 +1368,6 @@ func _on_run_pressed() -> void:
 	if not mode_button.button_pressed:
 		mode_button.button_pressed = true
 	_apply_control_source()
-	flag_mission.on_run_mode_changed(true)
 	validation = runtime.validate(code_edit.text)
 	if not validation.is_empty():
 		_show_code_failure(validation.line, runtime._translated_error(validation), int(validation.get("column", 1)))
@@ -1545,7 +1483,6 @@ func _apply_control_source() -> void:
 
 func _on_stop_pressed() -> void:
 	_cancel_agent("local_stop")
-	flag_mission.on_stop_pressed()
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
@@ -1845,7 +1782,7 @@ func _refresh_manual_status() -> void:
 	elif not motion_program.is_supported():
 		_manual_status.text = tr(motion_program.get_status())
 		if not motion_program is QuadrupedGait:
-			_manual_status.text += "\n" + tr("Load Answer: biped for the movement example.")
+			_manual_status.text += "\n" + tr("Load SSOK Pup for the walking example.")
 	else:
 		var devices: PackedInt32Array = Input.get_connected_joypads()
 		var gamepad: String = tr("Keyboard ready · no gamepad detected")
@@ -1928,30 +1865,12 @@ static func _colorize(root: Node) -> void:
 				break
 
 
-func _practice_flag_arm() -> void:
-	var graph: ConnectionGraph = ServoArmPreset.build_microbit()
-	graph.links.pop_back()
-	graph.links.remove_at(1)
-	graph.parts[2].transform.origin = Vector3(-0.13, 0.11, 0)
-	_load_preset(graph, ServoArmPreset.microbit_code(), "Connect the loose arm, then wire its servo to a board pin.")
-	flag_mission.begin_practice()
-	flag_mission.visible = not _scene_ui
-	program_tabs.current_tab = 2
-
-
-func _on_microbit_arm_pressed() -> void:
-	_load_preset(ServoArmPreset.build_microbit(), ServoArmPreset.microbit_code(), "answer loaded - the finished servo arm")
-	flag_mission.visible = not _scene_ui
-
-
 func _apply_session() -> void:
 	var mode: String = session.get("mode", "")
 	if mode.is_empty():
 		return
 	# Menus decide what to do; the workshop only shows tools for that choice.
 	exit_button.visible = true
-	flag_mission.visible = false
-	flag_mission.show_visual = false
 	tutorial_button.visible = false
 	for control: Control in _starter_section:
 		control.visible = false
@@ -2003,7 +1922,6 @@ func _enter_stage(level: Dictionary) -> void:
 	var library: Control = _ui_root.get_node("PartsLibrary") as Control
 	library.visible = true
 	_filter_parts()
-	flag_mission.show_visual = false
 	var kind: String = level.get("kind", level.id)
 	if kind == "wall-brake":
 		_level.install_wall(0.8)
@@ -2157,7 +2075,6 @@ func _setup_scene_ui() -> void:
 		content.custom_minimum_size.y = 300
 
 	_filter_parts()
-	flag_mission.visible = false
 	_empty_panel.visible = false
 	_help_panel.visible = false
 	for node_name: String in ["WorkspaceHeader", "WorkspaceFooter", "ViewportTools"]:
@@ -2189,7 +2106,7 @@ func _setup_scene_ui() -> void:
 		example_popup.id_pressed.connect(_load_example_id)
 		popup.add_submenu_node_item("Load an example", example_popup)
 		popup.add_separator()
-		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Build this arm yourself", HELP_BUILD_ARM], ["Controls", HELP_CONTROLS], ["Stages", HELP_STAGES], ["Settings", HELP_SETTINGS]]:
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Controls", HELP_CONTROLS], ["Stages", HELP_STAGES], ["Settings", HELP_SETTINGS]]:
 			popup.add_item(entry[0], entry[1])
 		popup.add_separator()
 		var experiments := PopupMenu.new()
@@ -2197,19 +2114,19 @@ func _setup_scene_ui() -> void:
 		experiments.add_item("AI camera", HELP_AI_CAMERA)
 		experiments.add_item("AI motion lab", HELP_MOTION_LAB)
 		experiments.id_pressed.connect(_on_help_selected)
+		_add_research_robots(experiments)
 		popup.add_submenu_node_item("Experiments", experiments)
 	else:
 		# A stage keeps to its challenge: no examples and no experiments.
-		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS], ["Build this arm yourself", HELP_BUILD_ARM]]:
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS]]:
 			popup.add_item(entry[0], entry[1])
-		popup.set_item_disabled(popup.get_item_index(HELP_BUILD_ARM), true)
 	popup.id_pressed.connect(_on_help_selected)
 	stage_hud.help_requested.connect(func() -> void:
 		popup.position = Vector2i(stage_hud.goal_card.get_global_rect().end.x - 260, stage_hud.goal_card.get_global_rect().end.y)
 		popup.popup())
 	_ui_root.add_child(_help_menu)
 	_help_menu.hide()
-	for control: Control in _starter_controls + _starter_section:
+	for control: Control in _starter_section:
 		control.hide()
 	examples_menu.hide()
 	run_button.theme_type_variation = &"Button"
@@ -2383,8 +2300,6 @@ func _on_help_selected(id: int) -> void:
 			_open_settings()
 		HELP_PROJECTS:
 			_open_projects()
-		HELP_BUILD_ARM:
-			_request_starter(_practice_flag_arm)
 		HELP_CONTROLS:
 			_reveal_tab("Controls")
 		HELP_STAGES:

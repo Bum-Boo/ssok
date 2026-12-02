@@ -33,6 +33,7 @@ def main() -> None:
     parts = urlsplit(base_url)
     query = dict(parse_qsl(parts.query))
     query["ssok_verify"] = "1"
+    query["ssok_workshop"] = "0"
     url = urlunsplit(parts._replace(query=urlencode(query)))
     logs, errors = [], []
     result = {"url": url, "passed": False, "errors": errors, "checks": []}
@@ -65,9 +66,13 @@ def main() -> None:
                 page.goto(url, wait_until="networkidle", timeout=120000)
                 page.wait_for_function("!document.querySelector('#status') || getComputedStyle(document.querySelector('#status')).display === 'none'", timeout=120000)
                 page.wait_for_function("typeof GODOT_THREADS_ENABLED !== 'undefined' && GODOT_THREADS_ENABLED === false")
-                page.mouse.click(*layout["points"]["learned_starter"])
-                page.wait_for_timeout(300)
-                page.mouse.click(*layout["points"]["run_mode"])
+                page.mouse.click(*layout["points"]["game_title_lab"])
+                page.wait_for_function("window.__ssokPhysics !== undefined")
+                page.mouse.click(*layout["points"]["lab_help"])
+                for key in ("End", "ArrowRight", "End", "ArrowRight", "Home", "ArrowDown", "Enter"):
+                    page.keyboard.press(key)
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                page.mouse.click(*layout["points"]["lab_manual_start"])
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 page.mouse.click(*layout["points"]["world_focus"])
                 stage("settle")

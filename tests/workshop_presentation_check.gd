@@ -121,7 +121,7 @@ func _run() -> void:
 	root.add_child(lab)
 	await _settle()
 	_check_framing(lab, "empty Lab")
-	lab._on_microbit_arm_pressed()
+	lab._load_lineup("arm")
 	await _settle()
 	_check_framing(lab, "Lab assembly")
 	lab.free()

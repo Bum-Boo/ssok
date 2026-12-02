@@ -16,9 +16,9 @@ func _check(value: bool, label: String) -> void:
 
 
 func _run() -> void:
-	ServoArmPreset.build_microbit()
-	_check(Wiring.pin_map(ServoArmPreset.build()).has(9), "microbit starter does not mutate generic starter")
-	var stage: Dictionary = StageDefinition.create("legacy-arm", "Legacy arm", ServoArmPreset.build_microbit(), StageCatalog.builtins()[0].author_solution.source, [StageDefinition.rule("height", "arm_link", 0.155, 100.0, 1.0)])
+	LegacyProjectFixture.microbit_arm()
+	_check(Wiring.pin_map(LegacyProjectFixture.arm()).has(9), "microbit starter does not mutate generic starter")
+	var stage: Dictionary = StageDefinition.create("legacy-arm", "Legacy arm", LegacyProjectFixture.microbit_arm(), "arm = Servo(pin0)\narm.write(90)\nsleep(300)\narm.write(0)\nsleep(2500)\n", [StageDefinition.rule("height", "arm_link", 0.155, 100.0, 1.0)])
 	var graph: ConnectionGraph = ProjectStore.graph_from(stage.scene)
 	var duplicate: Dictionary = graph.parts[2].duplicate(true)
 	graph.parts.append(duplicate)
@@ -94,9 +94,11 @@ func _run() -> void:
 	var sensor := SonarSensor.new()
 	_check(sensor.distance_cm() == 401 and sensor.last_state == "unavailable", "missing runtime sensor is explicitly unavailable")
 	run_mode.teardown()
-	var car: ConnectionGraph = RobotCarPreset.build()
+	var car: ConnectionGraph = RoverPreset.build()
 	var sonar_stage: Dictionary = StageDefinition.create("sensor-test", "Sensor test", car, "", [StageDefinition.rule("sonar_distance", "hc_sr04", 0, 10)])
-	var sensor_wire: Dictionary = car.links.pop_back()
+	var wire_index: int = car.links.find_custom(func(link: Dictionary) -> bool: return link.b_port == &"echo_pin")
+	var sensor_wire: Dictionary = car.links[wire_index]
+	car.links.remove_at(wire_index)
 	judge.configure(sonar_stage, car)
 	run_mode.build(car)
 	judge.start(car)
@@ -177,7 +179,7 @@ func _run() -> void:
 	_check(not main.stages._export(), "UI export rejects altered stage environment")
 	main._ensure_assembly_mode()
 	# The goal may observe sonar even when the learner uses a timer-only program.
-	main._load_preset(RobotCarPreset.build(), "sleep(5000)\n", "")
+	main._load_preset(RoverPreset.build(), "sleep(5000)\n", "")
 	main.stages.load_goal(sonar_stage)
 	main._on_run_pressed()
 	for tick: int in 5:

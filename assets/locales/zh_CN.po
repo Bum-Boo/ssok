@@ -36,12 +36,6 @@ msgstr "零件"
 msgid "Delete selected"
 msgstr "删除所选零件"
 
-msgid "Answer: servo arm"
-msgstr "示例：舵机机械臂"
-
-msgid "Answer: biped"
-msgstr "示例：双足机器人"
-
 msgid "Delete selected part?"
 msgstr "删除所选零件？"
 
@@ -165,9 +159,6 @@ msgstr "选择控制方式，然后进入运行模式。\n零件尺寸固定；G
 msgid "Code owns the motors. Keyboard/gamepad control is off."
 msgstr "代码正在控制电机。键盘/手柄控制已关闭。"
 
-msgid "Load Answer: biped for the movement example."
-msgstr "请加载“双足机器人”示例体验移动。"
-
 msgid "Keyboard ready · no gamepad detected"
 msgstr "键盘就绪 · 未检测到手柄"
 
@@ -248,9 +239,6 @@ msgstr "开始搜索"
 
 msgid "Cancel search"
 msgstr "取消搜索"
-
-msgid "Load Answer: biped, configure the bridge, then check the connection."
-msgstr "加载双足机器人示例，配置桥接服务，然后检查连接。"
 
 msgid "Evaluation history appears here (baseline, then candidates)."
 msgstr "评估记录显示在此处（先基准，再候选）。"
@@ -696,26 +684,17 @@ msgstr "使用“聚焦机器人”让视图适合机器人。不支持缩放零
 msgid "Drive with WASD"
 msgstr "使用 WASD 操控"
 
-msgid "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program."
-msgstr "加载双足机器人示例，在右侧选择 WASD / 手柄移动操控，再开启顶部的运行模式。操控前先点击 3D 视图。\n\nW / S 前进或后退；A / D 转向。手柄左摇杆发送相同指令。Space 制动；Esc 或停止按钮禁用输入。实验性双足步态可能较慢或偏航；其他机器人需要各自的关节程序。"
-
 msgid "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume."
 msgstr "打开教程会停止代码和移动输入，但不会暂停物理。关闭后，重新选择 WASD 操控或切换运行模式即可恢复操控。"
 
 msgid "Run your own servo code"
 msgstr "运行自己的舵机代码"
 
-msgid "For a first code exercise, load the servo arm example and inspect its program in the Code tab. “Run” enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose."
-msgstr "首次编程练习可加载舵机机械臂示例，在代码页查看程序。“运行”会开启物理，并让程序控制已接线的舵机。\n\n代码和 WASD 不会同时操控机器人。在编辑器中打字不会移动机器人。停止会取消程序；返回编辑模式可恢复装配姿态。"
-
 msgid "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code."
 msgstr "编辑器支持精简的 Python 风格舵机语言，而非完整 Python 运行时。加载示例会替换当前代码。"
 
 msgid "Explore the AI motion lab"
 msgstr "探索 AI 动作实验室"
-
-msgid "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly."
-msgstr "打开 AI 动作实验室：连接页检查可选的外部桥接服务；搜索页设置目标和试验次数；结果页比较实测数据。可先使用桥接服务的 mock 模式，不调用付费模型。\n\n真实 GPT 调用需要服务器端 API 密钥、模型访问权限及明确的付费同意。这是有限范围内的步态参数搜索，不是模型训练。仅在编辑模式下、机器人装配未改变时，才能应用有效的最佳结果。"
 
 msgid "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore."
 msgstr "本教程不会连接服务、启动试验或授予付费同意。准备好后，关闭教程自行探索。"
@@ -768,9 +747,6 @@ msgstr "已托住箱子。按 E 释放；停止也会松开抓握。"
 msgid "Box released under gravity."
 msgstr "箱子已释放，将在重力作用下落下。"
 
-msgid "Answer: humanoid (experimental)"
-msgstr "示例：人形机器人（实验）"
-
 msgid "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 msgstr "已加载人形机器人。W/S 行走，Shift 试跑，E 抓取或释放。暂不支持 A/D 转向。"
 
@@ -782,9 +758,6 @@ msgstr "人形物理原型\nW/S：行走 · Shift：试跑\nE：抓取 / 释放 
 
 msgid "Try the physics humanoid"
 msgstr "体验物理人形机器人"
-
-msgid "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity."
-msgstr "选择“示例：人形机器人（实验）”，开启运行模式并点击 3D 视图。W/S 行走，按住 Shift 试跑。手柄 B 请求试跑，X 进行交互。暂不支持 A/D 转向。\n\n站在箱子附近按 E。机器人会下蹲并伸出双臂，只有双手都接触箱子后才会抓握。再次按 E 释放，箱子会在重力作用下落下。"
 
 msgid "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. AI search still supports only the four-servo biped."
 msgstr "这是简化的十关节物理原型，并非学习了人类动作的模型。试跑尚不稳定，可能跌倒。停止、切换代码控制或打开本指南都会释放箱子。跌倒后请在编辑模式中重置。AI 搜索仍仅支持四舵机双足机器人。"
@@ -1182,12 +1155,6 @@ msgstr "十通道控制器"
 msgid "Optical sensor module"
 msgstr "光学传感器模块"
 
-msgid "Answer: construction-kit humanoid"
-msgstr "示例：拼装套件类人机器人"
-
-msgid "Answer: kit bridge"
-msgstr "示例：套件桥梁"
-
 msgid "Construction kit"
 msgstr "拼装套件"
 
@@ -1416,9 +1383,6 @@ msgstr "限扭微型舵机"
 msgid "Sixteen-channel controller"
 msgstr "十六通道控制器"
 
-msgid "Answer: learned biped"
-msgstr "示例：学习步态机器人"
-
 msgid "Learned biped loaded. Choose Run mode, then hold W to walk forward."
 msgstr "已加载学习步态的双足机器人。进入运行模式，按住 W 向前行走。"
 
@@ -1475,50 +1439,11 @@ msgstr "零件在各轴上的坐标必须位于工作区原点的 100 m 范围�
 msgid "Raise the flag"
 msgstr "升起旗帜"
 
-msgid "Try the flag mission"
-msgstr "挑战升旗任务"
-
-msgid "Connect the arm to the servo. You can start with the finished example."
-msgstr "把机械臂接到舵机上。也可以从完成的示例开始。"
-
-msgid "Load servo arm"
-msgstr "载入舵机机械臂"
-
-msgid "Connect the servo to a board pin. The program uses your actual wiring."
-msgstr "把舵机接到主板引脚上。程序会按照实际接线运行。"
-
-msgid "Press “Run”. Watch the flag move down and return to its mark."
-msgstr "点击“运行”。观察旗帜下降并回到标记处。"
-
-msgid "The flag is moving. The real arm position decides success."
-msgstr "旗帜正在移动。是否成功取决于机械臂的实际位置。"
-
-msgid "The flag reached its mark and stayed there. Change one angle and try again."
-msgstr "旗帜到达目标高度并保持了一会儿。改一个角度，再试一次。"
-
 msgid "Try again"
 msgstr "再试一次"
 
-msgid "Build a small robot, wire its motor, and raise the flag."
-msgstr "组装小机器人，接好电机，升起旗帜。"
-
-msgid "The flag has not reached its mark. Change an angle and try again."
-msgstr "旗帜还没有到达目标高度。调整角度，再试一次。"
-
-msgid "Raise a flag with your robot."
-msgstr "用你的机器人升起旗帜。"
-
-msgid "Start with the servo arm, or build your own from the parts library."
-msgstr "从舵机机械臂开始，也可以从零件库中选择零件自己组装。"
-
-msgid "Try the servo arm"
-msgstr "从舵机机械臂开始"
-
 msgid "Add ':' after the condition."
 msgstr "请在条件后添加冒号（:）。"
-
-msgid "Build this arm yourself"
-msgstr "自己组装机械臂"
 
 msgid "Build your own solution. Success uses measured results."
 msgstr "用自己的方法解题。成功由实际运动结果判定。"
@@ -1841,26 +1766,14 @@ msgstr "尝试已停止。组装和代码已保留。"
 msgid "Servo angle"
 msgstr "舵机角度"
 
-msgid "Raise the flag up to the green line."
-msgstr "把旗帜升到绿线处。"
-
-msgid "The castle flag is lying down. Turn the servo so the arm lifts the flag up to the green line."
-msgstr "城堡的旗帜倒下了。转动舵机，让机械臂把旗帜举到绿线处。"
-
 msgid "Change the angle in the servo block."
 msgstr "修改舵机积木里的角度。"
 
 msgid "Press “Run”."
 msgstr "点击“运行”。"
 
-msgid "Keep the flag on the green line for one second."
-msgstr "让旗帜在绿线处停留一秒。"
-
 msgid "0 degrees keeps the arm down. Try a bigger angle, like 90."
 msgstr "0 度时机械臂是放下的。试试更大的角度，比如 90。"
-
-msgid "Flag height"
-msgstr "旗帜高度"
 
 msgid "Motor power and time"
 msgstr "电机功率与时间"
@@ -2331,9 +2244,6 @@ msgstr "删除"
 
 msgid "Now"
 msgstr "现在做什么"
-
-msgid "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nOpen Help → Load an example. Choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code."
-msgstr "关闭本指南即可尝试每一步，然后从帮助菜单重新打开继续。关闭应用前会记住您的位置。\n\n在帮助 → 加载示例中，选择双足机器人练习移动，或选择舵机臂尝试简单编程。加载示例会替换当前组装和代码。"
 
 msgid "Target: at least %.3f m"
 msgstr "目标：至少 %.3f m"
@@ -2812,17 +2722,8 @@ msgstr "距离传感器和条件积木"
 msgid "Every beginner part, with building, wiring and code together"
 msgstr "全部初级零件，组装、接线和代码一起用"
 
-msgid "Turn on the light"
-msgstr "点亮灯"
-
 msgid "Closing a circuit"
 msgstr "接通电路"
-
-msgid "Light the LED by connecting the battery."
-msgstr "连接电池，点亮 LED。"
-
-msgid "The board, LED and battery are already on the plate. Only the power cable is missing."
-msgstr "主板、LED 和电池已经在板上了，只差电源线。"
 
 msgid "Open the Wiring tab."
 msgstr "打开接线标签页。"
@@ -2845,29 +2746,17 @@ msgstr "LED 亮度"
 msgid "Motors need power"
 msgstr "电机也需要电源"
 
-msgid "The car is built and its program is ready. Power the motor driver and the board so the wheels turn."
-msgstr "小车已经装好，程序也准备好了。给电机驱动板和主板供电，让车轮转起来。"
-
 msgid "Connect the battery to the motor driver, then the driver to the board."
 msgstr "把电池接到电机驱动板，再把驱动板接到主板。"
 
 msgid "Motors get power through the motor driver. Connect battery → driver → board."
 msgstr "电机通过电机驱动板取电。按 电池 → 驱动板 → 主板 连接。"
 
-msgid "The servo arm is built. Power it, then use the new Blocks and Code tabs to raise the flag."
-msgstr "舵机臂已经装好。接上电源，然后用新开放的积木和代码标签页升起旗子。"
-
 msgid "Connect the battery to the board and the board to the servo."
 msgstr "把电池接到主板，再把主板接到舵机。"
 
 msgid "Open Blocks or Code."
 msgstr "打开积木或代码。"
-
-msgid "Change the servo angle so the flag rises."
-msgstr "改变舵机角度，让旗子升起来。"
-
-msgid "The car has a distance sensor. Use a condition block to stop 5 to 10 cm from the wall."
-msgstr "小车装有距离传感器。用条件积木让它在离墙 5 到 10 cm 处停下。"
 
 msgid "Power the driver, the board and the distance sensor."
 msgstr "给驱动板、主板和距离传感器供电。"
@@ -2893,17 +2782,11 @@ msgstr "从零开始造一个机器人，让它开过终点线。"
 msgid "An empty workbench this time. Use everything you learned: build, wire power and signals, then write the program."
 msgstr "这次是空的工作台。用上学到的一切：组装、接好电源线和信号线，再写程序。"
 
-msgid "Build a car from the parts tray."
-msgstr "用零件托盘里的零件造一辆车。"
-
 msgid "Wire power and the motor signals."
 msgstr "接好电源和电机信号。"
 
 msgid "Write code using your wired pins."
 msgstr "用你接好的引脚编写代码。"
-
-msgid "Start from the car you powered in stage 2. Remember the battery."
-msgstr "从第 2 关通电的那辆车开始。别忘了电池。"
 
 msgid "Next stage unlocks: %s"
 msgstr "下一关解锁：%s"
@@ -2922,9 +2805,6 @@ msgstr "要接的电源线"
 
 msgid "Wires already connected at the start"
 msgstr "开始时已接好的线"
-
-msgid "Open Code and use this program to raise the flag."
-msgstr "打开“代码”页，用下面的程序升起旗子。"
 
 msgid "Turn on the battery switch, then press “Run”."
 msgstr "打开电池开关，再点击“运行”。"
@@ -3285,3 +3165,123 @@ msgstr "扭矩"
 
 msgid "Angle range"
 msgstr "转角范围"
+
+msgid "Featured robots"
+msgstr "推荐机器人"
+
+msgid "Shared robots"
+msgstr "共享机器人"
+
+msgid "Research robots"
+msgstr "研究机器人"
+
+msgid "Biped"
+msgstr "双足机器人"
+
+msgid "Learned biped"
+msgstr "学习型双足机器人"
+
+msgid "Humanoid"
+msgstr "人形机器人"
+
+msgid "Kit bridge"
+msgstr "套件桥梁"
+
+msgid "Covers"
+msgstr "外壳"
+
+msgid "Start with SSOK Arm"
+msgstr "从 SSOK Arm 开始"
+
+msgid "Load a robot to inspect its parts, wiring and code."
+msgstr "载入机器人，查看零件、接线和代码。"
+
+msgid "Load SSOK Arm"
+msgstr "载入 SSOK Arm"
+
+msgid "Example loaded."
+msgstr "已载入示例。"
+
+msgid "Drive with keyboard"
+msgstr "用键盘操控"
+
+msgid "Load SSOK Pup for the walking example."
+msgstr "载入 SSOK Pup 查看步行示例。"
+
+msgid "A desktop arm with a turntable, articulated links and a powered gripper."
+msgstr "配有转台、关节连杆和电动夹爪的桌面机械臂。"
+
+msgid "An exploration rover with grouser wheels, an ultrasonic mast and an LED headlight."
+msgstr "配有凸齿车轮、超声波桅杆和 LED 前灯的探测车。"
+
+msgid "An eight-servo robot dog that crawls on four rubber feet."
+msgstr "由八个舵机驱动，靠四只橡胶脚爬行的机器狗。"
+
+msgid "A rotating crane with a counterweighted boom that moves a ball into a cup."
+msgstr "带配重吊臂的旋转起重机，可夹起球并放入杯中。"
+
+msgid "A three-wheel racer that steers using two line sensors."
+msgstr "用两个循线传感器转向的三轮赛车。"
+
+msgid "Load a copy of %s? Save a snapshot first to keep your current assembly and code."
+msgstr "载入 %s 的副本吗？如需保留当前组装和代码，请先保存快照。"
+
+msgid "Light the Rover's eye"
+msgstr "点亮探测车的眼睛"
+
+msgid "Connect the battery to light the Rover's LED eye."
+msgstr "连接电池，点亮探测车的 LED 眼睛。"
+
+msgid "The Rover's board and LED are already wired. Connect the battery to the board."
+msgstr "探测车的控制板和 LED 已接好。把电池接到控制板上。"
+
+msgid "The Rover and its program are ready. Power the motor driver and the board so the wheels turn."
+msgstr "探测车和程序已准备好。给电机驱动器和控制板供电，让车轮转动。"
+
+msgid "Raise the gripper"
+msgstr "抬起夹爪"
+
+msgid "Raise the gripper to the green line."
+msgstr "把夹爪抬到绿线。"
+
+msgid "Power the arm, then use Blocks or Code to raise the gripper."
+msgstr "给机械臂供电，再用积木或代码抬起夹爪。"
+
+msgid "Change the shoulder angle to raise the gripper."
+msgstr "调整肩关节角度，抬起夹爪。"
+
+msgid "Press “Run” and hold the gripper at the green line for one second."
+msgstr "按“运行”，让夹爪在绿线处保持一秒。"
+
+msgid "Gripper height"
+msgstr "夹爪高度"
+
+msgid "Open Code and use this program to raise the gripper."
+msgstr "打开代码页，使用此程序抬起夹爪。"
+
+msgid "The Rover reads distance from its mast. Use a condition block to stop 5 to 10 cm from the wall."
+msgstr "探测车用桅杆上的传感器测距。用条件积木让它停在距墙 5 到 10 厘米处。"
+
+msgid "Build a wheeled robot from the parts tray."
+msgstr "从零件托盘中取零件，组装一台轮式机器人。"
+
+msgid "Start from the Rover you powered in stage 2. Remember the battery."
+msgstr "参考第 2 关接通电源的探测车。记得装上电池。"
+
+msgid "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code."
+msgstr "关闭指南后试做一步，再点书本图标继续。\n\n打开“帮助 → 载入示例”。选择 SSOK Pup 试走，或选择 SSOK Arm 查看舵机代码。"
+
+msgid "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands."
+msgstr "载入 SSOK Pup。在“帮助 → 操控”中选择“用键盘操控”，然后点击 3D 视图。\n\n用 W/S 前进或后退，用 A/D 转向。按住 Shift 切换为小跑。手柄摇杆也可发送相同指令。"
+
+msgid "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose."
+msgstr "载入 SSOK Arm，在代码页查看程序。按“运行”后，程序会通过接线引脚控制舵机。\n\n按“停止”结束程序，返回编辑模式会恢复初始姿势。"
+
+msgid "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it."
+msgstr "打开“帮助 → 实验 → 研究机器人”，选择人形机器人。用 W/S 行走，按住 Shift 试跑。靠近箱子后按 E 拾取或放下。"
+
+msgid "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent."
+msgstr "打开“帮助 → 实验 → 研究机器人”，选择拼装套件人形机器人。打开 AI 动作实验室进行本地抓取试验，或连接 Luna。应用前请保存测量结果并重放。付费调用需明确同意。"
+
+msgid "Load Biped under Experiments > Research robots, configure the bridge, then check the connection."
+msgstr "在“实验 → 研究机器人”中载入双足机器人，配置桥接服务后检查连接。"

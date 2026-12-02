@@ -17,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	_main.runtime.finished.connect(func() -> void: _finished_count += 1)
 	_main.runtime.failed.connect(func(_line: int, message: String) -> void: _runtime_errors.append(message))
-	_main._on_answer_pressed()
+	_main._load_preset(LegacyProjectFixture.arm(), LegacyProjectFixture.arm_code(), "")
 	_main.control_source.select(_main.CONTROL_CODE)
 	_main.mode_button.button_pressed = true
 	_check(not _main.manual_controller.is_enabled(), "code mode excludes movement inputs")
@@ -44,7 +44,7 @@ func _run() -> void:
 	await create_timer(0.15).timeout
 	_check(_runtime_errors.is_empty(), "no stale coroutine accesses removed servo drives")
 
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	_main.control_source.select(_main.CONTROL_MANUAL)
 	_main.mode_button.button_pressed = true
 	_check(_main.motion_program.is_supported() and _main.manual_controller.is_enabled(), "biped run mode connects whole-robot movement program")

@@ -44,16 +44,13 @@ func _run() -> void:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _settle()
-	_point("starter", main.biped_button)
-	_point("flag_starter", _button(main._empty_panel, "Try the servo arm"))
-	_point("flag_action", main.flag_mission._action)
+	_point("starter", main.examples_menu)
 	_point("projects", main.projects_button)
 	_point("run_mode", main.mode_button)
 	_point("stop", main.stop_button)
-	_point("learned_starter", main.learned_biped_button)
 	_points["world_focus"] = [root.size.x * 0.5, root.size.y * 0.5]
 	_point("run_code", main.run_button)
-	main._on_biped_pressed()
+	main._load_lineup("arm")
 	await _settle()
 	var tab_bar: TabBar = main.program_tabs.get_tab_bar()
 	_rect("blocks_tab", tab_bar, tab_bar.get_tab_rect(2))
@@ -99,7 +96,7 @@ func _run() -> void:
 	_point("code_editor", main.code_edit)
 	main.program_tabs.current_tab = 3
 	await _settle()
-	await _biped_wiring(main)
+	await _arm_wiring(main)
 	if _failed:
 		return
 	main.program_tabs.current_tab = 0
@@ -116,7 +113,7 @@ func _run() -> void:
 	var load_tabs: TabBar = main.projects.tabs.get_tab_bar()
 	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(ProjectPanel.TAB_MINE))
 	_point("close_projects", _button(main.projects, "Close"))
-	main.projects.title_edit.text = "Browser saved biped"
+	main.projects.title_edit.text = "Browser saved arm"
 	main.projects.save_current()
 	await _settle()
 	if main.projects.library.item_count != 1:
@@ -206,10 +203,10 @@ func _run() -> void:
 	quit()
 
 
-func _biped_wiring(main: Node3D) -> void:
+func _arm_wiring(main: Node3D) -> void:
 	var graph: ConnectionGraph = main.assembly.graph
 	var panel: WiringPanel = main.wiring_panel
-	var motor: Dictionary = Wiring.pin_map(graph)[BipedPreset.PIN_LEFT_HIP]
+	var motor: Dictionary = Wiring.pin_map(graph)[3]
 	var label: String = WiringPanel.port_label(motor.part, graph.parts[motor.part].part_def.display_name, motor.port)
 	var disconnect: Button
 	for row: HBoxContainer in panel.connections.get_children():
@@ -217,23 +214,23 @@ func _biped_wiring(main: Node3D) -> void:
 			disconnect = row.get_child(1) as Button
 			break
 	if disconnect == null:
-		_fail("Missing biped hip signal wire")
+		_fail("Missing Arm shoulder signal wire")
 		return
-	_point("wire_disconnect_hip", disconnect)
+	_point("wire_disconnect_shoulder", disconnect)
 	disconnect.pressed.emit()
 	await _settle()
 	var source: int = panel.sources.find(motor)
 	if source < 0:
-		_fail("Disconnected hip signal is not available in Wiring")
+		_fail("Disconnected shoulder signal is not available in Wiring")
 		return
 	_point("wire_source", panel.source_choice)
 	_wire_choices.source_steps = source + 1
 	panel.source_choice.select(source)
 	panel.source_choice.item_selected.emit(source)
 	var board: int = PowerNet.board_part(graph)
-	var pin: int = panel.pins.find({"part": board, "port": &"pin_10"})
+	var pin: int = panel.pins.find({"part": board, "port": &"pin_8"})
 	if pin < 0 or panel.pin_choice.is_item_disabled(pin):
-		_fail("Board pin 10 is not available for the hip signal")
+		_fail("Board pin 8 is not available for the shoulder signal")
 		return
 	# Keyboard navigation skips occupied pins in the open menu.
 	var steps: int = 0
@@ -303,6 +300,9 @@ func _native_routes() -> void:
 	_point("lab_run", lab.stage_hud.run_action)
 	_point("lab_stop", lab.stage_hud.run_action)
 	_point("lab_help", lab.stage_hud.help_action)
+	lab._on_learned_biped_pressed()
+	await _settle()
+	_point("lab_manual_start", lab._manual_start)
 	# Use the same Help example action to populate wiring and blocks for their anchors.
 	lab._load_example_id(0)
 	await _settle()

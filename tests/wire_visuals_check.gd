@@ -44,10 +44,8 @@ func _run() -> void:
 
 
 func _check_unit() -> void:
-	var graph: ConnectionGraph = KitCarPreset.build()
-	var holder: PartDef = load("res://assets/power/parts/battery_holder_4aa.tres")
-	graph.parts.append({"part_def": holder, "transform": graph.parts[0].transform.translated(Vector3(0, 0.06, 0))})
-	var battery: int = graph.parts.size() - 1
+	var graph: ConnectionGraph = BeginnerBuilds.strip_power(RoverPreset.build())
+	var battery: int = _index(graph, &"battery_holder_4aa")
 	var driver: int = _index(graph, &"motor_driver")
 	var board: int = _index(graph, &"microbit")
 	graph.links.append({"a_part": battery, "a_port": &"power_out", "b_part": driver, "b_port": &"power_in"})
@@ -84,9 +82,7 @@ func _check_app() -> void:
 	main.session = {"mode": "lab"}
 	root.add_child(main)
 	await process_frame
-	var graph: ConnectionGraph = KitCarPreset.build()
-	var holder: PartDef = load("res://assets/power/parts/battery_holder_4aa.tres")
-	graph.parts.append({"part_def": holder, "transform": Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 0))})
+	var graph: ConnectionGraph = BeginnerBuilds.strip_power(RoverPreset.build())
 	main._load_preset(graph, "", "Wiring check")
 	await process_frame
 	var assembly: AssemblyMode = main.assembly

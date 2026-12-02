@@ -69,7 +69,7 @@ func _exercise(a: SupabaseLibrary, b: SupabaseLibrary, anon: SupabaseLibrary) ->
 
 	# Server-side rules hold even when a client skips its own checks.
 	_check((await a.ensure_session()).is_empty() and a.session.signed_in(), "anonymous sign-in A")
-	var document: Dictionary = ProjectStore.document("Live test car", KitCarPreset.build(), "# live check\n")
+	var document: Dictionary = ProjectStore.document("Live test car", RoverPreset.build(), "# live check\n")
 	var raw: Dictionary = a.upload_fields(document, "Live", "tester", ["race"], a.session.user_id + "/abcdefgh12345678.webp")
 	for case: Array in [["title", "f u c k bot", "ssok_banned_word"], ["nickname", "me@example.com", "ssok_personal_info"], ["title", "x".repeat(41), "ssok_title_invalid"]]:
 		var fields: Dictionary = raw.duplicate(true)
