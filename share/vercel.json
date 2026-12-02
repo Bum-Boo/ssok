@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/r/:code", "destination": "/api/robot?c=:code" }
+  ],
+  "redirects": [
+    { "source": "/", "destination": "https://bum-boo.github.io/ssok/", "permanent": false }
+  ]
+}

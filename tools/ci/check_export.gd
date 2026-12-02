@@ -29,6 +29,14 @@ func _initialize() -> void:
 	if not ResourceLoader.exists("res://assets/fonts/SsokSans-Regular.otf", "FontFile"):
 		push_error("Missing bundled workshop font")
 		failures += 1
+	for id: String in ["arm", "rover", "pup", "claw-crane", "dash"]:
+		if not ResourceLoader.exists("res://assets/featured_robots/" + id + ".png", "Texture2D"):
+			push_error("Missing featured robot thumbnail: " + id)
+			failures += 1
+	for id: String in ["lab", "finish-line", "raise-flag", "wall-brake"]:
+		if not ResourceLoader.exists("res://assets/stages/art/" + id + ".jpg", "Texture2D"):
+			push_error("Missing beginner stage card art: " + id)
+			failures += 1
 	var identity: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/stage_runtime_identity.json")) if FileAccess.file_exists("res://assets/stage_runtime_identity.json") else {}
 	if not identity is Dictionary or not identity.has("res://src/runtime/stage_evaluator.gd"):
 		push_error("Missing stage runtime/model identity manifest")

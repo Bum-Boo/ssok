@@ -48,8 +48,11 @@ func _run() -> void:
 
 func _check_definition(specification: Dictionary) -> void:
 	var identity: String = specification.id
+	var single_foot: bool = identity == "kit_foot_tip" and specification.kind == "contact" and specification.holes.size() == 1 and specification.sphere_radius > 0.0
+	var face_cover: bool = identity == "shell_pup_head" and specification.kind == "shell" and specification.mass_kg <= 0.020 and specification.collision_boxes.size() == 1
 	for forbidden: String in ["torso", "thigh", "shin", "forearm", "upper_arm", "hand", "foot", "head", "pelvis", "chest"]:
-		_check(not identity.contains(forbidden), "no morphology-specific aggregate part: " + identity)
+		# ADR 0047 admits two independent manufactured units with anatomical names.
+		_check(single_foot or face_cover or not identity.contains(forbidden), "no morphology-specific aggregate part: " + identity)
 	var definition: PartDef = load(PARTS + identity + ".tres") as PartDef
 	_check(definition != null, "generated PartDef exists: " + identity)
 	if definition == null:
@@ -83,6 +86,16 @@ func _check_definition(specification: Dictionary) -> void:
 		_check(port.rotates == port_data.get("rotates", false), "only declared output shafts rotate")
 		_check(port.kind == (Port.Kind.ELEC if port_data.get("kind", "MECH") == "ELEC" else Port.Kind.MECH), "mechanical and electrical interfaces stay distinct")
 	var faces: PackedVector3Array = definition.mesh.get_faces()
+	if specification.geometry.type == "lineup":
+		_check(faces.size() / 3 <= int(specification.geometry.triangle_limit), "baked lineup triangle budget: " + identity)
+		_check(PartTray.category_for(definition.id) > 0, "lineup is available in the tray: " + identity)
+		var thumb := load("res://assets/part_thumbnails/%s.png" % identity) as Texture2D
+		_check(thumb != null and thumb.get_size() == Vector2(128,128), "128 px lineup thumbnail: " + identity)
+		if identity == "kit_gripper_finger":
+			_check(definition.passive_hinge and definition.ports.filter(func(p: Port) -> bool: return p.rotates).size() == 2, "either jaw face supplies a passive hinge")
+			_check("grip_surface" in definition.get_meta(&"contact_tags", []), "reversible jaw declares contact")
+		if identity == "kit_servo_desk":
+			_check(definition.needs_power and definition.actuator_torque_nm == 2.5 and definition.actuator_min_deg == -150.0 and definition.actuator_max_deg == 150.0, "desktop servo ratings")
 	for hole: Dictionary in specification.holes:
 		_hole_count += 1
 		_check_hole(identity, hole, declared_ports, faces)

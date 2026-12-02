@@ -40,9 +40,12 @@ fresh revision. Scene replacement/loading stays with the user's normal project/s
 The separate [ADR 0029](adr/0029-rendered-desktop-agent-camera-loop.md) draft adds an opt-in
 transport to the **open rendered desktop workshop**. It never substitutes the headless runner
 for a robot camera. The AI tab is available in Lab/legacy sessions; Stage and example sessions
-retain their existing tools. Only the graph-wired two-wheel car is supported. Enable transfers
-command ownership from code/manual input, mounts a virtual front camera and captures after rest.
-This fixture is not a catalog camera part and is not saved in a project document.
+retain their existing tools. Enable transfers command ownership from code/manual input,
+mounts a virtual front camera and captures after rest.
+The fixture pose is derived from the legacy chassis, a wired forward sonar, or a catalog part's
+local camera mount. The kit path requires at least two distinct wired DC wheels on that chassis.
+Projects store the existing part identities and links. The camera has no separate saved state.
+See the [robot lineup runtime contract](ROBOT_LINEUP_RUNTIME.md).
 
 Start the desktop with `-- --ssok-agent-bridge` and the same operator-only `SSOK_AGENT_TOKEN`
 environment variable (at least 32 characters) in the app and external client. The listener binds
@@ -62,7 +65,7 @@ python -m tools.app_control.desktop_client stop
 `observe` saves a CRC/SHA-256/dimension-verified PNG and its JSON sidecar; stdout contains only
 metadata. The camera uses a 640×480 SubViewport sharing World3D, bound to the graph body rather
 than the editor viewpoint. Capture waits for 12 consecutive settled physics ticks (chassis
-linear speed ≤0.001 m/s, angular speed ≤0.1 rad/s and both wheel speeds ≤0.05 rad/s), then actual
+linear speed ≤0.001 m/s, angular speed ≤0.1 rad/s and each driven wheel speed ≤0.05 rad/s), then actual
 `frame_post_draw`. Failure to settle in 240 physics ticks cancels. Each driving or settling
 tick renews a 10-second wall-clock watchdog. A stall between ticks or a capture that waits
 10 seconds for a draw cancels the operation.
@@ -157,7 +160,8 @@ Evidence is a new exclusive output directory with verified PNG/JSON pairs, posit
 sanitized CLI event types/diagnostics and token usage. It omits assistant text, hidden reasoning, credentials
 and session IDs. A runner exit0 confirms its observed tool loop/Stop, never navigation-goal success.
 The app now queues a goal from its AI Run button for an explicitly started foreground operator, described below.
-It does not launch/login a provider itself. The virtual camera and two-wheel-car restriction remain.
+The Godot app delegates provider launch and login to the external operator. The virtual camera
+operates on eligible graph-wired vehicles.
 SDK-side schema errors are distinct from session execution rejection;
 the actor must stop on any tool error and the app watchdog remains active.
 

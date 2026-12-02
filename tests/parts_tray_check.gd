@@ -1,11 +1,12 @@
 extends SceneTree
 
 const EXPECTED: Array = [
-	["kit_beam_60", "kit_beam_100", "kit_beam_140", "kit_beam_180", "kit_beam_240", "kit_beam_260", "kit_plate_60_40", "kit_plate_60_60", "kit_plate_80_60", "kit_plate_120_80", "kit_plate_160_60", "kit_plate_220_120", "kit_angle_bracket", "kit_u_bracket_large", "kit_u_bracket_small", "kit_spacer_20", "kit_coupler_8", "kit_rubber_pad", "kit_weight_100", "kit_weight_300"],
-	["kit_motor_12", "kit_motor_35", "tt_motor", "servo", "kit_passive_hinge", "kit_gear_2", "kit_gear_3", "kit_axle_40", "kit_wheel_40", "kit_wheel_90", "wheel_65", "ball_caster"],
-	["battery_holder_4aa", "microbit", "arduino_uno", "motor_driver", "tb6612_driver", "kit_led"],
-	["hc_sr04", "kit_line_sensor", "kit_contact_button"],
-	["kit_env_ramp_10", "kit_env_ramp_20", "kit_env_ball", "kit_env_cup", "kit_env_line_straight", "kit_env_line_corner", "stage_wall", "flag"],
+	["kit_beam_60", "kit_beam_100", "kit_beam_140", "kit_beam_180", "kit_beam_240", "kit_beam_260", "kit_plate_60_40", "kit_plate_60_60", "kit_plate_80_60", "kit_plate_120_80", "kit_plate_160_60", "kit_plate_220_120", "kit_angle_bracket", "kit_u_bracket_large", "kit_u_bracket_small", "kit_spacer_20", "kit_coupler_8", "kit_rubber_pad", "kit_weight_100", "kit_weight_300", "kit_servo_link_80", "kit_servo_link_100", "kit_foot_tip", "kit_mount_turntable", "kit_mount_rover", "kit_mount_pup", "kit_mount_dash"],
+	["kit_motor_12", "kit_motor_35", "tt_motor", "kit_passive_hinge", "kit_gear_2", "kit_gear_3", "kit_axle_40", "kit_wheel_40", "kit_wheel_90", "wheel_65", "ball_caster", "kit_servo_desk", "kit_turntable_120", "kit_gripper_base", "kit_gripper_finger", "kit_wheel_grouser_90", "kit_wheel_bearing"],
+	["battery_holder_4aa", "microbit", "arduino_uno", "motor_driver", "tb6612_driver", "kit_led", "kit_controller_16", "kit_controller_compact"],
+	["hc_sr04", "kit_line_sensor", "kit_contact_button", "kit_sensor_mast", "kit_line_sensor_low"],
+	["kit_env_ramp_10", "kit_env_ramp_20", "kit_env_ball", "kit_env_cup", "kit_env_line_straight", "kit_env_line_corner", "stage_wall"],
+	["shell_rover_deck", "shell_pup_body", "shell_pup_head", "shell_dash_nose", "shell_arm_base"],
 ]
 var checks: int = 0
 var failures: int = 0
@@ -16,7 +17,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	_check(PartTray.TABS == ["All", "Structure", "Motion", "Electronics", "Sensors", "Environment"], "specified tab order")
+	_check(PartTray.TABS == ["All", "Structure", "Motion", "Electronics", "Sensors", "Environment", "Covers"], "specified tab order")
 	var expected_all: Array[String] = []
 	for group: Array in EXPECTED:
 		for id: String in group:
@@ -35,7 +36,7 @@ func _run() -> void:
 			if port.kind == Port.Kind.MECH and port.tag in [&"kit_m4", &"kit_axle_8", &"kit_shaft_8", &"wheel_hub"]:
 				mountable = true
 		_check(mountable, "robot part has a kit hole or shaft interface: " + id)
-	var legacy: ConnectionGraph = RobotCarPreset.build()
+	var legacy: ConnectionGraph = LegacyProjectFixture.car()
 	var encoded: Dictionary = MotionSnapshot.encode(legacy)
 	var restored: ConnectionGraph = MotionSnapshot.decode(encoded)
 	_check(restored != null and MotionSnapshot.fingerprint(encoded) == MotionSnapshot.fingerprint(MotionSnapshot.encode(restored)), "legacy car graph round trips despite hidden chassis")
@@ -53,16 +54,16 @@ func _run() -> void:
 		var main: Node3D = await _open({"mode": "stage", "level": open_level})
 		_verify_tray(main, expected_all, level.id)
 		# A stage filter may restrict the allowlist but must never expose a legacy id.
-		main.session.level.parts = ["car_chassis", "kit_beam_60", "servo"]
+		main.session.level.parts = ["car_chassis", "kit_beam_60", "kit_servo_desk", "servo", "flag"]
 		main.part_category.select(0)
 		main._filter_parts()
-		_check(_visible_ids(main) == ["kit_beam_60", "servo"], level.id + " restricted tray intersects allowlist")
+		_check(_visible_ids(main) == ["kit_beam_60", "kit_servo_desk"], level.id + " restricted tray intersects allowlist")
 		main.part_search.text = "servo"
 		main._filter_parts()
-		_check(_visible_ids(main) == ["servo"], level.id + " search preserves stage restriction")
+		_check(_visible_ids(main) == ["kit_servo_desk"], level.id + " search preserves stage restriction")
 		main.part_search.text = ""
 		main._filter_parts()
-		_check(_visible_ids(main) == ["kit_beam_60", "servo"], level.id + " clearing search preserves stage restriction")
+		_check(_visible_ids(main) == ["kit_beam_60", "kit_servo_desk"], level.id + " clearing search preserves stage restriction")
 		main.free()
 		await process_frame
 	print("parts_tray_check: %d checks, %d failures" % [checks, failures])

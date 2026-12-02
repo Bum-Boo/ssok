@@ -80,7 +80,7 @@ func _run() -> void:
 	SsokLocale.select_locale("ko", false)
 	await process_frame
 	await _capture("00-empty")
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	await process_frame
 	_check(not _main._empty_panel.visible, "preset dismisses empty state")
 	var snapshot: String = MotionSnapshot.fingerprint(_main._motion_snapshot())

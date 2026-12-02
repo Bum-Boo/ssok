@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/shell_rover_deck.res" id="1_0ux8r"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_ocbb0"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_vefty"]
+
+[sub_resource type="Resource" id="Resource_6it5h"]
+script = ExtResource("2_ocbb0")
+id = &"mount_0_front"
+local_position = Vector3(-0.05, 0.003, -0.04)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_j40k5"]
+script = ExtResource("2_ocbb0")
+id = &"mount_0_back"
+local_position = Vector3(-0.05, 0, -0.04)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_1lrq6"]
+script = ExtResource("2_ocbb0")
+id = &"mount_1_front"
+local_position = Vector3(0.05, 0.003, -0.04)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_euli1"]
+script = ExtResource("2_ocbb0")
+id = &"mount_1_back"
+local_position = Vector3(0.05, 0, -0.04)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_dtmxn"]
+script = ExtResource("2_ocbb0")
+id = &"mount_2_front"
+local_position = Vector3(-0.05, 0.003, 0.04)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_18i8w"]
+script = ExtResource("2_ocbb0")
+id = &"mount_2_back"
+local_position = Vector3(-0.05, 0, 0.04)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_0e8gn"]
+script = ExtResource("2_ocbb0")
+id = &"mount_3_front"
+local_position = Vector3(0.05, 0.003, 0.04)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_twjks"]
+script = ExtResource("2_ocbb0")
+id = &"mount_3_back"
+local_position = Vector3(0.05, 0, 0.04)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_vefty")
+id = &"shell_rover_deck"
+display_name = "Rover deck cover"
+mesh = ExtResource("1_0ux8r")
+ports = Array[ExtResource("2_ocbb0")]([SubResource("Resource_6it5h"), SubResource("Resource_j40k5"), SubResource("Resource_1lrq6"), SubResource("Resource_euli1"), SubResource("Resource_dtmxn"), SubResource("Resource_18i8w"), SubResource("Resource_0e8gn"), SubResource("Resource_twjks")])
+mass_kg = 0.015
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.05, 0, -0.071, 0.1, 0.03, 0.142)])
+collision_points = PackedVector3Array()

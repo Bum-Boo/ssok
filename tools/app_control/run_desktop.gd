@@ -22,7 +22,7 @@ func _run() -> void:
 	var index: int = args.find("--wall-x")
 	if index >= 0 and index + 1 < args.size() and args[index + 1].is_valid_float():
 		wall_x = clampf(args[index + 1].to_float(), 0.25, 1.2)
-	app._load_preset(RobotCarPreset.build(wall_x), RobotCarPreset.BRAKE_CODE, "")
+	app._load_preset(RoverPreset.build(wall_x), RoverPreset.BRAKE_CODE, "")
 	app.control_source.select(app.CONTROL_CODE)
 	app.mode_button.button_pressed = true
 	app.program_tabs.current_tab = app.agent_panel.get_index()

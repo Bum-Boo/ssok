@@ -1,0 +1,27 @@
+# Local development settings for `supabase start` (Supabase CLI). The hosted project is
+# configured in the dashboard; see README.md. Unlisted settings keep the CLI defaults.
+project_id = "ssok-robot-library"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+max_rows = 100
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "https://bum-boo.github.io/ssok/"
+# The library signs learners in anonymously; there is no e-mail or OAuth sign-in.
+enable_anonymous_sign_ins = true
+enable_signup = true
+
+[auth.email]
+enable_signup = false
+
+[storage]
+enabled = true
+file_size_limit = "256KiB"

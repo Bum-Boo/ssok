@@ -90,7 +90,7 @@ func _run() -> void:
 	var main: Node3D = await _open(StageLevels.find("finish-line"))
 	main._clear_stage_build()
 	var stage: Dictionary = StageLevels.stage_definition(main.session.level)
-	main._load_preset(StageLevels.starting_graph(main.session.level, stage, true), StageLevels.CAR_STARTER, "")
+	main._load_preset(StageLevels.starting_graph(main.session.level, stage, true), RoverPreset.SHORT_DRIVE, "")
 	main._on_run_pressed()
 	await _wait(main)
 	_check(main.stages.evaluator.status == "not_met" and not main.stages.evaluator.success, "short drive fails whole-robot finish goal")
@@ -149,17 +149,17 @@ func _run() -> void:
 	judge.observe(main.run_mode, block, 0.31)
 	_check(judge.had_wall_contact and not judge.success, "wall contact stays latched after separation")
 	main.run_mode.teardown()
-	# A flag on a different support, with no servo/arm/board, is a valid target set.
-	var flags := ConnectionGraph.new()
-	for id: String in ["base", "flag", "flag"]:
-		flags.parts.append({"part_def": MotionSnapshot._catalog()[id], "transform": Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 0))})
-	main.run_mode.build(flags)
-	judge.configure(StageCatalog.builtins()[0], flags)
-	_check(judge.start(flags), "multiple flags and no servo remain judgeable")
-	judge.observe(main.run_mode, flags, 0.6)
-	_check(not judge.success, "flag height needs a full continuous second")
-	judge.observe(main.run_mode, flags, 0.41)
-	_check(judge.success, "flag target does not require servo or arm")
+	# A gripper on a different support, with no servo/arm/board, is a valid target set.
+	var grippers := ConnectionGraph.new()
+	for id: String in ["base", "kit_gripper_base", "kit_gripper_base"]:
+		grippers.parts.append({"part_def": MotionSnapshot._catalog()[id], "transform": Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 0))})
+	main.run_mode.build(grippers)
+	judge.configure(StageCatalog.builtins()[0], grippers)
+	_check(judge.start(grippers), "multiple grippers and no servo remain judgeable")
+	judge.observe(main.run_mode, grippers, 0.6)
+	_check(not judge.success, "gripper height needs a full continuous second")
+	judge.observe(main.run_mode, grippers, 0.41)
+	_check(judge.success, "gripper target does not require servo or arm")
 	main.run_mode.teardown()
 	var invalid: Dictionary = stage.duplicate(true)
 	invalid.rules[0].target_index = 0

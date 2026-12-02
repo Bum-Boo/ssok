@@ -25,7 +25,7 @@ func _run() -> void:
 	var app: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	app._load_preset(RobotCarPreset.build(0.5), RobotCarPreset.BRAKE_CODE, "")
+	app._load_preset(LegacyProjectFixture.car(0.5), LegacyProjectFixture.CAR_BRAKE, "")
 	app.mode_button.button_pressed = true
 	app.program_tabs.current_tab = app.agent_panel.get_index()
 	await process_frame
@@ -48,11 +48,16 @@ func _run() -> void:
 		_check(str(inbox._request.get("request_id", "")) == request, "Disabled second click does not replace request")
 		_check(panel._enable_button.disabled and panel._capture_button.disabled and panel._forward_button.disabled, "Goal reserves local camera controls")
 		_check(not panel._stop_button.disabled, "Stop stays available")
+		# The operator keeps polling while the software-rendered camera settles.
+		var next_poll: int = 0
 		for tick: int in 300:
-			if app.agent_loop.state == "ready":
-				break
+			var now: int = Time.get_ticks_msec()
+			if now >= next_poll or app.agent_loop.state == "ready":
+				poll = inbox.poll({"operator_id": identity})
+				next_poll = now + 250
+				if not poll.get("job", {}).is_empty():
+					break
 			await physics_frame
-		poll = inbox.poll({"operator_id": identity})
 		_check(poll.get("job", {}).get("request_id") == request, "Operator claims current ready goal")
 		_check(inbox.poll({"operator_id": identity}).job.is_empty(), "Claim is not replayed")
 		app._on_stop_pressed()

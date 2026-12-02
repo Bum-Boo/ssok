@@ -12,7 +12,7 @@ func _run() -> void:
 	var app: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(app)
 	await process_frame
-	app._load_preset(RobotCarPreset.build(0.6), RobotCarPreset.BRAKE_CODE, "")
+	app._load_preset(LegacyProjectFixture.car(0.6), LegacyProjectFixture.CAR_BRAKE, "")
 	app.control_source.select(app.CONTROL_CODE)
 	app.mode_button.button_pressed = true
 

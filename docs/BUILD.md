@@ -56,7 +56,7 @@ The Web preset explicitly disables threads, extensions, PWA service workers and 
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
 
 The layout capture first follows the default router through all Stage sessions and Lab.
-The smoke gate opens the default title, selects the flag stage, confirms Show solution,
+The smoke gate opens the default title, selects the Arm gripper stage, confirms Show solution,
 then uses Run and Reset robot. Current route anchors use `game_*` and `lab_*`;
 legacy unprefixed anchors remain for the opt-in `ssok_workshop`/`ssok_verify` tools.
 The learning gate sets `?ssok_verify=1&ssok_workshop=0` to observe the course from the title.

@@ -72,12 +72,12 @@ func _run() -> void:
 
 
 func _follow_line() -> void:
-	var graph: ConnectionGraph = RobotCarPreset.build()
+	var graph: ConnectionGraph = LegacyProjectFixture.car()
 	# Replace the sonar with a graph-wired down-facing reflectance sensor.
 	graph.links = graph.links.filter(func(link: Dictionary) -> bool: return link.a_part != 8 and link.b_part != 8)
 	graph.parts[8].part_def = load(PARTS + "kit_line_sensor.tres")
-	RobotCarPreset._place(graph, 0, &"sensor_mount", 8, &"mount")
-	RobotCarPreset._link(graph, 5, &"pin_1", 8, &"signal_pin")
+	LegacyProjectFixture.place(graph, 0, &"sensor_mount", 8, &"mount")
+	PresetBuild.link(graph, 5, &"pin_1", 8, &"signal_pin")
 	# A broad gentle elbow is built from the same straight strips the learner can place.
 	for segment: int in 10:
 		var angle: float = 0.0 if segment < 3 else deg_to_rad((segment - 2) * 6.0)

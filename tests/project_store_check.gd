@@ -58,7 +58,7 @@ func _run() -> void:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main._on_biped_pressed()
+	main.examples_menu.get_popup().id_pressed.emit(1)
 	main.mode_button.button_pressed = true
 	main._open_projects()
 	_check(main.projects.visible and not main.navigation.navigation_enabled, "project library is modal")
@@ -70,12 +70,12 @@ func _run() -> void:
 	_check(main.navigation.navigation_enabled, "closing library restores navigation")
 	main.code_edit.text = "# unsaved learner changes"
 	var before: String = MotionSnapshot.fingerprint(main._motion_snapshot())
-	main.biped_button.pressed.emit()
+	main.examples_menu.get_popup().id_pressed.emit(1)
 	_check(main._replace_dialog.visible, "starter replacement requires a decision for unsaved work")
 	_check(main.code_edit.text == "# unsaved learner changes" and MotionSnapshot.fingerprint(main._motion_snapshot()) == before, "pending starter preserves code and graph")
 	main._replace_dialog.hide()
 	main._replace_dialog.confirmed.emit()
-	_check(main.assembly.graph.parts.size() == BipedPreset.build().parts.size(), "explicit replacement loads requested example")
+	_check(MotionSnapshot.encode(main.assembly.graph) == MotionSnapshot.encode(RoverPreset.build()), "explicit replacement loads requested example")
 	main.free()
 	for item: Dictionary in ProjectStore.list_projects(_directory):
 		_check(ProjectStore.remove(item.id, _directory) == OK, "remove own test snapshot")

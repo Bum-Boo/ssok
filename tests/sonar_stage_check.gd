@@ -33,7 +33,7 @@ func _run() -> void:
 		for distance: float in distances:
 			runtime.stop()
 			run_mode.teardown()
-			var graph: ConnectionGraph = RobotCarPreset.build(distance)
+			var graph: ConnectionGraph = RoverPreset.build(distance)
 			run_mode.build(graph)
 			for tick: int in 30:
 				await physics_frame
@@ -41,7 +41,7 @@ func _run() -> void:
 			var stage: Dictionary = StageCatalog.builtins()[2]
 			evaluator.configure(stage, graph)
 			_check(evaluator.start(graph), "start sensor challenge")
-			var program: String = RobotCarPreset.BRAKE_CODE if mode == "sensor" else RobotCarPreset.ANSWER_CODE.replace("55", "35").replace("3000", "1400")
+			var program: String = RoverPreset.BRAKE_CODE if mode == "sensor" else RoverPreset.ANSWER_CODE.replace("55", "35").replace("3000", "1400")
 			runtime.run(program)
 			var stopped_ticks: int = 0
 			for tick: int in 900:
@@ -59,7 +59,7 @@ func _run() -> void:
 	_check(sensor_wins == 3 and timer_wins < 3, "sensor passes fixed randomized gate while timer-only solution fails")
 	runtime.stop()
 	run_mode.teardown()
-	var graph: ConnectionGraph = RobotCarPreset.build(0.8)
+	var graph: ConnectionGraph = RoverPreset.build(0.8)
 	run_mode.build(graph)
 	for tick: int in 30:
 		await physics_frame
@@ -74,7 +74,7 @@ func _run() -> void:
 	_check(is_equal_approx(first, sensor.distance_cm()), "realistic noise is reproducible by seed")
 	sensor.realistic = false
 	var wall: RigidBody3D = run_mode.bodies[-1]
-	var sensor_pose: Transform3D = run_mode.part_global_transform(8)
+	var sensor_pose: Transform3D = run_mode.part_global_transform(sensor.part_index)
 	wall.position.x = sensor_pose.origin.x + 0.012 + 0.01 + 0.01
 	await physics_frame
 	_check(sensor.distance_cm() == 401 and not sensor.last_valid and sensor.time_pulse_us() == -2, "below 2 cm is invalid, not a false near measurement")

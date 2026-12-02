@@ -37,7 +37,7 @@ func _run() -> void:
 		_check(tr(main.run_button.text) == expected, locale + " legacy action uses same label")
 		_check(main.program_tabs.get_tab_title(0) == tr("Code") and tr("Code") != expected, locale + " Code tab remains distinct")
 		_check(main.stage_hud.hint_label.text.contains(expected), locale + " current instruction quotes actual action")
-		for file: String in ["workshop_guide_messages", "game_flow_messages", "project_messages", "block_messages", "flag_mission_messages"]:
+		for file: String in ["workshop_guide_messages", "game_flow_messages", "project_messages", "block_messages"]:
 			var messages: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/" + file + ".json"))
 			for message: Dictionary in messages:
 				if not message.en.contains("“Run”"):

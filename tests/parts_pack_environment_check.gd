@@ -22,14 +22,14 @@ func _run() -> void:
 	root.add_child(floor)
 	floor.position.y = -0.01
 	for angle: int in [10, 20]:
-		var graph: ConnectionGraph = RobotCarPreset.build()
+		var graph: ConnectionGraph = LegacyProjectFixture.car()
 		graph.parts.append({"part_def": load(PARTS + "kit_env_ramp_%d.tres" % angle), "transform": Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0.5, 0, 0))})
 		if angle == 20:
 			graph.links = graph.links.filter(func(link: Dictionary) -> bool: return link.a_part not in [3, 4] and link.b_part not in [3, 4])
 			for part: int in [3, 4]:
 				graph.parts[part].part_def = load(PARTS + "kit_wheel_90.tres")
-			RobotCarPreset._place(graph, 1, &"shaft_left", 3, &"hub", Basis(Vector3.UP, PI))
-			RobotCarPreset._place(graph, 2, &"shaft_right", 4, &"hub")
+			LegacyProjectFixture.place(graph, 1, &"shaft_left", 3, &"hub", Basis(Vector3.UP, PI))
+			LegacyProjectFixture.place(graph, 2, &"shaft_right", 4, &"hub")
 		var hardware := RunMode.new()
 		root.add_child(hardware)
 		hardware.build(graph)
@@ -47,7 +47,7 @@ func _run() -> void:
 		hardware.free()
 		await process_frame
 
-	var graph: ConnectionGraph = RobotCarPreset.build()
+	var graph: ConnectionGraph = LegacyProjectFixture.car()
 	graph.parts.append({"part_def": load(PARTS + "kit_env_ball.tres"), "transform": Transform3D(Basis.IDENTITY, Vector3(0.61, 0.022, 0))})
 	# Rotate the cup onto its side: the learner can push through its open mouth.
 	graph.parts.append({"part_def": load(PARTS + "kit_env_cup.tres"), "transform": Transform3D(Basis(Vector3.BACK, PI / 2), Vector3(0.8, 0.080, 0))})

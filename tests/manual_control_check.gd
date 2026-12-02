@@ -36,7 +36,7 @@ func _setup() -> void:
 
 
 func _test_wiring() -> void:
-	var graph := ServoArmPreset.build()
+	var graph := LegacyProjectFixture.arm()
 	graph.links[2].b_port = &"pin_10"
 	_hardware.build(graph)
 	_manual.configure(_hardware)
@@ -50,13 +50,13 @@ func _test_wiring() -> void:
 	_manual.advance(1.0)
 	_check(not _hardware.servo_on_pin(10).powered, "input adapter never writes servo joints directly")
 	_manual.set_enabled(false)
-	graph = ServoArmPreset.build()
+	graph = LegacyProjectFixture.arm()
 	graph.links.remove_at(2)
 	_hardware.build(graph)
 	_manual.configure(_hardware)
 	_check(_hardware.wired_servo_channels().is_empty(), "unwired servo is excluded from hardware discovery")
-	graph = ServoArmPreset.build()
-	var second := ServoArmPreset.build()
+	graph = LegacyProjectFixture.arm()
+	var second := LegacyProjectFixture.arm()
 	var offset := graph.parts.size()
 	for entry: Dictionary in second.parts:
 		entry.transform.origin.x += 0.3

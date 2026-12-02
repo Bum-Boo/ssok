@@ -10636,7 +10636,8 @@
             0.07
           ]
         }
-      ]
+      ],
+      "visual_source": "lineup"
     },
     {
       "id": "kit_motor_12",
@@ -10937,7 +10938,8 @@
             0.052
           ]
         }
-      ]
+      ],
+      "visual_source": "lineup"
     },
     {
       "id": "kit_controller",
@@ -11744,7 +11746,8 @@
           ],
           "tag": "board_digital_pwm",
           "accepts": [
-            "pwm_signal"
+            "pwm_signal",
+            "digital_io"
           ],
           "kind": "ELEC"
         },
@@ -11762,7 +11765,8 @@
           ],
           "tag": "board_digital_pwm",
           "accepts": [
-            "pwm_signal"
+            "pwm_signal",
+            "digital_io"
           ],
           "kind": "ELEC"
         },
@@ -12017,6 +12021,204 @@
             "kit_m4"
           ],
           "hole_id": "mount_3"
+        },
+        {
+          "id": "power_in",
+          "position": [
+            -0.05,
+            -0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_sink",
+          "accepts": [
+            "power_source"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_1",
+          "position": [
+            -0.045,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_2",
+          "position": [
+            -0.034999999999999996,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_3",
+          "position": [
+            -0.024999999999999998,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_4",
+          "position": [
+            -0.015,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_5",
+          "position": [
+            -0.0049999999999999975,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_6",
+          "position": [
+            0.0050000000000000044,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_7",
+          "position": [
+            0.015,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_8",
+          "position": [
+            0.02500000000000001,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_9",
+          "position": [
+            0.035,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_10",
+          "position": [
+            0.045,
+            0.03,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
         }
       ],
       "collision_boxes": [
@@ -12032,7 +12234,9 @@
             0.0202
           ]
         }
-      ]
+      ],
+      "board_profile_id": "generic-servo",
+      "needs_power": true
     },
     {
       "id": "kit_passive_hinge",
@@ -12890,7 +13094,8 @@
             0
           ]
         }
-      ]
+      ],
+      "visual_source": "lineup"
     },
     {
       "id": "kit_weight_300",
@@ -13221,7 +13426,8 @@
             0
           ]
         }
-      ]
+      ],
+      "visual_source": "lineup"
     },
     {
       "id": "kit_gear_2",
@@ -14891,8 +15097,16 @@
           },
           {
             "type": "box",
-            "size": [0.013, 0.013, 0.005],
-            "position": [0, 0, 0.0045],
+            "size": [
+              0.013,
+              0.013,
+              0.005
+            ],
+            "position": [
+              0,
+              0,
+              0.0045
+            ],
             "material": "detail_graphite"
           },
           {
@@ -15184,8 +15398,8 @@
       "material": "ChassisMetal",
       "mass_kg": 0.035,
       "size": [
-        0.04,
-        0.02,
+        0.03,
+        0.014,
         0.004
       ],
       "center": [
@@ -15200,12 +15414,12 @@
           {
             "type": "box",
             "size": [
-              0.008,
-              0.02,
+              0.003,
+              0.014,
               0.004
             ],
             "position": [
-              -0.016,
+              -0.0135,
               0,
               0
             ]
@@ -15214,7 +15428,7 @@
             "type": "box",
             "size": [
               0.008,
-              0.02,
+              0.014,
               0.004
             ],
             "position": [
@@ -15226,34 +15440,8 @@
           {
             "type": "box",
             "size": [
-              0.004,
               0.008,
-              0.004
-            ],
-            "position": [
-              -0.01,
-              -0.006,
-              0
-            ]
-          },
-          {
-            "type": "box",
-            "size": [
-              0.004,
-              0.008,
-              0.004
-            ],
-            "position": [
-              -0.01,
-              0.006,
-              0
-            ]
-          },
-          {
-            "type": "box",
-            "size": [
-              0.008,
-              0.02,
+              0.014,
               0.004
             ],
             "position": [
@@ -15265,12 +15453,12 @@
           {
             "type": "box",
             "size": [
-              0.008,
-              0.02,
+              0.003,
+              0.014,
               0.004
             ],
             "position": [
-              0.016,
+              0.0135,
               0,
               0
             ]
@@ -15279,12 +15467,12 @@
             "type": "box",
             "size": [
               0.004,
-              0.008,
+              0.005,
               0.004
             ],
             "position": [
-              0.01,
-              -0.006,
+              -0.01,
+              -0.0045,
               0
             ]
           },
@@ -15292,25 +15480,51 @@
             "type": "box",
             "size": [
               0.004,
-              0.008,
+              0.005,
               0.004
             ],
             "position": [
-              0.01,
-              0.006,
+              -0.01,
+              0.0045,
               0
             ]
           },
           {
             "type": "box",
             "size": [
-              0.016,
-              0.02,
+              0.004,
+              0.005,
+              0.004
+            ],
+            "position": [
+              0.01,
+              -0.0045,
+              0
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.004,
+              0.005,
+              0.004
+            ],
+            "position": [
+              0.01,
+              0.0045,
+              0
+            ]
+          },
+          {
+            "type": "box",
+            "size": [
+              0.008,
+              0.006,
               0.012
             ],
             "position": [
               0,
-              0.016,
+              0.011,
               0
             ]
           },
@@ -15318,7 +15532,7 @@
             "type": "box",
             "size": [
               0.016,
-              0.016,
+              0.014,
               0.01
             ],
             "position": [
@@ -15475,12 +15689,12 @@
       "collision_boxes": [
         {
           "size": [
-            0.008,
-            0.02,
+            0.003,
+            0.014,
             0.004
           ],
           "position": [
-            -0.016,
+            -0.0135,
             0,
             0
           ]
@@ -15488,7 +15702,7 @@
         {
           "size": [
             0.008,
-            0.02,
+            0.014,
             0.004
           ],
           "position": [
@@ -15499,32 +15713,8 @@
         },
         {
           "size": [
-            0.004,
             0.008,
-            0.004
-          ],
-          "position": [
-            -0.01,
-            -0.006,
-            0
-          ]
-        },
-        {
-          "size": [
-            0.004,
-            0.008,
-            0.004
-          ],
-          "position": [
-            -0.01,
-            0.006,
-            0
-          ]
-        },
-        {
-          "size": [
-            0.008,
-            0.02,
+            0.014,
             0.004
           ],
           "position": [
@@ -15535,12 +15725,12 @@
         },
         {
           "size": [
-            0.008,
-            0.02,
+            0.003,
+            0.014,
             0.004
           ],
           "position": [
-            0.016,
+            0.0135,
             0,
             0
           ]
@@ -15548,43 +15738,67 @@
         {
           "size": [
             0.004,
-            0.008,
+            0.005,
             0.004
           ],
           "position": [
-            0.01,
-            -0.006,
+            -0.01,
+            -0.0045,
             0
           ]
         },
         {
           "size": [
             0.004,
-            0.008,
+            0.005,
             0.004
           ],
           "position": [
-            0.01,
-            0.006,
+            -0.01,
+            0.0045,
             0
           ]
         },
         {
           "size": [
-            0.016,
-            0.02,
+            0.004,
+            0.005,
+            0.004
+          ],
+          "position": [
+            0.01,
+            -0.0045,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.004,
+            0.005,
+            0.004
+          ],
+          "position": [
+            0.01,
+            0.0045,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.008,
+            0.006,
             0.012
           ],
           "position": [
             0,
-            0.016,
+            0.011,
             0
           ]
         },
         {
           "size": [
             0.016,
-            0.016,
+            0.014,
             0.01
           ],
           "position": [
@@ -15951,7 +16165,7131 @@
           0.16
         ]
       },
-      "anchored": true
+      "anchored": true,
+      "visual_source": "lineup"
+    },
+    {
+      "id": "kit_servo_desk",
+      "name": "Desk servo 2.5 Nm",
+      "kind": "motor",
+      "material": "DetailTeal",
+      "mass_kg": 0.055,
+      "size": [
+        0.054,
+        0.0413,
+        0.032
+      ],
+      "center": [
+        0.0,
+        0.00065,
+        0.002
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_servo_desk.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 2500,
+        "torque_nm": 2.5
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.02,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.024
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.02,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.024
+        },
+        {
+          "id": "base_0",
+          "position": [
+            -0.01,
+            -0.018,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "base_1",
+          "position": [
+            0.01,
+            -0.018,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.02,
+            0.0,
+            0.012
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.02,
+            0.0,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.02,
+            0.0,
+            0.012
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.02,
+            0.0,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "base_0_front",
+          "position": [
+            -0.01,
+            -0.016,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_0"
+        },
+        {
+          "id": "base_0_back",
+          "position": [
+            -0.01,
+            -0.02,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_0"
+        },
+        {
+          "id": "base_1_front",
+          "position": [
+            0.01,
+            -0.016,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_1"
+        },
+        {
+          "id": "base_1_back",
+          "position": [
+            0.01,
+            -0.02,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_1"
+        },
+        {
+          "id": "output",
+          "position": [
+            0.0,
+            0.008,
+            0.018
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_shaft_8",
+          "accepts": [
+            "kit_axle_8"
+          ],
+          "rotates": true
+        },
+        {
+          "id": "idler",
+          "position": [
+            0.0,
+            0.008,
+            -0.014
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_shaft_8",
+          "accepts": [
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "signal",
+          "position": [
+            -0.005,
+            0.02,
+            -0.003
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "pwm_signal",
+          "accepts": [
+            "board_digital_pwm"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_in",
+          "position": [
+            0.005,
+            0.02,
+            -0.003
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "power_sink",
+          "accepts": [
+            "power_source"
+          ],
+          "kind": "ELEC"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.036,
+            0.04,
+            0.024
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.054,
+            0.01,
+            0.024
+          ]
+        }
+      ],
+      "needs_power": true,
+      "min_deg": -150,
+      "max_deg": 150
+    },
+    {
+      "id": "kit_servo_link_80",
+      "name": "Servo link 80 mm",
+      "kind": "link",
+      "material": "DetailTeal",
+      "mass_kg": 0.016,
+      "size": [
+        0.02154,
+        0.1,
+        0.0125
+      ],
+      "center": [
+        0.0,
+        0.0,
+        0.00375
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_servo_link_80.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 1200
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            0.0,
+            -0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "tip_a",
+          "position": [
+            0.0,
+            -0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "tip_b",
+          "position": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "end",
+          "position": [
+            0,
+            0.048,
+            0.0065
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "horn_a",
+          "position": [
+            0.0,
+            -0.04,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_a_reverse",
+          "position": [
+            0.0,
+            -0.04,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_b",
+          "position": [
+            0.0,
+            0.04,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_b_reverse",
+          "position": [
+            0.0,
+            0.04,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "mount_0_front",
+          "position": [
+            0.0,
+            -0.01,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            0.0,
+            -0.01,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.0,
+            0.01,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.0,
+            0.01,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "tip_a_front",
+          "position": [
+            0.0,
+            -0.03,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_a"
+        },
+        {
+          "id": "tip_a_back",
+          "position": [
+            0.0,
+            -0.03,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_a"
+        },
+        {
+          "id": "tip_b_front",
+          "position": [
+            0.0,
+            0.03,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_b"
+        },
+        {
+          "id": "tip_b_back",
+          "position": [
+            0.0,
+            0.03,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_b"
+        },
+        {
+          "id": "end_front",
+          "position": [
+            0.0,
+            0.05,
+            0.0065
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "end"
+        },
+        {
+          "id": "end_back",
+          "position": [
+            0.0,
+            0.046,
+            0.0065
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "end"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.022,
+            0.102,
+            0.005
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.004
+          ],
+          "size": [
+            0.018,
+            0.06,
+            0.005
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit_servo_link_100",
+      "name": "Servo link 100 mm",
+      "kind": "link",
+      "material": "DetailTeal",
+      "mass_kg": 0.019,
+      "size": [
+        0.02154,
+        0.12,
+        0.0125
+      ],
+      "center": [
+        0.0,
+        0.0,
+        0.00375
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_servo_link_100.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 1200
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            0.0,
+            -0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "tip_a",
+          "position": [
+            0.0,
+            -0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "tip_b",
+          "position": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.005
+        },
+        {
+          "id": "end",
+          "position": [
+            0,
+            0.058,
+            0.0065
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "horn_a",
+          "position": [
+            0.0,
+            -0.05,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_a_reverse",
+          "position": [
+            0.0,
+            -0.05,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_b",
+          "position": [
+            0.0,
+            0.05,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "horn_b_reverse",
+          "position": [
+            0.0,
+            0.05,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "mount_0_front",
+          "position": [
+            0.0,
+            -0.01,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            0.0,
+            -0.01,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.0,
+            0.01,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.0,
+            0.01,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "tip_a_front",
+          "position": [
+            0.0,
+            -0.03,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_a"
+        },
+        {
+          "id": "tip_a_back",
+          "position": [
+            0.0,
+            -0.03,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_a"
+        },
+        {
+          "id": "tip_b_front",
+          "position": [
+            0.0,
+            0.03,
+            0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_b"
+        },
+        {
+          "id": "tip_b_back",
+          "position": [
+            0.0,
+            0.03,
+            -0.0025
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "tip_b"
+        },
+        {
+          "id": "end_front",
+          "position": [
+            0.0,
+            0.06,
+            0.0065
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "end"
+        },
+        {
+          "id": "end_back",
+          "position": [
+            0.0,
+            0.056,
+            0.0065
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "end"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.022,
+            0.122,
+            0.005
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.0,
+            0.004
+          ],
+          "size": [
+            0.018,
+            0.08,
+            0.005
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit_turntable_120",
+      "name": "Turntable 120 mm",
+      "kind": "turntable",
+      "material": "DetailTeal",
+      "mass_kg": 0.085,
+      "size": [
+        0.12,
+        0.0187,
+        0.119409
+      ],
+      "center": [
+        0.0,
+        0.00035,
+        0.0002955
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_turntable_120.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 2000
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.02,
+            0.006,
+            -0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.02,
+            0.006,
+            -0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.02,
+            0.006,
+            0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.02,
+            0.006,
+            0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        },
+        {
+          "id": "mount_4",
+          "position": [
+            -0.01,
+            0.006,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        },
+        {
+          "id": "mount_5",
+          "position": [
+            0.01,
+            0.006,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        }
+      ],
+      "ports": [
+        {
+          "id": "hub",
+          "position": [
+            0.0,
+            -0.009,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.02,
+            0.009,
+            -0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.02,
+            0.003,
+            -0.02
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.02,
+            0.009,
+            -0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.02,
+            0.003,
+            -0.02
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.02,
+            0.009,
+            0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.02,
+            0.003,
+            0.02
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.02,
+            0.009,
+            0.02
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.02,
+            0.003,
+            0.02
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_4_front",
+          "position": [
+            -0.01,
+            0.009,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_4"
+        },
+        {
+          "id": "mount_4_back",
+          "position": [
+            -0.01,
+            0.003,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_4"
+        },
+        {
+          "id": "mount_5_front",
+          "position": [
+            0.01,
+            0.009,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_5"
+        },
+        {
+          "id": "mount_5_back",
+          "position": [
+            0.01,
+            0.003,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_5"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            -0.005,
+            0.0
+          ],
+          "size": [
+            0.09,
+            0.006,
+            0.09
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.003,
+            0.0
+          ],
+          "size": [
+            0.084,
+            0.01,
+            0.084
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit_gripper_base",
+      "name": "Gripper carriage",
+      "kind": "gripper",
+      "material": "DetailTeal",
+      "mass_kg": 0.024,
+      "size": [
+        0.055582,
+        0.038,
+        0.015
+      ],
+      "center": [
+        0.0,
+        0.0,
+        0.0015
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_gripper_base.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 1800
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.01,
+            -0.011,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.012
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.01,
+            -0.011,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.012
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.01,
+            -0.011,
+            0.006
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.01,
+            -0.011,
+            -0.006
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.01,
+            -0.011,
+            0.006
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.01,
+            -0.011,
+            -0.006
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "pivot_left",
+          "position": [
+            -0.017,
+            0.008,
+            0.009
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_shaft_8",
+          "accepts": [
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "pivot_right",
+          "position": [
+            0.017,
+            0.008,
+            0.009
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_shaft_8",
+          "accepts": [
+            "kit_axle_8"
+          ]
+        },
+        {
+          "id": "servo_mount_left",
+          "position": [
+            -0.003,
+            0,
+            0.003
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ]
+        },
+        {
+          "id": "servo_mount_right",
+          "position": [
+            0.037,
+            0,
+            0.003
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ]
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            -0.008,
+            0.0
+          ],
+          "size": [
+            0.046,
+            0.017,
+            0.012
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.007,
+            0.0
+          ],
+          "size": [
+            0.056,
+            0.018,
+            0.012
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit_gripper_finger",
+      "name": "Reversible gripper jaw",
+      "kind": "jaw",
+      "material": "DetailTeal",
+      "mass_kg": 0.008,
+      "size": [
+        0.021706,
+        0.051684,
+        0.008
+      ],
+      "center": [
+        0.003147,
+        0.018158,
+        0.0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_gripper_finger.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 1500
+      },
+      "holes": [],
+      "ports": [
+        {
+          "id": "pivot",
+          "position": [
+            0.0,
+            0.0,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ],
+          "rotates": true
+        },
+        {
+          "id": "pivot_reverse",
+          "position": [
+            0.0,
+            0.0,
+            0.004
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ],
+          "rotates": true
+        },
+        {
+          "id": "fixed_pivot",
+          "position": [
+            0,
+            0,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8"
+          ]
+        },
+        {
+          "id": "fixed_pivot_reverse",
+          "position": [
+            0,
+            0,
+            0.004
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8"
+          ]
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.005,
+            0.012,
+            0.0
+          ],
+          "size": [
+            0.014,
+            0.035,
+            0.006
+          ]
+        },
+        {
+          "position": [
+            0.005,
+            0.034,
+            0.0
+          ],
+          "size": [
+            0.015,
+            0.014,
+            0.008
+          ]
+        }
+      ],
+      "contact_tags": [
+        "grip_surface"
+      ],
+      "passive_hinge": true,
+      "min_deg": -45,
+      "max_deg": 45
+    },
+    {
+      "id": "kit_foot_tip",
+      "name": "Domed rubber foot",
+      "kind": "contact",
+      "material": "DetailTeal",
+      "mass_kg": 0.008,
+      "size": [
+        0.024,
+        0.02,
+        0.024
+      ],
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_foot_tip.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 600
+      },
+      "holes": [
+        {
+          "id": "mount",
+          "position": [
+            0.0,
+            0.007,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.006
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_front",
+          "position": [
+            0.0,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount"
+        },
+        {
+          "id": "mount_back",
+          "position": [
+            0.0,
+            0.004,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount"
+        }
+      ],
+      "collision_boxes": [],
+      "sphere_radius": 0.012
+    },
+    {
+      "id": "kit_wheel_grouser_90",
+      "name": "Grouser wheel 90 mm",
+      "kind": "wheel",
+      "material": "DetailTeal",
+      "mass_kg": 0.061,
+      "size": [
+        0.09,
+        0.09,
+        0.02
+      ],
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_wheel_grouser_90.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 2000
+      },
+      "holes": [],
+      "ports": [
+        {
+          "id": "hub",
+          "position": [
+            0,
+            0,
+            -0.01
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "wheel_hub",
+          "accepts": [
+            "motor_shaft"
+          ]
+        },
+        {
+          "id": "kit_hub",
+          "position": [
+            0,
+            0,
+            0.01
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_axle_8",
+          "accepts": [
+            "kit_shaft_8",
+            "kit_axle_8"
+          ]
+        }
+      ],
+      "collision_boxes": [],
+      "wheel_radius": 0.045,
+      "wheel_width": 0.02
+    },
+    {
+      "id": "kit_sensor_mast",
+      "name": "Sensor mast",
+      "kind": "mast",
+      "material": "DetailTeal",
+      "mass_kg": 0.019,
+      "size": [
+        0.068,
+        0.08,
+        0.0245
+      ],
+      "center": [
+        0.0,
+        0.002,
+        -0.00125
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_sensor_mast.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 1700
+      },
+      "holes": [
+        {
+          "id": "base_0",
+          "position": [
+            -0.01,
+            -0.036,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "base_1",
+          "position": [
+            0.01,
+            -0.036,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "head_0",
+          "position": [
+            -0.01,
+            0.029,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "head_1",
+          "position": [
+            0.01,
+            0.029,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "head_2",
+          "position": [
+            0.03,
+            0.029,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "lamp",
+          "position": [
+            -0.01,
+            -0.017,
+            0.009
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "base_0_front",
+          "position": [
+            -0.01,
+            -0.034,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_0"
+        },
+        {
+          "id": "base_0_back",
+          "position": [
+            -0.01,
+            -0.038,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_0"
+        },
+        {
+          "id": "base_1_front",
+          "position": [
+            0.01,
+            -0.034,
+            0.0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_1"
+        },
+        {
+          "id": "base_1_back",
+          "position": [
+            0.01,
+            -0.038,
+            0.0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "base_1"
+        },
+        {
+          "id": "head_0_front",
+          "position": [
+            -0.01,
+            0.029,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_0"
+        },
+        {
+          "id": "head_0_back",
+          "position": [
+            -0.01,
+            0.029,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_0"
+        },
+        {
+          "id": "head_1_front",
+          "position": [
+            0.01,
+            0.029,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_1"
+        },
+        {
+          "id": "head_1_back",
+          "position": [
+            0.01,
+            0.029,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_1"
+        },
+        {
+          "id": "head_2_front",
+          "position": [
+            0.03,
+            0.029,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_2"
+        },
+        {
+          "id": "head_2_back",
+          "position": [
+            0.03,
+            0.029,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head_2"
+        },
+        {
+          "id": "lamp_front",
+          "position": [
+            -0.01,
+            -0.017,
+            0.011
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "lamp"
+        },
+        {
+          "id": "lamp_back",
+          "position": [
+            -0.01,
+            -0.017,
+            0.007
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "lamp"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            -0.005,
+            0.0
+          ],
+          "size": [
+            0.012,
+            0.063,
+            0.01
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.03,
+            0.0
+          ],
+          "size": [
+            0.062,
+            0.022,
+            0.012
+          ]
+        },
+        {
+          "position": [
+            0,
+            -0.017,
+            0.008
+          ],
+          "size": [
+            0.035,
+            0.014,
+            0.006
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shell_rover_deck",
+      "name": "Rover deck cover",
+      "kind": "shell",
+      "material": "DetailTeal",
+      "mass_kg": 0.015,
+      "size": [
+        0.112,
+        0.03,
+        0.152
+      ],
+      "center": [
+        0.0,
+        0.015,
+        0.0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/shell_rover_deck.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 3500
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.05,
+            0.0015,
+            -0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.05,
+            0.0015,
+            -0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.05,
+            0.0015,
+            0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.05,
+            0.0015,
+            0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.05,
+            0.003,
+            -0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.05,
+            0.0,
+            -0.04
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.05,
+            0.003,
+            -0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.05,
+            0.0,
+            -0.04
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.05,
+            0.003,
+            0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.05,
+            0.0,
+            0.04
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.05,
+            0.003,
+            0.04
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.05,
+            0.0,
+            0.04
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.015,
+            0.0
+          ],
+          "size": [
+            0.1,
+            0.03,
+            0.142
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shell_pup_body",
+      "name": "Pup back cover",
+      "kind": "shell",
+      "material": "DetailTeal",
+      "mass_kg": 0.018,
+      "size": [
+        0.084,
+        0.038,
+        0.132
+      ],
+      "center": [
+        0.0,
+        0.019,
+        0.0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/shell_pup_body.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 3500
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.03,
+            0.0015,
+            -0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.03,
+            0.0015,
+            -0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.03,
+            0.0015,
+            0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.03,
+            0.0015,
+            0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.03,
+            0.003,
+            -0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.03,
+            0.0,
+            -0.05
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.03,
+            0.003,
+            -0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.03,
+            0.0,
+            -0.05
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.03,
+            0.003,
+            0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.03,
+            0.0,
+            0.05
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.03,
+            0.003,
+            0.05
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.03,
+            0.0,
+            0.05
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.019,
+            0.0
+          ],
+          "size": [
+            0.08,
+            0.038,
+            0.122
+          ]
+        }
+      ],
+      "quadruped_body": true
+    },
+    {
+      "id": "shell_pup_head",
+      "name": "Pup face cover",
+      "kind": "shell",
+      "material": "DetailTeal",
+      "mass_kg": 0.01,
+      "size": [
+        0.072,
+        0.044397,
+        0.0498
+      ],
+      "center": [
+        0.0,
+        0.0221985,
+        -0.0009
+      ],
+      "mesh": "res://assets/construction_kit/meshes/shell_pup_head.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 3000
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.03,
+            0.0015,
+            -0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.03,
+            0.0015,
+            -0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.03,
+            0.0015,
+            0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.03,
+            0.0015,
+            0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "sensor_0",
+          "position": [
+            -0.01,
+            0.017,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "sensor_1",
+          "position": [
+            0.01,
+            0.017,
+            -0.012
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.03,
+            0.003,
+            -0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.03,
+            0.0,
+            -0.01
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.03,
+            0.003,
+            -0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.03,
+            0.0,
+            -0.01
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.03,
+            0.003,
+            0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.03,
+            0.0,
+            0.01
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.03,
+            0.003,
+            0.01
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.03,
+            0.0,
+            0.01
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "sensor_0_front",
+          "position": [
+            -0.01,
+            0.017,
+            -0.0105
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "sensor_0"
+        },
+        {
+          "id": "sensor_0_back",
+          "position": [
+            -0.01,
+            0.017,
+            -0.0135
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "sensor_0"
+        },
+        {
+          "id": "sensor_1_front",
+          "position": [
+            0.01,
+            0.017,
+            -0.0105
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "sensor_1"
+        },
+        {
+          "id": "sensor_1_back",
+          "position": [
+            0.01,
+            0.017,
+            -0.0135
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "sensor_1"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.0225,
+            0.0
+          ],
+          "size": [
+            0.06,
+            0.045,
+            0.038
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shell_dash_nose",
+      "name": "Dash nose fairing",
+      "kind": "shell",
+      "material": "DetailTeal",
+      "mass_kg": 0.01,
+      "size": [
+        0.092,
+        0.025,
+        0.107169
+      ],
+      "center": [
+        0.0,
+        0.0125,
+        0.0014155
+      ],
+      "mesh": "res://assets/construction_kit/meshes/shell_dash_nose.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 2500
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.04,
+            0.0015,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.04,
+            0.0015,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.04,
+            0.0015,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.04,
+            0.0015,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.04,
+            0.003,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.04,
+            0.0,
+            -0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.04,
+            0.003,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.04,
+            0.0,
+            -0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.04,
+            0.003,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.04,
+            0.0,
+            0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.04,
+            0.003,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.04,
+            0.0,
+            0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.012,
+            0.0
+          ],
+          "size": [
+            0.08,
+            0.024,
+            0.1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shell_arm_base",
+      "name": "Turntable cable cover",
+      "kind": "shell",
+      "material": "DetailTeal",
+      "mass_kg": 0.02,
+      "size": [
+        0.136,
+        0.0215,
+        0.135394
+      ],
+      "center": [
+        0.0,
+        0.01075,
+        0.000303
+      ],
+      "mesh": "res://assets/construction_kit/meshes/shell_arm_base.res",
+      "geometry": {
+        "type": "lineup",
+        "triangle_limit": 2500
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.05,
+            0.0015,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            0.05,
+            0.0015,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            -0.05,
+            0.0015,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.05,
+            0.0015,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.003
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.05,
+            0.003,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.05,
+            0.0,
+            -0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.05,
+            0.003,
+            -0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.05,
+            0.0,
+            -0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            -0.05,
+            0.003,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            -0.05,
+            0.0,
+            0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.05,
+            0.003,
+            0.03
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.05,
+            0.0,
+            0.03
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.011,
+            0.0
+          ],
+          "size": [
+            0.128,
+            0.022,
+            0.13
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit_mount_turntable",
+      "name": "Turntable bench plate",
+      "kind": "mount_adapter",
+      "material": "ChassisMetal",
+      "size": [
+        0.282,
+        0.136,
+        0.004
+      ],
+      "mass_kg": 0.18,
+      "mesh": "res://assets/construction_kit/meshes/kit_mount_turntable.res",
+      "geometry": {
+        "type": "bent_bracket",
+        "blocks": [
+          {
+            "position": [
+              -0.031,
+              0.0,
+              0.0
+            ],
+            "size": [
+              0.282,
+              0.136,
+              0.004
+            ]
+          }
+        ]
+      },
+      "holes": [
+        {
+          "id": "ring",
+          "position": [
+            0.078,
+            0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "ring_rear",
+          "position": [
+            -0.022,
+            -0.03,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "axis",
+          "position": [
+            0.008,
+            -0.008,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "shoulder",
+          "position": [
+            0.018,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "battery",
+          "position": [
+            -0.101,
+            0.02,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "controller",
+          "position": [
+            -0.165,
+            0.016,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "microbit",
+          "position": [
+            -0.163,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "weight_left",
+          "position": [
+            -0.109,
+            0.045,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "weight_right",
+          "position": [
+            -0.109,
+            -0.045,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "ring_front",
+          "position": [
+            0.078,
+            0.03,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "ring"
+        },
+        {
+          "id": "ring_back",
+          "position": [
+            0.078,
+            0.03,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "ring"
+        },
+        {
+          "id": "ring_rear_front",
+          "position": [
+            -0.022,
+            -0.03,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "ring_rear"
+        },
+        {
+          "id": "ring_rear_back",
+          "position": [
+            -0.022,
+            -0.03,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "ring_rear"
+        },
+        {
+          "id": "axis_front",
+          "position": [
+            0.008,
+            -0.008,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "axis"
+        },
+        {
+          "id": "axis_back",
+          "position": [
+            0.008,
+            -0.008,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "axis"
+        },
+        {
+          "id": "shoulder_front",
+          "position": [
+            0.018,
+            0.0,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "shoulder"
+        },
+        {
+          "id": "shoulder_back",
+          "position": [
+            0.018,
+            0.0,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "shoulder"
+        },
+        {
+          "id": "battery_front",
+          "position": [
+            -0.101,
+            0.02,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "battery_back",
+          "position": [
+            -0.101,
+            0.02,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "controller_front",
+          "position": [
+            -0.165,
+            0.016,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "controller"
+        },
+        {
+          "id": "controller_back",
+          "position": [
+            -0.165,
+            0.016,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "controller"
+        },
+        {
+          "id": "microbit_front",
+          "position": [
+            -0.163,
+            0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "microbit_back",
+          "position": [
+            -0.163,
+            0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "weight_left_front",
+          "position": [
+            -0.109,
+            0.045,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "weight_left"
+        },
+        {
+          "id": "weight_left_back",
+          "position": [
+            -0.109,
+            0.045,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "weight_left"
+        },
+        {
+          "id": "weight_right_front",
+          "position": [
+            -0.109,
+            -0.045,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "weight_right"
+        },
+        {
+          "id": "weight_right_back",
+          "position": [
+            -0.109,
+            -0.045,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "weight_right"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            -0.031,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.282,
+            0.136,
+            0.004
+          ]
+        }
+      ],
+      "center": [
+        -0.031,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "kit_mount_rover",
+      "name": "Four-wheel deck plate",
+      "kind": "mount_adapter",
+      "material": "ChassisMetal",
+      "size": [
+        0.278,
+        0.12,
+        0.004
+      ],
+      "mass_kg": 0.145,
+      "mesh": "res://assets/construction_kit/meshes/kit_mount_rover.res",
+      "geometry": {
+        "type": "bent_bracket",
+        "blocks": [
+          {
+            "position": [
+              -0.017,
+              0.0,
+              0.0
+            ],
+            "size": [
+              0.278,
+              0.12,
+              0.004
+            ]
+          }
+        ],
+        "window": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.015,
+            0.015,
+            0.008
+          ]
+        }
+      },
+      "holes": [
+        {
+          "id": "cover",
+          "position": [
+            -0.04,
+            0.05,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "cover_other",
+          "position": [
+            0.04,
+            -0.05,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "mast",
+          "position": [
+            0.103,
+            -0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "rear_left",
+          "position": [
+            -0.057,
+            0.059,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "rear_right",
+          "position": [
+            -0.057,
+            -0.059,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "front_left",
+          "position": [
+            0.071,
+            0.059,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "front_right",
+          "position": [
+            0.071,
+            -0.059,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "battery",
+          "position": [
+            -0.135,
+            0.02,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "microbit",
+          "position": [
+            -0.01,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "driver",
+          "position": [
+            0.041,
+            0.01,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "cover_front",
+          "position": [
+            -0.04,
+            0.05,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover"
+        },
+        {
+          "id": "cover_back",
+          "position": [
+            -0.04,
+            0.05,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover"
+        },
+        {
+          "id": "cover_other_front",
+          "position": [
+            0.04,
+            -0.05,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover_other"
+        },
+        {
+          "id": "cover_other_back",
+          "position": [
+            0.04,
+            -0.05,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover_other"
+        },
+        {
+          "id": "mast_front",
+          "position": [
+            0.103,
+            -0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mast"
+        },
+        {
+          "id": "mast_back",
+          "position": [
+            0.103,
+            -0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mast"
+        },
+        {
+          "id": "rear_left_front",
+          "position": [
+            -0.057,
+            0.059,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_left"
+        },
+        {
+          "id": "rear_left_back",
+          "position": [
+            -0.057,
+            0.059,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_left"
+        },
+        {
+          "id": "rear_right_front",
+          "position": [
+            -0.057,
+            -0.059,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_right"
+        },
+        {
+          "id": "rear_right_back",
+          "position": [
+            -0.057,
+            -0.059,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_right"
+        },
+        {
+          "id": "front_left_front",
+          "position": [
+            0.071,
+            0.059,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_left"
+        },
+        {
+          "id": "front_left_back",
+          "position": [
+            0.071,
+            0.059,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_left"
+        },
+        {
+          "id": "front_right_front",
+          "position": [
+            0.071,
+            -0.059,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_right"
+        },
+        {
+          "id": "front_right_back",
+          "position": [
+            0.071,
+            -0.059,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_right"
+        },
+        {
+          "id": "battery_front",
+          "position": [
+            -0.135,
+            0.02,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "battery_back",
+          "position": [
+            -0.135,
+            0.02,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "microbit_front",
+          "position": [
+            -0.01,
+            0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "microbit_back",
+          "position": [
+            -0.01,
+            0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "driver_front",
+          "position": [
+            0.041,
+            0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "driver"
+        },
+        {
+          "id": "driver_back",
+          "position": [
+            0.041,
+            0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "driver"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            -0.017,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.278,
+            0.12,
+            0.004
+          ]
+        }
+      ],
+      "center": [
+        -0.017,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "kit_mount_pup",
+      "name": "Compact leg frame plate",
+      "kind": "mount_adapter",
+      "material": "ChassisMetal",
+      "size": [
+        0.106,
+        0.179,
+        0.004
+      ],
+      "mass_kg": 0.223,
+      "mesh": "res://assets/construction_kit/meshes/kit_mount_pup.res",
+      "geometry": {
+        "type": "bent_bracket",
+        "blocks": [
+          {
+            "position": [
+              0.0,
+              0.001,
+              0.0
+            ],
+            "size": [
+              0.106,
+              0.179,
+              0.004
+            ]
+          }
+        ]
+      },
+      "holes": [
+        {
+          "id": "cover",
+          "position": [
+            -0.03,
+            0.068,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "cover_other",
+          "position": [
+            0.03,
+            -0.032,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "head",
+          "position": [
+            -0.03,
+            -0.07,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "front_left",
+          "position": [
+            -0.05,
+            -0.08,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "front_right",
+          "position": [
+            0.05,
+            -0.08,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "rear_left",
+          "position": [
+            -0.05,
+            0.08,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "rear_right",
+          "position": [
+            0.05,
+            0.08,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "battery",
+          "position": [
+            -0.02,
+            0.02,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "controller",
+          "position": [
+            -0.022,
+            0.039,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "cover_front",
+          "position": [
+            -0.03,
+            0.068,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover"
+        },
+        {
+          "id": "cover_back",
+          "position": [
+            -0.03,
+            0.068,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover"
+        },
+        {
+          "id": "cover_other_front",
+          "position": [
+            0.03,
+            -0.032,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover_other"
+        },
+        {
+          "id": "cover_other_back",
+          "position": [
+            0.03,
+            -0.032,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "cover_other"
+        },
+        {
+          "id": "head_front",
+          "position": [
+            -0.03,
+            -0.07,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head"
+        },
+        {
+          "id": "head_back",
+          "position": [
+            -0.03,
+            -0.07,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "head"
+        },
+        {
+          "id": "front_left_front",
+          "position": [
+            -0.05,
+            -0.08,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_left"
+        },
+        {
+          "id": "front_left_back",
+          "position": [
+            -0.05,
+            -0.08,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_left"
+        },
+        {
+          "id": "front_right_front",
+          "position": [
+            0.05,
+            -0.08,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_right"
+        },
+        {
+          "id": "front_right_back",
+          "position": [
+            0.05,
+            -0.08,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "front_right"
+        },
+        {
+          "id": "rear_left_front",
+          "position": [
+            -0.05,
+            0.08,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_left"
+        },
+        {
+          "id": "rear_left_back",
+          "position": [
+            -0.05,
+            0.08,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_left"
+        },
+        {
+          "id": "rear_right_front",
+          "position": [
+            0.05,
+            0.08,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_right"
+        },
+        {
+          "id": "rear_right_back",
+          "position": [
+            0.05,
+            0.08,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "rear_right"
+        },
+        {
+          "id": "battery_front",
+          "position": [
+            -0.02,
+            0.02,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "battery_back",
+          "position": [
+            -0.02,
+            0.02,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "controller_front",
+          "position": [
+            -0.022,
+            0.039,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "controller"
+        },
+        {
+          "id": "controller_back",
+          "position": [
+            -0.022,
+            0.039,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "controller"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            0.0,
+            0.001,
+            0.0
+          ],
+          "size": [
+            0.106,
+            0.179,
+            0.004
+          ]
+        }
+      ],
+      "center": [
+        0,
+        0.001,
+        0
+      ]
+    },
+    {
+      "id": "kit_mount_dash",
+      "name": "Low racer deck plate",
+      "kind": "mount_adapter",
+      "material": "ChassisMetal",
+      "size": [
+        0.207,
+        0.092,
+        0.032
+      ],
+      "mass_kg": 0.078,
+      "mesh": "res://assets/construction_kit/meshes/kit_mount_dash.res",
+      "geometry": {
+        "type": "bent_bracket",
+        "blocks": [
+          {
+            "position": [
+              -0.014,
+              0.0,
+              0.0
+            ],
+            "size": [
+              0.207,
+              0.092,
+              0.004
+            ]
+          },
+          {
+            "position": [
+              0.057,
+              0.031,
+              -0.015
+            ],
+            "size": [
+              0.004,
+              0.01,
+              0.03
+            ]
+          },
+          {
+            "position": [
+              0.057,
+              -0.011,
+              -0.015
+            ],
+            "size": [
+              0.004,
+              0.01,
+              0.03
+            ]
+          }
+        ]
+      },
+      "holes": [
+        {
+          "id": "nose",
+          "position": [
+            0.067,
+            0.04,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "nose_other",
+          "position": [
+            0.007,
+            -0.04,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "motor_left",
+          "position": [
+            -0.043,
+            0.042,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "motor_right",
+          "position": [
+            -0.043,
+            -0.042,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "caster",
+          "position": [
+            0.051,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "battery",
+          "position": [
+            -0.092,
+            0.02,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "microbit",
+          "position": [
+            -0.079,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "driver",
+          "position": [
+            -0.007,
+            0.01,
+            0.0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "left_sensor",
+          "position": [
+            0.057,
+            0.031,
+            -0.025
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "right_sensor",
+          "position": [
+            0.057,
+            -0.011,
+            -0.025
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "nose_front",
+          "position": [
+            0.067,
+            0.04,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "nose"
+        },
+        {
+          "id": "nose_back",
+          "position": [
+            0.067,
+            0.04,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "nose"
+        },
+        {
+          "id": "nose_other_front",
+          "position": [
+            0.007,
+            -0.04,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "nose_other"
+        },
+        {
+          "id": "nose_other_back",
+          "position": [
+            0.007,
+            -0.04,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "nose_other"
+        },
+        {
+          "id": "motor_left_front",
+          "position": [
+            -0.043,
+            0.042,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "motor_left"
+        },
+        {
+          "id": "motor_left_back",
+          "position": [
+            -0.043,
+            0.042,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "motor_left"
+        },
+        {
+          "id": "motor_right_front",
+          "position": [
+            -0.043,
+            -0.042,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "motor_right"
+        },
+        {
+          "id": "motor_right_back",
+          "position": [
+            -0.043,
+            -0.042,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "motor_right"
+        },
+        {
+          "id": "caster_front",
+          "position": [
+            0.051,
+            0.0,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "caster"
+        },
+        {
+          "id": "caster_back",
+          "position": [
+            0.051,
+            0.0,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "caster"
+        },
+        {
+          "id": "battery_front",
+          "position": [
+            -0.092,
+            0.02,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "battery_back",
+          "position": [
+            -0.092,
+            0.02,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "battery"
+        },
+        {
+          "id": "microbit_front",
+          "position": [
+            -0.079,
+            0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "microbit_back",
+          "position": [
+            -0.079,
+            0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "microbit"
+        },
+        {
+          "id": "driver_front",
+          "position": [
+            -0.007,
+            0.01,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "driver"
+        },
+        {
+          "id": "driver_back",
+          "position": [
+            -0.007,
+            0.01,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "driver"
+        },
+        {
+          "id": "left_sensor_front",
+          "position": [
+            0.059,
+            0.031,
+            -0.025
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "left_sensor"
+        },
+        {
+          "id": "left_sensor_back",
+          "position": [
+            0.055,
+            0.031,
+            -0.025
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "left_sensor"
+        },
+        {
+          "id": "right_sensor_front",
+          "position": [
+            0.059,
+            -0.011,
+            -0.025
+          ],
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "right_sensor"
+        },
+        {
+          "id": "right_sensor_back",
+          "position": [
+            0.055,
+            -0.011,
+            -0.025
+          ],
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "right_sensor"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "position": [
+            -0.014,
+            0.0,
+            0.0
+          ],
+          "size": [
+            0.207,
+            0.092,
+            0.004
+          ]
+        },
+        {
+          "position": [
+            0.057,
+            0.031,
+            -0.015
+          ],
+          "size": [
+            0.004,
+            0.01,
+            0.03
+          ]
+        },
+        {
+          "position": [
+            0.057,
+            -0.011,
+            -0.015
+          ],
+          "size": [
+            0.004,
+            0.01,
+            0.03
+          ]
+        }
+      ],
+      "center": [
+        -0.014,
+        0,
+        -0.014
+      ]
+    },
+    {
+      "id": "kit_controller_compact",
+      "name": "Compact sixteen-channel controller",
+      "kind": "controller",
+      "material": "BoardBody",
+      "size": [
+        0.056,
+        0.044,
+        0.008
+      ],
+      "mass_kg": 0.045,
+      "mesh": "res://assets/construction_kit/meshes/kit_controller_compact.res",
+      "geometry": {
+        "type": "controller",
+        "compact": true,
+        "board_size": [
+          0.056,
+          0.044,
+          0.004
+        ]
+      },
+      "holes": [
+        {
+          "id": "mount_0",
+          "position": [
+            -0.022,
+            -0.016,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "mount_1",
+          "position": [
+            -0.022,
+            0.016,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "mount_2",
+          "position": [
+            0.022,
+            -0.016,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        },
+        {
+          "id": "mount_3",
+          "position": [
+            0.022,
+            0.016,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_0_front",
+          "position": [
+            -0.022,
+            -0.016,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_0_back",
+          "position": [
+            -0.022,
+            -0.016,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_0"
+        },
+        {
+          "id": "mount_1_front",
+          "position": [
+            -0.022,
+            0.016,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            -0.022,
+            0.016,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_2_front",
+          "position": [
+            0.022,
+            -0.016,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_2_back",
+          "position": [
+            0.022,
+            -0.016,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_2"
+        },
+        {
+          "id": "mount_3_front",
+          "position": [
+            0.022,
+            0.016,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "mount_3_back",
+          "position": [
+            0.022,
+            0.016,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_3"
+        },
+        {
+          "id": "pin_2",
+          "position": [
+            -0.0168,
+            -0.01148,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_3",
+          "position": [
+            -0.0168,
+            -0.0082,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_4",
+          "position": [
+            -0.0168,
+            -0.00492,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_5",
+          "position": [
+            -0.0168,
+            -0.00164,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_6",
+          "position": [
+            -0.0168,
+            0.00164,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_7",
+          "position": [
+            -0.0168,
+            0.00492,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_8",
+          "position": [
+            -0.0168,
+            0.0082,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_9",
+          "position": [
+            -0.0168,
+            0.01148,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_10",
+          "position": [
+            0.0168,
+            -0.01148,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal",
+            "digital_io"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_11",
+          "position": [
+            0.0168,
+            -0.0082,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal",
+            "digital_io"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_12",
+          "position": [
+            0.0168,
+            -0.00492,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_13",
+          "position": [
+            0.0168,
+            -0.00164,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_14",
+          "position": [
+            0.0168,
+            0.00164,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_15",
+          "position": [
+            0.0168,
+            0.00492,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_16",
+          "position": [
+            0.0168,
+            0.0082,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "pin_17",
+          "position": [
+            0.0168,
+            0.01148,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "board_digital_pwm",
+          "accepts": [
+            "pwm_signal"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_in",
+          "position": [
+            -0.021,
+            -0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_sink",
+          "accepts": [
+            "power_source"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_1",
+          "position": [
+            -0.0189,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_2",
+          "position": [
+            -0.0147,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_3",
+          "position": [
+            -0.0105,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_4",
+          "position": [
+            -0.0063,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_5",
+          "position": [
+            -0.0021,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_6",
+          "position": [
+            0.0021,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_7",
+          "position": [
+            0.0063,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_8",
+          "position": [
+            0.0105,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_9",
+          "position": [
+            0.0147,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        },
+        {
+          "id": "power_out_10",
+          "position": [
+            0.0189,
+            0.0186,
+            -0.004
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "power_source",
+          "accepts": [
+            "power_sink"
+          ],
+          "kind": "ELEC"
+        }
+      ],
+      "board_profile_id": "generic-servo",
+      "needs_power": true,
+      "collision_boxes": [
+        {
+          "position": [
+            0,
+            0,
+            -0.0029
+          ],
+          "size": [
+            0.056,
+            0.044,
+            0.0098
+          ]
+        }
+      ],
+      "center": [
+        0,
+        0,
+        -0.002
+      ]
+    },
+    {
+      "id": "kit_line_sensor_low",
+      "name": "Low-profile reflectance sensor",
+      "kind": "sensor",
+      "material": "BoardBody",
+      "mass_kg": 0.035,
+      "size": [
+        0.03,
+        0.024,
+        0.014
+      ],
+      "center": [
+        0.01,
+        -0.004,
+        0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_line_sensor_low.res",
+      "geometry": {
+        "type": "functional_v1",
+        "components": [
+          {
+            "type": "box",
+            "size": [
+              0.026,
+              0.006,
+              0.004
+            ],
+            "position": [
+              0.01,
+              0.005,
+              0
+            ],
+            "material": "black"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.011,
+              0.004,
+              0.004
+            ],
+            "position": [
+              0.0025,
+              0,
+              0
+            ],
+            "material": "black"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.011,
+              0.004,
+              0.004
+            ],
+            "position": [
+              0.0175,
+              0,
+              0
+            ],
+            "material": "black"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.026,
+              0.005,
+              0.004
+            ],
+            "position": [
+              0.01,
+              -0.0045,
+              0
+            ],
+            "material": "black"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.019,
+              0.008,
+              0.009
+            ],
+            "position": [
+              0.002,
+              -0.009,
+              0.005
+            ],
+            "material": "detail_graphite"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.003,
+              0.003,
+              0.005
+            ],
+            "position": [
+              -0.003,
+              -0.0145,
+              0.006
+            ],
+            "material": "black"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.003,
+              0.003,
+              0.005
+            ],
+            "position": [
+              0.003,
+              -0.0145,
+              0.006
+            ],
+            "material": "detail_amber"
+          },
+          {
+            "type": "box",
+            "size": [
+              0.011,
+              0.004,
+              0.006
+            ],
+            "position": [
+              0.001,
+              0.005,
+              -0.005
+            ],
+            "material": "black"
+          }
+        ]
+      },
+      "holes": [
+        {
+          "id": "mount_1",
+          "position": [
+            0.01,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.004
+        }
+      ],
+      "ports": [
+        {
+          "id": "mount_1_front",
+          "position": [
+            0.01,
+            0,
+            0.002
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "mount_1_back",
+          "position": [
+            0.01,
+            0,
+            -0.002
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "mount_1"
+        },
+        {
+          "id": "signal_pin",
+          "position": [
+            0.001,
+            0.005,
+            -0.008
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "kind": "ELEC",
+          "tag": "digital_io",
+          "accepts": [
+            "board_digital_pwm",
+            "board_digital"
+          ]
+        },
+        {
+          "id": "power_in",
+          "position": [
+            -0.004,
+            0.005,
+            -0.008
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "power_sink",
+          "accepts": [
+            "power_source"
+          ],
+          "kind": "ELEC"
+        }
+      ],
+      "collision_boxes": [
+        {
+          "size": [
+            0.026,
+            0.006,
+            0.004
+          ],
+          "position": [
+            0.01,
+            0.005,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.011,
+            0.004,
+            0.004
+          ],
+          "position": [
+            0.0025,
+            0,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.011,
+            0.004,
+            0.004
+          ],
+          "position": [
+            0.0175,
+            0,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.026,
+            0.005,
+            0.004
+          ],
+          "position": [
+            0.01,
+            -0.0045,
+            0
+          ]
+        },
+        {
+          "size": [
+            0.019,
+            0.008,
+            0.009
+          ],
+          "position": [
+            0.002,
+            -0.009,
+            0.005
+          ]
+        },
+        {
+          "size": [
+            0.003,
+            0.003,
+            0.005
+          ],
+          "position": [
+            -0.003,
+            -0.0145,
+            0.006
+          ]
+        },
+        {
+          "size": [
+            0.003,
+            0.003,
+            0.005
+          ],
+          "position": [
+            0.003,
+            -0.0145,
+            0.006
+          ]
+        },
+        {
+          "size": [
+            0.011,
+            0.004,
+            0.006
+          ],
+          "position": [
+            0.001,
+            0.005,
+            -0.005
+          ]
+        }
+      ],
+      "needs_power": true,
+      "device_kind": "LineSensor"
+    },
+    {
+      "id": "kit_wheel_bearing",
+      "name": "Free-rolling wheel bearing",
+      "kind": "mount_adapter",
+      "material": "DetailGraphite",
+      "mass_kg": 0.03,
+      "size": [
+        0.053,
+        0.022,
+        0.018
+      ],
+      "center": [
+        -0.0115,
+        0,
+        0
+      ],
+      "mesh": "res://assets/construction_kit/meshes/kit_wheel_bearing.res",
+      "passive_hinge": true,
+      "min_deg": -180,
+      "max_deg": 180,
+      "geometry": {
+        "type": "bent_bracket",
+        "blocks": [
+          {
+            "position": [
+              -0.0115,
+              0,
+              0
+            ],
+            "size": [
+              0.053,
+              0.022,
+              0.018
+            ]
+          }
+        ]
+      },
+      "collision_boxes": [
+        {
+          "position": [
+            -0.0115,
+            0,
+            0
+          ],
+          "size": [
+            0.053,
+            0.022,
+            0.018
+          ]
+        }
+      ],
+      "holes": [
+        {
+          "id": "kit_h0",
+          "position": [
+            -0.0165,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.022
+        },
+        {
+          "id": "kit_h1",
+          "position": [
+            0.0035,
+            0,
+            0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "diameter_m": 0.004,
+          "thickness_m": 0.022
+        }
+      ],
+      "ports": [
+        {
+          "id": "kit_h0_front",
+          "position": [
+            -0.0165,
+            0.011,
+            0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "kit_h0"
+        },
+        {
+          "id": "kit_h0_back",
+          "position": [
+            -0.0165,
+            -0.011,
+            0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "kit_h0"
+        },
+        {
+          "id": "kit_h1_front",
+          "position": [
+            0.0035,
+            0.011,
+            0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "kit_h1"
+        },
+        {
+          "id": "kit_h1_back",
+          "position": [
+            0.0035,
+            -0.011,
+            0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ],
+          "tag": "kit_m4",
+          "accepts": [
+            "kit_m4"
+          ],
+          "hole_id": "kit_h1"
+        },
+        {
+          "id": "shaft_left",
+          "position": [
+            -0.024,
+            0,
+            -0.009
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "tag": "motor_shaft",
+          "accepts": [
+            "wheel_hub",
+            "kit_axle_8"
+          ],
+          "rotates": true
+        },
+        {
+          "id": "shaft_right",
+          "position": [
+            -0.024,
+            0,
+            0.009
+          ],
+          "normal": [
+            0,
+            0,
+            1
+          ],
+          "tag": "motor_shaft",
+          "accepts": [
+            "wheel_hub",
+            "kit_axle_8"
+          ],
+          "rotates": true
+        }
+      ]
     }
   ],
   "categories": {

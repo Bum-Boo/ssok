@@ -2,47 +2,46 @@ extends SceneTree
 
 const ROOT: String = "res://assets/construction_kit/"
 const FUNCTIONAL_PARTS = preload("res://tools/godot/make_functional_parts.gd")
-const MATERIALS = preload("res://tools/godot/part_materials.gd")
+const MeshBake = preload("res://tools/godot/lineup_mesh_bake.gd")
 var _failed: bool = false
 
 
 func _initialize() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "catalog.json"))
-	var selected: String = ""
-	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() == 2 and args[0] == "--part":
-		selected = args[1]
+	var selected: PackedStringArray = OS.get_cmdline_user_args()
+	if selected.size() == 2 and selected[0] == "--part":
+		selected = PackedStringArray([selected[1]])
 	var generated: int = 0
 	DirAccess.make_dir_recursive_absolute(ROOT + "parts")
 	DirAccess.make_dir_recursive_absolute(ROOT + "meshes")
 	for entry: Dictionary in catalog.parts:
-		if not selected.is_empty() and entry.id != selected:
+		if not selected.is_empty() and entry.id not in selected:
 			continue
 		generated += 1
+		if entry.get("visual_source", "") == "lineup":
+			_failed = MeshBake.bake(ROOT + "obj/" + entry.id + ".obj", entry.mesh) == null or _failed
+			continue
 		if entry.geometry.type == "functional_v1":
 			_failed = FUNCTIONAL_PARTS.write_definition(entry) != OK or _failed
 			continue
-		var source: ArrayMesh = load(ROOT + "obj/" + String(entry.id) + ".obj") as ArrayMesh
-		if source == null:
+		var mesh := MeshBake.bake(ROOT + "obj/" + entry.id + ".obj", entry.mesh)
+		if mesh == null:
 			_failed = true
 			continue
-		var mesh: ArrayMesh = source.duplicate(true) as ArrayMesh
-		for surface: int in mesh.get_surface_count():
-			var material: Material = source.surface_get_material(surface)
-			var path: String = MATERIALS.material_path(material.resource_name)
-			if not ResourceLoader.exists(path):
-				push_error("Missing shared material: " + path)
-				_failed = true
-				continue
-			mesh.surface_set_material(surface, load(path))
-		mesh.resource_name = entry.id
-		var mesh_path: String = ROOT + "meshes/" + String(entry.id) + ".res"
-		ResourceSaver.save(mesh, mesh_path, ResourceSaver.FLAG_COMPRESS | ResourceSaver.FLAG_CHANGE_PATH)
-		mesh.take_over_path(mesh_path)
 		var definition := PartDef.new()
 		definition.id = StringName(entry.id)
 		definition.display_name = entry.name
 		definition.mass_kg = entry.mass_kg
+		definition.sphere_radius = entry.get("sphere_radius", 0.0)
+		definition.wheel_radius = entry.get("wheel_radius", 0.0)
+		definition.wheel_width = entry.get("wheel_width", 0.0)
+		definition.needs_power = entry.get("needs_power", false)
+		definition.board_profile_id = entry.get("board_profile_id", "")
+		definition.passive_hinge = entry.get("passive_hinge", false)
+		if entry.has("contact_tags"):
+			definition.set_meta(&"contact_tags", PackedStringArray(entry.contact_tags))
+		if entry.get("quadruped_body", false):
+			definition.set_meta(&"quadruped_body", true)
 		definition.mesh = mesh
 		definition.merge_fixed_connections = true
 		definition.physics_frame_priority = int(entry.get("physics_frame_priority", 100 if entry.kind == "controller" else 0))
@@ -66,7 +65,10 @@ func _initialize() -> void:
 			definition.ports.append(port)
 		if ResourceSaver.save(definition, ROOT + "parts/" + String(entry.id) + ".tres") != OK:
 			_failed = true
-	_failed = _failed or generated == 0
+	if "stage_wall" in selected:
+		generated += 1
+		_failed = MeshBake.bake("res://assets/parts/stage_wall.obj", "res://assets/meshes/stage_wall.res") == null or _failed
+	_failed = _failed or generated == 0 or (not selected.is_empty() and generated != selected.size())
 	print("make_construction_kit_defs: %d generic construction parts; failed=%s" % [generated, _failed])
 	quit(1 if _failed else 0)
 

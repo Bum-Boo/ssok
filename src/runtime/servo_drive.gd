@@ -1,6 +1,8 @@
 class_name ServoDrive
 extends Node
 
+signal target_commanded(degrees: float)
+
 ## Positional servo model: slews the hinge toward a commanded angle at a bounded speed.
 ## Unpowered (no command yet) the hinge swings freely, like a real servo with no signal.
 
@@ -66,6 +68,7 @@ func _set_target(angle_deg: float) -> void:
 		powered = true
 		if torque_limit_nm <= 0.0:
 			_apply()
+	target_commanded.emit(target_deg)
 
 
 func _physics_process(delta: float) -> void:

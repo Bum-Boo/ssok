@@ -15,15 +15,17 @@ ssok/
     assembly/  (5 GDScript files)
     blocks/  (1 GDScript files)
     core/  (12 GDScript files)
+    library/  (7 GDScript files)
     profiles/  (1 GDScript files)
-    runtime/  (28 GDScript files)
+    runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (25 GDScript files)
+    ui/  (26 GDScript files)
   presets/
   assets/
     blender/
     branding/
     construction_kit/
+    featured_robots/
     fonts/
     humanoid/
     icons/
@@ -52,6 +54,7 @@ ssok/
     docs/
     fonts/
     godot/
+    library/
     localization/
     lookdev/
     motion_lab/
@@ -75,18 +78,21 @@ ssok/
 
 | 파일 | 선언된 클래스 |
 |---|---|
+| [presets/arm.gd](../../presets/arm.gd) | ArmPreset |
 | [presets/beginner_builds.gd](../../presets/beginner_builds.gd) | BeginnerBuilds |
 | [presets/biped.gd](../../presets/biped.gd) | BipedPreset |
 | [presets/biped_gait.gd](../../presets/biped_gait.gd) | BipedGait |
 | [presets/biped_motion.gd](../../presets/biped_motion.gd) | BipedMotion |
+| [presets/claw_crane.gd](../../presets/claw_crane.gd) | ClawCranePreset |
 | [presets/construction_kit_humanoid.gd](../../presets/construction_kit_humanoid.gd) | ConstructionKitHumanoidPreset |
+| [presets/dash.gd](../../presets/dash.gd) | DashPreset |
 | [presets/humanoid.gd](../../presets/humanoid.gd) | HumanoidPreset |
 | [presets/humanoid_motion.gd](../../presets/humanoid_motion.gd) | HumanoidMotion |
-| [presets/kit_car.gd](../../presets/kit_car.gd) | KitCarPreset |
-| [presets/kit_flag_arm.gd](../../presets/kit_flag_arm.gd) | KitFlagArmPreset |
 | [presets/modular_humanoid.gd](../../presets/modular_humanoid.gd) | ModularHumanoidPreset |
-| [presets/robot_car.gd](../../presets/robot_car.gd) | RobotCarPreset |
-| [presets/servo_arm.gd](../../presets/servo_arm.gd) | ServoArmPreset |
+| [presets/preset_build.gd](../../presets/preset_build.gd) | PresetBuild |
+| [presets/pup.gd](../../presets/pup.gd) | PupPreset |
+| [presets/robot_lineup.gd](../../presets/robot_lineup.gd) | RobotLineup |
+| [presets/rover.gd](../../presets/rover.gd) | RoverPreset |
 | [presets/yaw_biped.gd](../../presets/yaw_biped.gd) | YawBipedPreset |
 | [scenes/app.gd](../../scenes/app.gd) | (scene script) |
 | [scenes/main.gd](../../scenes/main.gd) | (scene script) |
@@ -108,12 +114,20 @@ ssok/
 | [src/core/stage_level.gd](../../src/core/stage_level.gd) | StageLevel |
 | [src/core/stage_levels.gd](../../src/core/stage_levels.gd) | StageLevels |
 | [src/core/stage_progress.gd](../../src/core/stage_progress.gd) | StageProgress |
+| [src/library/library_config.gd](../../src/library/library_config.gd) | LibraryConfig |
+| [src/library/library_rules.gd](../../src/library/library_rules.gd) | LibraryRules |
+| [src/library/library_session.gd](../../src/library/library_session.gd) | LibrarySession |
+| [src/library/library_thumbnail.gd](../../src/library/library_thumbnail.gd) | LibraryThumbnail |
+| [src/library/robot_tags.gd](../../src/library/robot_tags.gd) | RobotTags |
+| [src/library/share_code.gd](../../src/library/share_code.gd) | ShareCode |
+| [src/library/supabase_library.gd](../../src/library/supabase_library.gd) | SupabaseLibrary |
 | [src/profiles/learner_program.gd](../../src/profiles/learner_program.gd) | LearnerProgram |
 | [src/runtime/agent_camera_loop.gd](../../src/runtime/agent_camera_loop.gd) | AgentCameraLoop |
 | [src/runtime/agent_desktop_bridge.gd](../../src/runtime/agent_desktop_bridge.gd) | AgentDesktopBridge |
 | [src/runtime/agent_goal_inbox.gd](../../src/runtime/agent_goal_inbox.gd) | AgentGoalInbox |
 | [src/runtime/bundled_biped_motion.gd](../../src/runtime/bundled_biped_motion.gd) | BundledBipedMotion |
 | [src/runtime/contact_button.gd](../../src/runtime/contact_button.gd) | ContactButton |
+| [src/runtime/contact_gripper.gd](../../src/runtime/contact_gripper.gd) | ContactGripper |
 | [src/runtime/drive_motor.gd](../../src/runtime/drive_motor.gd) | DriveMotor |
 | [src/runtime/gear_constraint.gd](../../src/runtime/gear_constraint.gd) | GearConstraint |
 | [src/runtime/kit_humanoid_motion.gd](../../src/runtime/kit_humanoid_motion.gd) | KitHumanoidMotion |
@@ -130,7 +144,9 @@ ssok/
 | [src/runtime/pickup_scenario_store.gd](../../src/runtime/pickup_scenario_store.gd) | PickupScenarioStore |
 | [src/runtime/pickup_trial.gd](../../src/runtime/pickup_trial.gd) | PickupTrial |
 | [src/runtime/power_net.gd](../../src/runtime/power_net.gd) | PowerNet |
+| [src/runtime/quadruped_gait.gd](../../src/runtime/quadruped_gait.gd) | QuadrupedGait |
 | [src/runtime/robot_motion_program.gd](../../src/runtime/robot_motion_program.gd) | RobotMotionProgram |
+| [src/runtime/robot_topology.gd](../../src/runtime/robot_topology.gd) | RobotTopology |
 | [src/runtime/run_mode.gd](../../src/runtime/run_mode.gd) | RunMode |
 | [src/runtime/servo_drive.gd](../../src/runtime/servo_drive.gd) | ServoDrive |
 | [src/runtime/sonar_beam.gd](../../src/runtime/sonar_beam.gd) | SonarBeam |
@@ -145,9 +161,10 @@ ssok/
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
-| [src/ui/flag_mission.gd](../../src/ui/flag_mission.gd) | FlagMission |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
+| [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
+| [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |
 | [src/ui/part_card.gd](../../src/ui/part_card.gd) | PartCard |
 | [src/ui/pickup_lab_panel.gd](../../src/ui/pickup_lab_panel.gd) | PickupLabPanel |

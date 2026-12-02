@@ -21,7 +21,7 @@ func _run() -> void:
 	root.add_child(_main)
 	await process_frame
 	_panel = _main.motion_lab
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	var initial_code: String = _main.code_edit.text
 	var fingerprint: String = MotionSnapshot.fingerprint(_main._motion_snapshot())
 	_check(not fingerprint.is_empty(), "current biped has a stable snapshot fingerprint")

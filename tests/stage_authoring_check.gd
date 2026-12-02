@@ -46,23 +46,6 @@ func _run() -> void:
 		main.code_edit.text += "\n# changed"
 		_check(not main.stages._export(), "changed source invalidates proof")
 		main._ensure_assembly_mode()
-	main._practice_flag_arm()
-	_check(main.flag_mission._phase == &"Assembly" and main.assembly.graph.links.size() == 1, "first-five-minute practice has loose arm and unwired servo")
-	main.flag_mission._action.pressed.emit()
-	_check(main.flag_mission._phase == &"Wire" and main.assembly.graph.links.size() == 2, "practice snaps through actual assembly graph")
-	main.program_tabs.current_tab = 3
-	main.wiring_panel.pin_choice.select(1)
-	main.wiring_panel.connect_button.pressed.emit()
-	_check(main.flag_mission._wire_pin == 1, "wrong programmed pin is identified by actual wiring")
-	main.code_edit.text = ServoArmPreset.microbit_code().replace("pin0", "pin1")
-	main.blocks.reset_source(main.code_edit.text)
-	main.run_button.pressed.emit()
-	for tick: int in 240:
-		await physics_frame
-		if main.flag_mission._phase == &"Success":
-			break
-	_check(main.flag_mission._phase == &"Success", "corrected pin clears actual tutorial")
-	main._ensure_assembly_mode()
 	var program: String = "left = Motor(pin0)\nright = Motor(pin12)\nsonar = Sonar(pin1, pin2)\ncount = 0\nwhile sonar.distance_cm() > 10:\n    if count < 4:\n        left.motor_on(\"forward\", 35)\n    else:\n        right.stop(\"coast\")\n    count = count + 1\n    sleep(20)\nstop()"
 	var profile: BoardProfile = BoardProfile.for_id("microbit")
 	main._load_preset(ConnectionGraph.new(), "", "")

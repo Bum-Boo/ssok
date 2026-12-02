@@ -60,7 +60,7 @@ func _load_hint_answer(main: Node3D, level: Dictionary, stage: Dictionary, expec
 	_check(power_wires == expected_power_wires, level.id + " lists exactly the power wires for this answer")
 	var code: Label = hud.hint_panel.find_child("AnswerCode", true, false)
 	if level.id == "raise-flag":
-		_check(code != null and code.text == stage.author_solution.source.strip_edges(), "the flag hint previews the actual author code")
+		_check(code != null and code.text == stage.author_solution.source.strip_edges(), "the Arm hint previews the actual author code")
 	else:
 		_check(code == null, level.id + " has no code preview in its wiring-only hint")
 	if level.id == "light-on":
@@ -93,7 +93,7 @@ func _load_hint_answer(main: Node3D, level: Dictionary, stage: Dictionary, expec
 
 func _run() -> void:
 	root.size = Vector2i(1440, 900)
-	StageProgress.path = "user://beginner_course_check.json"
+	StageProgress.path = "user://beginner_course_check_%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(StageProgress.path)
 	var levels: Array[Dictionary] = StageLevels.all()
 	var ids: Array = levels.map(func(level: Dictionary) -> String: return level.id)
@@ -111,7 +111,7 @@ func _run() -> void:
 				_check(String(part.part_def.id) in level.parts, level.id + " answer part is in the tray: " + String(part.part_def.id))
 		_check(PowerNet.evaluate(answer).problems.is_empty(), level.id + " answer is fully powered")
 		_check(not PowerNet.evaluate(StageLevels.starting_graph(level, stage, false)).problems.is_empty(), level.id + " start is missing power")
-	_check(levels[0].parts.size() <= 4, "level 1 shows at most four parts")
+	_check(levels[0].parts.size() == 6, "level 1 shows only the Rover eye assembly parts")
 
 	for index: int in levels.size():
 		var level: Dictionary = levels[index]

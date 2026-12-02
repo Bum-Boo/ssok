@@ -61,7 +61,7 @@ func _run() -> void:
 	run_mode = RunMode.new()
 	root.add_child(run_mode)
 	runtime.hardware = run_mode
-	var graph: ConnectionGraph = RobotCarPreset.build(0.8)
+	var graph: ConnectionGraph = LegacyProjectFixture.car(0.8)
 	run_mode.build(graph)
 	for body: RigidBody3D in run_mode.bodies:
 		body.freeze = true

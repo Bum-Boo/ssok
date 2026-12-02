@@ -54,7 +54,7 @@ class EnvConfig:
 
 
 def load_task(path: str | Path) -> dict:
-    task = json.loads(Path(path).read_text())
+    task = json.loads(Path(path).read_text(encoding="utf-8"))
     for key in ("name", "language", "command_forward", "horizon_s", "success"):
         if key not in task:
             raise ValueError(f"task is missing {key}")

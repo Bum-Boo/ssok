@@ -130,6 +130,8 @@ def main() -> None:
                 stage(f"Paste dispatched to {name}")
 
             def export_document(name):
+                # Export is on the Load window's My robots tab; an import leaves Code · JSON open.
+                click("projects_mine_tab")
                 with page.expect_download(timeout=30000) as pending:
                     click("export")
                 download = pending.value
@@ -154,12 +156,14 @@ def main() -> None:
                 page.bring_to_front()
                 ready()
                 click("starter")
+                page.keyboard.press("ArrowDown")
+                page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
                 click("projects")
-                replace_text("project_name", "Browser saved biped")
+                replace_text("project_name", "Browser saved arm")
                 click("save")
-                saved = wait_for_saved_project("Browser saved biped", "persisted-documents.json")
-                assert len(saved["graph"]["parts"]) == 11, "The saved graph must be the actual biped"
+                saved = wait_for_saved_project("Browser saved arm", "persisted-documents.json")
+                assert {"shell_arm_base", "kit_servo_link_100", "kit_gripper_base"} <= {part["id"] for part in saved["graph"]["parts"]}, "The saved graph must be SSOK Arm"
                 assert "Servo(" in saved["source"], "Learner code is missing from saved project"
                 checks.append("Real user:// project persisted to browser IndexedDB")
                 capture("01-saved")
@@ -180,7 +184,7 @@ def main() -> None:
                 assert reopened["graph"] == saved["graph"] and reopened["source"] == saved["source"], "Open failed to restore graph and source"
                 checks.append("Reload, open confirmation and exported JSON preserve graph and learner code")
                 capture("04-exported")
-                transferred = dict(reopened, title="Browser imported biped")
+                transferred = dict(reopened, title="Browser imported arm")
                 replace_text("transfer_text", json.dumps(transferred))
                 click("import")
                 capture("05-import-confirmation")
@@ -238,9 +242,9 @@ def main() -> None:
                 click("run_mode")
                 click("wiring_tab")
                 capture("10-wiring-before")
-                click("wire_disconnect_hip")
+                click("wire_disconnect_shoulder")
                 # Wiring retains the previously selected unwired input (the sonar).
-                # Choose the freed hip signal and then its new pin in the actual menus.
+                # Choose the freed shoulder signal and then its new pin in the actual menus.
                 for control, steps in (("wire_source", "source_steps"), ("wire_pin", "pin_steps")):
                     click(control)
                     for _ in range(layout["wire_choices"][steps]):
@@ -258,13 +262,13 @@ def main() -> None:
                 added = [link for link in new_links if link not in old_links]
                 assert len(removed) == len(added) == 1, "Rewiring must replace exactly one electrical connection"
                 parts = saved["graph"]["parts"]
-                board = next(i for i, part in enumerate(parts) if part["id"] == "arduino_uno")
+                board = next(i for i, part in enumerate(parts) if part["id"] == "kit_controller_compact")
                 original = endpoints(removed[0])
-                assert (board, "pin_5") in original, f"Disconnected the wrong board pin: {original}"
-                (motor,) = original - {(board, "pin_5")}
-                assert parts[motor[0]]["id"] == "servo" and motor[1] == "signal_pin", f"Disconnected the wrong device: {motor}"
-                assert endpoints(added[0]) == {motor, (board, "pin_10")}, f"Wrong reconnection for {motor}: {added[0]}"
-                checks.append("Wiring controls move the selected motor signal to pin 10 while preserving every part transform")
+                assert (board, "pin_3") in original, f"Disconnected the wrong board pin: {original}"
+                (motor,) = original - {(board, "pin_3")}
+                assert parts[motor[0]]["id"] == "kit_servo_desk" and motor[1] == "signal", f"Disconnected the wrong device: {motor}"
+                assert endpoints(added[0]) == {motor, (board, "pin_8")}, f"Wrong reconnection for {motor}: {added[0]}"
+                checks.append("Wiring controls move the selected motor signal to pin 8 while preserving every part transform")
                 click("close_projects")
                 page.keyboard.press("Control+z")
                 # Keyboard acknowledgement can precede Godot's input frame.
@@ -280,6 +284,8 @@ def main() -> None:
                 redone = export_document("after-wire-redo")
                 assert redone["graph"] == rewired["graph"], "Redo did not restore the chosen wire and original transforms"
                 checks.append("Actual keyboard Undo/Redo restores electrical edits in the exported graph")
+                # Export left Code · JSON selected; Save is on My robots.
+                click("projects_mine_tab")
                 click("save")
                 snapshot = wait_for_saved_project(transferred["title"], "persisted-after-wire.json")
                 assert snapshot["graph"] == rewired["graph"] and snapshot["source"] == executed["source"], "Saved rewire mismatch"

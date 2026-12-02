@@ -14,7 +14,7 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.modular_button.pressed.emit()
+	_main._on_modular_pressed()
 	_check(_main.motion_program is KitHumanoidMotion, "new starter selects graph-derived construction-kit control")
 	_check(_main.part_category.selected == 1, "new starter exposes elementary kit rather than legacy prefab catalog")
 	var graph: ConnectionGraph = _main.assembly.graph
@@ -64,10 +64,10 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 		_check(_main.examples_menu.visible and Rect2(Vector2.ZERO, root.size).encloses(_main.examples_menu.get_global_rect()), locale + " compact starter menu reachable")
-		_check(_main.examples_menu.get_popup().item_count == 6, locale + " all six starters available in compact menu")
+		_check(_main.examples_menu.get_popup().item_count == 5, locale + " all five lineup examples available in compact menu")
 		await _capture(locale + "-compact")
 		root.size = Vector2i(1400, 950)
-		_main.kit_bridge_button.pressed.emit()
+		_main._on_kit_bridge_pressed()
 		await process_frame
 		var bridge_ids: Dictionary = _ids(_main.assembly.graph)
 		var shared: int = 0
@@ -81,7 +81,7 @@ func _run() -> void:
 		await process_frame
 		await _capture(locale + "-tutorial", _main.tutorial)
 		_main.tutorial.close_panel()
-		_main.modular_button.pressed.emit()
+		_main._on_modular_pressed()
 		await process_frame
 	_main.free()
 	await process_frame

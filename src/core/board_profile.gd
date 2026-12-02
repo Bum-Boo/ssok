@@ -84,7 +84,7 @@ static func for_id(profile_id: String) -> BoardProfile:
 		result.api[0].arguments[1].default = 0
 		result.api[3].arguments[0].default = 500
 		result.api[3].arguments[0].max = 60000
-		for pin: int in [0, 1, 2, 8, 12, 16]:
+		for pin: int in [0, 1, 2, 8, 12, 13, 16]:
 			result.pin_constants["pin%d" % pin] = pin
 	elif profile_id == "uno":
 		result.id = "uno"

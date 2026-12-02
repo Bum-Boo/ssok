@@ -15,7 +15,7 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	var fingerprint: String = MotionSnapshot.fingerprint(_main._motion_snapshot())
 	var source: String = "# 한국어 中文 日本語\narm = Servo(9)"
 	var goal: String = "한국어 中文 日本語: Walk forward"
@@ -44,7 +44,6 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/project_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/block_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/core_messages.json")))
-	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/flag_mission_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/learning_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/settings_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/game_flow_messages.json")))
@@ -53,6 +52,8 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/functional_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/own_build_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/modular_build_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/library_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/robot_lineup_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()
 	for locale: String in SsokLocale.LOCALES:
@@ -74,7 +75,6 @@ func _run() -> void:
 						_check(SsokLocale.ui_font.has_char(character.unicode_at(0)), locale + " glyph: " + character)
 		_check(_main.language_picker.selected == SsokLocale.LOCALES.find(locale), "selector stays in sync")
 		_check(_main.run_button.tr(_main.run_button.text) == TranslationServer.translate("Run"), "native button translation")
-		_check(_main.flag_mission._message.text == TranslationServer.translate("Build a small robot, wire its motor, and raise the flag."), "flag mission translates when language changes")
 		_check(_main.status.text.contains(TranslationServer.translate("Foot")), "live formatted part name")
 		_check(panel.status_label.text.contains(TranslationServer.translate("COMPLETED")), "live job state")
 		_check(panel.result_label.text.contains("0.2500"), "measured numeric precision retained")

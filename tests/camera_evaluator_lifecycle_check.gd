@@ -81,7 +81,7 @@ func _run() -> void:
 	_progress("main_added")
 	await process_frame
 	_progress("before_preset")
-	app._load_preset(RobotCarPreset.build(0.6), RobotCarPreset.BRAKE_CODE, "")
+	app._load_preset(LegacyProjectFixture.car(0.6), LegacyProjectFixture.CAR_BRAKE, "")
 	app.control_source.select(app.CONTROL_CODE)
 	app.mode_button.button_pressed = true
 	app.program_tabs.current_tab = app.agent_panel.get_index()

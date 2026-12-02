@@ -27,7 +27,7 @@ func _run() -> void:
 		app.free()
 		_finish()
 		return
-	app._load_preset(RobotCarPreset.build(0.8), RobotCarPreset.BRAKE_CODE, "")
+	app._load_preset(LegacyProjectFixture.car(0.8), LegacyProjectFixture.CAR_BRAKE, "")
 	_check(not app.agent_panel._enable_button.disabled, "graph load refreshes agent readiness")
 	app.control_source.select(app.CONTROL_CODE)
 	app.mode_button.button_pressed = true

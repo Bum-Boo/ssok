@@ -75,14 +75,13 @@ func _run() -> void:
 		await _finish()
 		return
 	_check(main.get_node_or_null("Floor") == null and main._level != null and main._level.name == "RaiseFlagLevel", "the stage level replaces the default floor")
-	_check(not main.assembly.graph.parts.is_empty() and not PowerNet.evaluate(main.assembly.graph).problems.is_empty(), "the flag stage starts semi-assembled without power cables")
+	_check(not main.assembly.graph.parts.is_empty() and not PowerNet.evaluate(main.assembly.graph).problems.is_empty(), "the Arm stage starts semi-assembled without power cables")
 	_check(not main.projects_button.visible and not main.motion_lab_button.visible and not main.mode_button.visible, "stage mode hides projects, AI lab and the physics toggle")
-	_check(not main.examples_menu.visible and main._starter_controls.all(func(c: Control) -> bool: return not c.visible), "stage mode hides example robots")
-	_check(not main.flag_mission.visible, "the old flag panel is replaced by the stage HUD")
+	_check(not main.examples_menu.visible, "stage mode hides example robots")
 	_check(main.program_tabs.is_tab_hidden(4) and not main.program_tabs.is_tab_hidden(1), "stage mode keeps manual control and hides challenge authoring")
-	_check(main.program_tabs.get_current_tab_control().name == "Wiring", "the flag stage opens on the power wiring step")
+	_check(main.program_tabs.get_current_tab_control().name == "Wiring", "the Arm stage opens on the power wiring step")
 	_check(main.stage_hud != null and not main.stage_hud.briefing.visible, "the scene opens without a central briefing")
-	_check(main.code_edit.text == StageLevels.FLAG_STARTER, "the code editor starts with the starter program")
+	_check(main.code_edit.text == ArmPreset.STARTER_CODE, "the code editor starts with the starter program")
 	var stage_help: PopupMenu = main._help_menu.get_popup()
 	var stage_submenus: int = 0
 	for index: int in stage_help.item_count:
@@ -97,7 +96,7 @@ func _run() -> void:
 	var camera_area: Rect2 = main._camera_framing_rect()
 	_check(camera_area.position.y >= main.stage_hud.goal_card.get_global_rect().end.y, "camera framing starts below the goal card")
 	await _shot("05_stage")
-	main._load_preset(StageLevels.starting_graph(main.session.level, StageCatalog.builtins()[0]), StageLevels.FLAG_STARTER, "")
+	main._load_preset(StageLevels.starting_graph(main.session.level, StageCatalog.builtins()[0]), ArmPreset.STARTER_CODE, "")
 	await _frames(3)
 	# The deliberately incomplete learner program keeps the arm down: the attempt must end unmet, not wait for the time limit.
 	main.run_button.pressed.emit()
@@ -111,7 +110,7 @@ func _run() -> void:
 	main.stage_hud.retry_button.pressed.emit()
 	await _frames(2)
 	_check(not main.mode_button.button_pressed, "try again returns to edit mode")
-	main.code_edit.text = "arm = Servo(pin0)\narm.write(90)\nsleep(3000)\n"
+	main.code_edit.text = "arm = Servo(pin0)\narm.write_relative(90)\nsleep(3000)\n"
 	main.blocks.reset_source(main.code_edit.text)
 	main._on_run_pressed()
 	await _wait_result(main, 12.0)
@@ -132,13 +131,13 @@ func _run() -> void:
 	if main != null:
 		await _frames(2)
 		await _shot("08_finish_line")
-		main._load_preset(StageLevels.starting_graph(main.session.level, StageCatalog.builtins()[1], true), StageLevels.CAR_STARTER, "")
+		main._load_preset(StageLevels.starting_graph(main.session.level, StageCatalog.builtins()[1], true), RoverPreset.SHORT_DRIVE, "")
 		main._on_run_pressed()
 		await _wait_result(main, 15.0)
 		_check(not main.stages.evaluator.success, "the short starter drive does not reach the finish line")
 		main.stage_hud.retry_button.pressed.emit()
 		await _frames(2)
-		main.code_edit.text = RobotCarPreset.ANSWER_CODE
+		main.code_edit.text = RoverPreset.ANSWER_CODE
 		main.blocks.reset_source(main.code_edit.text)
 		main._on_run_pressed()
 		await _wait_result(main, 15.0)
@@ -192,7 +191,7 @@ func _run() -> void:
 		await _frames(1)
 		_check(not _tab_hidden(main, "AI") and main.program_tabs.get_current_tab_control().name == "AI", "the AI camera opens from Experiments")
 		_check(not main.examples_menu.visible, "lab keeps example robots out of the parts tray")
-		_check(not main.flag_mission.visible and not main._empty_panel.visible, "lab shows no flag mission")
+		_check(not main._empty_panel.visible, "lab starts without an example overlay")
 		await _shot("11_lab")
 		main.exit_button.pressed.emit()
 		await _frames(2)
@@ -204,7 +203,6 @@ func _run() -> void:
 		_submenu(main._help_menu.get_popup(), "Load an example").id_pressed.emit(1)
 		await _frames(6)
 		_check(main.session.mode == "lab" and main.assembly.graph.parts.size() > 3, "an example loads its robot inside the Lab")
-		_check(not main.flag_mission.get("_flag").visible, "a non-flag example shows no flag visual")
 		await _shot("12_lab_example")
 		_submenu(main._help_menu.get_popup(), "Experiments").id_pressed.emit(main.HELP_MOTION_LAB)
 		await _frames(2)

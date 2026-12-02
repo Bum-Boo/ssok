@@ -1,18 +1,14 @@
 # Stages, Lab and learner hardware (#31, #33–#36)
 
-Open the **Stages** tab to load a challenge or stay in free building (Lab). Three stages are
-playable: raise the flag, cross the finish line, and brake before a wall. Each accepts measured
-outcomes, not one prescribed assembly/code solution. "Try author solution" explicitly replaces
-the current work using the normal unsaved-work confirmation. A challenge itself starts with no
-learner code; the author solution is a separately selectable reference.
+The title offers a five-stage beginner course and free building (Lab). Stages 1 through 4
+start with a partially assembled robot and missing power wires. Stage 5 begins with an empty
+workbench. Clearing a stage requires the actual measured outcome. The author solution is loaded
+only after a deliberate choice. The Lab's Stages tool also opens and exports portable challenges.
 
-The first flag entry now uses micro:bit V2 (`Servo(pin0)`, milliseconds). Existing generic and
-Uno examples remain available, with their original seconds-based examples. "Build this arm
-yourself" presents a loose arm and unwired servo. Mechanical connection uses the existing snap
-and undo history; wiring choices show compatible graph ports. Ready feedback names the real
-wired pin, and repeated success reports measured flag-height change. The action button helps
-connect the highlighted arm; drag/keyboard assembly remains available. A human first-five-minute
-study has not happened: the 60-second/5-minute goals remain hypotheses.
+SSOK Rover appears in stages 1, 2, 4 and the stage 5 answer. SSOK Arm's single-shoulder version
+raises a gripper to the green line in stage 3. These examples use micro:bit V2 and millisecond sleep.
+The full Arm, Pup and Claw Crane use a virtual sixteen-channel controller and seconds-based sleep.
+Lab examples and teaching builds are described in [ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md).
 
 Learner code supports variables, finite arithmetic, comparisons, Boolean logic, if/elif/else,
 while, `for i in range(...)`, break/continue/pass, graph-bound Servo/Motor/Sonar and tick-based sleep/running_time.
@@ -52,11 +48,14 @@ must be rerun. Project files retain the old schema; stage files use `ssok-stage`
 conditions, constraints and an author solution. Judge scripts and arbitrary resource paths are
 rejected. A file's author solution proves nothing about another machine/physics backend.
 
-The #33 roadmap intentionally gates a gallery/server/accounts behind local user observations.
-This change implements declarative conditions and local challenge files (stages 0/1), not those
-later services. The 15-stage sequence stays in the research/roadmap record; unimplemented stages
-are not presented as playable. The login-free school mode stays first. There is no analytics
-upload, community account, brand contact or paid AI call.
+The #33 roadmap originally gated a gallery/server/accounts behind local user observations.
+[ADR 0046](adr/0046-opt-in-public-robot-library.md) lifts that hold for one opt-in feature: a public
+robot library (Load → Library) that shares `ssok-project` documents with thumbnails through
+Supabase, using anonymous sign-in and a nickname only. It is off unless the build is configured
+and contacts the server only when the library is opened or a robot is shared. Challenge files stay
+local files as described above. The 15-stage sequence stays in the research/roadmap record;
+unimplemented stages are not presented as playable. The login-free school mode stays first. There
+is no analytics upload, e-mail/OAuth account, brand contact or paid AI call.
 
 ## Primary implementation sources checked 2026-09-30
 

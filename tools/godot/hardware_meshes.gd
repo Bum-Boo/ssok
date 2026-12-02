@@ -132,22 +132,20 @@ func _caster(definition: PartDef) -> void:
 
 
 func _led(definition: PartDef) -> void:
-	_plate(Vector2(-20, -10), Vector2(20, 25.999999), _holes(definition), 2.0, 2.4, -2, 2, "pcb_green")
+	_plate(Vector2(-15, -7), Vector2(15, 7), _holes(definition), 2.0, 2.4, -2, 2, "pcb_green")
 	for hole: Vector2 in _holes(definition):
 		_ring(hole, 2.0, 3.1, 2, 2.35, "gold", 16)
-	_box(Vector3(0, 13.2, -3.2), Vector3(7.8, 6.2, 3.9), "chip")
-	_box(Vector3(0, 13.2, -5.55), Vector3(8.45, 6.8, 0.9), "chip")
+	_box(Vector3(0, 10.5, -3.2), Vector3(7.8, 6.1, 3.9), "chip")
+	_box(Vector3(0, 10.6, -5.55), Vector3(8.0, 6.8, 0.9), "chip")
 	for x: float in [-2.4, 2.4]:
-		_box(Vector3(x, 13.2, -4.2), Vector3(0.95, 8.4, 0.8), "steel")
-		_box(Vector3(x, 6.45, 2.2), Vector3(1.1, 6.0, 0.4), "gold")
+		_box(Vector3(x, 5.5, 2.2), Vector3(1.1, 2.5, 0.4), "gold")
 		_box(Vector3(x, 0, 5.65), Vector3(1.15, 1.2, 7.3), "steel")
 	_box(Vector3(0.8, 0, 8.3), Vector3(3.2, 2.3, 0.6), "lens")
-	_lathe(Vector2.ZERO, [Vector2(7.9, 2.0), Vector2(7.9, 3.7), Vector2(7.25, 4.4)], "chip", 32)
-	_lathe(Vector2.ZERO, [Vector2(7.17, 4.4), Vector2(7.17, 5.55)], "lens", 32)
-	_profile(Vector2.ZERO, [Vector2(7.0, 5.55), Vector2(7.0, 10.0)], "glass", 32, true)
-	_dome(Vector2.ZERO, 7.0, 10.0, 17.0, "glass", 32, 7)
-	_box(Vector3(0, 20, 2.08), Vector3(9.0, 0.55, 0.16), "ink")
-	_box(Vector3(-6, 14, 2.08), Vector3(0.55, 4.2, 0.16), "ink")
+	_lathe(Vector2.ZERO, [Vector2(7.0, 2.0), Vector2(7.0, 3.7), Vector2(6.5, 4.4)], "chip", 32)
+	_lathe(Vector2.ZERO, [Vector2(6.2, 4.4), Vector2(6.2, 5.55)], "lens", 32)
+	_profile(Vector2.ZERO, [Vector2(6.0, 5.55), Vector2(6.0, 10.0)], "glass", 32, true)
+	_dome(Vector2.ZERO, 6.0, 10.0, 17.0, "glass", 32, 7)
+	_box(Vector3(0, 5.1, 2.06), Vector3(2.4, 0.5, 0.12), "ink")
 
 
 func _wheel(radius: float) -> void:

@@ -16,7 +16,7 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	_main.motion_lab_button.pressed.emit()
 	var panel: MotionLabPanel = _main.motion_lab
 	panel.token_edit.text = OS.get_environment("SSOK_UI_TEST_TOKEN")

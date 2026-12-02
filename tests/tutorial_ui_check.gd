@@ -22,7 +22,7 @@ func _run() -> void:
 	var panel: TutorialPanel = _main.tutorial
 	_check(not panel.visible, "tutorial starts closed")
 	_check(_main.tutorial_button.icon != null, "tutorial has an icon entry point")
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	var snapshot: String = MotionSnapshot.fingerprint(_main._motion_snapshot())
 	var source: String = _main.code_edit.text
 	var policy: Dictionary = _main._motion_policy().duplicate(true)

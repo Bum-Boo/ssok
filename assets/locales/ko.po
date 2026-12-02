@@ -36,12 +36,6 @@ msgstr "부품"
 msgid "Delete selected"
 msgstr "선택 부품 삭제"
 
-msgid "Answer: servo arm"
-msgstr "예제: 서보 팔"
-
-msgid "Answer: biped"
-msgstr "예제: 이족 로봇"
-
 msgid "Delete selected part?"
 msgstr "선택한 부품을 삭제할까?"
 
@@ -165,9 +159,6 @@ msgstr "조종 방식을 선택하고 실행 모드를 켜.\n부품 치수는 �
 msgid "Code owns the motors. Keyboard/gamepad control is off."
 msgstr "코드가 모터를 제어 중이야. 키보드/게임패드 조종은 꺼져 있어."
 
-msgid "Load Answer: biped for the movement example."
-msgstr "이동 예제는 '예제: 이족 로봇'을 불러와."
-
 msgid "Keyboard ready · no gamepad detected"
 msgstr "키보드 준비됨 · 게임패드 없음"
 
@@ -248,9 +239,6 @@ msgstr "탐색 시작"
 
 msgid "Cancel search"
 msgstr "탐색 취소"
-
-msgid "Load Answer: biped, configure the bridge, then check the connection."
-msgstr "'예제: 이족 로봇'을 불러오고 브리지를 설정한 뒤 연결을 확인해."
 
 msgid "Evaluation history appears here (baseline, then candidates)."
 msgstr "평가 기록이 여기에 표시돼 (기준 동작 → 후보 동작)."
@@ -696,26 +684,17 @@ msgstr "‘로봇에 화면 맞추기’으로 전체를 볼 수 있어. 부품 
 msgid "Drive with WASD"
 msgstr "WASD로 조종하기"
 
-msgid "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program."
-msgstr "이족 로봇 예제를 불러오고, 오른쪽에서 ‘조종: WASD / 게임패드 이동’을 선택한 뒤 상단 실행 모드를 켜줘. 조종 전에 3D 화면을 클릭해.\n\nW / S는 전진·후진, A / D는 회전이야. 게임패드 왼쪽 스틱도 같은 명령을 보내. Space는 제동, Esc나 정지는 입력을 꺼. 이족 보행은 실험용이라 느리거나 방향이 틀어질 수 있어. 다른 로봇에는 그에 맞는 관절 프로그램이 필요해."
-
 msgid "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume."
 msgstr "이 안내를 열면 코드와 이동 입력은 멈추지만 물리는 계속돼. 닫은 뒤 WASD 조종을 다시 선택하거나 실행 모드를 껐다 켜면 조종을 재개할 수 있어."
 
 msgid "Run your own servo code"
 msgstr "직접 쓴 서보 코드 실행하기"
 
-msgid "For a first code exercise, load the servo arm example and inspect its program in the Code tab. “Run” enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose."
-msgstr "첫 코딩 연습은 서보 팔 예제를 불러와 코드 탭의 프로그램부터 살펴봐. “실행”을 누르면 물리가 켜지고, 프로그램이 배선된 서보를 제어해.\n\n코드와 WASD가 동시에 로봇을 조종하지는 않아. 편집기에 글을 입력해도 로봇은 움직이지 않아. 정지는 프로그램을 취소하고, 편집 모드로 돌아가면 조립 자세가 복원돼."
-
 msgid "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code."
 msgstr "편집기는 간단한 Python 스타일 서보 문법을 지원해. Python 전체 기능은 아니야. 예제를 불러오면 현재 코드가 교체돼."
 
 msgid "Explore the AI motion lab"
 msgstr "AI 동작 실험실 살펴보기"
-
-msgid "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly."
-msgstr "AI 동작 실험실을 열어봐. 연결에서 별도 외부 브리지를 확인하고, 탐색에서 목표와 횟수를 정한 뒤, 결과에서 측정값을 비교해. 유료 모델 호출이 없는 브리지의 mock 모드부터 시작하면 돼.\n\n실제 GPT 호출에는 서버의 API 키, 모델 사용 권한과 명시적인 유료 호출 동의가 필요해. 모델 자체를 훈련하는 게 아니라 제한된 보행 파라미터를 탐색해. 같은 로봇 조립을 유지한 편집 모드에서만 유효한 최선 결과를 적용할 수 있어."
 
 msgid "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore."
 msgstr "튜토리얼은 서비스에 연결하거나 실험을 시작하거나 유료 호출에 동의하지 않아. 준비되면 닫고 직접 살펴봐."
@@ -768,9 +747,6 @@ msgstr "박스를 들고 있어. E로 놓을 수 있고, 정지를 눌러도 손
 msgid "Box released under gravity."
 msgstr "박스를 놓았어. 중력에 따라 떨어져."
 
-msgid "Answer: humanoid (experimental)"
-msgstr "예제: 사람형 로봇 (실험용)"
-
 msgid "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 msgstr "사람형 로봇을 불러왔어. W/S 걷기, Shift 달리기 실험, E 집기·놓기. A/D 회전은 아직 지원하지 않아."
 
@@ -782,9 +758,6 @@ msgstr "사람형 물리 프로토타입\nW/S: 걷기 · Shift: 달리기 실험
 
 msgid "Try the physics humanoid"
 msgstr "물리 기반 사람형 로봇 체험하기"
-
-msgid "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity."
-msgstr "‘예제: 사람형 로봇 (실험용)’을 고르고 실행 모드를 켠 뒤 3D 화면을 클릭해. W/S로 걷고 Shift를 누른 채 달리기를 시험할 수 있어. 게임패드 B는 달리기, X는 상호작용이야. A/D 회전은 아직 지원하지 않아.\n\n박스 가까이 서서 E를 눌러봐. 로봇이 몸을 낮추고 두 팔을 뻗어 양손이 박스에 닿은 뒤에만 잡아. E를 다시 누르면 놓고, 박스는 중력으로 떨어져."
 
 msgid "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. AI search still supports only the four-servo biped."
 msgstr "관절 10개의 단순화된 물리 프로토타입이며, 사람 동작을 학습한 모델은 아니야. 달리기는 아직 불안정하고 넘어질 수 있어. 정지·코드 조종·안내 열기는 박스를 놓게 해. 넘어지면 편집 모드에서 초기화해줘. AI 탐색은 서보 4개 이족 로봇만 지원해."
@@ -1182,12 +1155,6 @@ msgstr "10채널 제어기"
 msgid "Optical sensor module"
 msgstr "광학 센서 모듈"
 
-msgid "Answer: construction-kit humanoid"
-msgstr "답지: 조립 키트 휴머노이드"
-
-msgid "Answer: kit bridge"
-msgstr "답지: 키트 다리 구조물"
-
 msgid "Construction kit"
 msgstr "조립 키트"
 
@@ -1416,9 +1383,6 @@ msgstr "토크 제한 마이크로 서보"
 msgid "Sixteen-channel controller"
 msgstr "16채널 컨트롤러"
 
-msgid "Answer: learned biped"
-msgstr "예제: 학습한 2족 로봇"
-
 msgid "Learned biped loaded. Choose Run mode, then hold W to walk forward."
 msgstr "학습한 2족 로봇을 불러왔어요. 실행 모드에서 W를 누르고 있으면 앞으로 걸어요."
 
@@ -1475,50 +1439,11 @@ msgstr "부품은 작업실 원점에서 각 축으로 100 m 이내에 놓아 �
 msgid "Raise the flag"
 msgstr "깃발을 올려요"
 
-msgid "Try the flag mission"
-msgstr "깃발 올리기"
-
-msgid "Connect the arm to the servo. You can start with the finished example."
-msgstr "팔을 서보에 연결해요. 완성된 예제로 시작해도 좋아요."
-
-msgid "Load servo arm"
-msgstr "서보 팔 불러오기"
-
-msgid "Connect the servo to a board pin. The program uses your actual wiring."
-msgstr "서보를 보드 핀에 연결해요. 코드는 실제 배선을 따라 움직여요."
-
-msgid "Press “Run”. Watch the flag move down and return to its mark."
-msgstr "“실행”을 눌러요. 깃발이 내려갔다가 목표로 돌아오는 걸 봐요."
-
-msgid "The flag is moving. The real arm position decides success."
-msgstr "깃발이 움직이고 있어요. 실제 팔의 위치로 성공을 판단해요."
-
-msgid "The flag reached its mark and stayed there. Change one angle and try again."
-msgstr "깃발이 목표 높이에 도착해 잠시 유지됐어요. 각도 하나를 바꿔 다시 해보세요."
-
 msgid "Try again"
 msgstr "다시 해보기"
 
-msgid "Build a small robot, wire its motor, and raise the flag."
-msgstr "작은 로봇을 만들고, 모터를 연결해 깃발을 올려요."
-
-msgid "The flag has not reached its mark. Change an angle and try again."
-msgstr "깃발이 아직 목표 높이에 닿지 않았어요. 각도를 바꿔 다시 해보세요."
-
-msgid "Raise a flag with your robot."
-msgstr "로봇으로 깃발을 올려요."
-
-msgid "Start with the servo arm, or build your own from the parts library."
-msgstr "서보 팔로 시작하거나 부품을 골라 직접 만들어 보세요."
-
-msgid "Try the servo arm"
-msgstr "서보 팔로 시작"
-
 msgid "Add ':' after the condition."
 msgstr "조건 뒤에 콜론(:)을 붙여 주세요."
-
-msgid "Build this arm yourself"
-msgstr "팔 직접 조립하기"
 
 msgid "Build your own solution. Success uses measured results."
 msgstr "자기 방식으로 풀어 보세요. 실제 움직임으로 성공을 판정해요."
@@ -1842,26 +1767,14 @@ msgstr "시도를 멈췄어요. 조립과 코드는 그대로 남아 있어요."
 msgid "Servo angle"
 msgstr "서보 각도"
 
-msgid "Raise the flag up to the green line."
-msgstr "깃발을 초록 선까지 올려요."
-
-msgid "The castle flag is lying down. Turn the servo so the arm lifts the flag up to the green line."
-msgstr "성의 깃발이 누워 있어요. 서보를 돌려서 팔이 깃발을 초록 선까지 들어 올리게 해 봐요."
-
 msgid "Change the angle in the servo block."
 msgstr "서보 블록의 각도를 바꿔요."
 
 msgid "Press “Run”."
 msgstr "“실행”을 눌러요."
 
-msgid "Keep the flag on the green line for one second."
-msgstr "깃발이 초록 선에 1초 동안 머물면 성공이에요."
-
 msgid "0 degrees keeps the arm down. Try a bigger angle, like 90."
 msgstr "0도면 팔이 내려가 있어요. 90처럼 더 큰 각도를 넣어 봐요."
-
-msgid "Flag height"
-msgstr "깃발 높이"
 
 msgid "Motor power and time"
 msgstr "모터 힘과 시간"
@@ -2332,9 +2245,6 @@ msgstr "삭제"
 
 msgid "Now"
 msgstr "지금 할 일"
-
-msgid "Close this guide to try each step, then reopen the book icon to continue. Your place is kept until the app closes.\n\nOpen Help → Load an example. Choose Answer: biped for movement, or Answer: servo arm for a simple coding example. Loading a starter replaces the current assembly and code."
-msgstr "각 단계를 해 보려면 이 안내를 닫고, 도움 메뉴에서 다시 열어 이어서 보세요. 앱을 닫기 전까지 위치를 기억해요.\n\n도움 → 예제 불러오기에서 이동 연습은 두 발 로봇, 간단한 코딩은 서보 팔을 골라요. 예제를 불러오면 현재 조립과 코드가 바뀌어요."
 
 msgid "Target: at least %.3f m"
 msgstr "목표: %.3f m 이상"
@@ -2813,17 +2723,8 @@ msgstr "거리 센서와 조건 블록"
 msgid "Every beginner part, with building, wiring and code together"
 msgstr "초급 부품 전부, 조립·배선·코드를 함께"
 
-msgid "Turn on the light"
-msgstr "불 켜기"
-
 msgid "Closing a circuit"
 msgstr "회로 닫기"
-
-msgid "Light the LED by connecting the battery."
-msgstr "배터리를 연결해서 LED를 켜 봐."
-
-msgid "The board, LED and battery are already on the plate. Only the power cable is missing."
-msgstr "보드, LED, 배터리는 이미 판 위에 있어. 전원선만 빠져 있어."
 
 msgid "Open the Wiring tab."
 msgstr "배선 탭을 열어."
@@ -2846,29 +2747,17 @@ msgstr "LED 밝기"
 msgid "Motors need power"
 msgstr "모터에도 전원이 필요해"
 
-msgid "The car is built and its program is ready. Power the motor driver and the board so the wheels turn."
-msgstr "차는 다 만들어져 있고 프로그램도 준비됐어. 모터 드라이버와 보드에 전원을 넣어서 바퀴를 돌려 봐."
-
 msgid "Connect the battery to the motor driver, then the driver to the board."
 msgstr "배터리를 모터 드라이버에, 드라이버를 보드에 이어."
 
 msgid "Motors get power through the motor driver. Connect battery → driver → board."
 msgstr "모터는 모터 드라이버를 거쳐 전원을 받아. 배터리 → 드라이버 → 보드 순서로 이어."
 
-msgid "The servo arm is built. Power it, then use the new Blocks and Code tabs to raise the flag."
-msgstr "서보 팔은 만들어져 있어. 전원을 넣고 새로 열린 블록·코드 탭으로 깃발을 올려 봐."
-
 msgid "Connect the battery to the board and the board to the servo."
 msgstr "배터리를 보드에, 보드를 서보에 이어."
 
 msgid "Open Blocks or Code."
 msgstr "블록이나 코드를 열어."
-
-msgid "Change the servo angle so the flag rises."
-msgstr "서보 각도를 바꿔서 깃발을 올려."
-
-msgid "The car has a distance sensor. Use a condition block to stop 5 to 10 cm from the wall."
-msgstr "차에 거리 센서가 달려 있어. 조건 블록으로 벽에서 5~10 cm 앞에 멈춰 봐."
 
 msgid "Power the driver, the board and the distance sensor."
 msgstr "드라이버, 보드, 거리 센서에 전원을 넣어."
@@ -2894,17 +2783,11 @@ msgstr "처음부터 로봇을 만들어서 결승선을 넘겨 봐."
 msgid "An empty workbench this time. Use everything you learned: build, wire power and signals, then write the program."
 msgstr "이번엔 빈 작업대야. 배운 걸 모두 써 봐. 조립하고, 전원선과 신호선을 잇고, 프로그램을 짜."
 
-msgid "Build a car from the parts tray."
-msgstr "부품 트레이에서 차를 만들어."
-
 msgid "Wire power and the motor signals."
 msgstr "전원과 모터 신호를 배선해."
 
 msgid "Write code using your wired pins."
 msgstr "배선한 핀을 써서 코드를 작성해."
-
-msgid "Start from the car you powered in stage 2. Remember the battery."
-msgstr "2단계에서 전원을 넣었던 차부터 만들어 봐. 배터리를 잊지 마."
 
 msgid "Next stage unlocks: %s"
 msgstr "다음 스테이지에서 열리는 것: %s"
@@ -2924,11 +2807,503 @@ msgstr "추가할 전원선"
 msgid "Wires already connected at the start"
 msgstr "처음부터 연결된 전선"
 
-msgid "Open Code and use this program to raise the flag."
-msgstr "‘코드’ 탭을 열고 아래 코드로 깃발을 올리세요."
-
 msgid "Turn on the battery switch, then press “Run”."
 msgstr "배터리 스위치를 켜고 “실행”을 누르세요."
 
 msgid "Load answer"
 msgstr "정답 불러오기"
+
+msgid "Load"
+msgstr "불러오기"
+
+msgid "Library"
+msgstr "라이브러리"
+
+msgid "My robots"
+msgstr "내 로봇"
+
+msgid "Code · JSON"
+msgstr "코드·JSON"
+
+msgid "Share to the library"
+msgstr "라이브러리에 공유"
+
+msgid "Share this robot"
+msgstr "이 로봇 공유하기"
+
+msgid "Share"
+msgstr "공유"
+
+msgid "Sharing..."
+msgstr "공유하는 중..."
+
+msgid "Shared! Others can now find your robot."
+msgstr "공유했어요! 이제 다른 사람도 내 로봇을 볼 수 있어요."
+
+msgid "Shared to the library"
+msgstr "라이브러리에 공유한 로봇"
+
+msgid "Run your robot once without errors to share it."
+msgstr "오류 없이 한 번 실행한 로봇만 공유할 수 있어요."
+
+msgid "The online robot library is not set up in this version. Your projects stay on this device."
+msgstr "이 버전에는 온라인 로봇 라이브러리가 설정되어 있지 않아요. 프로젝트는 이 기기에만 저장돼요."
+
+msgid "Search titles or nicknames"
+msgstr "제목이나 닉네임 검색"
+
+msgid "Newest"
+msgstr "최신순"
+
+msgid "Popular"
+msgstr "인기순"
+
+msgid "Sort"
+msgstr "정렬"
+
+msgid "Tag"
+msgstr "태그"
+
+msgid "All tags"
+msgstr "모든 태그"
+
+msgid "Search"
+msgstr "검색"
+
+msgid "Have a share code?"
+msgstr "공유 코드가 있나요?"
+
+msgid "Load by code"
+msgstr "코드로 불러오기"
+
+msgid "Show more"
+msgstr "더 보기"
+
+msgid "Back to the library"
+msgstr "라이브러리로 돌아가기"
+
+msgid "Load a copy"
+msgstr "사본 불러오기"
+
+msgid "Like"
+msgstr "좋아요"
+
+msgid "Unlike"
+msgstr "좋아요 취소"
+
+msgid "Copy code and link"
+msgstr "코드와 링크 복사"
+
+msgid "Report"
+msgstr "신고"
+
+msgid "Inappropriate"
+msgstr "부적절한 내용"
+
+msgid "Personal information"
+msgstr "개인 정보"
+
+msgid "Spam"
+msgstr "스팸"
+
+msgid "Something else"
+msgstr "기타"
+
+msgid "Delete from the library"
+msgstr "라이브러리에서 삭제"
+
+msgid "Loading makes a copy in My robots. Its code runs only when you press “Run”."
+msgstr "불러오면 내 로봇에 사본이 생겨요. 코드는 “실행”을 눌러야만 실행돼요."
+
+msgid "Remixes of this robot"
+msgstr "이 로봇의 리믹스"
+
+msgid "Remix of “%s” by %s"
+msgstr "리믹스 원본: “%s” (%s)"
+
+msgid "by %s · shared %s"
+msgstr "만든 사람 %s · 공유 %s"
+
+msgid "Share code: %s"
+msgstr "공유 코드: %s"
+
+msgid "Loading robots..."
+msgstr "로봇을 불러오는 중..."
+
+msgid "Showing %d shared robots."
+msgstr "공유된 로봇 %d개를 보여 주고 있어요."
+
+msgid "Could not load the library."
+msgstr "라이브러리를 불러오지 못했어요."
+
+msgid "No robots match. Try another search or tag."
+msgstr "맞는 로봇이 없어요. 다른 검색어나 태그를 골라 보세요."
+
+msgid "No robots have been shared yet. Run one of yours and share it!"
+msgstr "아직 공유된 로봇이 없어요. 내 로봇을 실행하고 공유해 보세요!"
+
+msgid "Share codes look like K7Q-29M: six letters and digits."
+msgstr "공유 코드는 K7Q-29M처럼 글자와 숫자 여섯 개예요."
+
+msgid "Looking up %s..."
+msgstr "%s 찾는 중..."
+
+msgid "No shared robot uses the code %s. It may have been deleted or hidden."
+msgstr "%s 코드를 쓰는 공유 로봇이 없어요. 삭제되었거나 숨겨졌을 수 있어요."
+
+msgid "Opening the robot..."
+msgstr "로봇을 여는 중..."
+
+msgid "This robot is no longer in the library."
+msgstr "이 로봇은 더 이상 라이브러리에 없어요."
+
+msgid "You already reported this robot."
+msgstr "이미 신고한 로봇이에요."
+
+msgid "Thanks. Robots with several reports are hidden for review."
+msgstr "고마워요. 신고가 여러 번 들어온 로봇은 검토를 위해 숨겨져요."
+
+msgid "This shared robot cannot be opened here. It may need a newer version of ssok."
+msgstr "이 공유 로봇은 여기서 열 수 없어요. 더 새로운 ssok 버전이 필요할 수 있어요."
+
+msgid "Copied %s and its link."
+msgstr "%s 코드와 링크를 복사했어요."
+
+msgid "Deleted from the library."
+msgstr "라이브러리에서 삭제했어요."
+
+msgid "Your earlier library ID expired. Robots you shared before can no longer be deleted from this device."
+msgstr "예전 라이브러리 ID가 만료됐어요. 전에 공유한 로봇은 이 기기에서 더 이상 삭제할 수 없어요."
+
+msgid "This robot was shared with a library ID this device no longer has, so it cannot be deleted here."
+msgstr "이 로봇은 이 기기에 더 이상 없는 라이브러리 ID로 공유되어 여기서 삭제할 수 없어요."
+
+msgid "Load a copy of “%s” by %s? It replaces the current assembly and code (save a snapshot first to keep them). Its code runs only when you press “Run”."
+msgstr "“%s”(%s)의 사본을 불러올까요? 지금 조립과 코드가 바뀌어요(남기려면 먼저 스냅숏을 저장하세요). 코드는 “실행”을 눌러야만 실행돼요."
+
+msgid "Delete “%s” from the public library? Copies other people already loaded are kept."
+msgstr "공개 라이브러리에서 “%s”를 삭제할까요? 다른 사람이 이미 불러온 사본은 남아요."
+
+msgid "from %s (%s)"
+msgstr "%s님 작품 (%s)"
+
+msgid "hidden after reports"
+msgstr "신고로 숨겨짐"
+
+msgid "Your anonymous library ID is kept on this device or browser. If it is cleared, you can no longer delete robots you shared."
+msgstr "익명 라이브러리 ID는 이 기기나 브라우저에만 저장돼요. 지워지면 공유한 로봇을 더 이상 삭제할 수 없어요."
+
+msgid "Retake picture"
+msgstr "사진 다시 찍기"
+
+msgid "Robot title"
+msgstr "로봇 제목"
+
+msgid "Nickname"
+msgstr "닉네임"
+
+msgid "Do not use your real name, school, phone number or e-mail in the title or nickname."
+msgstr "제목이나 닉네임에 실명, 학교, 전화번호, 이메일을 쓰지 마세요."
+
+msgid "Pick 1-3 tags"
+msgstr "태그를 1~3개 골라요"
+
+msgid "Tags from your parts: %s"
+msgstr "부품으로 붙은 태그: %s"
+
+msgid "This is a remix of “%s” by %s. The library links back to it."
+msgstr "“%s”(%s)의 리믹스예요. 라이브러리에 원본 링크가 함께 표시돼요."
+
+msgid "Shared robots are public right away: anyone can see the title, nickname, picture, parts and code."
+msgstr "공유한 로봇은 바로 공개돼요. 누구나 제목, 닉네임, 사진, 부품, 코드를 볼 수 있어요."
+
+msgid "No account is needed. An anonymous library ID is kept on this device or browser; if it is cleared, you can no longer delete what you shared."
+msgstr "계정은 필요 없어요. 익명 라이브러리 ID가 이 기기나 브라우저에 저장되고, 지워지면 공유한 로봇을 삭제할 수 없어요."
+
+msgid "Take a picture of your robot first."
+msgstr "먼저 로봇 사진을 찍어 주세요."
+
+msgid "Give your robot a title of 1-40 characters."
+msgstr "로봇 제목을 1~40자로 지어 주세요."
+
+msgid "Choose a nickname of 1-20 characters."
+msgstr "닉네임을 1~20자로 정해 주세요."
+
+msgid "Please choose different words. Titles and nicknames are shown to everyone."
+msgstr "다른 단어를 골라 주세요. 제목과 닉네임은 모두에게 보여요."
+
+msgid "Leave out e-mail addresses and phone numbers."
+msgstr "이메일 주소와 전화번호는 빼 주세요."
+
+msgid "This robot cannot be shared: the project is empty, invalid or too large."
+msgstr "이 로봇은 공유할 수 없어요. 프로젝트가 비어 있거나, 올바르지 않거나, 너무 커요."
+
+msgid "Pick 1-3 tags."
+msgstr "태그를 1~3개 골라 주세요."
+
+msgid "You reached today's sharing limit. Try again tomorrow."
+msgstr "오늘 공유할 수 있는 횟수를 다 썼어요. 내일 다시 해 보세요."
+
+msgid "Could not reach the robot library. Check your connection and try again."
+msgstr "로봇 라이브러리에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요."
+
+msgid "The robot library is busy. Try again in a moment."
+msgstr "로봇 라이브러리가 바빠요. 잠시 뒤에 다시 시도해 주세요."
+
+msgid "Could not start your anonymous library ID. Try again later."
+msgstr "익명 라이브러리 ID를 만들지 못했어요. 나중에 다시 시도해 주세요."
+
+msgid "The robot library could not do that. Try again later."
+msgstr "로봇 라이브러리가 그 일을 하지 못했어요. 나중에 다시 시도해 주세요."
+
+msgid "Run finished"
+msgstr "실행 끝"
+
+msgid "Your robot ran without errors. Share it so others can load and remix it?"
+msgstr "로봇이 오류 없이 실행됐어요. 다른 사람이 불러오고 리믹스할 수 있게 공유할까요?"
+
+msgid "Keep building"
+msgstr "계속 만들기"
+
+msgid "Wheels"
+msgstr "바퀴"
+
+msgid "Legs"
+msgstr "다리"
+
+msgid "Arm"
+msgstr "팔"
+
+msgid "Lights"
+msgstr "불빛"
+
+msgid "Gears"
+msgstr "기어"
+
+msgid "micro:bit"
+msgstr "micro:bit"
+
+msgid "Arduino"
+msgstr "Arduino"
+
+msgid "Racing"
+msgstr "경주"
+
+msgid "Carrying"
+msgstr "나르기"
+
+msgid "Dancing"
+msgstr "춤"
+
+msgid "Mission"
+msgstr "미션"
+
+msgid "Free play"
+msgstr "자유 놀이"
+
+msgid "Pushing"
+msgstr "밀기"
+
+msgid "Art"
+msgstr "작품"
+
+msgid "Like · %d"
+msgstr "좋아요 · %d"
+
+msgid "Liked · %d"
+msgstr "좋아요 누름 · %d"
+
+msgid "%d likes"
+msgstr "좋아요 %d"
+
+msgid "Desk servo 2.5 Nm"
+msgstr "탁상 서보 2.5 Nm"
+
+msgid "Servo link 80 mm"
+msgstr "서보 링크 80 mm"
+
+msgid "Servo link 100 mm"
+msgstr "서보 링크 100 mm"
+
+msgid "Turntable 120 mm"
+msgstr "턴테이블 120 mm"
+
+msgid "Gripper carriage"
+msgstr "그리퍼 본체"
+
+msgid "Reversible gripper jaw"
+msgstr "양면 그리퍼 조"
+
+msgid "Domed rubber foot"
+msgstr "돔형 고무 발끝"
+
+msgid "Grouser wheel 90 mm"
+msgstr "그라우저 바퀴 90 mm"
+
+msgid "Sensor mast"
+msgstr "센서 마스트"
+
+msgid "Rover deck cover"
+msgstr "로버 덱 커버"
+
+msgid "Pup back cover"
+msgstr "퍼프 등판 커버"
+
+msgid "Pup face cover"
+msgstr "퍼프 얼굴 커버"
+
+msgid "Dash nose fairing"
+msgstr "대시 노즈 페어링"
+
+msgid "Turntable cable cover"
+msgstr "턴테이블 케이블 커버"
+
+msgid "Mass"
+msgstr "질량"
+
+msgid "Torque"
+msgstr "토크"
+
+msgid "Angle range"
+msgstr "회전 범위"
+
+msgid "Featured robots"
+msgstr "추천 로봇"
+
+msgid "Shared robots"
+msgstr "공유 로봇"
+
+msgid "Research robots"
+msgstr "연구 로봇"
+
+msgid "Biped"
+msgstr "이족 로봇"
+
+msgid "Learned biped"
+msgstr "학습된 이족 로봇"
+
+msgid "Humanoid"
+msgstr "휴머노이드"
+
+msgid "Kit bridge"
+msgstr "키트 다리"
+
+msgid "Covers"
+msgstr "외장"
+
+msgid "Start with SSOK Arm"
+msgstr "SSOK Arm으로 시작하기"
+
+msgid "Load a robot to inspect its parts, wiring and code."
+msgstr "로봇을 불러와 부품, 배선, 코드를 살펴보세요."
+
+msgid "Load SSOK Arm"
+msgstr "SSOK Arm 불러오기"
+
+msgid "Example loaded."
+msgstr "예제를 불러왔어요."
+
+msgid "Drive with keyboard"
+msgstr "키보드로 조종하기"
+
+msgid "Load SSOK Pup for the walking example."
+msgstr "걷기 예제는 SSOK Pup을 불러오세요."
+
+msgid "A desktop arm with a turntable, articulated links and a powered gripper."
+msgstr "턴테이블, 관절 링크, 전동 그리퍼를 갖춘 탁상 로봇팔이에요."
+
+msgid "An exploration rover with grouser wheels, an ultrasonic mast and an LED headlight."
+msgstr "돌기 바퀴와 초음파 마스트, LED 전조등을 갖춘 탐사 로버예요."
+
+msgid "An eight-servo robot dog that crawls on four rubber feet."
+msgstr "서보 8개를 써서 고무 발 네 개로 걷는 로봇 개예요."
+
+msgid "A rotating crane with a counterweighted boom that moves a ball into a cup."
+msgstr "평형추를 단 붐과 회전 받침으로 공을 집어 컵에 넣는 크레인이에요."
+
+msgid "A three-wheel racer that steers using two line sensors."
+msgstr "라인 센서 두 개로 방향을 조절하는 삼륜 레이서예요."
+
+msgid "Load a copy of %s? Save a snapshot first to keep your current assembly and code."
+msgstr "%s 사본을 불러올까요? 현재 조립과 코드를 보관하려면 먼저 스냅샷을 저장하세요."
+
+msgid "Light the Rover's eye"
+msgstr "로버의 눈 켜기"
+
+msgid "Connect the battery to light the Rover's LED eye."
+msgstr "배터리를 연결해 로버의 LED 눈을 켜세요."
+
+msgid "The Rover's board and LED are already wired. Connect the battery to the board."
+msgstr "로버의 보드와 LED는 연결되어 있어요. 배터리를 보드에 연결하세요."
+
+msgid "The Rover and its program are ready. Power the motor driver and the board so the wheels turn."
+msgstr "로버와 프로그램이 준비됐어요. 모터 드라이버와 보드에 전원을 연결해 바퀴를 돌리세요."
+
+msgid "Raise the gripper"
+msgstr "그리퍼 들어 올리기"
+
+msgid "Raise the gripper to the green line."
+msgstr "그리퍼를 초록 선까지 들어 올리세요."
+
+msgid "Power the arm, then use Blocks or Code to raise the gripper."
+msgstr "로봇팔에 전원을 연결하고 블록이나 코드로 그리퍼를 들어 올리세요."
+
+msgid "Change the shoulder angle to raise the gripper."
+msgstr "어깨 각도를 바꿔 그리퍼를 올리세요."
+
+msgid "Press “Run” and hold the gripper at the green line for one second."
+msgstr "‘실행’을 누르고 그리퍼를 초록 선에 1초 동안 유지하세요。"
+
+msgid "Gripper height"
+msgstr "그리퍼 높이"
+
+msgid "Open Code and use this program to raise the gripper."
+msgstr "코드 탭을 열고 이 프로그램으로 그리퍼를 올려 보세요."
+
+msgid "The Rover reads distance from its mast. Use a condition block to stop 5 to 10 cm from the wall."
+msgstr "로버는 마스트의 센서로 거리를 읽어요. 조건 블록을 써서 벽에서 5~10cm 앞에 멈추세요."
+
+msgid "Build a wheeled robot from the parts tray."
+msgstr "부품 트레이에서 바퀴가 달린 로봇을 조립하세요."
+
+msgid "Start from the Rover you powered in stage 2. Remember the battery."
+msgstr "2단계에서 전원을 연결한 로버를 참고하세요. 배터리도 잊지 마세요."
+
+msgid "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code."
+msgstr "안내를 닫고 따라 해 보세요. 책 아이콘을 누르면 이어서 볼 수 있어요.\n\n도움말 → 예제 불러오기에서 SSOK Pup의 걷기나 SSOK Arm의 서보 코드를 살펴보세요."
+
+msgid "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands."
+msgstr "SSOK Pup을 불러오세요. 도움말 → 조종에서 키보드로 조종하기를 누르고 3D 화면을 클릭하세요.\n\nW/S로 앞뒤, A/D로 방향을 조절하고 Shift를 누르면 속보로 걸어요. 게임패드 스틱으로도 조종할 수 있어요."
+
+msgid "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose."
+msgstr "SSOK Arm을 불러와 코드 탭에서 프로그램을 살펴보세요. 실행을 누르면 배선된 핀을 통해 서보가 움직여요.\n\n정지를 누르면 프로그램이 끝나요. 편집 모드로 돌아가면 처음 자세로 복원돼요."
+
+msgid "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it."
+msgstr "도움말 → 실험 → 연구 로봇에서 휴머노이드를 선택하세요. W/S로 걷고 Shift를 누른 채 달리기를 시험할 수 있어요. 상자 가까이에서 E를 눌러 집거나 놓으세요."
+
+msgid "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent."
+msgstr "도움말 → 실험 → 연구 로봇에서 조립 키트 휴머노이드를 선택하세요. AI 동작 학습실에서 로컬 집기 시험을 하거나 Luna에 연결할 수 있어요. 측정 결과를 저장하고 다시 실행한 뒤 적용하세요. 유료 호출에는 명시적 동의가 필요해요."
+
+msgid "Load Biped under Experiments > Research robots, configure the bridge, then check the connection."
+msgstr "실험 → 연구 로봇에서 이족 로봇을 불러오고 브리지를 설정한 뒤 연결을 확인하세요."
+
+msgid "Turntable bench plate"
+msgstr "턴테이블 작업대 플레이트"
+
+msgid "Four-wheel deck plate"
+msgstr "4륜 데크 플레이트"
+
+msgid "Compact leg frame plate"
+msgstr "소형 다리 프레임 플레이트"
+
+msgid "Low racer deck plate"
+msgstr "저상 레이서 데크 플레이트"
+
+msgid "Compact sixteen-channel controller"
+msgstr "소형 16채널 컨트롤러"
+
+msgid "Low-profile reflectance sensor"
+msgstr "저상형 반사광 센서"
+
+msgid "Free-rolling wheel bearing"
+msgstr "자유 회전 바퀴 베어링"

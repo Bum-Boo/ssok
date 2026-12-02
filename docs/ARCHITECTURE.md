@@ -84,6 +84,7 @@ ADR 0022에 따라 `WiringPanel`은 실제 ELEC 포트와 호환 핀을 그래�
 예제 `BipedMotion`은 그래프에서 2족 관절 역할과 배선을 해석한다. `MiniRuntime` 코드와 이동
 프로그램은 명령 권한을 동시에 갖지 않으며, 모드 변경 전에 `MiniRuntime.stop()`으로 이전
 비동기 실행을 무효화한다. 세부 조작법과 교체 지점은 [CONTROLS.md](CONTROLS.md) 참고.
+4족 체인, 접촉 그리퍼, 키트 카메라의 그래프·배선 계약은 [로봇 라인업 런타임](ROBOT_LINEUP_RUNTIME.md) 참고.
 
 ### 선택적 AI 동작 탐색 (2026-09-15)
 

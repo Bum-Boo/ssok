@@ -1,0 +1,328 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_controller_compact.res" id="1_4ed6d"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_4n4n5"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_2gpij"]
+
+[sub_resource type="Resource" id="Resource_lw7yo"]
+script = ExtResource("2_4n4n5")
+id = &"mount_0_front"
+local_position = Vector3(-0.022, -0.016, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_2isp6"]
+script = ExtResource("2_4n4n5")
+id = &"mount_0_back"
+local_position = Vector3(-0.022, -0.016, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_yb4tk"]
+script = ExtResource("2_4n4n5")
+id = &"mount_1_front"
+local_position = Vector3(-0.022, 0.016, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ioh26"]
+script = ExtResource("2_4n4n5")
+id = &"mount_1_back"
+local_position = Vector3(-0.022, 0.016, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_xhwxd"]
+script = ExtResource("2_4n4n5")
+id = &"mount_2_front"
+local_position = Vector3(0.022, -0.016, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_83ojn"]
+script = ExtResource("2_4n4n5")
+id = &"mount_2_back"
+local_position = Vector3(0.022, -0.016, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_nhg4u"]
+script = ExtResource("2_4n4n5")
+id = &"mount_3_front"
+local_position = Vector3(0.022, 0.016, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_4h8d7"]
+script = ExtResource("2_4n4n5")
+id = &"mount_3_back"
+local_position = Vector3(0.022, 0.016, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_qsa5p"]
+script = ExtResource("2_4n4n5")
+id = &"pin_2"
+kind = 1
+local_position = Vector3(-0.0168, -0.01148, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_sj4jl"]
+script = ExtResource("2_4n4n5")
+id = &"pin_3"
+kind = 1
+local_position = Vector3(-0.0168, -0.0082, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_mu8g8"]
+script = ExtResource("2_4n4n5")
+id = &"pin_4"
+kind = 1
+local_position = Vector3(-0.0168, -0.00492, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_bkp43"]
+script = ExtResource("2_4n4n5")
+id = &"pin_5"
+kind = 1
+local_position = Vector3(-0.0168, -0.00164, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_kps43"]
+script = ExtResource("2_4n4n5")
+id = &"pin_6"
+kind = 1
+local_position = Vector3(-0.0168, 0.00164, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_rfcvs"]
+script = ExtResource("2_4n4n5")
+id = &"pin_7"
+kind = 1
+local_position = Vector3(-0.0168, 0.00492, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_1oq1b"]
+script = ExtResource("2_4n4n5")
+id = &"pin_8"
+kind = 1
+local_position = Vector3(-0.0168, 0.0082, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_vjbjy"]
+script = ExtResource("2_4n4n5")
+id = &"pin_9"
+kind = 1
+local_position = Vector3(-0.0168, 0.01148, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_mvlrg"]
+script = ExtResource("2_4n4n5")
+id = &"pin_10"
+kind = 1
+local_position = Vector3(0.0168, -0.01148, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal", &"digital_io"])
+
+[sub_resource type="Resource" id="Resource_8wrn4"]
+script = ExtResource("2_4n4n5")
+id = &"pin_11"
+kind = 1
+local_position = Vector3(0.0168, -0.0082, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal", &"digital_io"])
+
+[sub_resource type="Resource" id="Resource_utx6y"]
+script = ExtResource("2_4n4n5")
+id = &"pin_12"
+kind = 1
+local_position = Vector3(0.0168, -0.00492, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_pkqub"]
+script = ExtResource("2_4n4n5")
+id = &"pin_13"
+kind = 1
+local_position = Vector3(0.0168, -0.00164, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_3fk8o"]
+script = ExtResource("2_4n4n5")
+id = &"pin_14"
+kind = 1
+local_position = Vector3(0.0168, 0.00164, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_4xh6o"]
+script = ExtResource("2_4n4n5")
+id = &"pin_15"
+kind = 1
+local_position = Vector3(0.0168, 0.00492, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_7yv43"]
+script = ExtResource("2_4n4n5")
+id = &"pin_16"
+kind = 1
+local_position = Vector3(0.0168, 0.0082, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_at0st"]
+script = ExtResource("2_4n4n5")
+id = &"pin_17"
+kind = 1
+local_position = Vector3(0.0168, 0.01148, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"board_digital_pwm"
+accepts = Array[StringName]([&"pwm_signal"])
+
+[sub_resource type="Resource" id="Resource_rkcl2"]
+script = ExtResource("2_4n4n5")
+id = &"power_in"
+kind = 1
+local_position = Vector3(-0.021, -0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_sink"
+accepts = Array[StringName]([&"power_source"])
+
+[sub_resource type="Resource" id="Resource_twvkb"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_1"
+kind = 1
+local_position = Vector3(-0.0189, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_ixabh"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_2"
+kind = 1
+local_position = Vector3(-0.0147, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_neb3q"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_3"
+kind = 1
+local_position = Vector3(-0.0105, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_cpafs"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_4"
+kind = 1
+local_position = Vector3(-0.0063, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_ewqvd"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_5"
+kind = 1
+local_position = Vector3(-0.0021, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_nivs5"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_6"
+kind = 1
+local_position = Vector3(0.0021, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_xdjuo"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_7"
+kind = 1
+local_position = Vector3(0.0063, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_ht6gv"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_8"
+kind = 1
+local_position = Vector3(0.0105, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_bdjey"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_9"
+kind = 1
+local_position = Vector3(0.0147, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_y0mpu"]
+script = ExtResource("2_4n4n5")
+id = &"power_out_10"
+kind = 1
+local_position = Vector3(0.0189, 0.0186, -0.004)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[resource]
+script = ExtResource("3_2gpij")
+id = &"kit_controller_compact"
+display_name = "Compact sixteen-channel controller"
+mesh = ExtResource("1_4ed6d")
+ports = Array[ExtResource("2_4n4n5")]([SubResource("Resource_lw7yo"), SubResource("Resource_2isp6"), SubResource("Resource_yb4tk"), SubResource("Resource_ioh26"), SubResource("Resource_xhwxd"), SubResource("Resource_83ojn"), SubResource("Resource_nhg4u"), SubResource("Resource_4h8d7"), SubResource("Resource_qsa5p"), SubResource("Resource_sj4jl"), SubResource("Resource_mu8g8"), SubResource("Resource_bkp43"), SubResource("Resource_kps43"), SubResource("Resource_rfcvs"), SubResource("Resource_1oq1b"), SubResource("Resource_vjbjy"), SubResource("Resource_mvlrg"), SubResource("Resource_8wrn4"), SubResource("Resource_utx6y"), SubResource("Resource_pkqub"), SubResource("Resource_3fk8o"), SubResource("Resource_4xh6o"), SubResource("Resource_7yv43"), SubResource("Resource_at0st"), SubResource("Resource_rkcl2"), SubResource("Resource_twvkb"), SubResource("Resource_ixabh"), SubResource("Resource_neb3q"), SubResource("Resource_cpafs"), SubResource("Resource_ewqvd"), SubResource("Resource_nivs5"), SubResource("Resource_xdjuo"), SubResource("Resource_ht6gv"), SubResource("Resource_bdjey"), SubResource("Resource_y0mpu")])
+mass_kg = 0.045
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+physics_frame_priority = 100
+collision_boxes = Array[AABB]([AABB(-0.028, -0.022, -0.0078, 0.056, 0.044, 0.0098)])
+board_profile_id = "generic-servo"
+needs_power = true
+collision_points = PackedVector3Array()

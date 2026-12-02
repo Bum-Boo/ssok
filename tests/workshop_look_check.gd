@@ -179,7 +179,7 @@ func _check_led_glow() -> void:
 func _check_sonar_beam() -> void:
 	var hardware := RunMode.new()
 	root.add_child(hardware)
-	hardware.build(KitCarPreset.build(0.4))
+	hardware.build(RoverPreset.build(0.4))
 	for tick: int in 4:
 		await physics_frame
 	var sensor: SonarSensor = hardware.sonar_on_pins(1, 2)

@@ -43,14 +43,14 @@ func _run() -> void:
 	var empty := ConnectionGraph.new()
 	var state: Dictionary = WorkshopGuide.snapshot(empty, "", runtime, false)
 	_check(state.current == 0 and state.completed == [false, false, false, false], "empty build starts at assembly")
-	var arm: ConnectionGraph = ServoArmPreset.build_microbit()
-	_check(WorkshopGuide.snapshot(arm, "arm = Servo(pin0)\narm.write(90)", runtime, false).completed == [true, true, true, false], "graph-wired arm and valid source checked independently")
+	var arm: ConnectionGraph = ArmPreset.beginner()
+	_check(WorkshopGuide.snapshot(arm, "arm = Servo(pin0)\narm.write_relative(90)", runtime, false).completed == [true, true, true, false], "graph-wired arm and valid source checked independently")
 	arm.links = arm.links.filter(func(link: Dictionary) -> bool: return link.a_port != &"pin_0" and link.b_port != &"pin_0")
 	_check(WorkshopGuide.snapshot(arm, "invalid???", runtime, false).current == 1, "removing the servo wire returns to wiring")
-	var car: ConnectionGraph = RobotCarPreset.build()
-	_check(WorkshopGuide.snapshot(car, RobotCarPreset.ANSWER_CODE, runtime, false).completed[1], "DC motors resolve both driver channels through graph wiring")
+	var car: ConnectionGraph = RoverPreset.build()
+	_check(WorkshopGuide.snapshot(car, RoverPreset.ANSWER_CODE, runtime, false).completed[1], "DC motors resolve both driver channels through graph wiring")
 	car.links = car.links.filter(func(link: Dictionary) -> bool: return link.a_port != &"pin_8" and link.b_port != &"pin_8")
-	_check(not WorkshopGuide.snapshot(car, RobotCarPreset.ANSWER_CODE, runtime, false).completed[1], "an incomplete driver input pair is not a completed wire step")
+	_check(not WorkshopGuide.snapshot(car, RoverPreset.ANSWER_CODE, runtime, false).completed[1], "an incomplete driver input pair is not a completed wire step")
 	runtime.free()
 	# Saved workspaces from other runs must not change the opening state.
 	StageProgress.path = "user://scene_workshop_ui_check.json"
@@ -60,7 +60,7 @@ func _run() -> void:
 		main.session = {"mode": "stage", "level": level}
 		root.add_child(main)
 		await _settle()
-		_check(not main.stage_hud.briefing.visible and not main.flag_mission.visible, level.id + " no central introduction")
+		_check(not main.stage_hud.briefing.visible, level.id + " no central introduction")
 		if level.get("start", "empty") == "partial":
 			# ADR 0044: a semi-assembled start opens the power wiring step.
 			_check(main._side_panel.visible and main._guide_phase == 1, level.id + " semi-assembled stage opens wiring (phase %d, panel %s)" % [main._guide_phase, main._side_panel.visible])
@@ -97,7 +97,7 @@ func _run() -> void:
 		await _settle()
 		_check(main.goal_display.samples.is_empty() and not main.stage_hud.result.visible, "retry clears observations and result")
 		if level.id == "wall-brake":
-			main.code_edit.text = RobotCarPreset.BRAKE_CODE
+			main.code_edit.text = RoverPreset.BRAKE_CODE
 			main.blocks.reset_source(main.code_edit.text)
 		for locale: String in ["en", "ko", "ja", "zh_CN"]:
 			SsokLocale.select_locale(locale, false)
@@ -164,10 +164,10 @@ func _run() -> void:
 	await _settle()
 	_check(lab._guide_phase == 0 and lab._ui_root.get_node("PartsLibrary").visible and not lab._side_panel.visible, "Lab opens parts for empty assembly")
 	_check(not lab.stage_hud.hint_action.visible and lab.stage_hud.hint_panel == null, "the answer hint is absent in the Lab")
-	_check(not lab.examples_menu.visible and lab._starter_controls.all(func(c: Control) -> bool: return not c.visible), "starter answers leave the parts tray")
-	lab._on_microbit_arm_pressed()
+	_check(not lab.examples_menu.visible, "starter answers leave the parts tray")
+	lab._load_lineup("arm")
 	await _settle()
-	_check(not lab.flag_mission.visible and lab._guide_phase == 3, "a help example retains the scene layout and advances actual steps")
+	_check(lab._guide_phase == 3, "a help example retains the scene layout and advances actual steps")
 	await _capture("lab")
 	lab.free()
 	await _settle()
