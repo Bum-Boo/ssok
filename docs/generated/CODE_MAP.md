@@ -15,10 +15,11 @@ ssok/
     assembly/  (5 GDScript files)
     blocks/  (1 GDScript files)
     core/  (12 GDScript files)
+    library/  (7 GDScript files)
     profiles/  (1 GDScript files)
     runtime/  (28 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (25 GDScript files)
+    ui/  (27 GDScript files)
   presets/
   assets/
     blender/
@@ -52,6 +53,7 @@ ssok/
     docs/
     fonts/
     godot/
+    library/
     localization/
     lookdev/
     motion_lab/
@@ -108,6 +110,13 @@ ssok/
 | [src/core/stage_level.gd](../../src/core/stage_level.gd) | StageLevel |
 | [src/core/stage_levels.gd](../../src/core/stage_levels.gd) | StageLevels |
 | [src/core/stage_progress.gd](../../src/core/stage_progress.gd) | StageProgress |
+| [src/library/library_config.gd](../../src/library/library_config.gd) | LibraryConfig |
+| [src/library/library_rules.gd](../../src/library/library_rules.gd) | LibraryRules |
+| [src/library/library_session.gd](../../src/library/library_session.gd) | LibrarySession |
+| [src/library/library_thumbnail.gd](../../src/library/library_thumbnail.gd) | LibraryThumbnail |
+| [src/library/robot_tags.gd](../../src/library/robot_tags.gd) | RobotTags |
+| [src/library/share_code.gd](../../src/library/share_code.gd) | ShareCode |
+| [src/library/supabase_library.gd](../../src/library/supabase_library.gd) | SupabaseLibrary |
 | [src/profiles/learner_program.gd](../../src/profiles/learner_program.gd) | LearnerProgram |
 | [src/runtime/agent_camera_loop.gd](../../src/runtime/agent_camera_loop.gd) | AgentCameraLoop |
 | [src/runtime/agent_desktop_bridge.gd](../../src/runtime/agent_desktop_bridge.gd) | AgentDesktopBridge |
@@ -148,6 +157,8 @@ ssok/
 | [src/ui/flag_mission.gd](../../src/ui/flag_mission.gd) | FlagMission |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
+| [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
+| [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |
 | [src/ui/part_card.gd](../../src/ui/part_card.gd) | PartCard |
 | [src/ui/pickup_lab_panel.gd](../../src/ui/pickup_lab_panel.gd) | PickupLabPanel |

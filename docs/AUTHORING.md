@@ -1,6 +1,6 @@
 # Projects and block programs
 
-Stage and Lab tool panels now collapse over the scene. Open **Help** for Projects, tutorial and
+Stage and Lab tool panels now collapse over the scene. Open **Help** for Load (projects and the robot library), tutorial and
 explicit starter examples. Inline block argument controls still derive from the board descriptor;
 Run preserves the selected programming tab and pending-draft conflict checks. See
 [ADR 0030](adr/0030-scene-first-workshop-guidance.md).
@@ -20,9 +20,9 @@ numeric editing path remains available. See [Controls](CONTROLS.md) and [ADR 003
 
 ## Preserve an assembly
 
-Open **Projects** or press **Ctrl/Cmd+S**. Give the project a name and select **Save a snapshot**.
-Each save creates a separate version, so saving a mistake does not overwrite the previous version.
-Select a version under **Saved projects** and open it. Confirming replacement restores both the
+Open **Load** (불러오기) or press **Ctrl/Cmd+S**, which opens its **My robots** tab. Give the project a
+name and select **Save a snapshot**. Each save creates a separate version, so saving a mistake does
+not overwrite the previous version. Select a version under **My robots** and open it. Confirming replacement restores both the
 assembly graph and learner code, returns to edit mode and leaves code execution stopped.
 
 When loading a starter over modified work, the application offers **Save and switch**, explicit
@@ -31,7 +31,7 @@ runtime pose—is the state saved in a project.
 
 Storage is local to the application/browser profile. Export a copy before changing devices or
 clearing browser data. **Export project** exposes portable JSON for copying; the browser also
-downloads `ssok-project.json`. Paste the document under **Import / export** and select **Import project**.
+downloads `ssok-project.json`. Paste the document under **Code · JSON** and select **Import project**.
 Invalid files leave the workshop unchanged. A project never includes service credentials,
 learning-service settings or an automatically executable scene/resource.
 
@@ -41,6 +41,18 @@ and electrical links. Limits are 256 parts, 1024 links, 64 KiB of learner source
 document and 128 saved snapshots. Catalog IDs are allowlisted; arbitrary resource paths are rejected.
 Writes use a temporary file and rename, and snapshots have independent generated IDs.
 The editor refuses a 257th part and transforms beyond 100 m on any axis, matching snapshot limits.
+
+## Share a robot in the library
+
+When the build has a robot library configured ([ADR 0046](adr/0046-opt-in-public-robot-library.md),
+[server setup](../supabase/README.md)), **Load** opens on **Library**: cards with a picture, title,
+nickname, date, tags and likes, sorted by newest or popular, searchable by title or nickname and
+filterable by tag. **Load by code** opens a robot from a code such as `K7Q-29M`. **Load a copy**
+asks before replacing the workbench, keeps a copy in My robots with its author, and never runs the
+code. A robot can be shared from **My robots** or the run-finished screen after it ran without
+errors; the picture comes from that run and can be retaken. Choose one to three tags; parts add
+their own. Sharing a loaded copy records it as a remix. Without configuration the window opens on
+My robots and the app sends no requests.
 
 ## Wire the assembled robot
 

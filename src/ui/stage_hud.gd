@@ -17,6 +17,7 @@ signal solution_requested
 signal load_hint_answer_requested
 signal reset_build_requested
 signal run_requested
+signal share_requested
 
 var level: Dictionary = {}
 var goal_card: PanelContainer
@@ -27,6 +28,9 @@ var briefing: Control
 var result: Control
 var next_button: Button
 var retry_button: Button
+var share_button: Button
+## Set by the workshop before a result is shown: a clean run can be shared (ADR 0046).
+var share_available: bool = false
 var _result_title: Label
 var _result_detail: Label
 var unlock_label: Label
@@ -300,7 +304,8 @@ func _modal(node_name: String) -> Control:
 	center.offset_left = 16
 	center.offset_right = -16
 	center.offset_top = 16
-	center.offset_bottom = -16
+	# Clear the bottom-centre "Hide panels" button so the last result action stays clickable.
+	center.offset_bottom = -64
 	center.alignment = BoxContainer.ALIGNMENT_END
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(center)
@@ -329,6 +334,14 @@ func _build_result(box: VBoxContainer) -> void:
 	unlock_label.name = "UnlockLabel"
 	unlock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	unlock_label.visible = false
+	share_button = SsokTheme.button("Share this robot", "upload")
+	share_button.name = "ShareButton"
+	share_button.custom_minimum_size.y = 44
+	share_button.clip_text = false
+	share_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	share_button.visible = false
+	share_button.pressed.connect(func() -> void: share_requested.emit())
+	box.add_child(share_button)
 	next_button = MenuScreen.primary(SsokTheme.button("Next stage", "chevron-right"))
 	next_button.name = "NextButton"
 	next_button.custom_minimum_size.y = 44
@@ -408,6 +421,9 @@ func show_success(detail: String, arguments: Array = [], unlocked: String = "") 
 		SsokLocale.bind(unlock_label, "Next stage unlocks: %s", [unlocked], [0])
 	retry_button.theme_type_variation = &"Button" if _has_next else &"PrimaryButton"
 	next_button.visible = _has_next
+	share_button.visible = share_available
+	share_button.theme_type_variation = &"Button"
+	share_button.remove_theme_color_override("icon_normal_color")
 	retry_button.text = "Try again"
 	(next_button if _has_next else retry_button).grab_focus.call_deferred()
 
@@ -424,8 +440,31 @@ func show_failure(message: String) -> void:
 	unlock_label.visible = false
 	retry_button.theme_type_variation = &"PrimaryButton"
 	next_button.visible = false
+	share_button.visible = share_available
+	share_button.theme_type_variation = &"Button"
+	share_button.remove_theme_color_override("icon_normal_color")
 	retry_button.text = "Try again"
 	retry_button.grab_focus.call_deferred()
+
+
+## Free building has no goal: a clean finished program offers sharing instead of a verdict.
+func show_run_finished() -> void:
+	close_hint()
+	briefing.visible = false
+	result.visible = true
+	run_action.visible = false
+	_result_icon.texture = SsokTheme.icon("play")
+	_result_icon.modulate = SsokTheme.ACCENT
+	SsokLocale.bind(_result_title, "Run finished")
+	SsokLocale.bind(_result_detail, "Your robot ran without errors. Share it so others can load and remix it?")
+	unlock_label.visible = false
+	next_button.visible = false
+	share_button.visible = true
+	MenuScreen.primary(share_button)
+	retry_button.theme_type_variation = &"Button"
+	retry_button.remove_theme_color_override("icon_normal_color")
+	retry_button.text = "Keep building"
+	share_button.grab_focus.call_deferred()
 
 
 ## `value` is null while nothing is being measured.

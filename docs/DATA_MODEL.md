@@ -150,3 +150,11 @@ StageProgress는 user://progress.json의 ssok-progress v2에 cleared, solutions,
 ## 로컬 인터페이스 선호도
 
 `Preferences` autoload는 `user://interface.cfg`의 `[interface]` 키 `appearance`, `text_scale`, `code_scale`, `muted`, `volume`을 검증해요. 언어는 기존 `language.cfg`에 유지해요. 그래프/프로젝트/Stage JSON에는 개인 선호를 넣지 않아요. 기본값·타입·한도·실패 계약은 [설정 문서](INTERFACE_PREFERENCES.md)를 따르세요.
+
+## 공개 로봇 라이브러리 (ADR 0046)
+
+서버의 `robots` 행은 변경하지 않은 `ssok-project` v1 문서(`project` jsonb)와 제목·닉네임·태그(`auto_tags`는 그래프 부품 id에서 파생,
+`user_tags`는 고정 목록 1~3개)·썸네일 경로·`parent_id`(리믹스 원본)·좋아요/신고 수·숨김 여부를 가져요. 공유 코드와 소유자 id,
+카운터는 서버 트리거가 정해요. `robot_likes`·`robot_reports`는 (robot, user)당 한 행이에요. 기기에는 `user://library_session.cfg`에
+익명 ID 토큰·닉네임과 `origins`(로컬 프로젝트 id → 원본 robot id·코드·제목·닉네임)만 두고, 프로젝트 JSON에는 아무것도 더하지 않아요.
+내려받은 문서는 `ProjectStore.parse`로 다시 검증한 뒤에만 사본으로 저장해요. 스키마는 [마이그레이션](../supabase/migrations/20261202000000_robot_library.sql)이 정본이에요.

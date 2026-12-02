@@ -21,6 +21,11 @@ func _ready() -> void:
 	if _direct_workshop_requested():
 		_replace((load(WORKSHOP) as PackedScene).instantiate(), "workshop")
 		return
+	var shared_code: String = _shared_robot_requested()
+	if not shared_code.is_empty():
+		# A share link opens the Lab on that robot; the Load window still asks before loading.
+		start_workshop({"mode": "lab", "library_code": shared_code})
+		return
 	show_title()
 
 
@@ -30,6 +35,15 @@ func _direct_workshop_requested() -> bool:
 	if not OS.has_feature("web"):
 		return false
 	return bool(JavaScriptBridge.eval("(() => { const q = new URLSearchParams(window.location.search); return (q.get('ssok_workshop') ?? q.get('ssok_verify')) === '1'; })()", true))
+
+
+## Share links point at the web build with ?r=CODE (ADR 0046). The parameter is removed
+## from the address so a reload does not ask again.
+func _shared_robot_requested() -> String:
+	if not OS.has_feature("web") or not LibraryConfig.from_project().enabled():
+		return ""
+	var value: Variant = JavaScriptBridge.eval("(() => { const u = new URL(window.location.href); const r = u.searchParams.get('r') || ''; if (r) { u.searchParams.delete('r'); window.history.replaceState(null, '', u.toString()); } return r; })()", true)
+	return ShareCode.normalize(str(value)) if value is String else ""
 
 
 func _replace(node: Node, screen_name: String) -> void:

@@ -59,6 +59,13 @@ DOCUMENTATION_REFERENCES = (
     "src/core/stage_level.gd",
     "src/core/stage_levels.gd",
     "src/core/stage_progress.gd",
+    "src/library/library_config.gd",
+    "src/library/library_rules.gd",
+    "src/library/library_session.gd",
+    "src/library/library_thumbnail.gd",
+    "src/library/robot_tags.gd",
+    "src/library/share_code.gd",
+    "src/library/supabase_library.gd",
     "src/profiles/learner_program.gd",
     "src/screens/loading_screen.gd",
     "src/screens/menu_screen.gd",
@@ -99,6 +106,8 @@ DOCUMENTATION_REFERENCES = (
     "src/ui/flag_mission.gd",
     "src/ui/fly_camera.gd",
     "src/ui/interface_preferences.gd",
+    "src/ui/library_browser.gd",
+    "src/ui/library_upload_dialog.gd",
     "src/ui/motion_lab_panel.gd",
     "src/ui/part_card.gd",
     "src/ui/pickup_lab_panel.gd",
@@ -138,6 +147,9 @@ DOCUMENTATION_REFERENCES = (
     "tools/app_control/OPERATOR.md",
     "tools/motion_lab/PICKUP.md",
     "tools/rl_lab/reference/biped_mujoco_ars.json",
+    "share/README.md",
+    "supabase/README.md",
+    "supabase/migrations/20261202000000_robot_library.sql",
 )
 
 
