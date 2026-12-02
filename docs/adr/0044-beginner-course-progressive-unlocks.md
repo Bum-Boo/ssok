@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Partially superseded by [0047](0047-robot-lineup-shells-and-desk-servos.md) for the beginner robots, part unlocks and the stage 3 observed part.
+- Partially superseded by [0048](0048-guided-beginner-stages.md) for the stages 1–3 power-wires-only starts, hidden Blocks in stages 1–2 and ready-to-pass stage 2 program.
 - Date: 2026-11-26
 - Implements: step E3 of [ssok-redesign-20261111](../design/ssok-redesign-20261111.md) (sections 3, 6 and 7) and the owner's confirmed direction that the course unlocks parts and tools gradually, like an ordinary game or simulator.
 - Partially supersedes: [0036](0036-own-build-stages-and-aggregate-goals.md), only "new stage entries have empty graph/source and the full Lab part catalog" and "keep Blocks, Code, Wiring, Controls" for every stage. Course levels now declare their own start, tray and tabs.

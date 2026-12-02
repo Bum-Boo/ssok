@@ -36,10 +36,13 @@ func _check_framing(main: Node3D, context: String) -> void:
 func _run() -> void:
 	_prefs = root.get_node("Preferences")
 	root.size = Vector2i(1440, 900)
+	var catalog: Array[PartDef] = []
 	for level: Dictionary in StageLevels.all():
 		var main: Node3D = load("res://scenes/main.tscn").instantiate()
 		main.session = {"mode": "stage", "level": level}
 		root.add_child(main)
+		if catalog.is_empty():
+			catalog.assign(main._part_catalog)
 		await _settle()
 		_check_framing(main, level.id + " entry")
 		var scene_env: Environment = main._workbench_environment
@@ -70,7 +73,13 @@ func _run() -> void:
 				root.size = dimensions
 				await _settle()
 				var strip: Rect2 = main.stage_hud.goal_card.get_global_rect()
-				_check(strip.size.y <= 100, "two-row strip " + locale + str(dimensions) + " actual=" + str(strip.size))
+				var header_height: float = strip.size.y
+				if main.coach != null:
+					var coaching: Rect2 = main.coach.get_global_rect()
+					var rows: VBoxContainer = main.stage_hud.goal_card.get_child(0)
+					header_height -= coaching.size.y + rows.get_theme_constant("separation")
+					_check(strip.encloses(coaching) and coaching.size.y <= 100, "coach fits in its own row " + locale + str(dimensions))
+				_check(header_height <= 100, "goal and progress rows stay compact " + locale + str(dimensions))
 				_check(main._camera_framing_rect().encloses(main.goal_display.card.get_global_rect()), "screen label fits " + locale + str(dimensions))
 				for chip: Button in main.stage_hud.chips:
 					_check(chip.get_global_rect().position.y == main.stage_hud.chips[0].get_global_rect().position.y, "four chips share a row")

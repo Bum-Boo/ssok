@@ -257,12 +257,23 @@ func _native_routes() -> void:
 	await _settle()
 	for level: Dictionary in StageLevels.all():
 		_point("game_stage_" + level.id, router.current.play_buttons[level.id])
+	var catalog: Array[PartDef] = []
 	for level: Dictionary in StageLevels.all():
 		print("Browser layout: stage " + level.id)
 		router.start_stage(level.id)
 		if not await _workshop_ready(router, "stage"):
 			return
 		var workshop: Node3D = router.current
+		if catalog.is_empty():
+			catalog.assign(workshop._part_catalog)
+		if workshop.coach != null:
+			_point("game_coach_next_" + level.id, workshop.coach.next)
+			_point("game_coach_toggle_" + level.id, workshop.coach.pill)
+			if workshop.highlight.target is Control:
+				_point("game_coach_card_" + level.id, workshop.highlight.target)
+			if workshop.highlight.world_point is Vector3:
+				var hole: Vector2 = workshop.highlight.camera.unproject_position(workshop.highlight.world_point)
+				_points["game_coach_hole_" + level.id] = [roundi(hole.x), roundi(hole.y)]
 		if workshop.stage_hud.hint_action.visible:
 			_point("game_hint_" + level.id, workshop.stage_hud.hint_action)
 			workshop.stage_hud.hint_action.button_pressed = true
@@ -276,8 +287,9 @@ func _native_routes() -> void:
 		workshop._stage_replace_dialog.confirmed.emit()
 		workshop._stage_replace_dialog.hide()
 		await _settle()
-		if StageLevels.has_code(level):
+		if "Blocks" in level.tabs:
 			_point("game_program_" + level.id, workshop.stage_hud.chips[2])
+		if "Code" in level.tabs:
 			workshop.stage_hud.phase_requested.emit(2)
 			workshop.program_tabs.current_tab = 0
 			await _settle()
@@ -288,7 +300,19 @@ func _native_routes() -> void:
 		# Run becomes Reset robot in this session; no separate Stop button is visible.
 		_point("game_stop_" + level.id, workshop.stage_hud.run_action)
 		_native_solutions[level.id] = workshop.code_edit.text
-		_course_builds[level.id] = {"starter_code": level.starter_code,
+		var practice: ConnectionGraph = StageLevels.practice_graph(level, StageLevels.stage_definition(level))
+		var removed: Array[int] = []
+		var assemble_parts: Array[String] = []
+		var cursor: int = 0
+		if level.has("assemble"):
+			for index: int in workshop.assembly.graph.parts.size():
+				var part: Dictionary = workshop.assembly.graph.parts[index]
+				if cursor < practice.parts.size() and part == practice.parts[cursor]:
+					cursor += 1
+				else:
+					removed.append(index)
+					assemble_parts.append(part.part_def.id)
+		_course_builds[level.id] = {"starter_code": level.starter_code, "assemble_parts": assemble_parts, "assemble_indices": removed,
 			"answer_parts": workshop.assembly.graph.parts.map(func(part: Dictionary) -> String: return part.part_def.id)}
 		router.show_stages()
 		await _settle()

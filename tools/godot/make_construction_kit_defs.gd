@@ -62,6 +62,7 @@ func _initialize() -> void:
 			for accepted: String in item.accepts:
 				port.accepts.append(StringName(accepted))
 			port.rotates = bool(item.get("rotates", false))
+			port.snap_mount_face = bool(item.get("snap_mount_face", false))
 			definition.ports.append(port)
 		if ResourceSaver.save(definition, ROOT + "parts/" + String(entry.id) + ".tres") != OK:
 			_failed = true

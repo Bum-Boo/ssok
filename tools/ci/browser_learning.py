@@ -161,9 +161,19 @@ def main() -> None:
                     assert [part["id"] for part in answer["graph"]["parts"]] == expected["answer_parts"], f"{stage_id}: wrong answer kit"
                     assert sorted(power_connections(answer["graph"])) == sorted(expected_power), (stage_id, answer)
                     if stage_id != "first-robot":
-                        assert graph["parts"] == answer["graph"]["parts"], f"{stage_id}: answer changed a part or its transform"
-                        retained = [link for link in answer["graph"]["links"] if "power_in" not in (link["a_port"], link["b_port"])]
-                        assert graph["links"] == retained, f"{stage_id}: answer changed a mechanical or signal link"
+                        removed = set(expected["assemble_indices"])
+                        answer_parts = answer["graph"]["parts"]
+                        assert [answer_parts[i]["id"] for i in sorted(removed)] == expected["assemble_parts"]
+                        kept = [i for i in range(len(answer_parts)) if i not in removed]
+                        assert graph["parts"] == [answer_parts[i] for i in kept], f"{stage_id}: wrong practice parts or transforms"
+                        live = {answer_index: i for i, answer_index in enumerate(kept)}
+                        retained = [
+                            dict(link, a_part=live[link["a_part"]], b_part=live[link["b_part"]])
+                            for link in answer["graph"]["links"]
+                            if link["a_part"] in live and link["b_part"] in live
+                            and "power_in" not in (link["a_port"], link["b_port"])
+                        ]
+                        assert graph["links"] == retained, f"{stage_id}: wrong practice mechanical or signal links"
                     click("game_run_" + stage_id)
                     observation = wait_for_clear(stage_id, metrics)
                     result["stages"].append({"name": stage_id, "start": start, "observation": observation})

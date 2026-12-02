@@ -14,12 +14,12 @@ ssok/
   src/
     assembly/  (5 GDScript files)
     blocks/  (1 GDScript files)
-    core/  (12 GDScript files)
+    core/  (13 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (26 GDScript files)
+    ui/  (28 GDScript files)
   presets/
   assets/
     blender/
@@ -114,6 +114,7 @@ ssok/
 | [src/core/stage_level.gd](../../src/core/stage_level.gd) | StageLevel |
 | [src/core/stage_levels.gd](../../src/core/stage_levels.gd) | StageLevels |
 | [src/core/stage_progress.gd](../../src/core/stage_progress.gd) | StageProgress |
+| [src/core/stage_tutorials.gd](../../src/core/stage_tutorials.gd) | StageTutorials |
 | [src/library/library_config.gd](../../src/library/library_config.gd) | LibraryConfig |
 | [src/library/library_rules.gd](../../src/library/library_rules.gd) | LibraryRules |
 | [src/library/library_session.gd](../../src/library/library_session.gd) | LibrarySession |
@@ -162,6 +163,7 @@ ssok/
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
+| [src/ui/guide_highlight.gd](../../src/ui/guide_highlight.gd) | GuideHighlight |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
 | [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
 | [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
@@ -172,6 +174,7 @@ ssok/
 | [src/ui/settings_panel.gd](../../src/ui/settings_panel.gd) | SettingsPanel |
 | [src/ui/ssok_locale.gd](../../src/ui/ssok_locale.gd) | SsokLocale |
 | [src/ui/ssok_theme.gd](../../src/ui/ssok_theme.gd) | SsokTheme |
+| [src/ui/stage_coach.gd](../../src/ui/stage_coach.gd) | StageCoach |
 | [src/ui/stage_goal_display.gd](../../src/ui/stage_goal_display.gd) | StageGoalDisplay |
 | [src/ui/stage_hud.gd](../../src/ui/stage_hud.gd) | StageHud |
 | [src/ui/stage_panel.gd](../../src/ui/stage_panel.gd) | StagePanel |

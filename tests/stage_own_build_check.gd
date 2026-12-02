@@ -2,6 +2,7 @@ extends SceneTree
 
 var checks: int = 0
 var failures: int = 0
+var _catalog: Array[PartDef] = []
 
 
 func _initialize() -> void:
@@ -24,6 +25,8 @@ func _open(level: Dictionary) -> Node3D:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	main.session = {"mode": "stage", "level": level}
 	root.add_child(main)
+	if _catalog.is_empty():
+		_catalog.assign(main._part_catalog)
 	await _settle()
 	return main
 
@@ -43,7 +46,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(StageProgress.path)
 	for level: Dictionary in StageLevels.all():
 		var main: Node3D = await _open(level)
-		# Beginner course: semi-assembled starts lack only power cables; level 5 is empty.
+		# Levels 1–3 leave an assembly exercise and level 4 opens on wiring.
 		if level.get("start", "empty") == "partial":
 			_check(not main.assembly.graph.parts.is_empty() and main.code_edit.text == level.starter_code, level.id + " starts semi-assembled with its program")
 		else:
@@ -57,7 +60,8 @@ func _run() -> void:
 			for index: int in main.program_tabs.get_tab_count():
 				found = found or (main.program_tabs.get_tab_control(index).name == tab and not main.program_tabs.is_tab_hidden(index))
 			_check(found == (tab in level.tabs), level.id + " tab " + tab)
-		_check(main._guide_phase == (1 if level.get("start", "empty") == "partial" else 0), level.id + " first open step")
+		var wiring_first: bool = level.get("start", "empty") == "partial" and not level.has("assemble")
+		_check(main._guide_phase == (1 if wiring_first else 0), level.id + " first open step")
 		# Load graph + source through the same assembly/project API, with no answer-use signal.
 		var stage: Dictionary = StageLevels.stage_definition(level)
 		main._load_preset(StageLevels.starting_graph(level, stage, true), stage.author_solution.source, "")

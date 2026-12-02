@@ -35,12 +35,15 @@ func _button_fits(button: Button, context: String) -> void:
 func _run() -> void:
 	var prefs: InterfacePreferences = root.get_node("Preferences")
 	root.size = Vector2i(1152, 648)
+	var catalog: Array[PartDef] = []
 	for mode: String in ["stage", "lab"]:
 		var levels: Array = StageLevels.all() if mode == "stage" else [{}]
 		for level: Dictionary in levels:
 			var main: Node3D = load("res://scenes/main.tscn").instantiate()
 			main.session = {"mode": mode, "level": level}
 			root.add_child(main)
+			if catalog.is_empty():
+				catalog.assign(main._part_catalog)
 			if main.session.get("mode") == "stage":
 				var fixture: Dictionary = StageLevels.stage_definition(main.session.level)
 				main._load_preset(StageLevels.starting_graph(main.session.level, fixture), fixture.author_solution.source, "")
@@ -57,7 +60,14 @@ func _run() -> void:
 					if scale == 1.0:
 						_default_strip_max = maxf(_default_strip_max, strip.size.y)
 					_check(Rect2(Vector2.ZERO, root.size).encloses(strip), context + " strip inside viewport " + str(strip))
-					_check(strip.size.y <= (96 if scale == 1.0 else 96 * scale), context + " bounded two rows " + str(strip))
+					var header_height: float = strip.size.y
+					if main.coach != null:
+						var coaching: Rect2 = main.coach.get_global_rect()
+						var rows: VBoxContainer = hud.goal_card.get_child(0)
+						header_height -= coaching.size.y + rows.get_theme_constant("separation")
+						_check(strip.encloses(coaching) and coaching.size.y <= 100 * scale, context + " coach fits its own row")
+						_button_fits(main.coach.pill, context)
+					_check(header_height <= 96 * scale, context + " bounded goal and progress rows " + str(header_height))
 					for row: Container in [hud._top, hud.chip_grid]:
 						var previous: Control
 						for child: Control in row.get_children():

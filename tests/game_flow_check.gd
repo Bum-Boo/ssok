@@ -79,7 +79,7 @@ func _run() -> void:
 	_check(not main.projects_button.visible and not main.motion_lab_button.visible and not main.mode_button.visible, "stage mode hides projects, AI lab and the physics toggle")
 	_check(not main.examples_menu.visible, "stage mode hides example robots")
 	_check(main.program_tabs.is_tab_hidden(4) and not main.program_tabs.is_tab_hidden(1), "stage mode keeps manual control and hides challenge authoring")
-	_check(main.program_tabs.get_current_tab_control().name == "Wiring", "the Arm stage opens on the power wiring step")
+	_check(main.program_tabs.get_current_tab_control().name == "Wiring" and main._guide_phase == 0, "the Arm starts in assembly, with Wiring selected for when the panel opens")
 	_check(main.stage_hud != null and not main.stage_hud.briefing.visible, "the scene opens without a central briefing")
 	_check(main.code_edit.text == ArmPreset.STARTER_CODE, "the code editor starts with the starter program")
 	var stage_help: PopupMenu = main._help_menu.get_popup()
@@ -87,6 +87,7 @@ func _run() -> void:
 	for index: int in stage_help.item_count:
 		stage_submenus += int(stage_help.get_item_submenu_node(index) != null)
 	_check(stage_submenus == 0 and stage_help.get_item_index(main.HELP_AI_CAMERA) < 0 and stage_help.get_item_index(main.HELP_MOTION_LAB) < 0, "stage help offers no examples or experiments")
+	_check(stage_help.get_item_index(main.HELP_STAGE_GUIDE) == 0, "Stage guide comes first in stage help")
 	_check(_tab_hidden(main, "AI") and not main.motion_lab_button.is_visible_in_tree(), "stage mode hides the AI camera and motion lab")
 	await _shot("04_briefing")
 	await _frames(2)

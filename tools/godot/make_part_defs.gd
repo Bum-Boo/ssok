@@ -73,9 +73,9 @@ var _parts: Dictionary = {
 		"mass_kg": 0.03,
 		"ports": [
 			{"id": &"shaft_left", "kind": MECH, "position": Vector3(-0.024, 0, -0.009), "normal": Vector3(0, 0, -1),
-				"tag": &"motor_shaft", "accepts": [&"wheel_hub", &"kit_axle_8"], "rotates": true},
+				"tag": &"motor_shaft", "accepts": [&"wheel_hub", &"kit_axle_8"], "rotates": true, "snap_mount_face": true},
 			{"id": &"shaft_right", "kind": MECH, "position": Vector3(-0.024, 0, 0.009), "normal": Vector3(0, 0, 1),
-				"tag": &"motor_shaft", "accepts": [&"wheel_hub", &"kit_axle_8"], "rotates": true},
+				"tag": &"motor_shaft", "accepts": [&"wheel_hub", &"kit_axle_8"], "rotates": true, "snap_mount_face": true},
 			{"id": &"mount", "kind": MECH, "position": Vector3(-0.0165, -0.011, 0), "normal": Vector3.DOWN,
 				"tag": &"motor_mount", "accepts": [&"base_mount"]},
 		],
@@ -214,6 +214,7 @@ func _init() -> void:
 			port.tag = port_spec["tag"]
 			port.accepts.assign(port_spec["accepts"])
 			port.rotates = port_spec.get("rotates", false)
+			port.snap_mount_face = port_spec.get("snap_mount_face", false)
 			def.ports.append(port)
 		append_kit_holes(def)
 		def.mesh = PartMaterials.load_mesh(id)

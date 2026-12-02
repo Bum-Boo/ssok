@@ -2713,9 +2713,6 @@ msgstr "電池・ボード・LED"
 msgid "Motors and wheels"
 msgstr "モーターと車輪"
 
-msgid "Servo arm and the Blocks and Code tabs"
-msgstr "サーボアームとブロック・コードタブ"
-
 msgid "Distance sensor and condition blocks"
 msgstr "距離センサーと条件ブロック"
 
@@ -3232,20 +3229,11 @@ msgstr "ローバーの目を光らせる"
 msgid "Connect the battery to light the Rover's LED eye."
 msgstr "バッテリーをつないで、ローバーの LED の目を光らせましょう。"
 
-msgid "The Rover's board and LED are already wired. Connect the battery to the board."
-msgstr "ローバーの基板と LED は配線済みです。バッテリーを基板につなぎましょう。"
-
-msgid "The Rover and its program are ready. Power the motor driver and the board so the wheels turn."
-msgstr "ローバーとプログラムは準備済みです。モータードライバーと基板に電源をつないで車輪を回しましょう。"
-
 msgid "Raise the gripper"
 msgstr "グリッパーを持ち上げる"
 
 msgid "Raise the gripper to the green line."
 msgstr "グリッパーを緑のラインまで持ち上げましょう。"
-
-msgid "Power the arm, then use Blocks or Code to raise the gripper."
-msgstr "アームに電源をつなぎ、ブロックかコードでグリッパーを持ち上げましょう。"
 
 msgid "Change the shoulder angle to raise the gripper."
 msgstr "肩関節の角度を変えてグリッパーを持ち上げましょう。"
@@ -3306,3 +3294,159 @@ msgstr "薄型反射センサー"
 
 msgid "Free-rolling wheel bearing"
 msgstr "自由回転ホイールベアリング"
+
+msgid "Stage guide"
+msgstr "ステージガイド"
+
+msgid "Guide %d/%d"
+msgstr "ガイド %d/%d"
+
+msgid "How it works"
+msgstr "しくみ"
+
+msgid "Previous step"
+msgstr "前のステップ"
+
+msgid "Next step"
+msgstr "次のステップ"
+
+msgid "Skip this step"
+msgstr "このステップを飛ばす"
+
+msgid "Back to the current step"
+msgstr "いまのステップへ"
+
+msgid "Collapse guide"
+msgstr "ガイドをたたむ"
+
+msgid "Open guide"
+msgstr "ガイドを開く"
+
+msgid "Here"
+msgstr "ここ"
+
+msgid "Every step is done!"
+msgstr "ぜんぶのステップができたよ！"
+
+msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
+msgstr "配線タブで「%s」→「%s」の順に選び、「配線をつなぐ」を押そう。"
+
+msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
+msgstr "別の穴に付いたよ。Ctrl+Z で戻して、緑の穴に付け直そう。"
+
+msgid "The code uses pin 0. Disconnect this wire and use Pin 0."
+msgstr "コードはピン0を使うよ。この線を外してピン0につなごう。"
+
+msgid "Not yet? Press “Try again” and check the red ports in Wiring."
+msgstr "まだなら「もう一度試す」を押して、配線タブの赤いポートを確かめよう。"
+
+msgid "Parts to attach"
+msgstr "取り付ける部品"
+
+msgid "Signal wires to add"
+msgstr "追加する信号線"
+
+msgid "(attach first)"
+msgstr "（先に取り付け）"
+
+msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
+msgstr "視点回転: 中ボタンドラッグ · 拡大: ホイール · 部品を回す: R"
+
+msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
+msgstr "パーツライブラリの「表示 LED」カードを、マスト前の緑の穴へドラッグしよう。"
+
+msgid "An LED on the mast becomes the Rover's eye."
+msgstr "マストに付けた LED がローバーの目になるよ。"
+
+msgid "The board sends an “on” signal through Pin 0. The code also uses pin0."
+msgstr "ボードはピン0から「つけて」の信号を送るよ。コードも pin0 を使うよ。"
+
+msgid "Electricity flows from the battery into the board. Thick orange wires carry power."
+msgstr "電気は電池からボードへ流れこむよ。太いオレンジの線が電源線だよ。"
+
+msgid "Open the “Blocks” tab and find “Connect LED” and “Turn LED on”."
+msgstr "「ブロック」タブを開いて「LED を接続」と「LED を点灯」を見つけよう。"
+
+msgid "The program turns pin 0 on, then waits 3000 ms so the LED stays lit."
+msgstr "プログラムがピン0をオンにして 3000 ms 待つから、LED がついたままになるよ。"
+
+msgid "Press “Run” at the top right."
+msgstr "右上の「実行」を押そう。"
+
+msgid "Run starts the physics, and the code runs line by line."
+msgstr "実行すると物理シミュレーションが始まり、コードが1行ずつ動くよ。"
+
+msgid "Watch the LED stay lit for 1 second."
+msgstr "LED が1秒ついているか見よう。"
+
+msgid "The goal shows the measured LED brightness (at least 50%)."
+msgstr "目標表示に、実際に測った LED の明るさ（50%以上）が出るよ。"
+
+msgid "Drag “Grouser wheel 90 mm” onto a green motor shaft at the back. Do both sides (%d/2)."
+msgstr "「グローサーホイール 90 mm」を後ろのモーターの緑の軸へドラッグしよう。左右両方（%d/2）。"
+
+msgid "The motor turns its shaft, and the wheel turns with it. The front wheels just roll."
+msgstr "モーターが軸を回すと車輪もいっしょに回るよ。前輪は転がるだけ。"
+
+msgid "Motors need strong current, so the battery feeds the motor driver first."
+msgstr "モーターには強い電気が必要だから、電池はまずモータードライバーにつなぐよ。"
+
+msgid "The board gets power through the driver and tells it “turn” through pins 0, 8, 12 and 16."
+msgstr "ボードはドライバー経由で電気をもらい、ピン0・8・12・16で「回して」と伝えるよ。"
+
+msgid "Press “Run” and watch how far the Rover drives."
+msgstr "「実行」を押して、ローバーがどこまで進むか見よう。"
+
+msgid "While the code waits, the driver turns the wheels with battery power."
+msgstr "コードが待っているあいだ、ドライバーが電池の電気で車輪を回すよ。"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”."
+msgstr "線まで届かなかったら「もう一度試す」→ブロックの「待つ」を長くして「ブロックをコードに反映」→「実行」。"
+
+msgid "Motors keep turning while the program waits. A longer wait drives farther."
+msgstr "プログラムが待つあいだモーターは回り続けるよ。長く待つほど遠くへ進むよ。"
+
+msgid "Drag “Gripper carriage” onto the green hole at the tip of the servo link. Jaws are optional."
+msgstr "「グリッパー本体」をサーボリンク先の緑の穴へドラッグしよう。ツメは付けなくてもいいよ。"
+
+msgid "When the servo turns the link, the gripper at its tip rises with it."
+msgstr "サーボがリンクを回すと、先に付けたグリッパーもいっしょに上がるよ。"
+
+msgid "The power wire gives the servo strength. The signal wire on pin 0 tells it the angle."
+msgstr "電源線はサーボに力を、ピン0の信号線は角度を伝えるよ。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”."
+msgstr "ブロックの「相対角度を設定」の 0 を大きくして、「ブロックをコードに反映」を押そう。"
+
+msgid "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher."
+msgstr "サーボは指定した角度だけ軸を回すよ。角度が大きいほど腕が高く上がるよ。"
+
+msgid "Press “Run” and hold the gripper at the green line for 1 second."
+msgstr "「実行」を押して、グリッパーが緑の線で1秒止まるか見よう。"
+
+msgid "The board sends a pulse on pin 0, and the pulse length sets the servo angle."
+msgstr "ボードがピン0にパルスを送り、その長さでサーボの角度が決まるよ。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”."
+msgstr "低かったら「もう一度試す」→ブロックで角度を大きくして反映→「実行」。"
+
+msgid "Change one number at a time and compare the measured height."
+msgstr "数字を1つずつ変えて、測った高さを比べよう。"
+
+msgid "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery."
+msgstr "ローバーのマストに LED の目を付けてボードとつなぎ、電池をつなごう。"
+
+msgid "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run."
+msgstr "後輪をモーターに付け、ドライバーとボードに電源をつないでから、モーターが回る時間を調整しよう。"
+
+msgid "Attach the gripper, power the arm, then raise it with Blocks or Code."
+msgstr "グリッパーを付けて腕に電源を入れ、ブロックかコードで上げよう。"
+
+msgid "Servo arm and the Code tab"
+msgstr "サーボアームとコードタブ"
+
+msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
+msgstr "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
+
+msgid "Middle-drag to turn the view and reach the shaft on the other side."
+msgstr "中ボタンでドラッグして、反対側の軸が見える角度に回そう。"

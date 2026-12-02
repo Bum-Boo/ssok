@@ -54,6 +54,7 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/modular_build_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/library_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/robot_lineup_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/stage_coach_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()
 	for locale: String in SsokLocale.LOCALES:
@@ -126,6 +127,13 @@ func _run() -> void:
 
 func _check_bundled_font() -> void:
 	var font: FontFile = SsokLocale.bundled_font
+	var unavailable: PackedStringArray = []
+	for glyph: String in "‹›▾▸":
+		if not font.has_char(glyph.unicode_at(0)):
+			unavailable.append(glyph)
+	print("Coach navigation glyphs missing from bundled font: ", unavailable)
+	_check(StageCoach.navigation_glyphs_available(font) == unavailable.is_empty(), "coach navigation glyph inventory")
+	_check(SsokTheme.icon("chevron-right") != null and SsokTheme.icon("arrow-left") != null, "coach navigation SVGs available")
 	_check(font.get_face_count() == 1, "one bundled CJK font face")
 	for character: String in "Ωμ°×÷±→←↑↓·—–−…•한힝한ひらがなカタカナ腕啊座，。🐝":
 		_check(font.has_char(character.unicode_at(0)), "bundled learner glyph: " + character)

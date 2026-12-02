@@ -208,7 +208,13 @@ sequenceDiagram
 
 ## 화면 흐름과 스테이지 레벨
 
-초급 과정(ADR 0044): `StageLevels.all()`이 다섯 레벨과 누적 `parts`를 만들고, `_enter_stage`는 저장본이 없으면 `start == "partial"`일 때 `StageLevels.starting_graph(level, stage, false)`(전원선 제거)와 `starter_code`를 불러요. 탭은 `level.tabs`, 성공 시 `StageHud.show_success`가 다음 레벨의 `unlock_text`를 보여요.
+초급 과정([ADR 0044](adr/0044-beginner-course-progressive-unlocks.md), [ADR 0048](adr/0048-guided-beginner-stages.md)): `StageLevels.all()`이 다섯 레벨과 누적 `parts`를 만들어요. 저장본이 없고 `start == "partial"`이면 `_enter_stage`가 `practice_graph()`와 `starter_code`를 불러요. 연습 그래프는 전원선과 각 단계의 조립 연습 부품을 빼요. 힌트·정답 불러오기·답지 보기는 `starting_graph()`의 완성 조립을 사용해요. 탭은 `level.tabs`, 성공 시 `StageHud.show_success`가 다음 레벨의 `unlock_text`를 보여요.
+
+1~3단계의 [StageCoach](../src/ui/stage_coach.gd)는 `GoalCard`에서 동작과 원리를 안내해요.
+[StageTutorials](../src/core/stage_tutorials.gd)는 기계 링크, 배선, 적용한 코드와 관측 결과를 읽어요.
+[GuideHighlight](../src/ui/guide_highlight.gd)는 다음 컨트롤이나 조립 포트를 투영해요.
+건너뛰기·미리보기·접기는 방문 중에만 유지되고 재진입 시 저장된 조립과 코드에서 완료 상태를 다시 계산해요.
+로버는 처음 카메라에서 보이는 축을 먼저 가리켜요. 반대편은 가운데 버튼으로 화면을 돌려 접근해요.
 
 ```mermaid
 flowchart LR
@@ -250,7 +256,7 @@ flowchart LR
 [ADR 0034](adr/0034-correct-workshop-type-roles.md)에 따라 목표 문장 28px·분류 태그 회색 14px, 칩/힌트 16/14px을 써요.
 편집·도움 패널 제목은 16px 굵게, 결과 제목은 28px이며 공간이 부족한 목표는 축소 없이 생략/전체 툴팁을 유지해요.
 [WorkshopGuide](../src/ui/workshop_guide.gd)가 그래프·실제 배선·코드/블록 유효성·실행 모드를
-읽어 체크와 자동 패널 열림을 정해요. 사용자가 접은 패널은 단계가 바뀔 때까지 유지돼요.
+읽어 체크와 첫 진입 패널을 정해요. 초기 배치 이후 코치가 진행돼도 편집 도구는 사용자가 열고 닫아요.
 [StageGoalDisplay](../src/ui/stage_goal_display.gd)는 목표선/결승선/정지 구역의 월드 앵커를 UI 라벨과 리더 선으로 투영해요.
 [ADR 0033](adr/0033-goal-label-space-and-observation-states.md)에 따라 줄바꿈 없이 내용의 자연 폭과 배율별 최소 260px을 유지해요.
 화면 밖 앵커는 가장자리에 고정하며, 패널·스트립을 뺀 영역의 폭이나 높이가 부족하면 라벨·리더 선을 숨겨요.
