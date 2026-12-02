@@ -90,6 +90,9 @@ is unused, must not ask for personal data, and must not let shared code run on i
   valid because their routes keep the library offline even in a configured build.
 - PostgREST on the hosted project did not resolve the constraint-name hint for the parent embed;
   the client embeds by column (`parent:parent_id(...)`).
+- In the Web export the browser decompresses fetch responses itself, and Godot's `HTTPRequest`
+  then fails to gunzip them again (`stream_peer_gzip`), so library requests set
+  `accept_gzip = false`. Found on the branch preview, not by desktop tests.
 
 ## Verification
 

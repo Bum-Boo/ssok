@@ -9,7 +9,9 @@ extends SceneTree
 ##   godot --headless --path . --script tools/library/live_check.gd -- --live [--card-url <base>]
 ##
 ## --card-url also fetches the deployed share-card page (<base>/r/<code>) for the test robot,
-## once as Discordbot and once as a browser.
+## once as Discordbot and once as a browser. --hold-file <path> writes A's share code to that
+## file and waits (up to 15 minutes) until the file is deleted before cleaning up, so an outside
+## browser check can open the robot.
 ##
 ## Leftovers it cannot remove: the anonymous auth users themselves (deleting users needs a
 ## secret key, which never belongs in the app).
@@ -150,6 +152,17 @@ func _exercise(a: SupabaseLibrary, b: SupabaseLibrary, anon: SupabaseLibrary) ->
 	var card_index: int = args.find("--card-url")
 	if card_index >= 0 and card_index + 1 < args.size():
 		await _check_card(args[card_index + 1].trim_suffix("/"), robot, a)
+	var hold_index: int = args.find("--hold-file")
+	if hold_index >= 0 and hold_index + 1 < args.size():
+		var hold: String = args[hold_index + 1]
+		var file: FileAccess = FileAccess.open(hold, FileAccess.WRITE)
+		file.store_string(str(robot.share_code))
+		file.close()
+		print("     holding ", robot.share_code, " until ", hold, " is removed")
+		var deadline: int = Time.get_ticks_msec() + 15 * 60 * 1000
+		while FileAccess.file_exists(hold) and Time.get_ticks_msec() < deadline:
+			await create_timer(2.0).timeout
+		DirAccess.remove_absolute(hold)
 
 
 func _check_card(base: String, robot: Dictionary, client: SupabaseLibrary) -> void:
@@ -168,6 +181,7 @@ func _check_card(base: String, robot: Dictionary, client: SupabaseLibrary) -> vo
 func _fetch(url: String, agent: String) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.max_redirects = 0
+	http.accept_gzip = false
 	http.timeout = 20.0
 	root.add_child(http)
 	if http.request(url, PackedStringArray(["User-Agent: " + agent])) != OK:
