@@ -52,7 +52,6 @@ jobs:
         run: test ! -f build/verification/SUMMARY.md || cat build/verification/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     steps:
@@ -119,7 +118,7 @@ jobs:
 
   pages:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -134,7 +133,7 @@ jobs:
 
   release-assets:
     if: github.event_name == 'release'
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
