@@ -282,6 +282,8 @@ def main() -> None:
                 redone = export_document("after-wire-redo")
                 assert redone["graph"] == rewired["graph"], "Redo did not restore the chosen wire and original transforms"
                 checks.append("Actual keyboard Undo/Redo restores electrical edits in the exported graph")
+                # Export left Code · JSON selected; Save is on My robots.
+                click("projects_mine_tab")
                 click("save")
                 snapshot = wait_for_saved_project(transferred["title"], "persisted-after-wire.json")
                 assert snapshot["graph"] == rewired["graph"] and snapshot["source"] == executed["source"], "Saved rewire mismatch"
