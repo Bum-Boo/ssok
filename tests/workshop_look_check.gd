@@ -132,6 +132,8 @@ func _check_scene() -> void:
 			"%s rests on the desk beyond the back rim" % prop.name)
 		_check(prop.get_child_count() == 0 and prop.layers == SonarBeam.LAYER and prop.material_override == steel,
 			"%s is a visual-only studio mesh on the observer layer" % prop.name)
+		_check(prop.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and (prop.mesh as ArrayMesh).shadow_mesh == null,
+			"%s has shadow casting disabled and no imported shadow mesh" % prop.name)
 	for appearance: String in ["dark", "light"]:
 		prefs.values.appearance = appearance
 		prefs.changed.emit()

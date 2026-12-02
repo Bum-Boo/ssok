@@ -105,7 +105,8 @@ func _run() -> void:
 		await physics_frame
 		if not loop.enabled:
 			break
-	_check(not loop.enabled and loop.state == "fault", "unsettled physics fails closed")
+	_check(not loop.enabled and loop.state == "fault" and loop._settle_elapsed == loop.SETTLE_LIMIT,
+		"continuously unsettled physics fails closed at the settle tick limit")
 	app.run_mode.bodies[0].constant_force = Vector3.ZERO
 	app.mode_button.button_pressed = false
 	app.mode_button.button_pressed = true

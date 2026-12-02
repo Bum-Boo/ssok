@@ -32,9 +32,9 @@ class Check:
 
 def checks(godot: str, python: str) -> list[Check]:
     # Rendering is required, but these acceptance checks do not test hardware audio.
-    base = [godot, "--headless", "--audio-driver", "Dummy", "--path", str(PROJECT),
-            "--language", "en", "--fixed-fps", "60"]
-    rendered = [value for value in base if value != "--headless"]
+    common = ["--audio-driver", "Dummy", "--path", str(PROJECT), "--language", "en"]
+    base = [godot, "--headless", *common, "--fixed-fps", "60"]
+    rendered = [godot, *common, "--fixed-fps", "60"]
     result = [Check("import", [godot, "--headless", "--path", str(PROJECT), "--editor", "--import", "--quit"], 300),
               Check("scene-load", base + ["--quit-after", "5"], 60)]
     variants = {
@@ -54,7 +54,10 @@ def checks(godot: str, python: str) -> list[Check]:
                                     rendered + ["--script", str(path), "--", "--lifecycle-mode", mode]))
             continue
         if path.stem in {"bridge_stop_owner_check", "agent_camera_rest_check"}:
-            result.append(Check(path.stem, rendered + ["--script", str(path), "--", "--ssok-agent-bridge"]))
+            # The idle hold measures ten seconds of physics under a real 60-second decision
+            # watchdog. Use the desktop scheduler so one slow draw can serve several ticks.
+            command = [godot, *common] if path.stem == "agent_camera_rest_check" else rendered
+            result.append(Check(path.stem, command + ["--script", str(path), "--", "--ssok-agent-bridge"]))
             continue
         for arguments in variants.get(path.stem, [[]]):
             suffix = "-" + "-".join(a.removeprefix("--") for a in arguments) if arguments else ""

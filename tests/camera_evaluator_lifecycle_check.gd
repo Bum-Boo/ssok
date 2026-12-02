@@ -26,6 +26,8 @@ func _progress(label: String) -> void:
 			"episode_id": app.agent_loop.episode_id, "generation": app.agent_loop.control_generation})
 	if is_instance_valid(evaluator):
 		row.merge({"evaluator_started": evaluator.started, "evaluator_finished": evaluator.finished})
+	if label == "ready_fault" and not events.is_empty():
+		row.merge({"last_event": events.back(), "settle_ticks": app.agent_loop._settle_elapsed})
 	var file: FileAccess = FileAccess.open("user://lifecycle-progress.jsonl", FileAccess.READ_WRITE)
 	if file == null:
 		file = FileAccess.open("user://lifecycle-progress.jsonl", FileAccess.WRITE)
@@ -84,7 +86,7 @@ func _run() -> void:
 	app.mode_button.button_pressed = true
 	app.program_tabs.current_tab = app.agent_panel.get_index()
 	app.agent_loop.event_recorded.connect(func(event: Dictionary) -> void: events.append(event.duplicate(true)))
-	# Finish scene shader setup before the unchanged finite camera-operation watchdog.
+	# Finish scene shader setup before measuring the camera operation.
 	_progress("warming_rendered_scene")
 	for frame: int in 2:
 		await RenderingServer.frame_post_draw

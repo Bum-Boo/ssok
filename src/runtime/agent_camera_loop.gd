@@ -10,6 +10,7 @@ signal operation_finished(result: Dictionary)
 const MAX_STEP_TICKS: int = 30
 const SETTLE_TICKS: int = 12
 const SETTLE_LIMIT: int = 240
+const OPERATION_STALL_MS: int = 10000
 const DECISION_TIMEOUT_MS: int = 60000
 const HOLD_P: float = 8.0
 const HOLD_I: float = 16.0
@@ -123,7 +124,7 @@ func drive_step(args: Dictionary) -> Dictionary:
 	_hold_integral.clear()
 	if _forward_driving:
 		_hold_positions.clear()
-	_deadline = Time.get_ticks_msec() + 10000
+	_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	for motor: DriveMotor in _channels:
 		if args.action == "forward":
 			motor.motor_on("forward", 25.0)
@@ -166,20 +167,28 @@ func cancel(reason: String = "local_stop") -> void:
 
 
 func _process(_delta: float) -> void:
+	_check_watchdog()
+
+
+func _check_watchdog() -> bool:
 	if not enabled:
-		return
+		return false
 	if not _context_valid():
 		cancel("context_changed")
-	elif Time.get_ticks_msec() > _deadline:
+		return false
+	if Time.get_ticks_msec() > _deadline:
 		cancel("decision_timeout" if state == "ready" else "operation_timeout")
+		return false
+	return true
 
 
 func _physics_process(delta: float) -> void:
-	if not enabled:
+	if not _check_watchdog():
 		return
-	if not _context_valid():
-		cancel("context_changed")
-		return
+	# Driving and settling spend physics ticks. A slow renderer can stretch those
+	# ticks over many seconds; only a gap in progress should trip the wall clock.
+	if state == "driving" or state == "settling":
+		_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	if state != "driving" or not _forward_driving:
 		_hold_brake(delta)
 	if state == "driving":
@@ -213,7 +222,7 @@ func _start_settle() -> void:
 	_stable = 0
 	_settle_elapsed = 0
 	state = "settling"
-	_deadline = Time.get_ticks_msec() + 10000
+	_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	state_changed.emit(describe())
 
 
@@ -291,7 +300,7 @@ func _capture(generation: int) -> void:
 	_camera.global_transform = app.run_mode.part_global_transform(_part) * _mount
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
-	if not enabled or generation != control_generation or not _context_valid():
+	if generation != control_generation or not _check_watchdog():
 		return
 	if not _at_rest():
 		cancel("capture_not_settled")

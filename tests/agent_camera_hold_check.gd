@@ -23,8 +23,15 @@ func _run() -> void:
 	loop._body_id = body.get_instance_id()
 	loop._revision = loop.controller.current_revision()
 	loop._channels = [app.run_mode.motor_on_pin(0), app.run_mode.motor_on_pin(12)]
+	# If physics resumes after a full stall, revoke before issuing another motor command.
 	loop.enabled = true
 	loop._start_settle()
+	loop._deadline = Time.get_ticks_msec() - 1
+	loop._physics_process(1.0 / Engine.physics_ticks_per_second)
+	_check(not loop.enabled and loop.state == "fault" and loop._settle_elapsed == 0, "stalled physics fails closed")
+	loop.enabled = true
+	loop._start_settle()
+	await _check_progress_watchdog(loop)
 	if not await _wait_ready(loop):
 		_finish(app)
 		return
@@ -34,6 +41,8 @@ func _run() -> void:
 		var action: Dictionary = {"action": "forward", "ticks": 25, "episode_id": loop.episode_id,
 			"frame_id": loop.frame_id, "revision": loop._revision, "control_generation": loop.control_generation}
 		_check(loop.drive_step(action).get("pending", false), "the bounded forward step was accepted")
+		if step == 0:
+			await _check_progress_watchdog(loop)
 		if not await _wait_ready(loop):
 			_finish(app)
 			return
@@ -77,6 +86,15 @@ func _wait_ready(loop: AgentCameraLoop) -> bool:
 		await physics_frame
 	_check(false, "camera car settles within its finite budget")
 	return false
+
+
+func _check_progress_watchdog(loop: AgentCameraLoop) -> void:
+	# Spend part of the budget as if rendering the last frame was slow.
+	var deadline: int = loop._deadline - 1000
+	loop._deadline = deadline
+	await physics_frame
+	await physics_frame
+	_check(loop.enabled and loop._deadline > deadline, "a progressing %s tick renews the watchdog" % loop.state)
 
 
 func _check(condition: bool, label: String) -> void:

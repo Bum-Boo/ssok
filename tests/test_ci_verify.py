@@ -30,6 +30,7 @@ class VerifyProcessResultTest(unittest.TestCase):
             self.assertNotIn('--headless', inventory[name])
             self.assertIn('--ssok-agent-bridge', inventory[name])
         self.assertIn('--headless', inventory['agent_camera_loop_check'])
+        self.assertNotIn('--fixed-fps', inventory['agent_camera_rest_check'])
 
     def test_lifecycle_modes_are_independent_rendered_checks(self):
         inventory = {check.name: check.command for check in checks('godot', 'python')}
