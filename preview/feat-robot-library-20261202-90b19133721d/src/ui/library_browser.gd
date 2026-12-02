@@ -552,7 +552,8 @@ func copy_share(robot: Dictionary) -> void:
 	var code: String = str(robot.get("share_code", ""))
 	if not ShareCode.is_valid(code):
 		return
-	DisplayServer.clipboard_set("%s %s" % [code, client.config.share_link(code)])
+	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		DisplayServer.clipboard_set("%s %s" % [code, client.config.share_link(code)])
 	status_changed.emit("Copied %s and its link.", [code], false)
 
 
