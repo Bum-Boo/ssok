@@ -1,6 +1,7 @@
 extends SceneTree
 
 const HardwareMeshes = preload("res://tools/godot/hardware_meshes.gd")
+const FunctionalParts = preload("res://tools/godot/make_functional_parts.gd")
 const HardwareMeshComparison = preload("res://tests/hardware_mesh_comparison.gd")
 const CATALOG: String = "res://assets/construction_kit/catalog.json"
 const PARTS: String = "res://assets/construction_kit/parts/"
@@ -59,11 +60,13 @@ func _check_definition(specification: Dictionary) -> void:
 	_check(definition.merge_fixed_connections, "fixed merging retains independent authored part: " + identity)
 	_check(definition.ports.size() == specification.ports.size(), "all ports derive from shared catalog: " + identity)
 	if identity in HardwareMeshes.KIT_IDS:
-		_check_hardware_mesh(definition)
+		_check_hardware_mesh(definition, HardwareMeshes.build(definition, definition.mesh.get_aabb()))
 	else:
 		for surface: int in definition.mesh.get_surface_count():
 			var material: Material = definition.mesh.surface_get_material(surface)
 			_check(material is StandardMaterial3D and material.resource_path.begins_with("res://assets/materials/"), "external PBR material on " + identity)
+		if identity == "kit_contact_button":
+			_check_hardware_mesh(definition, FunctionalParts.build_components(specification))
 	var declared_ports: Dictionary = {}
 	for port_data: Dictionary in specification.ports:
 		_check(not declared_ports.has(port_data.id), "unique port " + identity + ":" + port_data.id)
@@ -96,9 +99,8 @@ func _check_definition(specification: Dictionary) -> void:
 		_check(definition.actuator_torque_nm == 0.0, "structural and passive modules are not hidden actuators")
 
 
-func _check_hardware_mesh(definition: PartDef) -> void:
+func _check_hardware_mesh(definition: PartDef, expected: ArrayMesh) -> void:
 	var mesh: ArrayMesh = definition.mesh as ArrayMesh
-	var expected: ArrayMesh = HardwareMeshes.build(definition, mesh.get_aabb())
 	var matches: bool = expected != null and mesh.get_surface_count() == expected.get_surface_count() \
 		and mesh.get_aabb() == expected.get_aabb()
 	_check(matches, "%s has all generated hardware surfaces and the exact bounds" % definition.id)

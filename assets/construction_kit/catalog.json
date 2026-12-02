@@ -14891,6 +14891,13 @@
           },
           {
             "type": "box",
+            "size": [0.013, 0.013, 0.005],
+            "position": [0, 0, 0.0045],
+            "material": "detail_graphite"
+          },
+          {
+            "type": "obj",
+            "source": "res://assets/construction_kit/obj/atech_button.obj",
             "size": [
               0.016,
               0.016,
@@ -14900,8 +14907,7 @@
               0,
               0,
               0.012
-            ],
-            "material": "detail_teal"
+            ]
           }
         ]
       },

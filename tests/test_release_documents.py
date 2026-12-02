@@ -39,7 +39,8 @@ class ReleaseDocumentsTest(unittest.TestCase):
             self.assertGreater(links_checked, 100, "check the complete bundled documentation")
             self.assertEqual([], missing, "archive contains broken documentation links")
             for notice in ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/Godot-LICENSE.txt",
-                           "licenses/Godot-COPYRIGHT.txt", "licenses/Lucide-LICENSE.txt", "licenses/Noto-OFL.txt"]:
+                           "licenses/Godot-COPYRIGHT.txt", "licenses/Lucide-LICENSE.txt", "licenses/Noto-OFL.txt",
+                           "licenses/CC-BY-4.0.txt"]:
                 self.assertTrue((extracted / notice).is_file(), notice)
             self.assertIn("Ssok Sans", (extracted / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
             source_license = Path(__file__).resolve().parents[1] / "assets/fonts/OFL.txt"

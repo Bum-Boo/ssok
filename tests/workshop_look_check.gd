@@ -26,6 +26,7 @@ func _settle(frames: int = 8) -> void:
 
 func _run() -> void:
 	_check_materials()
+	_check_contact_button()
 	await _check_scene()
 	await _check_led_glow()
 	await _check_sonar_beam()
@@ -66,6 +67,37 @@ func _check_materials() -> void:
 	holder.free()
 
 
+func _check_contact_button() -> void:
+	var definition: PartDef = load("res://assets/construction_kit/parts/kit_contact_button.tres")
+	var node := PartNode.new()
+	node.setup(definition, 0)
+	var mesh := definition.mesh
+	var physical := definition.collision_boxes[0]
+	for box: AABB in definition.collision_boxes:
+		physical = physical.merge(box)
+	var visual := mesh.get_aabb()
+	_check(visual.position.distance_to(physical.position) < 1e-8 and visual.end.distance_to(physical.end) < 1e-8,
+		"switch fits its original compound collision envelope")
+	var face_z := -INF
+	var finishes: Array[String] = []
+	for s: int in mesh.get_surface_count():
+		var finish := mesh.surface_get_material(s).resource_name
+		finishes.append(finish)
+		if finish == "DetailTeal":
+			for p: Vector3 in mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				face_z = maxf(face_z, p.z)
+	_check("DetailGraphite" in finishes and "DetailSteel" in finishes, "fitted case and bezel accompany the plunger")
+	_check(absf(face_z - definition.collision_boxes.back().end.z) < 1e-8, "teal plunger touches the +Z contact face")
+	node.set_xray(true)
+	_check(node.xray, "translucent override covers the fitted switch")
+	node.set_xray(false)
+	for s: int in mesh.get_surface_count():
+		var expected := WorkshopMaterials.variant(mesh.surface_get_material(s))
+		_check(expected != null and node._mesh_instance.get_active_material(s) == expected,
+			"clearing X-ray restores the switch studio finish on surface %d" % s)
+	node.free()
+
+
 func _check_scene() -> void:
 	var prefs: InterfacePreferences = root.get_node("Preferences")
 	var level: Dictionary = StageLevels.find("finish-line")
@@ -85,16 +117,26 @@ func _check_scene() -> void:
 	_check(not env.sdfgi_enabled and not env.ssao_enabled and not env.ssil_enabled and not env.ssr_enabled and not env.glow_enabled and not env.volumetric_fog_enabled, "no Forward+-only or post-process effects")
 
 	var mat: MeshInstance3D = main._level.get_node("Ground/WorkbenchMat")
+	var edge: MeshInstance3D = main._level.get_node("Ground/WorkbenchEdge")
 	var desk: MeshInstance3D = main._level.get_node("Ground/WorkbenchDesk")
 	var surface: ShaderMaterial = mat.material_override
 	_check(surface.shader == WorkbenchSurface.MAT_SHADER, "cutting mat uses the procedural shader")
 	_check(surface.get_shader_parameter("mat_half_size") == Vector2(mat.mesh.size.x, mat.mesh.size.z) * 0.5 and surface.get_shader_parameter("mat_center") == Vector2(mat.position.x, mat.position.z), "mat shader bounds match the mat mesh")
 	_check(desk.position.y + 0.0001 < mat.position.y - mat.mesh.size.y * 0.5 and desk.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "desk sits below the mat and casts nothing")
 	_check(desk.material_override.render_priority == Material.RENDER_PRIORITY_MIN, "desk blends before other transparent effects")
+	_check(desk.get_child_count() == 3, "one wrench and two nuts on the desk")
+	var steel := WorkshopMaterials.variant(WorkbenchSurface.STEEL)
+	for prop: MeshInstance3D in desk.get_children():
+		var bounds: AABB = prop.transform * prop.mesh.get_aabb()
+		_check(bounds.end.z < -edge.mesh.size.z * 0.5 and absf(bounds.position.y) < 1e-6,
+			"%s rests on the desk beyond the back rim" % prop.name)
+		_check(prop.get_child_count() == 0 and prop.layers == SonarBeam.LAYER and prop.material_override == steel,
+			"%s is a visual-only studio mesh on the observer layer" % prop.name)
 	for appearance: String in ["dark", "light"]:
 		prefs.values.appearance = appearance
 		prefs.changed.emit()
 		var values: Dictionary = WorkshopLook.palette(appearance == "dark")
+		_check(steel.get_shader_parameter("env_top") == values.env_top, "prop finish follows the %s theme" % appearance)
 		_check(surface.get_shader_parameter("mat_color") == values.mat and desk.material_override.get_shader_parameter("desk_color") == values.desk, "mat and desk follow the %s theme" % appearance)
 		_check(is_equal_approx(key.light_energy, values.key_energy) and WorkshopMaterials.converted_count() > 0, "lamp follows the %s theme" % appearance)
 	main.free()

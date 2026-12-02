@@ -163,6 +163,7 @@ def copy_notices(destination: Path, with_evidence: bool = True) -> None:
         "Noto-OFL.txt": PROJECT / "assets/fonts/OFL.txt",
         "Lucide-LICENSE.txt": PROJECT / "assets/icons/lucide/LICENSE",
         "Godot-LICENSE.txt": PROJECT / "tools/release/licenses/Godot-LICENSE.txt",
+        "CC-BY-4.0.txt": PROJECT / "tools/release/licenses/CC-BY-4.0.txt",
         "Godot-COPYRIGHT.txt": PROJECT / "tools/release/licenses/Godot-COPYRIGHT.txt",
         "NSIS-COPYRIGHT.txt": PROJECT / "tools/release/licenses/NSIS-COPYRIGHT.txt",
         "Beehave-LICENSE.txt": PROJECT / "addons/beehave/LICENSE",

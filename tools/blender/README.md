@@ -54,6 +54,23 @@ godot --path . --resolution 384x384 -s tools/godot/make_part_thumbnails.gd -- mi
 Supply part IDs after `--` to rebuild only those meshes or thumbnails. Thumbnails require a
 graphical display. Commit the baked mesh and its tray picture with any change to the source.
 
+## SimReady switch and desk hardware
+
+The source table in `THIRD_PARTY_NOTICES.md` pins the three CC BY 4.0 GLBs. Download those
+files into one directory outside the project. Blender 5.2.2 verifies the source hashes, removes
+hidden switch internals and source textures, simplifies the geometry and exports the visible
+surfaces. The runtime uses the two imported desk meshes and the baked kit button. Its front
+insert OBJ stays in the construction kit's Web-excluded authoring directory.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/prepare_simready.py -- /path/to/glbs
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tools/godot/make_functional_parts.gd -- kit_contact_button
+```
+
+The tray picture uses the complete fitted `kit_contact_button` mesh. Its resting basis and
+camera framing follow `make_part_thumbnails.gd`.
+
 ## Mesh organization
 
 - `make_parts.py`: original part geometry, axis conversion, OBJ export and optional asset library.

@@ -1,8 +1,9 @@
 extends SceneTree
 
-## Reproducible primitive meshes and mechanical interfaces from the shared kit catalog.
+## Bakes component meshes and mechanical interfaces from the shared kit catalog.
 const ROOT: String = "res://assets/construction_kit/"
 const HardwareMeshes = preload("res://tools/godot/hardware_meshes.gd")
+const PartMaterials = preload("res://tools/godot/part_materials.gd")
 
 
 func _initialize() -> void:
@@ -22,9 +23,14 @@ func _initialize() -> void:
 	quit(0 if generated > 0 and (requested.is_empty() or generated == requested.size()) else 1)
 
 
-static func write_definition(entry: Dictionary) -> Error:
+static func build_components(entry: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	for component: Dictionary in entry.geometry.components:
+		if component.type == "obj":
+			if _append_insert(mesh, component) != OK:
+				push_error("Could not fit %s to %s" % [component.source, entry.id])
+				return null
+			continue
 		var primitive: PrimitiveMesh
 		if component.type == "wedge":
 			var size: Vector3 = _vector(component.size)
@@ -68,6 +74,13 @@ static func write_definition(entry: Dictionary) -> Error:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_material(mesh.get_surface_count() - 1, load("res://assets/materials/" + component.get("material", "chassis_metal") + ".tres"))
 	mesh.resource_name = entry.id
+	return mesh
+
+
+static func write_definition(entry: Dictionary) -> Error:
+	var mesh := build_components(entry)
+	if mesh == null:
+		return ERR_INVALID_DATA
 	var definition := PartDef.new()
 	definition.id = entry.id
 	definition.display_name = entry.name
@@ -113,6 +126,42 @@ static func write_definition(entry: Dictionary) -> Error:
 	mesh.take_over_path(entry.mesh)
 	if ResourceSaver.save(definition, ROOT + "parts/" + entry.id + ".tres") != OK:
 		return FAILED
+	return OK
+
+
+## Fit a visual insert to the catalog's component box in part space. The shared stock and
+## its drilled holes are built separately, so fitting the switch cannot shift a mount.
+static func _append_insert(mesh: ArrayMesh, component: Dictionary) -> Error:
+	var source := load(component.source) as ArrayMesh
+	if source == null:
+		return ERR_CANT_OPEN
+	var bounds := source.get_aabb()
+	if not bounds.has_volume():
+		return ERR_INVALID_DATA
+	var size := _vector(component.size)
+	var center := _vector(component.position)
+	var scale_factors := size / bounds.size
+	for surface: int in source.get_surface_count():
+		var finish: Material = source.surface_get_material(surface)
+		if finish == null:
+			return ERR_INVALID_DATA
+		var material := load(PartMaterials.material_path(finish.resource_name)) as StandardMaterial3D
+		if material == null:
+			return ERR_INVALID_DATA
+		var arrays := source.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for i: int in vertices.size():
+			var unit := (vertices[i] - bounds.position) / bounds.size - Vector3.ONE * 0.5
+			vertices[i] = center + unit * size
+			normals[i] = (normals[i] / scale_factors).normalized()
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		# The insert uses object-space triplanar finishes. Discard the source tangent frame
+		# before packing the transformed normals, including on platforms that synthesize it.
+		arrays[Mesh.ARRAY_TANGENT] = null
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material)
 	return OK
 
 
