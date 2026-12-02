@@ -163,6 +163,39 @@ sequenceDiagram
 
 각 화살표는 책임 간 논리 호출을 요약해요. 거부 경로에서는 이후 저장/교체 호출을 하지 않아요. 저장 중인 그래프는 편집 원본이며 현재 강체 위치가 아니에요.
 
+## 공개 로봇 라이브러리 (ADR 0046)
+
+불러오기 창([ProjectPanel](../src/ui/project_panel.gd))은 라이브러리·내 로봇·코드·JSON 탭이에요. `ssok/library/*` 설정이 비면
+[SupabaseLibrary](../src/library/supabase_library.gd)가 꺼져 내 로봇 탭으로 열리고 요청을 보내지 않아요. 설정이 있으면
+[LibraryBrowser](../src/ui/library_browser.gd)가 탭을 열 때 anon 키로 목록을 읽어요. 쓰기(공유·좋아요·신고·삭제)만 익명 가입/토큰 갱신을 거쳐요.
+
+```mermaid
+sequenceDiagram
+    participant User as 학습자
+    participant Main as main.gd
+    participant Panel as ProjectPanel / LibraryBrowser
+    participant Client as SupabaseLibrary
+    participant Server as Supabase REST·Storage·Auth
+    User->>Main: 실행 (오류 없이 종료·1초 이상 실행 후 정지·목표 달성·수동 조종)
+    Main->>Main: _clean_run_key = 실행 시작 작업 키, 뷰포트 썸네일 캡처
+    User->>Panel: 공유 (내 로봇 탭 또는 실행 종료 카드)
+    Panel->>Main: _share_state(): 현재 작업 키 일치 여부, 썸네일, 리믹스 원본
+    Panel->>Client: upload(문서, 제목, 닉네임, 태그 1~3, 썸네일, parent_id)
+    Client->>Server: 익명 가입 → 썸네일 업로드 → robots insert (트리거가 한도·금칙어·형식 검사)
+    Server-->>Panel: 공유 코드 또는 오류 (거부되면 썸네일 삭제)
+    User->>Panel: 카드 선택 / 코드로 불러오기 / ?r=코드 링크
+    Panel->>Client: detail / find_code
+    Client->>Server: robots 조회 (RLS: 숨김 제외)
+    Panel->>Panel: ProjectStore.parse로 다시 검증
+    Panel->>User: 작성자 표시 후 교체 확인
+    User->>Panel: 확인
+    Panel->>Main: 로컬 사본 저장·출처 기록 → project_loaded / project_origin
+    Note over Main: 불러온 코드는 실행을 눌러야만 실행
+```
+
+웹 빌드는 부팅 때 `?r=코드`를 읽어 주소에서 지우고 Lab을 연 뒤 같은 확인 경로로 보여 줘요([app.gd](../scenes/app.gd)).
+작업을 바꾸면 작업 키가 달라져 다시 실행해야 공유할 수 있어요. 익명 ID·닉네임·사본 출처는 `user://library_session.cfg`에 있어요.
+
 ## 화면 흐름과 스테이지 레벨
 
 초급 과정(ADR 0044): `StageLevels.all()`이 다섯 레벨과 누적 `parts`를 만들고, `_enter_stage`는 저장본이 없으면 `start == "partial"`일 때 `StageLevels.starting_graph(level, stage, false)`(전원선 제거)와 `starter_code`를 불러요. 탭은 `level.tabs`, 성공 시 `StageHud.show_success`가 다음 레벨의 `unlock_text`를 보여요.
@@ -172,7 +205,7 @@ flowchart LR
     Title[타이틀: 플레이 / 자유 제작] -->|플레이| Select[스테이지 선택]
     Title -->|자유 제작| Lab[자유 제작 작업실 lab 세션]
     Select -->|Lab 카드| Lab
-    Lab --> Help[도움: 프로젝트 / 예제 불러오기 / 실험]
+    Lab --> Help[도움: 불러오기 / 예제 불러오기 / 실험]
     Help --> Experiments[실험: AI 카메라 / AI 동작 실험실]
     Select --> Loading[로딩] --> Stage[레벨 + 작업실 stage 세션]
     Stage --> Play[장면 / 지금 할 일 / 접이식 도구]
@@ -216,7 +249,7 @@ flowchart LR
 현재 값·목표와 유지 시간 두 줄을 표시해요. 조립 자세는 관측으로 취급하지 않으며 결과는 기존 판정기에서만 와요.
 [WorkshopFraming](../src/ui/workshop_framing.gd)은 그래프 메시와 레벨의 목표 표시 AABB를 합쳐 패널을 뺀 화면에 맞춰요.
 진입/재시도/예제 불러오기에 적용하고, 사용자 카메라 조작 뒤에는 자동 프레이밍을 중단해요.
-Lab 도움 메뉴는 프로젝트(저장·열기·가져오기·JSON 내보내기)와 예제 불러오기가 맨 위에 있고, 그다음 튜토리얼·직접 팔 조립·
+Lab 도움 메뉴는 불러오기(라이브러리·저장·열기·가져오기·JSON 내보내기)와 예제 불러오기가 맨 위에 있고, 그다음 튜토리얼·직접 팔 조립·
 조종 안내·스테이지 출제·설정, 마지막에 실험 하위 메뉴(AI 카메라 탭, AI 동작 실험실. 사람형 로봇이면 집기 실험실)가 있어요.
 예제 교체는 기존 확인 절차를 거쳐요. 스테이지의 도움 메뉴에는 예제와 실험이 없고, AI 탭과 동작 실험실 버튼도 숨겨요.
 스테이지의 답지는 별도 목표 스트립 메뉴에서 확인 후 불러오고 목표를 유지해요. 초급 1~3단계에는

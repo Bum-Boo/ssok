@@ -77,22 +77,30 @@
     "storage": {
       "docs": [
         "docs/DATA_MODEL.md",
-        "docs/AUTHORING.md"
+        "docs/AUTHORING.md",
+        "supabase/README.md"
       ],
       "sources": [
         "src/core/project_store.gd",
         "src/runtime/motion_snapshot.gd",
-        "src/ui/project_panel.gd"
+        "src/ui/project_panel.gd",
+        "src/library/supabase_library.gd",
+        "src/ui/library_browser.gd",
+        "src/ui/library_upload_dialog.gd",
+        "supabase/migrations/20261202000000_robot_library.sql"
       ],
       "adrs": [
         "0002",
         "0016",
-        "0022"
+        "0022",
+        "0046"
       ],
       "watch": [
         "src/core/project_store.gd",
         "src/runtime/motion_snapshot.gd",
-        "src/ui/project_panel.gd"
+        "src/ui/project_panel.gd",
+        "src/library/supabase_library.gd",
+        "src/ui/library_browser.gd"
       ]
     },
     "language": {
@@ -514,11 +522,11 @@
     "execution-flow": {
       "document": "docs/FLOWS.md",
       "sources": {
-        "scenes/main.gd": "5310adafb59589f0a1c7c8fec8ac96277445a793f3a0efc09956872182d405ec",
+        "scenes/main.gd": "9456a728e13a912a279648fd27edd47083fe667fa899cfab6415ed458a2cb0fb",
         "src/runtime/mini_runtime.gd": "ac4d6c41534d0713b7c8fcf31ef89e0f4849b15a08dc08e9d5adbe6fca709546",
         "src/runtime/run_mode.gd": "8946ab53b3e0ded369b741a4ee816fa1ce8303f5db4b09587948b7a716cf300c",
         "src/ui/block_program_panel.gd": "4f0e2bde8356c36797a3ded83607337a3d992749acfe6abd0b9474032faf7925",
-        "src/ui/project_panel.gd": "8778866482ba39592df7545e99f612991fa9d4046a65760fbf6984b6d459e038",
+        "src/ui/project_panel.gd": "e1c1d1e7087651269db76142246a03ec80ebcc4581c8252b19595edb25f8f822",
         "src/profiles/learner_program.gd": "811d7b1a41f6fc8e12ceaca3de0c864e4cf86d50f813039846acd7d32300aca9",
         "src/runtime/stage_evaluator.gd": "b04a82892e7d5f277e7e12a54007fcbb08b399c6e9bc07ed0b01e9198da0e661",
         "src/ui/stage_panel.gd": "578b0b0a6f64605bfb51a68bdd58c3a4f30471d8731e44880abb0044f6e8455b",

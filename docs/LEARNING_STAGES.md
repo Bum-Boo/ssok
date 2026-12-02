@@ -52,11 +52,14 @@ must be rerun. Project files retain the old schema; stage files use `ssok-stage`
 conditions, constraints and an author solution. Judge scripts and arbitrary resource paths are
 rejected. A file's author solution proves nothing about another machine/physics backend.
 
-The #33 roadmap intentionally gates a gallery/server/accounts behind local user observations.
-This change implements declarative conditions and local challenge files (stages 0/1), not those
-later services. The 15-stage sequence stays in the research/roadmap record; unimplemented stages
-are not presented as playable. The login-free school mode stays first. There is no analytics
-upload, community account, brand contact or paid AI call.
+The #33 roadmap originally gated a gallery/server/accounts behind local user observations.
+[ADR 0046](adr/0046-opt-in-public-robot-library.md) lifts that hold for one opt-in feature: a public
+robot library (Load → Library) that shares `ssok-project` documents with thumbnails through
+Supabase, using anonymous sign-in and a nickname only. It is off unless the build is configured
+and contacts the server only when the library is opened or a robot is shared. Challenge files stay
+local files as described above. The 15-stage sequence stays in the research/roadmap record;
+unimplemented stages are not presented as playable. The login-free school mode stays first. There
+is no analytics upload, e-mail/OAuth account, brand contact or paid AI call.
 
 ## Primary implementation sources checked 2026-09-30
 

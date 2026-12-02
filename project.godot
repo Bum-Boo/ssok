@@ -31,6 +31,13 @@ enabled=PackedStringArray("res://addons/godot_state_charts/plugin.cfg", "res://a
 locale/translations=PackedStringArray("res://assets/locales/ko.po", "res://assets/locales/zh_CN.po", "res://assets/locales/ja.po")
 locale/fallback="en"
 
+[ssok]
+
+library/supabase_url=""
+library/anon_key=""
+library/web_app_url="https://bum-boo.github.io/ssok/"
+library/share_link_base=""
+
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 

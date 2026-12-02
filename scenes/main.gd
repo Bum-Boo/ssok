@@ -94,6 +94,17 @@ var _no_parts: Label
 var _transform_buttons: Array[Button] = []
 var projects: ProjectPanel
 var projects_button: Button
+## Optional public robot library (ADR 0046); offline unless configured.
+var library: SupabaseLibrary
+## The library robot the open work was copied from, for remix lineage.
+var _library_parent: Dictionary = {}
+## Workspace key of the last run that ended without an error; sharing requires a match.
+var _clean_run_key: String = ""
+var _run_key: String = ""
+var _run_failed: bool = false
+var _run_entered_msec: int = 0
+var _run_thumbnail: Image
+var _capturing: bool = false
 var project_title: String = "My robot"
 var blocks: BlockProgramPanel
 var wiring_panel: WiringPanel
@@ -269,6 +280,7 @@ func _ready() -> void:
 			if is_instance_valid(blocks):
 				blocks.highlight_line(n))
 	runtime.finished.connect(func() -> void:
+		_on_clean_run_finished()
 		if stages != null and stages.evaluator.success:
 			_set_status("Challenge cleared. Change your build and try another solution.")
 		elif stages != null and stages.evaluator.status in ["not_met", "cancelled", "indeterminate"]:
@@ -278,9 +290,14 @@ func _ready() -> void:
 		if stage_hud != null:
 			_schedule_program_end_check())
 	runtime.failed.connect(func(n: int, msg: String) -> void:
+		_run_failed = true
 		_show_code_failure(n, msg, int(runtime.last_failure.get("column", 1)))
 		if is_instance_valid(stages):
 			stages.on_program_error())
+	runtime.stopped.connect(func() -> void:
+		# Stopping a program that ran cleanly for a while still counts as a run.
+		if mode_button.button_pressed and not _run_failed and Time.get_ticks_msec() - _run_entered_msec >= 1000:
+			_clean_run_key = _run_key)
 	add_child(runtime)
 	manual_controller = ManualController.new()
 	add_child(manual_controller)
@@ -316,6 +333,10 @@ func _ready() -> void:
 	if session.get("mode", "") in ["stage", "lab"]:
 		_setup_scene_ui()
 	_clean_workspace = _workspace_key()
+	# A share link (?r=CODE) opens the library on that robot and asks before loading it.
+	var shared_code: String = str(session.get("library_code", ""))
+	if not shared_code.is_empty():
+		_open_projects.call_deferred(-1, shared_code)
 
 
 func _process(_delta: float) -> void:
@@ -453,7 +474,7 @@ func _build_ui() -> void:
 	exit_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	exit_button.pressed.connect(_request_exit)
 	bar.add_child(exit_button)
-	projects_button = SsokTheme.button("Projects", "folder-open")
+	projects_button = SsokTheme.button("Load", "folder-open")
 	projects_button.pressed.connect(_open_projects)
 	bar.add_child(projects_button)
 	_workspace_state = Label.new()
@@ -638,6 +659,12 @@ func _build_ui() -> void:
 	add_child(projects)
 	projects.panel_closed.connect(_close_projects)
 	projects.project_loaded.connect(_load_project)
+	library = SupabaseLibrary.new()
+	library.name = "RobotLibrary"
+	add_child(library)
+	projects.configure_library(library, _share_state)
+	projects.project_origin.connect(func(origin: Dictionary) -> void: _library_parent = origin)
+	projects.recapture_requested.connect(_recapture_thumbnail)
 	projects.project_saved.connect(func(record: Dictionary) -> void:
 		project_title = record.title
 		_clean_workspace = _workspace_key())
@@ -942,7 +969,7 @@ func _adapt_layout() -> void:
 	var header: Control = _ui_root.get_node("WorkspaceHeader")
 	header.offset_bottom = 12.0 + maxf(62.0, 36.0 * SsokTheme.ui_scale + 24.0)
 	var compact_header: bool = get_viewport().get_visible_rect().size.x < 1200.0 or SsokTheme.ui_scale >= 1.5
-	projects_button.text = "" if compact_header else "Projects"
+	projects_button.text = "" if compact_header else "Load"
 	mode_button.text = "" if compact_header else "Run mode (physics)"
 	stop_button.text = "" if compact_header else "Stop"
 	motion_lab_button.text = "" if compact_header else "AI motion lab"
@@ -1241,6 +1268,7 @@ func _load_preset(graph: ConnectionGraph, code: String, message: String) -> void
 					if link.b_part > index:
 						link.b_part -= 1
 	assembly.load_graph(graph)
+	_library_parent = {}
 	_power_free_preset = not graph.parts.is_empty() and not _has_power_source(graph)
 	_colorize(assembly)
 	_refresh_port_indicators()
@@ -1305,7 +1333,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	if key_event.is_command_or_control_pressed() and key_event.keycode == KEY_S:
-		_open_projects()
+		_open_projects(ProjectPanel.TAB_MINE)
 		get_viewport().set_input_as_handled()
 		return
 	if focus != null:
@@ -1340,6 +1368,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _on_mode_toggled(run: bool) -> void:
 	_cancel_agent("mode_changed")
+	if not run:
+		_end_run_record()
 	runtime.stop()
 	manual_controller.set_enabled(false)
 	motion_program.set_enabled(false)
@@ -1347,6 +1377,7 @@ func _on_mode_toggled(run: bool) -> void:
 	_palette_drag = false
 	assembly.cancel_transform()
 	if run:
+		_begin_run_record()
 		run_mode.power_tier = _power_tier()
 		run_mode.power_on = _power_on
 		run_mode.build(assembly.graph)
@@ -1640,7 +1671,8 @@ func _close_settings() -> void:
 		settings_button.grab_focus()
 
 
-func _open_projects() -> void:
+## `tab` < 0 opens the public library first when it is configured (ADR 0046).
+func _open_projects(tab: int = -1, shared_code: String = "") -> void:
 	_cancel_agent("projects_opened")
 	if settings.visible or tutorial.visible or _delete_dialog.visible or motion_lab.visible or pickup_lab.visible or projects.visible:
 		return
@@ -1652,7 +1684,12 @@ func _open_projects() -> void:
 	assembly.cancel_transform()
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED
 	navigation.navigation_enabled = false
-	projects.open_panel()
+	if not shared_code.is_empty():
+		projects.open_shared_code(shared_code)
+	elif tab == -2:
+		projects.open_share()
+	else:
+		projects.open_panel(tab)
 
 
 func _close_projects() -> void:
@@ -2067,6 +2104,11 @@ func _schedule_program_end_check() -> void:
 func _on_stage_outcome(message: String) -> void:
 	if stage_hud == null:
 		return
+	if stages.evaluator.success and not _run_failed:
+		# The goal was met by a run without errors, which is enough to share it.
+		_clean_run_key = _run_key
+		_capture_thumbnail()
+	stage_hud.share_available = _share_state().eligible
 	if stages.evaluator.success:
 		var level_id: String = session.get("level", {}).get("id", "")
 		if StageProgress.mark_cleared(level_id, _used_solution) != OK:
@@ -2110,6 +2152,7 @@ func _setup_scene_ui() -> void:
 		_ui_root.add_child(stage_hud)
 		stage_hud.exit_pressed.connect(_request_exit)
 	stage_hud.goal_card.resized.connect(func() -> void: _position_scene_panels.call_deferred())
+	stage_hud.share_requested.connect(func() -> void: _open_projects(-2))
 	stage_hud.run_requested.connect(_on_run_button_pressed)
 	stage_hud.phase_requested.connect(_on_phase_chip)
 	stage_hud.parts_requested.connect(func() -> void: _toggle_overlay(_ui_root.get_node("PartsLibrary")))
@@ -2120,7 +2163,7 @@ func _setup_scene_ui() -> void:
 	var popup: PopupMenu = _help_menu.get_popup()
 	if session.get("mode") == "lab":
 		# Free building holds saved projects, finished examples and the experiments (ADR 0043).
-		popup.add_item("Projects", HELP_PROJECTS)
+		popup.add_item("Load", HELP_PROJECTS)
 		var example_popup := PopupMenu.new()
 		example_popup.name = "Examples"
 		for index: int in examples_menu.get_popup().item_count:
@@ -2139,7 +2182,7 @@ func _setup_scene_ui() -> void:
 		popup.add_submenu_node_item("Experiments", experiments)
 	else:
 		# A stage keeps to its challenge: no examples and no experiments.
-		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Projects", HELP_PROJECTS], ["Build this arm yourself", HELP_BUILD_ARM]]:
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS], ["Build this arm yourself", HELP_BUILD_ARM]]:
 			popup.add_item(entry[0], entry[1])
 		popup.set_item_disabled(popup.get_item_index(HELP_BUILD_ARM), true)
 	popup.id_pressed.connect(_on_help_selected)
@@ -2384,3 +2427,73 @@ func _save_stage_workspace() -> bool:
 		_set_status("Could not save this stage. Your build is kept here. Try again before leaving.", true)
 		return false
 	return true
+
+
+# --- Robot library (ADR 0046) -------------------------------------------------
+
+func _begin_run_record() -> void:
+	_run_key = _workspace_key()
+	_run_failed = false
+	_run_entered_msec = Time.get_ticks_msec()
+	if library != null and library.enabled():
+		var key: String = _run_key
+		get_tree().create_timer(1.5, false).timeout.connect(func() -> void:
+			if mode_button.button_pressed and _run_key == key and not _run_failed:
+				_capture_thumbnail())
+
+
+## Driving by hand for a second without errors also counts as a clean run.
+func _end_run_record() -> void:
+	var manual: bool = control_source.selected == CONTROL_MANUAL and motion_program.is_supported()
+	if manual and not _run_failed and not _run_key.is_empty() and Time.get_ticks_msec() - _run_entered_msec >= 1000:
+		_clean_run_key = _run_key
+
+
+func _on_clean_run_finished() -> void:
+	if _run_failed or not mode_button.button_pressed:
+		return
+	_clean_run_key = _run_key
+	if library == null or not library.enabled():
+		return
+	await _capture_thumbnail()
+	if session.get("mode", "") == "lab" and stage_hud != null and _share_state().eligible and not runtime.is_running():
+		stage_hud.show_run_finished()
+
+
+func _share_state() -> Dictionary:
+	var eligible: bool = library != null and library.enabled() and not _clean_run_key.is_empty() and _clean_run_key == _workspace_key()
+	return {"eligible": eligible, "image": _run_thumbnail, "parent": _library_parent}
+
+
+func _capture_thumbnail() -> void:
+	if library == null or not library.enabled() or DisplayServer.get_name() == "headless" or _capturing:
+		return
+	_capturing = true
+	var image: Image = await _grab_scene()
+	_capturing = false
+	if image != null:
+		_run_thumbnail = image
+
+
+## One frame without the interface, read back from the viewport.
+func _grab_scene() -> Image:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var shown: bool = _ui_root.visible
+	_ui_root.visible = false
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	_ui_root.visible = shown
+	return LibraryThumbnail.from_image(image)
+
+
+func _recapture_thumbnail() -> void:
+	var dialog_open: bool = projects.upload_dialog.visible
+	projects.visible = false
+	var image: Image = await _grab_scene()
+	projects.visible = true
+	if dialog_open:
+		projects.upload_dialog.visible = true
+	if image != null:
+		_run_thumbnail = image
+	projects.upload_dialog.set_image(_run_thumbnail)

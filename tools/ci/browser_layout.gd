@@ -143,7 +143,7 @@ func _run() -> void:
 	await _settle()
 	_point("project_confirm", confirmation.get_ok_button())
 	main.projects._confirmation.hide()
-	main.projects.tabs.current_tab = 1
+	main.projects.tabs.current_tab = ProjectPanel.TAB_TRANSFER
 	await _settle()
 	_point("transfer_text", main.projects.transfer_edit)
 	_point("import", main.projects.import_button)
