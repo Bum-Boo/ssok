@@ -16,6 +16,8 @@ var _requests: Array[Dictionary] = []
 var _session_path: String = "user://library_ui_session_%d.cfg" % OS.get_process_id()
 var _picture: PackedByteArray
 var _project: Dictionary
+## Frames the mocked server waits before answering, like a real network.
+var _delay_frames: int = 0
 
 
 func _initialize() -> void:
@@ -194,6 +196,27 @@ func _check_online() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
 		_check(DisplayServer.clipboard_get() == "Q2W-8RT https://bum-boo.github.io/ssok/?r=Q2W-8RT", "copy gives code and link")
 
+	# A share link opens the robot while the list is still loading; going back shows the list.
+	panel.close_panel()
+	await process_frame
+	# Fresh boot: no cards, list view, nothing loaded yet.
+	panel.browser.show_list()
+	panel.browser.rows.clear()
+	for stale: Node in panel.browser.grid.get_children():
+		stale.free()
+	panel.browser._loaded_once = false
+	_delay_frames = 1
+	panel.open_shared_code("K7Q-29M")
+	for frame: int in 12:
+		await process_frame
+	_check(panel.browser.detail.visible and panel.browser.current.get("share_code") == "K7Q-29M", "share link opens the robot")
+	_check(panel._confirmation.visible, "share link asks before loading")
+	panel._confirmation.hide()
+	panel.browser.show_list()
+	await process_frame
+	_check(panel.browser.grid.get_child_count() == 2, "the list loaded behind the share link is shown after going back")
+	_delay_frames = 0
+
 	# Each language has the new strings.
 	for locale: String in ["ko", "ja", "zh_CN"]:
 		var translation: Translation = load("res://assets/locales/" + locale + ".po") as Translation
@@ -209,6 +232,8 @@ func _check_online() -> void:
 
 func _mock(request: Dictionary) -> Dictionary:
 	_requests.append(request)
+	for frame: int in _delay_frames:
+		await process_frame
 	var url: String = request.url
 	var method: int = request.method
 	if url.contains("/storage/v1/object/public/"):
