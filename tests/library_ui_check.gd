@@ -124,6 +124,27 @@ func _check_online() -> void:
 			copy_id = id
 	_check(not copy_id.is_empty() and not ProjectStore.load_project(copy_id).is_empty(), "local copy saved in My robots with its origin")
 
+	# A later snapshot of the copy keeps the origin, so reopening it still shares as a remix.
+	main._open_projects(ProjectPanel.TAB_MINE)
+	await process_frame
+	panel.title_edit.text = "My edited racer"
+	panel.save_current()
+	var snapshot_id: String = ""
+	for id: String in client.session.origins:
+		if id != copy_id and client.session.origins[id].robot_id == ROBOT:
+			snapshot_id = id
+	_check(not snapshot_id.is_empty(), "new snapshot of a library copy keeps its origin")
+	main._library_parent = {}
+	for index: int in panel._records.size():
+		if panel._records[index].id == snapshot_id:
+			panel.library.select(index)
+	panel.request_open()
+	await process_frame
+	panel._confirmation.hide()
+	panel._confirmation.confirmed.emit()
+	await process_frame
+	_check(main._library_parent.get("robot_id") == ROBOT, "reopening that snapshot restores the remix parent")
+
 	# Sharing needs a clean run of exactly this build.
 	_check(not main._share_state().eligible, "not shareable before a clean run")
 	main._open_projects(ProjectPanel.TAB_MINE)
@@ -139,6 +160,21 @@ func _check_online() -> void:
 	_check(not main._share_state().eligible, "editing after the run requires another run")
 	main.code_edit.text = _project.source
 	_check(main._share_state().eligible, "restoring the exact build is shareable again")
+
+	# Re-running edited code without leaving physics mode records the new run.
+	main._clean_run_key = ""
+	main._on_run_pressed()
+	for frame: int in 30:
+		await process_frame
+	_check(main.mode_button.button_pressed and main._share_state().eligible, "a clean program run makes the build shareable")
+	main.code_edit.text = _project.source + "# second try\n"
+	main._on_run_pressed()
+	for frame: int in 30:
+		await process_frame
+	_check(main._share_state().eligible, "a clean rerun of edited code in physics mode is shareable")
+	main._ensure_assembly_mode()
+	main.code_edit.text = _project.source
+	main._clean_run_key = main._workspace_key()
 
 	# Run-finished screen offers sharing in the Lab.
 	main.stage_hud.show_run_finished()
@@ -226,6 +262,8 @@ func _check_online() -> void:
 	panel.close_panel()
 	if not copy_id.is_empty():
 		ProjectStore.remove(copy_id)
+	if not snapshot_id.is_empty():
+		ProjectStore.remove(snapshot_id)
 	main.free()
 	await process_frame
 

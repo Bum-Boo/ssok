@@ -1440,6 +1440,8 @@ func _on_run_pressed() -> void:
 		runtime.stop()
 		_refresh_control_ui()
 		return
+	# Each program start is its own run, also when re-running without leaving physics mode.
+	_begin_run_record()
 	runtime.run(code_edit.text)
 	_refresh_control_ui()
 

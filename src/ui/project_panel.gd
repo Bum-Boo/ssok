@@ -316,6 +316,12 @@ func save_current() -> void:
 	if result.has("error"):
 		_status(result.error, true)
 		return
+	# A snapshot of a loaded library robot keeps its author and remix parent.
+	var origin: Dictionary = _share_state.call().get("parent", {}) if _share_state.is_valid() else {}
+	if not origin.is_empty() and library_client != null:
+		library_client.session.set_origin(result.id, {"id": origin.get("robot_id", ""), "share_code": origin.get("share_code", ""),
+			"title": origin.get("title", ""), "nickname": origin.get("nickname", "")})
+		library_client.session.save()
 	refresh_library()
 	project_saved.emit(record)
 	_status("Project saved. Your previous snapshots are still available.")
