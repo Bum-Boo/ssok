@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/shell_arm_base.res" id="1_thagy"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_owf2v"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_oift6"]
+
+[sub_resource type="Resource" id="Resource_q1spt"]
+script = ExtResource("2_owf2v")
+id = &"mount_0_front"
+local_position = Vector3(-0.05, 0.003, -0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_paq5t"]
+script = ExtResource("2_owf2v")
+id = &"mount_0_back"
+local_position = Vector3(-0.05, 0, -0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_b4rgj"]
+script = ExtResource("2_owf2v")
+id = &"mount_1_front"
+local_position = Vector3(0.05, 0.003, -0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_cqm4r"]
+script = ExtResource("2_owf2v")
+id = &"mount_1_back"
+local_position = Vector3(0.05, 0, -0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_wpbf5"]
+script = ExtResource("2_owf2v")
+id = &"mount_2_front"
+local_position = Vector3(-0.05, 0.003, 0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_71tsx"]
+script = ExtResource("2_owf2v")
+id = &"mount_2_back"
+local_position = Vector3(-0.05, 0, 0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_87n37"]
+script = ExtResource("2_owf2v")
+id = &"mount_3_front"
+local_position = Vector3(0.05, 0.003, 0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_war0y"]
+script = ExtResource("2_owf2v")
+id = &"mount_3_back"
+local_position = Vector3(0.05, 0, 0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_oift6")
+id = &"shell_arm_base"
+display_name = "Turntable cable cover"
+mesh = ExtResource("1_thagy")
+ports = Array[ExtResource("2_owf2v")]([SubResource("Resource_q1spt"), SubResource("Resource_paq5t"), SubResource("Resource_b4rgj"), SubResource("Resource_cqm4r"), SubResource("Resource_wpbf5"), SubResource("Resource_71tsx"), SubResource("Resource_87n37"), SubResource("Resource_war0y")])
+mass_kg = 0.02
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.064, 0, -0.065, 0.128, 0.022, 0.13)])
+collision_points = PackedVector3Array()

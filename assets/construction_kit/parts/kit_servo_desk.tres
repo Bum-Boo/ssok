@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_servo_desk.res" id="1_447s7"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_5ga6n"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_knvjf"]
+
+[sub_resource type="Resource" id="Resource_fsow4"]
+script = ExtResource("2_5ga6n")
+id = &"mount_0_front"
+local_position = Vector3(-0.02, 0, 0.012)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ddkot"]
+script = ExtResource("2_5ga6n")
+id = &"mount_0_back"
+local_position = Vector3(-0.02, 0, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_thexb"]
+script = ExtResource("2_5ga6n")
+id = &"mount_1_front"
+local_position = Vector3(0.02, 0, 0.012)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ktbbd"]
+script = ExtResource("2_5ga6n")
+id = &"mount_1_back"
+local_position = Vector3(0.02, 0, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_yf1sf"]
+script = ExtResource("2_5ga6n")
+id = &"base_0_front"
+local_position = Vector3(-0.01, -0.016, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_5plq8"]
+script = ExtResource("2_5ga6n")
+id = &"base_0_back"
+local_position = Vector3(-0.01, -0.02, 0)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_e8wkk"]
+script = ExtResource("2_5ga6n")
+id = &"base_1_front"
+local_position = Vector3(0.01, -0.016, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_vkyr4"]
+script = ExtResource("2_5ga6n")
+id = &"base_1_back"
+local_position = Vector3(0.01, -0.02, 0)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_7o6qb"]
+script = ExtResource("2_5ga6n")
+id = &"output"
+local_position = Vector3(0, 0.008, 0.018)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_shaft_8"
+accepts = Array[StringName]([&"kit_axle_8"])
+rotates = true
+
+[sub_resource type="Resource" id="Resource_hvnnt"]
+script = ExtResource("2_5ga6n")
+id = &"idler"
+local_position = Vector3(0, 0.008, -0.014)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_shaft_8"
+accepts = Array[StringName]([&"kit_axle_8"])
+
+[sub_resource type="Resource" id="Resource_5mkhe"]
+script = ExtResource("2_5ga6n")
+id = &"signal"
+kind = 1
+local_position = Vector3(-0.005, 0.02, -0.003)
+tag = &"pwm_signal"
+accepts = Array[StringName]([&"board_digital_pwm"])
+
+[sub_resource type="Resource" id="Resource_6htdi"]
+script = ExtResource("2_5ga6n")
+id = &"power_in"
+kind = 1
+local_position = Vector3(0.005, 0.02, -0.003)
+tag = &"power_sink"
+accepts = Array[StringName]([&"power_source"])
+
+[resource]
+script = ExtResource("3_knvjf")
+id = &"kit_servo_desk"
+display_name = "Desk servo 2.5 Nm"
+mesh = ExtResource("1_447s7")
+ports = Array[ExtResource("2_5ga6n")]([SubResource("Resource_fsow4"), SubResource("Resource_ddkot"), SubResource("Resource_thexb"), SubResource("Resource_ktbbd"), SubResource("Resource_yf1sf"), SubResource("Resource_5plq8"), SubResource("Resource_e8wkk"), SubResource("Resource_vkyr4"), SubResource("Resource_7o6qb"), SubResource("Resource_hvnnt"), SubResource("Resource_5mkhe"), SubResource("Resource_6htdi")])
+mass_kg = 0.055
+actuator_torque_nm = 2.5
+actuator_min_deg = -150.0
+actuator_max_deg = 150.0
+actuator_drives_connected_body = true
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.018, -0.02, -0.012, 0.036, 0.04, 0.024), AABB(-0.027, -0.005, -0.012, 0.054, 0.01, 0.024)])
+needs_power = true
+collision_points = PackedVector3Array()

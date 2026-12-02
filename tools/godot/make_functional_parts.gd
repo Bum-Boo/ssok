@@ -78,6 +78,8 @@ static func build_components(entry: Dictionary) -> ArrayMesh:
 
 
 static func write_definition(entry: Dictionary) -> Error:
+	if entry.get("visual_source", "") == "lineup":
+		return OK if preload("res://tools/godot/lineup_mesh_bake.gd").bake(ROOT + "obj/" + entry.id + ".obj", entry.mesh) != null else FAILED
 	var mesh := build_components(entry)
 	if mesh == null:
 		return ERR_INVALID_DATA

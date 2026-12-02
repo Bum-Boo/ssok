@@ -67,6 +67,8 @@ M2는 아홉 기존 장치에 20 mm 간격의 `kit_m4` 양면 포트를 추가�
 
 미니어처 공작실의 상세 메시는 같은 PartDef 경로에 연결돼요. 바운딩 박스를 쓰는 충돌체와
 스테이지 계약을 위해 원본과 동일한 메시 AABB를 유지하며, 저장된 프로젝트는 기존 부품·포트 ID를 사용해요.
+신규 외장 셸과 탁상 모듈은 `geometry.type`이 `lineup`인 카탈로그 항목이에요. `holes`가 M4 양면의 포트 위치와 법선을 정하고 `triangle_limit`이 메시 예산을 정해요. `visual_source`가 `lineup`인 구형 부품은 메시만 다시 베이크해요. 그리퍼 조의 `contact_tags`는 PartDef 리소스 메타데이터로 복사해요. 양쪽 피벗 포트는 `passive_hinge`로 무동력 회전하고, 조를 반전해 같은 ID로 반대쪽을 조립해요. [ADR 0047 초안](adr/0047-robot-lineup-shells-and-desk-servos.md).
+
 기능 부품 카탈로그의 `geometry.components`는 저작용 메시 입력이에요. 접촉 버튼의
 `type: obj` 요소는 원본 `source`를 `size`와 `position`에 맞춰 최종 ArrayMesh에 구워요.
 런타임은 별도로 선언된 `collision_boxes`에서 버튼 전면의 눌림을 감지해요.

@@ -64,7 +64,7 @@ func _box(id: StringName, label: String, size: Vector3, mass: float, color: Colo
 	result.display_name = label
 	result.mass_kg = mass
 	result.merge_fixed_connections = true
-	if String(id) in HardwareMeshes.LEGACY_IDS:
+	if String(id) in HardwareMeshes.LEGACY_IDS or id == &"stage_wall":
 		result.mesh = PartMaterials.load_mesh(id)
 		return result
 	var mesh := BoxMesh.new()
