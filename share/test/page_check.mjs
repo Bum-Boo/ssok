@@ -1,5 +1,4 @@
-// Checks the share-link page helpers without Deno:
-//   node --experimental-strip-types supabase/tests/share_page_check.mjs
+// Checks the share-card page helpers:  node share/test/page_check.mjs
 import {
 	appLink,
 	codeFromUrl,
@@ -8,7 +7,7 @@ import {
 	normalizeCode,
 	renderPage,
 	thumbnailUrl,
-} from "../functions/robot/page.ts";
+} from "../lib/page.mjs";
 
 let checks = 0;
 let failures = 0;
@@ -28,10 +27,12 @@ check(normalizeCode("K7Q-2I0") === "", "I and 0 rejected");
 check(normalizeCode("K7Q-29") === "", "short code rejected");
 check(normalizeCode(null) === "", "missing code rejected");
 
-const base = "https://example.supabase.co/functions/v1/robot";
+const base = "https://ssok-share.example/r";
 check(codeFromUrl(new URL(base + "?c=k7q-29m")) === "K7Q-29M", "code from ?c");
 check(codeFromUrl(new URL(base + "/K7Q-29M")) === "K7Q-29M", "code from path");
-check(codeFromUrl(new URL(base)) === "", "function root has no code");
+check(codeFromUrl(new URL(base)) === "", "link root has no code");
+check(codeFromUrl(new URL("https://ssok-share.example/api/robot")) === "", "function path has no code");
+check(codeFromUrl(new URL(base + "/%E0%A4")) === "", "broken escapes rejected");
 
 check(isCrawler("Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"), "Discord crawler");
 check(isCrawler("Twitterbot/1.0"), "X crawler");

@@ -25,7 +25,3 @@ enable_signup = false
 [storage]
 enabled = true
 file_size_limit = "256KiB"
-
-[functions.robot]
-# Link-preview crawlers send no Authorization header.
-verify_jwt = false

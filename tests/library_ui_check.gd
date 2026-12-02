@@ -48,7 +48,7 @@ func _workshop() -> Node3D:
 func _check_offline() -> void:
 	var main: Node3D = await _workshop()
 	var panel: ProjectPanel = main.projects
-	_check(not main.library.enabled(), "library is off without a configured project")
+	_check(not main.library.enabled(), "library stays offline under a test script")
 	main._open_projects()
 	await process_frame
 	_check(panel.visible and panel.title == "Load", "the window is called Load")
@@ -190,7 +190,7 @@ func _check_online() -> void:
 
 	# Copy puts the code and the share link on the clipboard.
 	panel.browser.copy_button.pressed.emit()
-	_check(DisplayServer.clipboard_get() == "Q2W-8RT " + URL + "/functions/v1/robot?c=Q2W-8RT" or DisplayServer.get_name() == "headless", "copy gives code and link")
+	_check(DisplayServer.clipboard_get() == "Q2W-8RT https://bum-boo.github.io/ssok/?r=Q2W-8RT" or DisplayServer.get_name() == "headless", "copy gives code and link")
 
 	# Each language has the new strings.
 	for locale: String in ["ko", "ja", "zh_CN"]:

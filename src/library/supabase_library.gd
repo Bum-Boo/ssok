@@ -8,7 +8,7 @@ extends Node
 const BUCKET: String = "robot-thumbnails"
 const PAGE_SIZE: int = 24
 const LIST_COLUMNS: String = "id,share_code,title,nickname,auto_tags,user_tags,like_count,created_at,thumbnail_path,parent_id,owner_id"
-const DETAIL_COLUMNS: String = LIST_COLUMNS + ",project,parent:robots!robots_parent_id_fkey(id,share_code,title,nickname)"
+const DETAIL_COLUMNS: String = LIST_COLUMNS + ",project,parent:parent_id(id,share_code,title,nickname)"
 const REPORT_REASONS: Array[String] = ["inappropriate", "personal_info", "spam", "other"]
 const TIMEOUT_SECONDS: float = 20.0
 const MAX_THUMBNAIL_BYTES: int = 262144
@@ -123,7 +123,7 @@ func refresh_request() -> Dictionary:
 
 func thumbnail_upload_request(path: String, bytes: PackedByteArray, mime: String) -> Dictionary:
 	return _request(HTTPClient.METHOD_POST, "%s/storage/v1/object/%s/%s" % [config.supabase_url, BUCKET, path],
-		_headers(true, ["Content-Type: " + mime, "x-upsert: false", "Cache-Control: max-age=86400"]), bytes)
+		_headers(true, ["Content-Type: " + mime, "x-upsert: false", "Cache-Control: max-age=3600"]), bytes)
 
 
 func thumbnail_delete_request(path: String) -> Dictionary:
@@ -163,8 +163,11 @@ func upload_fields(document: Dictionary, title: String, nickname: String, user_t
 			return {"error": problem}
 	if not RobotTags.valid_user_tags(user_tags):
 		return {"error": LibraryRules.ERROR_TAGS}
-	var record: Dictionary = document.duplicate(true)
-	record["title"] = title.strip_edges()
+	# Rebuild from the validated graph: a parsed copy carries 1.0 where the server expects 1.
+	var graph: ConnectionGraph = ProjectStore.graph_from(document) if ProjectStore.valid(document) else null
+	var record: Dictionary = ProjectStore.document(title.strip_edges(), graph, str(document.get("source", ""))) if graph != null else {}
+	if record.is_empty():
+		return {"error": LibraryRules.ERROR_PROJECT}
 	var text: String = ProjectStore.serialize(record)
 	if text.is_empty() or record.graph.get("parts", []).is_empty() or text.to_utf8_buffer().size() > ProjectStore.MAX_BYTES:
 		return {"error": LibraryRules.ERROR_PROJECT}

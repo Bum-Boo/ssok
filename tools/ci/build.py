@@ -147,6 +147,7 @@ DOCUMENTATION_REFERENCES = (
     "tools/app_control/OPERATOR.md",
     "tools/motion_lab/PICKUP.md",
     "tools/rl_lab/reference/biped_mujoco_ars.json",
+    "share/README.md",
     "supabase/README.md",
     "supabase/migrations/20261202000000_robot_library.sql",
 )

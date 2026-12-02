@@ -20,6 +20,10 @@ is unused, must not ask for personal data, and must not let shared code run on i
   window opens on My robots and the Library tab says it is not set up. A configured app contacts
   Supabase only when the Library tab is shown, or when a learner shares, likes, reports, deletes or
   follows a share link. A service or secret key in the setting disables the feature.
+  Amended 2026-12-02 (owner): the repository now carries the owner's project URL and its
+  publishable key. Test scripts (`--script`), CI browser routes (`ssok_verify`, `ssok_workshop`,
+  `ssok_library=0`) and `SSOK_LIBRARY=off` keep the library offline, so tests and CI never contact
+  the server; `tools/library/live_check.gd -- --live` is the explicit online check.
 - **No accounts.** Writes use Supabase anonymous sign-in, created on the first share, like or
   report; browsing uses the public anon key and creates nothing. The learner types only a nickname.
   The refresh token, nickname and local-copy origins live in `user://library_session.cfg`, outside
@@ -59,10 +63,13 @@ is unused, must not ask for personal data, and must not let shared code run on i
   no free-text tags.
 - **Share codes and links.** Each robot gets a six-character code from an alphabet without 0, O, 1
   or I, shown as `K7Q-29M`. The Library tab has "Load by code". Copy puts the code and a link on
-  the clipboard. The link targets the `robot` Edge Function, which redirects browsers to the web
-  build with `?r=CODE`; the web build opens the Lab, shows that robot and asks before loading it.
-  Link-preview crawlers receive an Open Graph/Twitter card page with title, nickname and
-  thumbnail. `ssok/library/share_link_base` can point links at another host.
+  the clipboard. Links go to `ssok/library/share_link_base` + code; the web build reads `?r=CODE`,
+  opens the Lab, shows that robot and asks before loading it. Amended 2026-12-02 (owner): the
+  card page is a Vercel function (`share/`, `/r/CODE`) instead of a Supabase Edge Function, which
+  is removed. It redirects browsers to the web build and gives link-preview crawlers an Open
+  Graph/Twitter card (title, nickname, thumbnail), reading Supabase with the publishable key.
+  Until it is deployed and `share_link_base` is set, links point straight at the web build
+  (`?r=CODE`), which opens but shows no preview card.
 - **Transport.** Plain `HTTPRequest` against Supabase REST, Storage and Auth, so the same code
   runs in the no-threads Web export; no SDK and no threads. Request builders are pure and the
   transport is replaceable for tests.
@@ -70,9 +77,8 @@ is unused, must not ask for personal data, and must not let shared code run on i
 ## Consequences
 
 - Supabase rewrites `text/html` from Edge Functions to `text/plain` on the shared `supabase.co`
-  domain. Redirects work there, but the Discord/X thumbnail card needs a custom domain (paid
-  add-on) or another HTML host in front of the same page code. This is an owner decision recorded
-  in `supabase/README.md`; it was not verified against Discord.
+  domain, so the card page runs on Vercel's free functions. The Discord/X unfurl itself is
+  verified only after the owner deploys it.
 - Anonymous sign-in has per-IP rate limits; a classroom behind one address may need a higher limit.
 - The "ran without errors" rule can be bypassed by a modified client. The server still enforces
   validity, size, words, rate and ownership; reports and the dashboard handle the rest.
@@ -81,7 +87,9 @@ is unused, must not ask for personal data, and must not let shared code run on i
 - The library depends on a personal free Supabase project that can pause when idle; the app then
   reports a connection error and all local features keep working.
 - CI browser gates open the Load window through the header and expect My robots first. They stay
-  valid while the repository carries empty library settings.
+  valid because their routes keep the library offline even in a configured build.
+- PostgREST on the hosted project did not resolve the constraint-name hint for the parent embed;
+  the client embeds by column (`parent:parent_id(...)`).
 
 ## Verification
 
@@ -89,5 +97,7 @@ is unused, must not ask for personal data, and must not let shared code run on i
 transport), `tests/library_ui_check.gd` (the Load window, code lookup, confirmed copy, share gate,
 upload, delete confirmation and offline fallback), `tests/localization_check.gd` (new strings in
 three catalogs), `supabase/tests/library_migration_check.mjs` (the migration and its RLS on
-PGlite with stub auth/storage) and `supabase/tests/share_page_check.mjs`. A real Supabase project,
-CORS from GitHub Pages and the Discord unfurl were not available and remain unverified.
+PGlite with stub auth/storage), `share/test/*.mjs` (card page and handler, local HTTP server) and,
+against the owner's project, `tools/library/live_check.gd -- --live` plus CORS preflights with
+`Origin: https://bum-boo.github.io`. The deployed Vercel page and the Discord unfurl remain
+unverified.

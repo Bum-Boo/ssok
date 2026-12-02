@@ -100,7 +100,9 @@ func _check_rules() -> void:
 
 
 func _check_config() -> void:
-	_check(not LibraryConfig.from_project().enabled(), "library is off unless configured")
+	_check(LibraryConfig.offline_requested() and not LibraryConfig.from_project().enabled(), "test scripts keep a configured library offline")
+	var stored: LibraryConfig = LibraryConfig.from_settings()
+	_check(stored.supabase_url.begins_with("https://") and not LibraryConfig.is_secret_key(stored.anon_key), "committed settings hold a URL and a public key only")
 	_check(not LibraryConfig.create("", KEY).enabled() and not LibraryConfig.create(URL, "").enabled(), "both URL and key are required")
 	_check(not LibraryConfig.create("http://example.com", KEY).enabled(), "HTTPS required")
 	var service: String = "eyJhbGciOiJIUzI1NiJ9." + Marshalls.utf8_to_base64("{\"role\":\"service_role\"}").replace("=", "").replace("+", "-").replace("/", "_") + ".sig"
@@ -109,7 +111,7 @@ func _check_config() -> void:
 	_check(LibraryConfig.is_secret_key("sb_secret_abc") and not LibraryConfig.is_secret_key(KEY), "secret keys refused, publishable keys accepted")
 	_check(LibraryConfig.create(URL, anon).enabled(), "legacy anon JWT accepted")
 	var config: LibraryConfig = LibraryConfig.create(URL + "/", KEY)
-	_check(config.share_link("K7Q-29M") == URL + "/functions/v1/robot?c=K7Q-29M", "default share link uses the Edge Function")
+	_check(config.share_link("K7Q-29M") == "https://bum-boo.github.io/ssok/?r=K7Q-29M", "default share link opens the web build")
 	_check(LibraryConfig.create(URL, KEY, "", "https://ssok.example/r/{code}").share_link("K7Q-29M") == "https://ssok.example/r/K7Q-29M", "share link base can be replaced")
 	_check(config.thumbnail_url(USER + "/abc.webp") == URL + "/storage/v1/object/public/robot-thumbnails/" + USER + "/abc.webp", "public thumbnail URL")
 

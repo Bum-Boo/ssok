@@ -53,6 +53,7 @@ ssok/
     docs/
     fonts/
     godot/
+    library/
     localization/
     lookdev/
     motion_lab/

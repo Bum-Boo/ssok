@@ -7,37 +7,49 @@ ssok 앱의 **불러오기 → 라이브러리** 탭이 쓰는 서버예요. 결
 | 경로 | 내용 |
 |---|---|
 | `migrations/20261202000000_robot_library.sql` | 테이블, RLS, 썸네일 버킷 정책, 업로드 제한·금칙어·신고 자동 숨김·공유 코드 트리거 |
-| `functions/robot/` | 공유 링크 Edge Function: 브라우저는 웹 빌드 `?r=코드`로 302, 미리보기 크롤러에는 OG 카드 HTML |
 | `config.toml` | `supabase start` 로컬 개발 설정 |
-| `tests/` | Docker 없이 돌리는 SQL 검사(PGlite)와 공유 페이지 검사 |
+| `tests/` | Docker 없이 돌리는 SQL 검사(PGlite) |
 
-## 주인이 할 일 (처음 한 번)
+공유 링크 카드 페이지는 Supabase가 아니라 [Vercel 함수](../share/README.md)예요.
 
-1. **프로젝트 만들기**: [supabase.com](https://supabase.com) 개인 계정 → New project
-   (Free plan, 지역은 Seoul `ap-northeast-2` 권장). 데이터베이스 비밀번호는 보관만 하고 앱에 넣지 않아요.
-2. **익명 로그인 켜기**: Authentication → Sign In / Providers → **Allow anonymous sign-ins** 켜기.
-   이메일·소셜 로그인은 켤 필요가 없어요. v1 앱은 CAPTCHA 토큰을 보내지 않으므로 Auth CAPTCHA는 켜지 마세요.
-   한 교실이 같은 공인 IP를 쓰면 익명 가입 속도 제한(Authentication → Rate Limits)에 걸릴 수 있어요. 수업 규모에 맞게 올려 주세요.
-3. **마이그레이션 적용** (둘 중 하나):
-   - 대시보드 SQL Editor에 `migrations/20261202000000_robot_library.sql` 전체를 붙여 넣고 Run.
-   - 또는 CLI: `supabase link --project-ref <프로젝트-ref>` 후 `supabase db push`.
-   적용 뒤 Storage에 `robot-thumbnails` 공개 버킷(256 KB, PNG/WebP)이 생겼는지 확인해요.
-4. **공유 링크 함수 배포**: `supabase functions deploy robot --no-verify-jwt`
-   (CLI 로그인과 `supabase link` 필요). 웹 빌드 주소가 바뀌면
-   `supabase secrets set SSOK_APP_URL=https://<새 주소>/` 로 알려 줘요. 기본값은 `https://bum-boo.github.io/ssok/`.
-5. **앱에 URL과 anon 키 넣기**: Project Settings → API에서 **Project URL**과 **anon / publishable** 키를 복사해
-   `project.godot`의 `[ssok]` 구역에 넣어요(에디터: 프로젝트 설정 → 고급 설정 → `ssok/library`).
+## 주인이 할 일
+
+2026-12-02 기준 주인이 끝낸 것: 서울 리전 무료 프로젝트 `eltoewnckjrdfqkqbgus`, 마이그레이션 실행, 익명 로그인 켜기.
+앱 설정(`project.godot`의 `[ssok]`)에는 Project URL과 **publishable** 키가 들어 있어요. 이 키는 공개용이며
+RLS가 권한을 막아요. **secret / service_role 키는 앱·저장소·공유 함수 어디에도 넣지 마세요**(앱은 감지하면 라이브러리를 꺼요).
+
+새 프로젝트로 다시 만들 때의 순서:
+
+1. **프로젝트 만들기**: Free plan, 지역 Seoul `ap-northeast-2`. 데이터베이스 비밀번호는 앱에 넣지 않아요.
+2. **익명 로그인 켜기**: Authentication → Sign In / Providers → **Allow anonymous sign-ins**. v1 앱은 CAPTCHA 토큰을
+   보내지 않으므로 Auth CAPTCHA는 켜지 마세요. 한 교실이 같은 공인 IP를 쓰면 익명 가입 속도 제한
+   (Authentication → Rate Limits)을 수업 규모에 맞게 올려 주세요.
+3. **마이그레이션 적용**: SQL Editor에 `migrations/20261202000000_robot_library.sql` 전체를 붙여 넣고 Run
+   (또는 `supabase link` 후 `supabase db push`). Storage에 `robot-thumbnails` 공개 버킷이 생겼는지 확인해요.
+4. **앱 설정**: Project Settings → API의 Project URL과 publishable 키를 `project.godot`에 넣어요.
 
    ```ini
    [ssok]
    library/supabase_url="https://<프로젝트-ref>.supabase.co"
-   library/anon_key="<anon 또는 sb_publishable_ 키>"
+   library/anon_key="sb_publishable_..."
    ```
 
-   **service_role / `sb_secret_` 키는 절대 넣지 마세요.** 앱은 그런 키를 감지하면 라이브러리를 끄지만,
-   커밋된 비밀 키는 이미 유출된 것으로 봐야 해요. anon 키는 공개용이며 RLS가 권한을 막아요.
-6. 평소처럼 웹·데스크톱을 빌드해 배포해요. 첫 배포 뒤 GitHub Pages에서 라이브러리 탭이 목록을 불러오는지,
-   브라우저 개발자 도구에 CORS 오류가 없는지 확인해 주세요(Supabase REST·Auth·Storage는 모든 출처를 허용해요).
+5. **공유 카드 함수**: [share/README.md](../share/README.md)대로 Vercel에 배포하고 `library/share_link_base`를 넣어요.
+
+### 테스트와 CI는 서버에 연결하지 않아요
+
+설정이 들어 있어도 다음 경우에는 라이브러리가 꺼져요(`LibraryConfig.offline_requested()`).
+
+- 데스크톱/헤드리스에서 `--script`로 실행할 때(모든 `tests/*_check.gd`, `tools/ci/browser_layout.gd`).
+- 웹 주소에 `ssok_verify`, `ssok_workshop`, `ssok_library=0` 쿼리가 있을 때(모든 CI 브라우저 게이트가 사용).
+- 환경 변수 `SSOK_LIBRARY=off`.
+
+실제 프로젝트 연결 검사는 따로, 명시적으로만 돌려요. 테스트로 만든 로봇과 사진은 끝에 소유자 삭제 경로로 지워요.
+익명 사용자 행(`auth.users`)은 secret 키 없이는 지울 수 없어 남아요(대시보드 Authentication → Users에서 정리).
+
+```sh
+godot --headless --path . --script tools/library/live_check.gd -- --live
+```
 
 ## 운영
 
@@ -50,20 +62,6 @@ ssok 앱의 **불러오기 → 라이브러리** 탭이 쓰는 서버예요. 결
 - 무료 플랜은 오래 쓰지 않으면 프로젝트가 일시 중지될 수 있어요. 그동안 앱은 "연결하지 못했어요"를 보여 주고
   로컬 기능은 그대로예요. 대시보드에서 재개해요.
 
-## 디스코드 미리보기 제한 (확인 필요)
-
-Supabase는 공용 `*.supabase.co` 도메인에서 Edge Function의 `text/html` 응답을 `text/plain`으로 바꿔요
-([Supabase 문서](https://supabase.com/docs/guides/functions/http-methods),
-[2024-10 변경 공지](https://supabase.com/changelog/29633-xhtml-responses-are-only-allowed-with-a-custom-domain-enabled)).
-그래서 브라우저 리다이렉트(302)는 지금 주소로도 동작하지만, **썸네일 카드 미리보기는 기본 도메인에서 나오지 않을 가능성이 커요.**
-실제 디스코드에서는 아직 확인하지 않았어요. 카드가 필요하면 둘 중 하나를 정해 주세요.
-
-1. Supabase Custom Domain 애드온(유료)을 켜고 `ssok/library/share_link_base`를 `https://<도메인>/functions/v1/robot?c=`로 설정.
-2. HTML을 그대로 내보내는 다른 호스트(예: Cloudflare Workers 무료)에 같은 `functions/robot/page.ts`를 올리고
-   `share_link_base`를 그 주소로 설정. 함수 코드는 Deno·Node 공통이라 옮길 수 있어요.
-
-`share_link_base`에 `{code}`가 있으면 그 자리에, 없으면 끝에 코드를 붙여요.
-
 ## 검사
 
 Docker와 Supabase CLI가 있으면 `supabase start` 후 `supabase db reset`으로 실제 스택에 적용해 보세요.
@@ -72,7 +70,6 @@ Docker와 Supabase CLI가 있으면 `supabase start` 후 `supabase db reset`으�
 ```sh
 npm install --prefix build/pglite @electric-sql/pglite@0.2.17
 node supabase/tests/library_migration_check.mjs build/pglite/node_modules/@electric-sql/pglite/dist/index.js
-node --experimental-strip-types supabase/tests/share_page_check.mjs
 ```
 
 PGlite 검사는 PostgREST·GoTrue·Storage API 자체(헤더, CORS, 익명 가입 응답 형식)를 검사하지 않아요.
