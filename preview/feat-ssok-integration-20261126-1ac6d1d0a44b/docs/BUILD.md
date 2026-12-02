@@ -84,6 +84,9 @@ The camera-rest and scoped-Stop bridge regressions require rendering. The full s
 replaces those with headless smoke checks: on a Linux host without a display, run
 `xvfb-run -a -s "-screen 0 1600x1000x24" python tools/ci/verify.py --godot /absolute/godot`.
 CI installs Xvfb/Mesa and runs the same full inventory. Tokens are ephemeral fixture credentials.
+The rendered idle-drift check uses normal desktop frame pacing so 600 physics ticks measure
+ten seconds under the real decision watchdog. The rendered drive/Stop lifecycle case also
+exercises slower simulation under the suite's fixed 60 FPS setting.
 The checks share that temporary root; a test that changes a persisted language or preference
 must restore the original bytes (or remove a newly created file) before returning.
 On Windows with a legacy default code page, use inherited UTF8 for Python child suites.

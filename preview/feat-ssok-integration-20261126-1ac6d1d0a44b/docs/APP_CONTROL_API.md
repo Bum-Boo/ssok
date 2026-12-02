@@ -63,7 +63,9 @@ python -m tools.app_control.desktop_client stop
 metadata. The camera uses a 640×480 SubViewport sharing World3D, bound to the graph body rather
 than the editor viewpoint. Capture waits for 12 consecutive settled physics ticks (chassis
 linear speed ≤0.001 m/s, angular speed ≤0.1 rad/s and both wheel speeds ≤0.05 rad/s), then actual
-`frame_post_draw`. Failure to settle in 240 ticks cancels. The app keeps simulating normally.
+`frame_post_draw`. Failure to settle in 240 physics ticks cancels. Each driving or settling
+tick renews a 10-second wall-clock watchdog. A stall between ticks or a capture that waits
+10 seconds for a draw cancels the operation.
 
 The TCP protocol is one authenticated NDJSON request/reply per connection: `{id, token, tool,
 args}` → `{id, data}` or `{id, error}`. Requests are ≤1 MiB, responses ≤4 MiB and the connection
@@ -101,7 +103,7 @@ clears holding and restores ordinary zero-duty braking. A frame is consumed once
 needs a fresh observation. After the tick
 bound, brake and measured settling finish before reply. A new episode, human graph/source/mode
 change or local Stop invalidates older context. Invalid action bounds cancel. The ready decision
-watchdog is 60 seconds; operation timeout is 10 seconds. No automatic retry/resume is performed.
+watchdog is 60 seconds of wall time. No automatic retry/resume is performed.
 
 The optional official Python MCP SDK wrapper runs via `python -m tools.app_control.desktop_mcp`.
 Read-only is default (`describe`, `observe`, `stop`); add `--allow-actions` to expose `drive_step`.
