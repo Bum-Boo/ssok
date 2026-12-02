@@ -205,6 +205,9 @@ func execute(request: Dictionary) -> Dictionary:
 func _http(request: Dictionary) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = TIMEOUT_SECONDS
+	# On the Web the browser already decompresses fetch bodies; Godot would gunzip them again
+	# and fail (stream_peer_gzip), so never ask for compressed responses.
+	http.accept_gzip = false
 	add_child(http)
 	if http.request_raw(request.url, request.headers, request.method, request.body) != OK:
 		http.queue_free()
