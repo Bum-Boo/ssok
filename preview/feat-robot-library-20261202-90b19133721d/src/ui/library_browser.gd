@@ -41,6 +41,9 @@ var _remix_heading: Label
 var _remix_list: HFlowContainer
 var _liked: Dictionary = {}
 var _generation: int = 0
+## Separate from _generation so opening a robot (for example from a share link) does not
+## cancel the list loading behind it.
+var _list_generation: int = 0
 var _loaded_once: bool = false
 var _busy: bool = false
 
@@ -279,8 +282,8 @@ func options(offset: int = 0) -> Dictionary:
 
 
 func _load_page(offset: int) -> void:
-	_generation += 1
-	var generation: int = _generation
+	_list_generation += 1
+	var generation: int = _list_generation
 	if offset == 0:
 		rows.clear()
 		for child: Node in grid.get_children():
@@ -289,7 +292,7 @@ func _load_page(offset: int) -> void:
 	_empty.visible = false
 	status_changed.emit("Loading robots...", [], false)
 	var response: Dictionary = await client.list(options(offset))
-	if generation != _generation or not is_inside_tree():
+	if generation != _list_generation or not is_inside_tree():
 		return
 	if not response.ok:
 		status_changed.emit(response.error, [], true)
@@ -394,7 +397,7 @@ func _load_thumbnails(page: Array, generation: int) -> void:
 		if not path is String or path.is_empty():
 			continue
 		var texture: Texture2D = await client.thumbnail(path)
-		if generation != _generation or not is_inside_tree():
+		if generation != _list_generation or not is_inside_tree():
 			return
 		var card: Node = grid.get_node_or_null("Card_" + str(robot.get("share_code", "")).replace("-", ""))
 		if card != null and texture != null:
