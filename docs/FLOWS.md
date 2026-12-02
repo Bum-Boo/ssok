@@ -52,7 +52,10 @@ flowchart TD
     Stop --> Invalidate[execution_id 증가 / 대기·VM 무효화]
 ```
 
-`scenes/main.gd`가 실행 버튼과 제어권을 조정하고 `MiniRuntime`이 명령을 해석해요. 코드 종료와 임무 성공은 다른 사건이에요. Stop은 VM을 중단하고 DC 모터를 정지하고 LED를 끄며 서보의 마지막 목표를 유지해요. 진행 중 Stage 시도는 cancelled로 기록해요. 물리 정지나 초기 자세 복원으로 해석하지 않아요. 편집 모드 복귀는 `RunMode.teardown()` 뒤 원본 그래프를 다시 보여줘요.
+`scenes/main.gd`가 실행 버튼과 제어권을 조정하고 `MiniRuntime`이 명령을 해석해요. 코드 종료와 임무 성공은 다른 사건이에요. Stop은 VM을 중단하고 DC 모터를 정지하고 LED를 끄며 서보의 마지막 목표를 유지해요. 범용 그리퍼의 임시 구속과 닫힘 명령은 해제해요. 진행 중 Stage 시도는 cancelled로 기록해요. 물리 정지나 초기 자세 복원으로 해석하지 않아요. 편집 모드 복귀는 `RunMode.teardown()` 뒤 원본 그래프를 다시 보여줘요.
+
+네 개의 배선된 2서보 다리 체인을 찾으면 수동 입력은 `QuadrupedGait`로 전달돼요. 범용 그리퍼는 배선된
+서보의 목표각과 두 조의 접촉을 읽어요. 부품·보드의 연결 규약은 [로봇 라인업 런타임](ROBOT_LINEUP_RUNTIME.md)에 있어요.
 
 전기 단계는 `RunMode.power_tier`예요([ADR 0040](adr/0040-tier-1-electrical-power.md)). 자유 제작은 단계 1이고,
 스테이지는 레벨의 `power_tier`(기본 0), 배터리가 없는 예제·저장본은 전원 부품을 넣기 전까지 단계 0이에요.
@@ -83,8 +86,9 @@ D-2의 Stage v2 `cup_count` 전체 대상 규칙이 같은 함수를 읽어요. 
 ## 로컬 초안의 카메라·행동 제어권
 
 `main.gd._build_agent_tools()`가 `AgentCameraLoop`, Claude 작성 `AgentTracePanel`, 선택적
-`AgentDesktopBridge`를 연결해요. AI Enable은 기존 VM/수동/동작 프로그램을 멈춘 뒤 그래프의
-차 몸체와 배선 모터 두 개를 확인해요. 물리 정지 확인 → 실제 렌더 캡처 → ready → 현재 프레임에
+`AgentDesktopBridge`를 연결해요. AI Enable은 그래프의 카메라 마운트와 구동 채널을 확인하고
+기존 VM/수동/동작 프로그램을 멈춰요. 기존 차체 외에 같은 차체에 전방 센서나 마운트와 배선된
+구동 바퀴가 두 개 이상인 키트도 지원해요. 물리 정지 확인 → 실제 렌더 캡처 → ready → 현재 프레임에
 묶인 유한 행동 → 브레이크 → 실제 정지 확인 순서이며, 다음 행동 전에 다시 관측해요.
 프레임은 episode/body instance/revision/generation과 PNG 해시에 묶여요. 에디터 카메라는 입력이 아니에요.
 AI가 판단하는 동안에는 실제 바퀴 속도를 피드백한 제한 PI 브레이크가 기존 배선 모터로

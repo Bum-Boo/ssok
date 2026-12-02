@@ -17,7 +17,7 @@ ssok/
     core/  (12 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
-    runtime/  (28 GDScript files)
+    runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
     ui/  (27 GDScript files)
   presets/
@@ -123,6 +123,7 @@ ssok/
 | [src/runtime/agent_goal_inbox.gd](../../src/runtime/agent_goal_inbox.gd) | AgentGoalInbox |
 | [src/runtime/bundled_biped_motion.gd](../../src/runtime/bundled_biped_motion.gd) | BundledBipedMotion |
 | [src/runtime/contact_button.gd](../../src/runtime/contact_button.gd) | ContactButton |
+| [src/runtime/contact_gripper.gd](../../src/runtime/contact_gripper.gd) | ContactGripper |
 | [src/runtime/drive_motor.gd](../../src/runtime/drive_motor.gd) | DriveMotor |
 | [src/runtime/gear_constraint.gd](../../src/runtime/gear_constraint.gd) | GearConstraint |
 | [src/runtime/kit_humanoid_motion.gd](../../src/runtime/kit_humanoid_motion.gd) | KitHumanoidMotion |
@@ -139,7 +140,9 @@ ssok/
 | [src/runtime/pickup_scenario_store.gd](../../src/runtime/pickup_scenario_store.gd) | PickupScenarioStore |
 | [src/runtime/pickup_trial.gd](../../src/runtime/pickup_trial.gd) | PickupTrial |
 | [src/runtime/power_net.gd](../../src/runtime/power_net.gd) | PowerNet |
+| [src/runtime/quadruped_gait.gd](../../src/runtime/quadruped_gait.gd) | QuadrupedGait |
 | [src/runtime/robot_motion_program.gd](../../src/runtime/robot_motion_program.gd) | RobotMotionProgram |
+| [src/runtime/robot_topology.gd](../../src/runtime/robot_topology.gd) | RobotTopology |
 | [src/runtime/run_mode.gd](../../src/runtime/run_mode.gd) | RunMode |
 | [src/runtime/servo_drive.gd](../../src/runtime/servo_drive.gd) | ServoDrive |
 | [src/runtime/sonar_beam.gd](../../src/runtime/sonar_beam.gd) | SonarBeam |

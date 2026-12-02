@@ -30,6 +30,7 @@ var power: Dictionary = {}
 var _body_offsets: Array[Transform3D] = []
 ## Kit-hole caster balls, which roll instead of sliding (see _make_joint).
 var _rolling_balls: Array[RigidBody3D] = []
+var _grippers: Array[ContactGripper] = []
 
 
 func build(graph: ConnectionGraph) -> void:
@@ -83,6 +84,7 @@ func build(graph: ConnectionGraph) -> void:
 	for link: Dictionary in graph.links:
 		_make_joint(link)
 	refresh_power()
+	_grippers = ContactGripper.discover(self, graph)
 
 
 ## Re-evaluates power for the built robot, for example after the switch is flipped.
@@ -105,6 +107,8 @@ func power_problems() -> Array[Dictionary]:
 
 
 func teardown() -> void:
+	_release_grippers()
+	_grippers.clear()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -128,6 +132,8 @@ func is_built() -> bool:
 
 
 func _physics_process(_delta: float) -> void:
+	for gripper: ContactGripper in _grippers:
+		gripper.advance()
 	for ball: RigidBody3D in _rolling_balls:
 		if is_instance_valid(ball):
 			_apply_ball_rolling(ball)
@@ -259,6 +265,7 @@ func _make_body(entry: Dictionary, index: int) -> RigidBody3D:
 
 
 func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transform3D, part: int) -> void:
+	var jaw_part: int = part if ContactGripper.is_jaw(definition) else -1
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = definition.mesh
 	mesh.transform = offset
@@ -271,7 +278,7 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		convex.points = definition.collision_points
 		shape.shape = convex
 		shape.transform = offset
-		body.add_child(shape)
+		_add_part_shape(body, shape, jaw_part)
 		return
 	if definition.sphere_radius > 0.0:
 		var shape := CollisionShape3D.new()
@@ -279,7 +286,7 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		sphere.radius = definition.sphere_radius
 		shape.shape = sphere
 		shape.transform = offset
-		body.add_child(shape)
+		_add_part_shape(body, shape, jaw_part)
 		return
 	if definition.caster_radius > 0.0:
 		var shape := CollisionShape3D.new()
@@ -287,7 +294,7 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		sphere.radius = definition.caster_radius
 		shape.shape = sphere
 		shape.transform = offset
-		body.add_child(shape)
+		_add_part_shape(body, shape, jaw_part)
 		var material := PhysicsMaterial.new()
 		material.friction = 0.01
 		body.physics_material_override = material
@@ -299,7 +306,7 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		cylinder.height = definition.wheel_width
 		shape.shape = cylinder
 		shape.transform = offset * Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO)
-		body.add_child(shape)
+		_add_part_shape(body, shape, jaw_part)
 		var material := PhysicsMaterial.new()
 		material.friction = definition.rolling_friction
 		body.physics_material_override = material
@@ -315,7 +322,13 @@ func _add_part_geometry(body: RigidBody3D, definition: PartDef, offset: Transfor
 		shape.shape = box
 		shape.transform = offset * Transform3D(Basis.IDENTITY, bounds.get_center())
 		shape.set_meta("button_surface", part if definition.device_kind == "Button" and bounds.get_center().z > 0.009 else -1)
-		body.add_child(shape)
+		_add_part_shape(body, shape, jaw_part)
+
+
+func _add_part_shape(body: RigidBody3D, shape: CollisionShape3D, jaw_part: int) -> void:
+	if jaw_part >= 0:
+		shape.set_meta(&"grip_surface_part", jaw_part)
+	body.add_child(shape)
 
 
 func _make_joint(link: Dictionary) -> void:
@@ -427,10 +440,16 @@ func sleep_scale() -> float:
 
 
 func stop_motors() -> void:
+	_release_grippers()
 	for led: LEDDevice in leds.values():
 		led.off()
 	for drive: DriveMotor in motors.values():
 		drive.stop()
+
+
+func _release_grippers() -> void:
+	for gripper: ContactGripper in _grippers:
+		gripper.reset()
 
 
 func device(kind: String, args: Array) -> Variant:
@@ -456,35 +475,14 @@ func has_device(kind: String, pins: Array[int]) -> bool:
 func motor_on_pin(pin: int) -> DriveMotor:
 	if _graph == null:
 		return null
-	var wires: Dictionary = Wiring.pin_map(_graph)
-	if not wires.has(pin):
+	var wiring: Dictionary = Wiring.dc_motor_channel(_graph, Wiring.pin_map(_graph), pin)
+	if wiring.is_empty() or not motors.has(wiring.motor):
 		return null
-	var driver: int = wires[pin].part
-	if _graph.parts[driver].part_def.id not in [&"motor_driver", &"tb6612_driver"]:
-		return null
-	var input: String = wires[pin].port
-	if input not in ["input_0", "input_12", "input_3", "input_6"]:
-		return null
-	var paired: StringName = &"input_8" if input == "input_0" else (&"input_16" if input == "input_12" else (&"input_4" if input == "input_3" else &"input_7"))
-	var pair_connected: bool = false
-	for mapping: Dictionary in wires.values():
-		if mapping.part == driver and mapping.port == paired:
-			pair_connected = true
-	if not pair_connected:
-		return null
-	var channel: StringName = &"motor_1" if input in ["input_0", "input_3"] else &"motor_2"
-	for link: Dictionary in _graph.links:
-		var motor_index: int = -1
-		if link.a_part == driver and link.a_port == channel:
-			motor_index = link.b_part
-		elif link.b_part == driver and link.b_port == channel:
-			motor_index = link.a_part
-		if motors.has(motor_index):
-			var drive: DriveMotor = motors[motor_index]
-			drive.supply_voltage = _graph.parts[driver].part_def.driver_supply_voltage
-			drive.voltage_drop = _graph.parts[driver].part_def.driver_voltage_drop
-			return drive
-	return null
+	var drive: DriveMotor = motors[wiring.motor]
+	var driver: PartDef = _graph.parts[wiring.driver].part_def
+	drive.supply_voltage = driver.driver_supply_voltage
+	drive.voltage_drop = driver.driver_voltage_drop
+	return drive
 
 
 func motor_on_pins(first: int, second: int) -> DriveMotor:
@@ -494,8 +492,7 @@ func motor_on_pins(first: int, second: int) -> DriveMotor:
 	var wires: Dictionary = Wiring.pin_map(_graph)
 	if not wires.has(second) or wires[first].part != wires[second].part:
 		return null
-	var pairs: Dictionary = {&"input_0": &"input_8", &"input_12": &"input_16", &"input_3": &"input_4", &"input_6": &"input_7"}
-	return drive if wires[second].port == pairs.get(wires[first].port) else null
+	return drive if wires[second].port == Wiring.MOTOR_INPUT_PAIRS.get(wires[first].port) else null
 
 
 func sonar_on_pins(trigger: int, echo: int) -> SonarSensor:
@@ -578,7 +575,7 @@ func sonar_for_part(part: int) -> SonarSensor:
 
 
 static func _is_gear_shaft(definition: PartDef, port: StringName) -> bool:
-	return definition.gear_ratio > 0.0 and port in [&"input", &"output"]
+	return RobotTopology.is_gear_shaft(definition, port)
 
 
 func _connection_body(part: int, port: StringName) -> RigidBody3D:
