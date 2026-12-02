@@ -103,6 +103,7 @@ func _check_config() -> void:
 	_check(LibraryConfig.offline_requested() and not LibraryConfig.from_project().enabled(), "test scripts keep a configured library offline")
 	var stored: LibraryConfig = LibraryConfig.from_settings()
 	_check(stored.supabase_url.begins_with("https://") and not LibraryConfig.is_secret_key(stored.anon_key), "committed settings hold a URL and a public key only")
+	_check(stored.share_link("K7Q-29M") == "https://ssok-share.vercel.app/r/K7Q-29M", "committed links use the deployed card page")
 	_check(not LibraryConfig.create("", KEY).enabled() and not LibraryConfig.create(URL, "").enabled(), "both URL and key are required")
 	_check(not LibraryConfig.create("http://example.com", KEY).enabled(), "HTTPS required")
 	var service: String = "eyJhbGciOiJIUzI1NiJ9." + Marshalls.utf8_to_base64("{\"role\":\"service_role\"}").replace("=", "").replace("+", "-").replace("/", "_") + ".sig"

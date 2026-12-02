@@ -99,5 +99,6 @@ upload, delete confirmation and offline fallback), `tests/localization_check.gd`
 three catalogs), `supabase/tests/library_migration_check.mjs` (the migration and its RLS on
 PGlite with stub auth/storage), `share/test/*.mjs` (card page and handler, local HTTP server) and,
 against the owner's project, `tools/library/live_check.gd -- --live` plus CORS preflights with
-`Origin: https://bum-boo.github.io`. The deployed Vercel page and the Discord unfurl remain
-unverified.
+`Origin: https://bum-boo.github.io`, and `--card-url https://ssok-share.vercel.app` against the
+deployed card page (crawler HTML with the real thumbnail, browser redirect). The unfurl inside the
+Discord client itself remains unverified.

@@ -6,7 +6,10 @@ extends SceneTree
 ## it created through the owners' own delete path. It is not a *_check.gd suite on purpose:
 ## CI must never touch the network.
 ##
-##   godot --headless --path . --script tools/library/live_check.gd -- --live
+##   godot --headless --path . --script tools/library/live_check.gd -- --live [--card-url <base>]
+##
+## --card-url also fetches the deployed share-card page (<base>/r/<code>) for the test robot,
+## once as Discordbot and once as a browser.
 ##
 ## Leftovers it cannot remove: the anonymous auth users themselves (deleting users needs a
 ## secret key, which never belongs in the app).
@@ -143,6 +146,37 @@ func _exercise(a: SupabaseLibrary, b: SupabaseLibrary, anon: SupabaseLibrary) ->
 	_check(await anon.thumbnail(path) != null, "B cannot delete A's picture")
 	var mine: Dictionary = await a.mine()
 	_check(_has(mine.rows, robot.id), "A sees its robot under My robots")
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var card_index: int = args.find("--card-url")
+	if card_index >= 0 and card_index + 1 < args.size():
+		await _check_card(args[card_index + 1].trim_suffix("/"), robot, a)
+
+
+func _check_card(base: String, robot: Dictionary, client: SupabaseLibrary) -> void:
+	var url: String = "%s/r/%s" % [base, robot.share_code]
+	var bot: Dictionary = await _fetch(url, "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)")
+	var html: String = bot.body.get_string_from_utf8()
+	var image: String = client.config.thumbnail_url(str(robot.thumbnail_path))
+	_check(bot.status == 200 and bot.headers.contains("content-type: text/html"), "card page is text/html for Discordbot (%d)" % bot.status)
+	_check(html.contains('property="og:title" content="%s · ssok"' % robot.title) and html.contains('content="%s"' % image) and html.contains("summary_large_image"), "card has the title and the real thumbnail URL")
+	_check(html.contains(str(robot.nickname)), "card names the nickname")
+	print("     card page ", url)
+	var visit: Dictionary = await _fetch(url, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36")
+	_check(visit.status == 302 and visit.headers.contains("location: https://bum-boo.github.io/ssok/?r=" + robot.share_code.to_lower()) or visit.headers.contains("location: https://bum-boo.github.io/ssok/?r=" + robot.share_code), "browser is redirected to the web build: %d %s" % [visit.status, visit.headers.left(400)])
+
+
+func _fetch(url: String, agent: String) -> Dictionary:
+	var http := HTTPRequest.new()
+	http.max_redirects = 0
+	http.timeout = 20.0
+	root.add_child(http)
+	if http.request(url, PackedStringArray(["User-Agent: " + agent])) != OK:
+		http.queue_free()
+		return {"status": 0, "headers": "", "body": PackedByteArray()}
+	var result: Array = await http.request_completed
+	http.queue_free()
+	return {"status": int(result[1]), "headers": "
+".join(result[2]).to_lower(), "body": result[3]}
 
 
 func _cleanup() -> void:

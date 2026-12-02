@@ -17,7 +17,14 @@
 | `vercel.json` | `/r/:code` → `/api/robot?c=:code`, `/` → 웹 빌드로 이동 |
 | `test/` | 로컬 검사(배포 없음) |
 
-## 배포 (주인이 직접)
+## 현재 배포
+
+2026-12-02 production: **https://ssok-share.vercel.app** (Vercel 팀 `hojunpots-projects`, 프로젝트 `ssok-share`,
+환경 변수 `SUPABASE_URL`·`SUPABASE_PUBLISHABLE_KEY`만). 앱의 `library/share_link_base`는 `https://ssok-share.vercel.app/r/`.
+배포 주소에서 Discordbot UA는 200 `text/html`과 실제 썸네일 `og:image`, 일반 브라우저는 302로 웹 빌드 `?r=코드`를 받는 것을
+확인했어요(`tools/library/live_check.gd -- --live --card-url https://ssok-share.vercel.app`). 디스코드 앱 안의 실제 미리보기는 아직 붙여 보지 않았어요.
+
+## 다시 배포할 때
 
 1. Vercel 대시보드 → Add New… → Project → 이 GitHub 저장소를 가져와요.
 2. **Root Directory**를 `share`로 지정해요. Framework Preset은 **Other**, Build/Output 설정은 비워 둬요.

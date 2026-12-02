@@ -60,4 +60,12 @@ Windows 11, Godot 4.7.2 콘솔 실행 파일, Node 22.15.0.
 
 발견해서 고친 것: (1) 호스트 PostgREST가 `robots!robots_parent_id_fkey` 힌트를 찾지 못해 상세·코드 조회가 전부 실패 → `parent:parent_id(...)`로 변경. (2) 내려받은 문서는 정수가 `1.0`으로 다시 직렬화돼 서버 형식 검사에 걸림 → 업로드 직전 그래프에서 문서를 다시 만듦. 썸네일 `Cache-Control`은 삭제 후 CDN 잔존을 줄이려 1시간으로 낮췄어요.
 
-남은 것: 익명 테스트 사용자 8명(4회 실행 × 2)이 `auth.users`에 남아요. secret 키 없이는 못 지워서 대시보드에서 정리해야 해요. 첫 두 실행의 로봇 행은 지워졌고 공개 행 0개를 확인했지만, 첫 실행의 사진 1장은 같은 삭제 경로가 뒤 실행에서 검증된 것으로만 추정하고 개별 확인은 못 했어요(Storage → `robot-thumbnails`에서 빈 폴더 확인 권장). Vercel 배포와 디스코드 미리보기는 미실행이에요.
+남은 것: 익명 테스트 사용자 8명(4회 실행 × 2)이 `auth.users`에 남아요. secret 키 없이는 못 지워서 대시보드에서 정리해야 해요. 첫 두 실행의 로봇 행은 지워졌고 공개 행 0개를 확인했지만, 첫 실행의 사진 1장은 같은 삭제 경로가 뒤 실행에서 검증된 것으로만 추정하고 개별 확인은 못 했어요(Storage → `robot-thumbnails`에서 빈 폴더 확인 권장). Vercel 배포는 아래에 있어요.
+
+## Vercel 카드 페이지 배포
+
+주인 승인(기기 로그인, 계정 `hojun-pot`)으로 `share/`만 `ssok-share` 프로젝트에 production 배포했어요: https://ssok-share.vercel.app .
+환경 변수는 `SUPABASE_URL`·`SUPABASE_PUBLISHABLE_KEY`만이에요. `live_check.gd -- --live --card-url https://ssok-share.vercel.app` 51/0:
+Discordbot UA → 200 `text/html`, `og:title`·실제 썸네일 `og:image`·닉네임 / 일반 UA → 302 `https://bum-boo.github.io/ssok/?r=코드`.
+테스트 로봇 2개·사진 2개는 소유자 삭제로 지웠어요. CLI는 임시 폴더에 로컬 설치·임시 인증 폴더를 쓰고 끝에 지웠어요.
+`vercel link`가 받아 온 `.env.local`(OIDC 토큰)은 즉시 지우고 업로드 제외(`.vercelignore`)했어요. 디스코드 앱 안의 실제 미리보기는 미확인이에요.
