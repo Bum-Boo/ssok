@@ -85,6 +85,24 @@ func _check_offline() -> void:
 		main._open_projects(ProjectPanel.TAB_LIBRARY)
 		browser.show_list()
 		await process_frame
+	var workspace: Dictionary = MotionSnapshot.encode(main.assembly.graph)
+	var filler: Dictionary = ProjectStore.document("Temporary library capacity fixture", ConnectionGraph.new(), "")
+	var fixture_ids: Array[String] = []
+	for _index: int in range(ProjectStore.list_projects().size(), ProjectStore.MAX_FILES):
+		var saved: Dictionary = ProjectStore.save(filler)
+		if saved.has("id"):
+			fixture_ids.append(saved.id)
+	_check(ProjectStore.list_projects().size() == ProjectStore.MAX_FILES, "capacity fixture fills local storage")
+	browser._open_featured(RobotLineup.ROBOTS[0])
+	browser.load_button.pressed.emit()
+	panel._confirmation.hide()
+	panel._confirmation.confirmed.emit()
+	await process_frame
+	_check(panel.visible and MotionSnapshot.encode(main.assembly.graph) == workspace
+		and panel.message.text == TranslationServer.translate("Your project library is full. Export or delete a saved project first."),
+		"copy failure keeps the existing workspace and displays the storage error")
+	for id: String in fixture_ids:
+		ProjectStore.remove(id)
 	for item: Dictionary in ProjectStore.list_projects():
 		if item.id not in previous and item.record.title in RobotLineup.ROBOTS.map(func(robot: Dictionary) -> String: return robot.title):
 			ProjectStore.remove(item.id)
@@ -240,6 +258,16 @@ func _check_online() -> void:
 	for tag: String in ["race", "carry", "dance"]:
 		dialog.tag_boxes[tag].button_pressed = true
 	_check(dialog.tag_boxes["art"].disabled, "no more than three tags")
+	dialog.close_dialog()
+	main.projects.open_share()
+	await process_frame
+	_check(dialog.visible and dialog.selected_tags().is_empty() and not dialog.tag_boxes["art"].disabled,
+		"reopening the share form clears and enables every tag")
+	dialog.set_image(shot)
+	dialog.title_edit.text = "Faster racer"
+	dialog.nickname_edit.text = "maker"
+	for tag: String in ["race", "carry", "dance"]:
+		dialog.tag_boxes[tag].button_pressed = true
 	dialog.share()
 	for frame: int in 3:
 		await process_frame

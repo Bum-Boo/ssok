@@ -177,6 +177,7 @@ func open_dialog(state: Dictionary) -> void:
 	nickname_edit.text = client.session.nickname if client != null else ""
 	for box: CheckBox in tag_boxes.values():
 		box.set_pressed_no_signal(false)
+	_limit_tags()
 	var found: Array[String] = RobotTags.auto_tags(_document.get("graph", {}))
 	var names: PackedStringArray = PackedStringArray()
 	for tag: String in found:
