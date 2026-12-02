@@ -307,7 +307,9 @@ func _ready() -> void:
 	manual_controller.state_changed.connect(_refresh_manual_status)
 	manual_controller.sprint_changed.connect(func(pressed: bool) -> void:
 		if motion_program is HumanoidMotion:
-			motion_program.set_sprint_requested(pressed))
+			motion_program.set_sprint_requested(pressed)
+		elif motion_program is QuadrupedGait:
+			motion_program.set_gait(QuadrupedGait.Gait.TROT if pressed else QuadrupedGait.Gait.CRAWL))
 	manual_controller.interaction_requested.connect(func() -> void:
 		if motion_program is HumanoidMotion:
 			motion_program.interact())
@@ -1555,6 +1557,8 @@ func _on_stop_pressed() -> void:
 
 func _open_motion_lab() -> void:
 	_cancel_agent("experiment_opened")
+	if motion_program is QuadrupedGait:
+		return
 	if motion_program is BundledBipedMotion:
 		_set_status(BundledBipedMotion.HELP)
 		return
@@ -1753,14 +1757,24 @@ func _on_motion_graph_changed() -> void:
 	for entry: Dictionary in assembly.graph.parts:
 		humanoid = humanoid or entry.part_def.id in [&"humanoid_torso", &"modular_torso_frame"]
 		learned = learned or entry.part_def.id == &"yaw_biped_body"
-	if learned != (motion_program is BundledBipedMotion) or construction != (motion_program is KitHumanoidMotion) or (humanoid or construction) != (motion_program is HumanoidMotion):
+	var quadruped: bool = not (learned or humanoid or construction) and QuadrupedGait.recognizes(assembly.graph)
+	var program_type: GDScript = BipedMotion
+	if learned:
+		program_type = BundledBipedMotion
+	elif construction:
+		program_type = KitHumanoidMotion
+	elif humanoid:
+		program_type = HumanoidMotion
+	elif quadruped:
+		program_type = QuadrupedGait
+	if motion_program.get_script() != program_type:
 		motion_program.set_enabled(false)
 		remove_child(motion_program)
 		motion_program.queue_free()
-		motion_program = BundledBipedMotion.new() if learned else (KitHumanoidMotion.new() if construction else (HumanoidMotion.new() if humanoid else BipedMotion.new()))
+		motion_program = program_type.new()
 		add_child(motion_program)
 		motion_program.status_changed.connect(_on_program_status_changed)
-	motion_lab_button.disabled = learned
+	motion_lab_button.disabled = learned or quadruped
 	if not _applied_pickup_fingerprint.is_empty() and _applied_pickup_fingerprint != MotionSnapshot.fingerprint(_motion_snapshot()):
 		if motion_program is HumanoidMotion:
 			PickupPolicy.apply(motion_program, PickupPolicy.defaults())
@@ -1829,7 +1843,9 @@ func _refresh_manual_status() -> void:
 	elif control_source.selected == CONTROL_CODE:
 		_manual_status.text = "Code owns the motors. Keyboard/gamepad control is off."
 	elif not motion_program.is_supported():
-		_manual_status.text = tr(motion_program.get_status()) + "\n" + tr("Load Answer: biped for the movement example.")
+		_manual_status.text = tr(motion_program.get_status())
+		if not motion_program is QuadrupedGait:
+			_manual_status.text += "\n" + tr("Load Answer: biped for the movement example.")
 	else:
 		var devices: PackedInt32Array = Input.get_connected_joypads()
 		var gamepad: String = tr("Keyboard ready · no gamepad detected")
