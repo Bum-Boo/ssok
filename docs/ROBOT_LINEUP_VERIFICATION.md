@@ -31,7 +31,12 @@
 
 ## 실행 범위
 
-- `tools/ci/verify.py --headless-only`가 렌더링 없이 실행할 수 있는 Godot 검사와 Python 검사를 선택한다.
-- `tools/docs/maintain.py --check`, 문서 도구 테스트, `tools/ci/stage_identity.py --check`를 사용한다.
+- `tools/ci/verify.py --headless-only`의 Godot·Python 검사 115/115, 실패 0. 재실행 검사까지 반영한 합본은 `build/verification-lineup/combined-results.json`이다.
+- 전용 물리 691개 단언, 초급 과정 5단계, 오프라인 추천과 공개 행 0개 조건을 검증했다. 네 언어의 번역·글리프 검사와 문서 도구 테스트, 스테이지 지문 확인도 통과했다.
 - Web은 `--export-pack Web`으로 내보낸 팩을 별도 빈 프로젝트에서 `tools/ci/check_export.gd`로 감사한다.
 - 데스크톱 카메라 렌더, Chromium WebGL과 실제 화면의 네 언어 글자 잘림 검사는 이 통합의 검증 범위에서 제외했다.
+
+구현 소스 `39d77e2bf25280f1dfca8a3284d7065aa06f74b8`에서 headless import·scene load·Web pack export는 모두 종료 0이었다.
+Web 감사 1,135개 파일 중 실패 0개. `index.pck`는 원본 16,379,132 B, gzip 레벨 9는 12,071,943 B이다.
+팩 SHA-256은 `04b0a1887774cff0a8cd0983e62f1797a87cc6073b954628302595c29e6407fb`이다.
+실행 로그는 이 작업 디렉터리의 `build/lineup-web-audit/`와 `build/verification-lineup/`에 남겼다.

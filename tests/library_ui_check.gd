@@ -86,7 +86,7 @@ func _check_offline() -> void:
 		browser.show_list()
 		await process_frame
 	for item: Dictionary in ProjectStore.list_projects():
-		if item.id not in previous and item.title in RobotLineup.ROBOTS.map(func(robot: Dictionary) -> String: return robot.title):
+		if item.id not in previous and item.record.title in RobotLineup.ROBOTS.map(func(robot: Dictionary) -> String: return robot.title):
 			ProjectStore.remove(item.id)
 	_check(_requests.is_empty(), "no request offline")
 	var help: PopupMenu = main._help_menu.get_popup()
