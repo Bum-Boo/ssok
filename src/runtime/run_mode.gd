@@ -355,12 +355,13 @@ func _make_joint(link: Dictionary) -> void:
 		hinge.global_transform = Transform3D(_basis_with_z(axis), anchor)
 		joint = hinge
 		var owner: int = link.a_part if a_port.rotates else link.b_part
-		if _graph.parts[owner].part_def.passive_hinge:
-			hinge.set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
+		var bearing: PartDef = _graph.parts[owner].part_def
+		if bearing.passive_hinge:
+			hinge.set_flag(HingeJoint3D.FLAG_USE_LIMIT, bearing.actuator_max_deg - bearing.actuator_min_deg < 360.0)
 			# Godot's hinge angle is the opposite of the connected body's bearing-relative angle.
-			hinge.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, -deg_to_rad(_graph.parts[owner].part_def.actuator_max_deg))
-			hinge.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, -deg_to_rad(_graph.parts[owner].part_def.actuator_min_deg))
-		elif _graph.parts[owner].part_def.dc_motor:
+			hinge.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, -deg_to_rad(bearing.actuator_max_deg))
+			hinge.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, -deg_to_rad(bearing.actuator_min_deg))
+		elif bearing.dc_motor:
 			var drive := DriveMotor.new()
 			drive.housing = bodies[owner]
 			drive.wheel = body_b if a_port.rotates else body_a

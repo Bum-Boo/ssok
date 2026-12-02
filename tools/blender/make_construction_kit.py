@@ -51,6 +51,9 @@ def manufactured_bracket(part):
     result = objects[0]
     for other in objects[1:]:
         boolean(result, other, "UNION")
+    window = part["geometry"].get("window")
+    if window:
+        boolean(result, box("Board window", window["position"], window["size"], part["material"]), "DIFFERENCE")
     return result
 
 
@@ -68,14 +71,17 @@ def motor(part):
 
 
 def controller(part):
-    objects = [box(part["id"], (0, 0, 0), (.12, .08, .008), "BoardBody"),
-               box("Soldered microcontroller", (0, 0, -.009), (.022, .022, .010), "Black", .001)]
+    compact = part["geometry"].get("compact", False)
+    chipset = (.014, .014, .004) if compact else (.022, .022, .010)
+    pin = (.004, .003, .003) if compact else (.010, .008, .008)
+    objects = [box(part["id"], (0, 0, 0), part["geometry"]["board_size"] if compact else (.12, .08, .008), "BoardBody"),
+               box("Soldered microcontroller", (0, 0, -.004 if compact else -.009), chipset, "Black", .001)]
     for port in part["ports"]:
         if port.get("kind") == "ELEC":
-            objects.append(box("Soldered PWM connector", port["position"], (.010, .008, .008), "Black", .0005))
+            objects.append(box("Soldered PWM connector", port["position"], pin, "Black", 0 if compact else .0005))
             position = list(port["position"])
-            position[2] -= .0041
-            objects.append(box("Electrical contact", position, (.006, .002, .0002), "Gold"))
+            position[2] -= pin[2] / 2 + .0001
+            objects.append(box("Electrical contact", position, (pin[0] * .6, pin[1] * .25, .0002), "Gold"))
     return join_parts(part["id"], objects)
 
 

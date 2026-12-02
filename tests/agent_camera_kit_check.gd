@@ -38,7 +38,7 @@ func _run() -> void:
 	for link: Dictionary in graph.links.duplicate():
 		if link.b_part == sensor or link.a_part == sensor:
 			graph.links.erase(link)
-		elif link.a_port == &"shaft_left":
+		elif link.a_port == &"shaft_left" and graph.parts[link.a_part].part_def.dc_motor:
 			wheel_link = link
 	_check(AgentCameraLoop.robot_configuration(graph).is_empty(), "a disconnected sensor cannot supply the camera mount")
 	var deck: PartDef = graph.parts[0].part_def.duplicate() as PartDef

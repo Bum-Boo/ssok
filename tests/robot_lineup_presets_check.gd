@@ -4,6 +4,7 @@ var _checks: int = 0
 var _failures: int = 0
 var _hardware: RunMode
 var _runtime: MiniRuntime
+const ENCLOSED: Array[String] = ["battery_holder_4aa", "microbit", "kit_controller_compact", "motor_driver"]
 
 
 func _initialize() -> void:
@@ -28,6 +29,7 @@ func _run() -> void:
 		var preset: Dictionary = RobotLineup.build(robot.id)
 		var graph: ConnectionGraph = preset.graph
 		_check_graph(robot, graph, preset.code)
+		_check_visual_clearance(robot.title, graph)
 		match robot.id:
 			"arm": await _arm(graph, preset.code)
 			"rover": await _rover(graph, preset.code)
@@ -37,6 +39,8 @@ func _run() -> void:
 		_runtime.stop()
 		_hardware.teardown()
 		await process_frame
+	_check_visual_clearance("Stage 1 Rover", RoverPreset.light_board())
+	_check_visual_clearance("Stage 3 Arm", ArmPreset.beginner())
 	for id: String in ["arm", "car"]:
 		var record: Dictionary = LegacyProjectFixture.record(id)
 		var restored: Dictionary = ProjectStore.parse(ProjectStore.serialize(record))
@@ -81,6 +85,68 @@ func _start(graph: ConnectionGraph, code: String) -> void:
 	_runtime.sleep_scale = BoardProfile.for_id(graph.parts[board].part_def.board_profile_id).sleep_unit_seconds
 	_hardware.build(graph)
 	_runtime.run(code)
+
+
+func _check_visual_clearance(title: String, graph: ConnectionGraph) -> void:
+	var shells: Array[int] = []
+	var equipment: Array[int] = []
+	var enclosed: Array[int] = []
+	var wheels: Array[Vector3] = []
+	var bounds: Array[AABB] = []
+	for index: int in graph.parts.size():
+		var part: Dictionary = graph.parts[index]
+		var definition: PartDef = part.part_def
+		var id: String = definition.id
+		bounds.append(part.transform * definition.mesh.get_aabb())
+		if id.begins_with("shell_"):
+			shells.append(index)
+		elif definition.wheel_radius > 0 or id in ENCLOSED or id in ["tt_motor", "kit_wheel_bearing", "ball_caster"]:
+			equipment.append(index)
+			if id in ENCLOSED:
+				enclosed.append(index)
+		if id == "kit_wheel_grouser_90":
+			wheels.append(part.transform.origin)
+	for cover: int in shells:
+		for item: int in equipment:
+			_check_clearance(title, graph, bounds, cover, item)
+	for item: int in enclosed:
+		for other: int in equipment:
+			if other > item or (other < item and other not in enclosed):
+				_check_clearance(title, graph, bounds, item, other)
+	var ring: int = BeginnerBuilds._first(graph, &"shell_arm_base")
+	var turntable: int = BeginnerBuilds._first(graph, &"kit_turntable_120")
+	if ring >= 0 and turntable >= 0:
+		var offset: Vector3 = graph.parts[ring].transform.origin - graph.parts[turntable].transform.origin
+		_check(Vector2(offset.x, offset.z).length() < 0.00001, title + " has concentric ring and turntable axes")
+		for index: int in enclosed:
+			_check(bounds[index].end.x < bounds[ring].position.x and
+				absf(graph.parts[index].transform.origin.z) < 0.00001, title + " electronics fit behind the ring")
+	if title == "SSOK Rover":
+		_check(wheels.size() == 4 and BeginnerBuilds._first(graph, &"ball_caster") < 0,
+			title + " has four grouser wheels and no caster")
+		var bearings: Array[Dictionary] = graph.parts.filter(func(part: Dictionary) -> bool:
+			return part.part_def.id == &"kit_wheel_bearing")
+		_check(bearings.size() == 2 and bearings.all(func(part: Dictionary) -> bool:
+			var bearing: PartDef = part.part_def
+			return bearing.passive_hinge and bearing.actuator_max_deg - bearing.actuator_min_deg >= 360.0),
+			title + " front wheels use two unrestricted passive bearings")
+		if wheels.size() == 4:
+			for pair: int in [0, 2]:
+				_check(absf(wheels[pair].x - wheels[pair + 1].x) < 0.00001 and
+					absf(wheels[pair].z + wheels[pair + 1].z) < 0.00001, title + " has symmetric wheel pairs")
+	var deck: int = BeginnerBuilds._first(graph, &"kit_mount_pup")
+	if deck >= 0:
+		var head: int = BeginnerBuilds._first(graph, &"shell_pup_head")
+		_check(bounds[head].end.z - bounds[deck].end.z > 0.015, title + " face leads the body plate")
+		for index: int in equipment:
+			_check(bounds[index].end.y < bounds[deck].position.y + 0.0001 and
+				absf(graph.parts[index].transform.origin.x) < 0.00001, title + " carries electronics under the centreline")
+
+
+func _check_clearance(title: String, graph: ConnectionGraph, bounds: Array[AABB], a: int, b: int) -> void:
+	var overlap: Vector3 = bounds[a].intersection(bounds[b]).size
+	_check(minf(minf(overlap.x, overlap.y), overlap.z) <= 0.0001, "%s: %s clears %s" %
+		[title, graph.parts[a].part_def.id, graph.parts[b].part_def.id])
 
 
 func _arm(graph: ConnectionGraph, code: String) -> void:

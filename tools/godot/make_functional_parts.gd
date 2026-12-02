@@ -97,6 +97,7 @@ static func write_definition(entry: Dictionary) -> Error:
 		definition.cup_inner_bounds = AABB(_vector(entry.cup_inner_bounds.position), _vector(entry.cup_inner_bounds.size))
 	definition.surface_marker = entry.get("surface_marker", false)
 	definition.device_kind = entry.get("device_kind", "")
+	definition.needs_power = entry.get("needs_power", false)
 	definition.gear_ratio = entry.get("gear_ratio", 0.0)
 	definition.passive_hinge = entry.get("passive_hinge", false)
 	definition.actuator_min_deg = entry.get("min_deg", -90.0)

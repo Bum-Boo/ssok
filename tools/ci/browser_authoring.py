@@ -262,7 +262,7 @@ def main() -> None:
                 added = [link for link in new_links if link not in old_links]
                 assert len(removed) == len(added) == 1, "Rewiring must replace exactly one electrical connection"
                 parts = saved["graph"]["parts"]
-                board = next(i for i, part in enumerate(parts) if part["id"] == "kit_controller_16")
+                board = next(i for i, part in enumerate(parts) if part["id"] == "kit_controller_compact")
                 original = endpoints(removed[0])
                 assert (board, "pin_3") in original, f"Disconnected the wrong board pin: {original}"
                 (motor,) = original - {(board, "pin_3")}

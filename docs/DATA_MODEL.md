@@ -69,6 +69,8 @@ M2는 아홉 기존 장치에 20 mm 간격의 `kit_m4` 양면 포트를 추가�
 스테이지 계약을 위해 원본과 동일한 메시 AABB를 유지하며, 저장된 프로젝트는 기존 부품·포트 ID를 사용해요.
 신규 외장 셸과 탁상 모듈은 `geometry.type`이 `lineup`인 카탈로그 항목이에요. `holes`가 M4 양면의 포트 위치와 법선을 정하고 `triangle_limit`이 메시 예산을 정해요. `visual_source`가 `lineup`인 구형 부품은 메시만 다시 베이크해요. 그리퍼 조의 `contact_tags`는 PartDef 리소스 메타데이터로 복사해요. 수동 피벗은 `passive_hinge`로 회전해요. 전동 집게에는 고정 조의 피벗과 서보 출력축에 연결되는 반대 면의 고정 포트를 사용해요. [ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md).
 
+라인업 장착판의 절곡면과 배선 창도 카탈로그에서 생성해요. 각 셸과 전자부품은 독립 인스턴스예요. 저상형 반사광 센서는 기존 센서와 같은 `LineSensor` 장치로 배선되며, 설치 높이와 메시를 별도로 정의해요. 자유 회전 바퀴 베어링은 수동 힌지에 한 바퀴 이상의 가동 범위를 선언하고 전기 포트를 두지 않아요.
+
 기능 부품 카탈로그의 `geometry.components`는 저작용 메시 입력이에요. 접촉 버튼의
 `type: obj` 요소는 원본 `source`를 `size`와 `position`에 맞춰 최종 ArrayMesh에 구워요.
 런타임은 별도로 선언된 `collision_boxes`에서 버튼 전면의 눌림을 감지해요.

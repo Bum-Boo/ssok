@@ -60,15 +60,24 @@ func _run() -> void:
 	var wired: ConnectionGraph = RoverPreset.build()
 	report = PowerNet.evaluate(wired)
 	_check(report.problems.is_empty(), "battery, driver, board and sensor in a chain are all powered")
+	var powered_motors: int = 0
+	var bearings: int = 0
 	for part: int in wired.parts.size():
-		_check(report.powered[part], "powered " + String(wired.parts[part].part_def.id))
+		var id: StringName = wired.parts[part].part_def.id
+		if id == &"tt_motor":
+			powered_motors += int(report.powered[part])
+		else:
+			_check(report.powered[part], "powered " + String(id))
+			if id == &"kit_wheel_bearing":
+				bearings += int(wired.parts[part].part_def.passive_hinge)
+	_check(powered_motors == 2 and bearings == 2, "only the rear axle is powered")
 
 	report = PowerNet.evaluate(wired, false)
 	_check(report.problems[0].code == PowerNet.SWITCH_OFF, "switching the battery off is the first problem")
 	_check(not report.powered[PowerNet.board_part(wired)], "switching off removes power from the board")
 
 	var loose: ConnectionGraph = RoverPreset.build()
-	loose.links.pop_back()
+	loose.links = loose.links.filter(func(link: Dictionary) -> bool: return link.b_port != &"power_in" or loose.parts[link.b_part].part_def.id != &"hc_sr04")
 	report = PowerNet.evaluate(loose)
 	var sonar: int = _index(loose, &"hc_sr04")
 	_check(report.problems.size() == 1 and report.problems[0].part == sonar and report.problems[0].code == PowerNet.NOT_CONNECTED, "an unplugged sensor is the only problem")

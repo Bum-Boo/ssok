@@ -417,6 +417,9 @@ def mast(s, p):
     )
     for y in [-18, -4, 10]:
         s.opening(column, (0, y, 0), (4, 8, 20), 1.4)
+    lamp = s.box("Centre lamp bracket", (0, -17, 9), (35, 14, 4), INK, 1)
+    s.bore(lamp, (-10, -17, 9), 2, 10, "Z")
+    s.box("Lamp bracket stand-off", (0, -11, 6), (13, 4, 6), INK, .6)
     head = s.box("Sensor mounting panel", (0, 29, 0), (68, 19, 4), INK, 2)
     for x in [-10, 10, 30]:
         s.bore(head, (x, 29, 0), 2, 10, "Z")

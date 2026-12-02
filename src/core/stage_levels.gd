@@ -16,11 +16,11 @@ const PLANNED: Array[String] = ["Gap bridge", "Downhill cart", "Open the gate", 
 ## Beginner course (design 2026-11-11 section 6): each level unlocks a few parts and one
 ## tool. Levels 1-2 are wiring only; code tabs open at level 3. All use tier 1 power.
 const COURSE: Array[Dictionary] = [
-	{"unlocks": ["battery_holder_4aa", "microbit", "kit_led", "kit_plate_220_120", "shell_rover_deck", "kit_sensor_mast"], "unlock_text": "Battery, board and LED"},
-	{"unlocks": ["tt_motor", "kit_wheel_grouser_90", "motor_driver", "kit_beam_140", "kit_beam_100", "ball_caster", "kit_spacer_20", "kit_angle_bracket"], "unlock_text": "Motors and wheels"},
-	{"unlocks": ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_turntable_120", "kit_gripper_base", "kit_gripper_finger", "kit_weight_300", "shell_arm_base"], "unlock_text": "Servo arm and the Blocks and Code tabs"},
+	{"unlocks": ["battery_holder_4aa", "microbit", "kit_led", "kit_mount_rover", "shell_rover_deck", "kit_sensor_mast"], "unlock_text": "Battery, board and LED"},
+	{"unlocks": ["tt_motor", "kit_wheel_grouser_90", "kit_wheel_bearing", "motor_driver", "kit_beam_140", "kit_beam_100", "ball_caster", "kit_spacer_20", "kit_angle_bracket"], "unlock_text": "Motors and wheels"},
+	{"unlocks": ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_turntable_120", "kit_gripper_base", "kit_gripper_finger", "kit_weight_300", "shell_arm_base", "kit_mount_turntable"], "unlock_text": "Servo arm and the Blocks and Code tabs"},
 	{"unlocks": ["hc_sr04", "kit_plate_60_40", "kit_beam_60", "wheel_65"], "unlock_text": "Distance sensor and condition blocks"},
-	{"unlocks": ["kit_foot_tip", "shell_pup_body", "shell_pup_head", "shell_dash_nose", "kit_controller_16", "kit_plate_160_60", "kit_line_sensor"], "unlock_text": "Every beginner part, with building, wiring and code together"},
+	{"unlocks": ["kit_foot_tip", "shell_pup_body", "shell_pup_head", "shell_dash_nose", "kit_controller_16", "kit_plate_160_60", "kit_line_sensor", "kit_line_sensor_low", "kit_mount_pup", "kit_mount_dash", "kit_controller_compact"], "unlock_text": "Every beginner part, with building, wiring and code together"},
 ]
 
 

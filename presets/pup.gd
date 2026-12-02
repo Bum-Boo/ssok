@@ -4,24 +4,24 @@ extends RefCounted
 
 static func build() -> ConnectionGraph:
 	var graph := ConnectionGraph.new()
-	var deck: int = PresetBuild.add(graph, "kit_plate_220_120", Vector3.ZERO, PresetBuild.SIDE)
-	var shell: int = PresetBuild.attach(graph, deck, "h1_front", "shell_pup_body", "mount_0_back")
-	var neck: int = PresetBuild.attach(graph, deck, "h16_front", "kit_beam_60", "h0_back", PresetBuild.SIDE)
-	var head: int = PresetBuild.attach(graph, neck, "h2_front", "shell_pup_head", "mount_3_back", Basis(Vector3.UP, PI))
+	var deck: int = PresetBuild.add(graph, "kit_mount_pup", Vector3.ZERO, PresetBuild.FLAT)
+	var shell: int = PresetBuild.attach(graph, deck, "cover_front", "shell_pup_body", "mount_0_back")
+	PresetBuild.link(graph, deck, "cover_other_front", shell, "mount_3_back")
+	var head: int = PresetBuild.attach(graph, deck, "head_front", "shell_pup_head", "mount_3_back", Basis(Vector3.UP, PI))
 	PresetBuild.attach(graph, head, "sensor_0_back", "hc_sr04", "kit_h1_back")
-	var board: int = PresetBuild.profile_board(graph, deck, "h5_front", "h2_front", PresetBuild.SIDE)
+	var board: int = PresetBuild.attach(graph, deck, "controller_back", "kit_controller_compact", "mount_0_front", PresetBuild.FLAT)
+	PresetBuild.attach(graph, deck, "battery_back", "battery_holder_4aa", "kit_h2_back", Basis(Vector3.RIGHT, PI))
 	var toes: Array[int] = []
 	var servos: Array[int] = []
 	for corner: int in 4:
 		var right: bool = corner % 2 == 1
-		var front: bool = corner < 2
 		var axis: Vector3 = Vector3.RIGHT if right else Vector3.LEFT
 		var hip_basis := Basis(Vector3.BACK if right else Vector3.FORWARD, Vector3.DOWN, axis)
-		var hips: Array[String] = ["h22_back", "h23_back", "h6_back", "h7_back"]
+		var hips: Array[String] = ["front_left_back", "front_right_back", "rear_left_back", "rear_right_back"]
 		var plate_hole: String = hips[corner]
 		var hip: int = PresetBuild.attach(graph, deck, plate_hole, "kit_servo_desk", "base_0_back", hip_basis)
 		var straight := Basis(Vector3.DOWN.cross(axis), Vector3.DOWN, axis)
-		var bend: float = deg_to_rad(-54.0)
+		var bend: float = deg_to_rad(-63.0)
 		var thigh_basis: Basis = Basis(Vector3.RIGHT, bend) * straight
 		var shin_basis: Basis = Basis(Vector3.RIGHT, -bend) * straight
 		var thigh: int = PresetBuild.attach(graph, hip, "output", "kit_servo_link_80", "horn_a", thigh_basis)

@@ -72,7 +72,8 @@ func _run() -> void:
 	for tick: int in 30:
 		await physics_frame
 	var facing: Vector3 = run_mode.bodies[0].global_basis.x
-	runtime.run("left = Motor(pin0)\nright = Motor(pin12)\nleft.motor_on(\"forward\", 40)\nright.motor_on(\"reverse\", 40)\nsleep(1000)\nstop()")
+	# A standing pivot must overcome the lateral grip of all four grouser tires.
+	runtime.run("left = Motor(pin0)\nright = Motor(pin12)\nleft.motor_on(\"forward\", 100)\nright.motor_on(\"reverse\", 100)\nsleep(1000)\nstop()")
 	for tick: int in 150:
 		await physics_frame
 	var turn: float = facing.signed_angle_to(run_mode.bodies[0].global_basis.x, Vector3.UP)

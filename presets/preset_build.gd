@@ -45,9 +45,3 @@ static func drive_wiring(graph: ConnectionGraph, board: int, driver: int, left: 
 static func servo_wiring(graph: ConnectionGraph, board: int, servos: Array[int], first_pin: int = 2) -> void:
 	for index: int in servos.size():
 		link(graph, board, "pin_%d" % (first_pin + index), servos[index], "signal")
-
-
-static func profile_board(graph: ConnectionGraph, deck: int, board_hole: String, battery_hole: String, basis: Basis = FLAT) -> int:
-	var board: int = attach(graph, deck, board_hole, "kit_controller_16", "mount_0_back", basis)
-	attach(graph, deck, battery_hole, "battery_holder_4aa", "kit_h0_back")
-	return board

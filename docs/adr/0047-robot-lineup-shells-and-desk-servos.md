@@ -20,3 +20,15 @@ The tray exposes the 14 lineup parts, including a Covers tab. Old arm, car and f
 The beginner course keeps all five saved progress IDs. Stages 1, 2 and 4 share the Rover family. Stage 3 (`raise-flag`) raises `kit_gripper_base` with one shoulder servo. Stage 5 starts empty and uses the Rover as its answer. The original LED, finish-line and three wall-brake rules and power tiers still apply.
 
 The Library bundles five read-only Featured robots with locally loaded renderings and descriptions. Copy follows the existing project confirmation and loads the program without running it. Featured projects have no community remix origin or server record. The public library remains opt-in and its API, moderation rules and shared document schema are unchanged.
+
+The revised lineup uses separate M4 mounting plates for the turntable bench, four-wheel deck,
+quadruped frame and low racer. These plates supply clearances and retain independent graph
+connections for each shell, actuator, sensor, battery and controller. Arm and Crane mount their
+electronics behind the concentric turntable and ring. Rover uses two powered rear TT shafts and
+two free-rolling front bearings, with the sensor mast on the centreline. Pup carries its compact
+controller and inverted battery below the body plate. Dash adds two low-profile reflectance
+sensors. The original reflectance sensor and controller IDs remain usable in saved graphs.
+
+The five featured images use the graphs' rest transforms. The four beginner cards use
+poses sampled from successful stage runs, including the powered Rover lamp and the measured
+wall stop. See the [visual evidence](../evidence/robot_lineup_v2_visuals/README.md).
