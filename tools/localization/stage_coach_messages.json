@@ -1,0 +1,314 @@
+[
+  {
+    "en": "Stage guide",
+    "ko": "단계 가이드",
+    "zh_CN": "关卡指南",
+    "ja": "ステージガイド"
+  },
+  {
+    "en": "Guide %d/%d",
+    "ko": "가이드 %d/%d",
+    "zh_CN": "指南 %d/%d",
+    "ja": "ガイド %d/%d"
+  },
+  {
+    "en": "How it works",
+    "ko": "원리",
+    "zh_CN": "原理",
+    "ja": "しくみ"
+  },
+  {
+    "en": "Previous step",
+    "ko": "이전 단계",
+    "zh_CN": "上一步",
+    "ja": "前のステップ"
+  },
+  {
+    "en": "Next step",
+    "ko": "다음 단계",
+    "zh_CN": "下一步",
+    "ja": "次のステップ"
+  },
+  {
+    "en": "Skip this step",
+    "ko": "이 단계 건너뛰기",
+    "zh_CN": "跳过此步",
+    "ja": "このステップを飛ばす"
+  },
+  {
+    "en": "Back to the current step",
+    "ko": "지금 단계로",
+    "zh_CN": "回到当前步骤",
+    "ja": "いまのステップへ"
+  },
+  {
+    "en": "Collapse guide",
+    "ko": "가이드 접기",
+    "zh_CN": "收起指南",
+    "ja": "ガイドをたたむ"
+  },
+  {
+    "en": "Open guide",
+    "ko": "가이드 펼치기",
+    "zh_CN": "展开指南",
+    "ja": "ガイドを開く"
+  },
+  {
+    "en": "Here",
+    "ko": "여기",
+    "zh_CN": "这里",
+    "ja": "ここ"
+  },
+  {
+    "en": "Every step is done!",
+    "ko": "모든 단계를 마쳤어요!",
+    "zh_CN": "所有步骤都完成了！",
+    "ja": "ぜんぶのステップができたよ！"
+  },
+  {
+    "en": "In Wiring, pick “%s”, then “%s”, and press “Connect wire”.",
+    "ko": "배선 탭에서 ‘%s’ → ‘%s’ 순서로 고르고 ‘배선 연결하기’를 눌러요.",
+    "zh_CN": "在接线页依次选“%s”→“%s”，再点“连接导线”。",
+    "ja": "配線タブで「%s」→「%s」の順に選び、「配線をつなぐ」を押そう。"
+  },
+  {
+    "en": "It is attached to another hole. Press Ctrl+Z, then use the green hole.",
+    "ko": "다른 구멍에 붙었어요. Ctrl+Z로 되돌리고 초록 구멍에 다시 붙여요.",
+    "zh_CN": "装到别的孔上了。按 Ctrl+Z 撤销，再装到绿色孔上。",
+    "ja": "別の穴に付いたよ。Ctrl+Z で戻して、緑の穴に付け直そう。"
+  },
+  {
+    "en": "The code uses pin 0. Disconnect this wire and use Pin 0.",
+    "ko": "코드는 핀 0을 써요. 이 선을 지우고 핀 0에 이어요.",
+    "zh_CN": "代码用的是引脚 0。删掉这根线，改接引脚 0。",
+    "ja": "コードはピン0を使うよ。この線を外してピン0につなごう。"
+  },
+  {
+    "en": "Not yet? Press “Try again” and check the red ports in Wiring.",
+    "ko": "아직이라면 ‘다시 해보기’를 누르고 배선 탭의 빨간 포트를 확인해요.",
+    "zh_CN": "还没成功？点“再试一次”，检查接线页里的红色端口。",
+    "ja": "まだなら「もう一度試す」を押して、配線タブの赤いポートを確かめよう。"
+  },
+  {
+    "en": "Parts to attach",
+    "ko": "달아야 할 부품",
+    "zh_CN": "需要安装的零件",
+    "ja": "取り付ける部品"
+  },
+  {
+    "en": "Signal wires to add",
+    "ko": "추가할 신호선",
+    "zh_CN": "需要添加的信号线",
+    "ja": "追加する信号線"
+  },
+  {
+    "en": "(attach first)",
+    "ko": "(먼저 달기)",
+    "zh_CN": "（先安装）",
+    "ja": "（先に取り付け）"
+  },
+  {
+    "en": "Orbit: middle-drag · Zoom: wheel · Turn part: R",
+    "ko": "화면 회전: 가운데 버튼 드래그 · 확대: 휠 · 부품 돌리기: R",
+    "zh_CN": "旋转视角：中键拖动 · 缩放：滚轮 · 旋转零件：R",
+    "ja": "視点回転: 中ボタンドラッグ · 拡大: ホイール · 部品を回す: R"
+  },
+  {
+    "en": "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast.",
+    "ko": "부품 라이브러리의 ‘표시 LED’ 카드를 끌어 마스트 앞쪽 초록 구멍에 놓아요.",
+    "zh_CN": "把零件库里的“指示 LED”卡片拖到桅杆前方的绿色孔上。",
+    "ja": "パーツライブラリの「表示 LED」カードを、マスト前の緑の穴へドラッグしよう。"
+  },
+  {
+    "en": "An LED on the mast becomes the Rover's eye.",
+    "ko": "마스트에 단 LED가 로버의 눈이 돼요.",
+    "zh_CN": "装在桅杆上的 LED 就是漫游车的眼睛。",
+    "ja": "マストに付けた LED がローバーの目になるよ。"
+  },
+  {
+    "en": "The board sends an “on” signal through Pin 0. The code also uses pin0.",
+    "ko": "보드는 핀 0으로 ‘켜!’ 신호를 보내요. 코드도 pin0을 써요.",
+    "zh_CN": "主板通过引脚 0 发出“点亮”信号，代码里用的也是 pin0。",
+    "ja": "ボードはピン0から「つけて」の信号を送るよ。コードも pin0 を使うよ。"
+  },
+  {
+    "en": "Electricity flows from the battery into the board. Thick orange wires carry power.",
+    "ko": "전기는 배터리에서 보드로 흘러 들어가요. 굵은 주황 선이 전원선이에요.",
+    "zh_CN": "电从电池流进主板。粗橙色线是电源线。",
+    "ja": "電気は電池からボードへ流れこむよ。太いオレンジの線が電源線だよ。"
+  },
+  {
+    "en": "Open the “Blocks” tab and find “Connect LED” and “Turn LED on”.",
+    "ko": "‘블록’ 탭을 열고 ‘LED 연결’과 ‘LED 켜기’ 블록을 찾아요.",
+    "zh_CN": "打开“积木”标签页，找到“连接 LED”和“点亮 LED”。",
+    "ja": "「ブロック」タブを開いて「LED を接続」と「LED を点灯」を見つけよう。"
+  },
+  {
+    "en": "The program turns pin 0 on, then waits 3000 ms so the LED stays lit.",
+    "ko": "프로그램이 핀 0을 켜고 3000 ms 기다려서 LED가 켜진 채로 있어요.",
+    "zh_CN": "程序打开引脚 0，再等待 3000 ms，LED 就会一直亮着。",
+    "ja": "プログラムがピン0をオンにして 3000 ms 待つから、LED がついたままになるよ。"
+  },
+  {
+    "en": "Press “Run” at the top right.",
+    "ko": "오른쪽 위 ‘실행’을 눌러요.",
+    "zh_CN": "点击右上角的“运行”。",
+    "ja": "右上の「実行」を押そう。"
+  },
+  {
+    "en": "Run starts the physics, and the code runs line by line.",
+    "ko": "실행하면 물리 시뮬레이션이 시작되고 코드가 한 줄씩 돌아가요.",
+    "zh_CN": "运行后开始物理模拟，代码一行一行执行。",
+    "ja": "実行すると物理シミュレーションが始まり、コードが1行ずつ動くよ。"
+  },
+  {
+    "en": "Watch the LED stay lit for 1 second.",
+    "ko": "LED가 1초 동안 켜져 있는지 봐요.",
+    "zh_CN": "看 LED 能否亮满 1 秒。",
+    "ja": "LED が1秒ついているか見よう。"
+  },
+  {
+    "en": "The goal shows the measured LED brightness (at least 50%).",
+    "ko": "목표 표시에 실제로 잰 LED 밝기(50% 이상)가 나와요.",
+    "zh_CN": "目标显示的是实测 LED 亮度（至少 50%）。",
+    "ja": "目標表示に、実際に測った LED の明るさ（50%以上）が出るよ。"
+  },
+  {
+    "en": "Drag “Grouser wheel 90 mm” onto a green motor shaft at the back. Do both sides (%d/2).",
+    "ko": "‘그라우저 바퀴 90 mm’를 끌어 뒤쪽 모터의 초록 축에 끼워요. 양쪽 모두 (%d/2).",
+    "zh_CN": "把“履齿轮 90 mm”拖到后方电机的绿色轴上，两边都装（%d/2）。",
+    "ja": "「グローサーホイール 90 mm」を後ろのモーターの緑の軸へドラッグしよう。左右両方（%d/2）。"
+  },
+  {
+    "en": "The motor turns its shaft, and the wheel turns with it. The front wheels just roll.",
+    "ko": "모터가 축을 돌리면 바퀴도 함께 돌아요. 앞바퀴는 그냥 굴러가요.",
+    "zh_CN": "电机转动轴，车轮跟着转。前轮只是跟着滚。",
+    "ja": "モーターが軸を回すと車輪もいっしょに回るよ。前輪は転がるだけ。"
+  },
+  {
+    "en": "Motors need strong current, so the battery feeds the motor driver first.",
+    "ko": "모터는 센 전기가 필요해서 배터리가 먼저 모터 드라이버로 가요.",
+    "zh_CN": "电机需要大电流，所以电池先接到电机驱动板。",
+    "ja": "モーターには強い電気が必要だから、電池はまずモータードライバーにつなぐよ。"
+  },
+  {
+    "en": "The board gets power through the driver and tells it “turn” through pins 0, 8, 12 and 16.",
+    "ko": "보드는 드라이버를 거쳐 전기를 받고, 핀 0·8·12·16으로 ‘돌려!’ 신호를 보내요.",
+    "zh_CN": "主板经驱动板取电，再通过引脚 0、8、12、16 告诉它“转起来”。",
+    "ja": "ボードはドライバー経由で電気をもらい、ピン0・8・12・16で「回して」と伝えるよ。"
+  },
+  {
+    "en": "Press “Run” and watch how far the Rover drives.",
+    "ko": "‘실행’을 누르고 로버가 얼마나 가는지 봐요.",
+    "zh_CN": "点“运行”，看看漫游车能走多远。",
+    "ja": "「実行」を押して、ローバーがどこまで進むか見よう。"
+  },
+  {
+    "en": "While the code waits, the driver turns the wheels with battery power.",
+    "ko": "코드가 기다리는 동안 드라이버가 배터리 전기로 바퀴를 돌려요.",
+    "zh_CN": "代码等待期间，驱动板用电池的电让车轮转动。",
+    "ja": "コードが待っているあいだ、ドライバーが電池の電気で車輪を回すよ。"
+  },
+  {
+    "en": "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”.",
+    "ko": "결승선에 못 갔다면 ‘다시 해보기’ → 블록의 ‘기다리기’를 늘리고 ‘블록을 코드에 반영’ → ‘실행’.",
+    "zh_CN": "没过线？点“再试一次”，在积木里把“等待”调长，点“将积木应用到代码”，再“运行”。",
+    "ja": "線まで届かなかったら「もう一度試す」→ブロックの「待つ」を長くして「ブロックをコードに反映」→「実行」。"
+  },
+  {
+    "en": "Motors keep turning while the program waits. A longer wait drives farther.",
+    "ko": "프로그램이 기다리는 동안 모터가 계속 돌아요. 오래 기다릴수록 멀리 가요.",
+    "zh_CN": "程序等待时电机一直转。等得越久，走得越远。",
+    "ja": "プログラムが待つあいだモーターは回り続けるよ。長く待つほど遠くへ進むよ。"
+  },
+  {
+    "en": "Drag “Gripper carriage” onto the green hole at the tip of the servo link. Jaws are optional.",
+    "ko": "‘그리퍼 본체’를 끌어 서보 링크 끝 초록 구멍에 끼워요. 집게는 선택이에요.",
+    "zh_CN": "把“夹爪基座”拖到舵机连杆末端的绿色孔上。夹爪片可装可不装。",
+    "ja": "「グリッパー本体」をサーボリンク先の緑の穴へドラッグしよう。ツメは付けなくてもいいよ。"
+  },
+  {
+    "en": "When the servo turns the link, the gripper at its tip rises with it.",
+    "ko": "서보가 링크를 돌리면 끝에 단 그리퍼가 함께 올라가요.",
+    "zh_CN": "舵机转动连杆时，末端的夹爪也跟着抬起。",
+    "ja": "サーボがリンクを回すと、先に付けたグリッパーもいっしょに上がるよ。"
+  },
+  {
+    "en": "The power wire gives the servo strength. The signal wire on pin 0 tells it the angle.",
+    "ko": "전원선은 서보에 힘을, 핀 0 신호선은 각도를 알려줘요.",
+    "zh_CN": "电源线给舵机力气，引脚 0 的信号线告诉它角度。",
+    "ja": "電源線はサーボに力を、ピン0の信号線は角度を伝えるよ。"
+  },
+  {
+    "en": "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”.",
+    "ko": "블록 탭의 ‘상대 각도 설정’ 0을 더 큰 각도로 바꾸고 ‘블록을 코드에 반영’을 눌러요.",
+    "zh_CN": "在积木里把“设置相对角度”的 0 改大，再点“将积木应用到代码”。",
+    "ja": "ブロックの「相対角度を設定」の 0 を大きくして、「ブロックをコードに反映」を押そう。"
+  },
+  {
+    "en": "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher.",
+    "ko": "서보는 준 각도만큼 축을 돌려요. 각도가 클수록 팔이 높이 올라가요.",
+    "zh_CN": "舵机按给定角度转轴。角度越大，手臂抬得越高。",
+    "ja": "サーボは指定した角度だけ軸を回すよ。角度が大きいほど腕が高く上がるよ。"
+  },
+  {
+    "en": "Press “Run” and hold the gripper at the green line for 1 second.",
+    "ko": "‘실행’을 누르고 그리퍼가 초록 선에 1초 머무는지 봐요.",
+    "zh_CN": "点“运行”，让夹爪在绿线处停 1 秒。",
+    "ja": "「実行」を押して、グリッパーが緑の線で1秒止まるか見よう。"
+  },
+  {
+    "en": "The board sends a pulse on pin 0, and the pulse length sets the servo angle.",
+    "ko": "보드가 핀 0으로 펄스를 보내고, 펄스 길이가 서보 각도를 정해요.",
+    "zh_CN": "主板在引脚 0 发出脉冲，脉冲宽度决定舵机角度。",
+    "ja": "ボードがピン0にパルスを送り、その長さでサーボの角度が決まるよ。"
+  },
+  {
+    "en": "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”.",
+    "ko": "낮았다면 ‘다시 해보기’ → 블록에서 각도를 키우고 반영 → ‘실행’.",
+    "zh_CN": "太低？点“再试一次”，在积木里加大角度并应用，再“运行”。",
+    "ja": "低かったら「もう一度試す」→ブロックで角度を大きくして反映→「実行」。"
+  },
+  {
+    "en": "Change one number at a time and compare the measured height.",
+    "ko": "숫자를 하나씩 바꾸며 잰 높이를 비교해요.",
+    "zh_CN": "一次只改一个数字，对比测得的高度。",
+    "ja": "数字を1つずつ変えて、測った高さを比べよう。"
+  },
+  {
+    "en": "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery.",
+    "ko": "로버 마스트에 LED 눈을 달고 보드와 이은 뒤 배터리를 연결해요.",
+    "zh_CN": "把 LED 眼睛装到漫游车桅杆上，接到主板，再接上电池。",
+    "ja": "ローバーのマストに LED の目を付けてボードとつなぎ、電池をつなごう。"
+  },
+  {
+    "en": "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run.",
+    "ko": "뒷바퀴를 모터에 끼우고 드라이버와 보드에 전원을 넣은 뒤, 모터가 도는 시간을 맞춰요.",
+    "zh_CN": "把后轮装到电机上，给驱动板和主板接电，再调整电机转动的时间。",
+    "ja": "後輪をモーターに付け、ドライバーとボードに電源をつないでから、モーターが回る時間を調整しよう。"
+  },
+  {
+    "en": "Attach the gripper, power the arm, then raise it with Blocks or Code.",
+    "ko": "그리퍼를 달고 팔에 전원을 넣은 뒤 블록이나 코드로 올려요.",
+    "zh_CN": "装上夹爪，给手臂接电，再用积木或代码把它抬起。",
+    "ja": "グリッパーを付けて腕に電源を入れ、ブロックかコードで上げよう。"
+  },
+  {
+    "en": "Servo arm and the Code tab",
+    "ko": "서보 팔, 코드 탭",
+    "zh_CN": "舵机臂和代码标签页",
+    "ja": "サーボアームとコードタブ"
+  },
+  {
+    "en": "This spot is blocked. Press F to flip or R to rotate, then try the green hole again.",
+    "ko": "이 자세로는 부품이 걸려요. F로 뒤집거나 R로 돌린 뒤 초록 구멍에 다시 끼워요.",
+    "zh_CN": "这个姿势会卡住。按 F 翻面或按 R 旋转，再试着装到绿色孔上。",
+    "ja": "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
+  },
+  {
+    "en": "Middle-drag to turn the view and reach the shaft on the other side.",
+    "ko": "가운데 버튼을 누른 채 끌어서 반대쪽 축이 보이도록 돌려요.",
+    "zh_CN": "按住鼠标中键拖动，转到能看到另一侧电机轴的角度。",
+    "ja": "中ボタンでドラッグして、反対側の軸が見える角度に回そう。"
+  }
+]

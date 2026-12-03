@@ -14,11 +14,11 @@ const PLANNED: Array[String] = ["Gap bridge", "Downhill cart", "Open the gate", 
 
 
 ## Beginner course (design 2026-11-11 section 6): each level unlocks a few parts and one
-## tool. Levels 1-2 are wiring only; code tabs open at level 3. All use tier 1 power.
+## tool. Blocks are available from level 1; the Code tab opens at level 3.
 const COURSE: Array[Dictionary] = [
 	{"unlocks": ["battery_holder_4aa", "microbit", "kit_led", "kit_mount_rover", "shell_rover_deck", "kit_sensor_mast"], "unlock_text": "Battery, board and LED"},
 	{"unlocks": ["tt_motor", "kit_wheel_grouser_90", "kit_wheel_bearing", "motor_driver", "kit_beam_140", "kit_beam_100", "ball_caster", "kit_spacer_20", "kit_angle_bracket"], "unlock_text": "Motors and wheels"},
-	{"unlocks": ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_turntable_120", "kit_gripper_base", "kit_gripper_finger", "kit_weight_300", "shell_arm_base", "kit_mount_turntable"], "unlock_text": "Servo arm and the Blocks and Code tabs"},
+	{"unlocks": ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_turntable_120", "kit_gripper_base", "kit_gripper_finger", "kit_weight_300", "shell_arm_base", "kit_mount_turntable"], "unlock_text": "Servo arm and the Code tab"},
 	{"unlocks": ["hc_sr04", "kit_plate_60_40", "kit_beam_60", "wheel_65"], "unlock_text": "Distance sensor and condition blocks"},
 	{"unlocks": ["kit_foot_tip", "shell_pup_body", "shell_pup_head", "shell_dash_nose", "kit_controller_16", "kit_plate_160_60", "kit_line_sensor", "kit_line_sensor_low", "kit_mount_pup", "kit_mount_dash", "kit_controller_compact"], "unlock_text": "Every beginner part, with building, wiring and code together"},
 ]
@@ -29,27 +29,31 @@ static func all() -> Array[Dictionary]:
 		{"id": "light-on", "stage_id": "light-on", "kind": "light-on", "art": "lab", "number": "1", "course": "Beginner",
 			"title": "Light the Rover's eye", "topic": "Closing a circuit",
 			"goal": "Connect the battery to light the Rover's LED eye.",
-			"story": "The Rover's board and LED are already wired. Connect the battery to the board.",
+			"story": "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery.",
 			"steps": ["Open the Wiring tab.", "Connect the battery to the board's power input.", "Check that the battery switch is on.", "Press “Run” and keep the LED lit for one second."],
 			"hint": "Power flows from the battery to the board. Connect them in the Wiring tab.",
 			"scene": "res://stages/raise_flag/level.tscn", "starter_code": BeginnerBuilds.LED_CODE,
-			"tabs": ["Wiring"], "power_tier": 1, "start": "partial", "metric_label": "LED brightness", "answer_hint": true},
+			"assemble": [{"part": "kit_led", "parent": "kit_sensor_mast", "ports": ["lamp_front", "lamp_back"]}],
+			"tabs": ["Wiring", "Blocks"], "power_tier": 1, "start": "partial", "metric_label": "LED brightness", "answer_hint": true},
 		{"id": "finish-line", "stage_id": "finish-line", "kind": "finish-line", "number": "2", "course": "Beginner",
 			"title": "Cross the finish line", "topic": "Motors need power",
 			"goal": "Move every part of your robot past the checkered finish line.",
-			"story": "The Rover and its program are ready. Power the motor driver and the board so the wheels turn.",
+			"story": "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run.",
 			"steps": ["Open the Wiring tab.", "Connect the battery to the motor driver, then the driver to the board.", "Check that the battery switch is on.", "Press “Run” and move every part past the checkered line."],
 			"hint": "Motors get power through the motor driver. Connect battery → driver → board.",
-			"scene": "res://stages/finish_line/level.tscn", "starter_code": RoverPreset.ANSWER_CODE,
-			"tabs": ["Wiring"], "power_tier": 1, "start": "partial", "remove": ["hc_sr04"], "metric_label": "Distance driven", "answer_hint": true},
+			"scene": "res://stages/finish_line/level.tscn", "starter_code": RoverPreset.STARTER_CODE,
+			"assemble": [{"part": "kit_wheel_grouser_90", "parent": "tt_motor", "parent_ordinal": 1, "ports": ["shaft_right"]},
+				{"part": "kit_wheel_grouser_90", "parent": "tt_motor", "ports": ["shaft_left"]}],
+			"tabs": ["Wiring", "Blocks"], "power_tier": 1, "start": "partial", "remove": ["hc_sr04"], "metric_label": "Distance driven", "answer_hint": true},
 		{"id": "raise-flag", "stage_id": "raise-flag", "kind": "raise-flag", "number": "3", "course": "Beginner",
 			"title": "Raise the gripper", "topic": "Servo angle",
 			"goal": "Raise the gripper to the green line.",
-			"story": "Power the arm, then use Blocks or Code to raise the gripper.",
+			"story": "Attach the gripper, power the arm, then raise it with Blocks or Code.",
 			"steps": ["Connect the battery to the board and the board to the servo.", "Open Blocks or Code.", "Change the shoulder angle to raise the gripper.", "Press “Run” and hold the gripper at the green line for one second."],
 			"hint": "Wire the servo to a board pin, then use that pin in Servo(...). Try changing its angle.",
 			"scene": "res://stages/raise_flag/level.tscn", "starter_code": ArmPreset.STARTER_CODE,
-			"tabs": ["Blocks", "Code", "Wiring", "Controls"], "power_tier": 1, "start": "partial", "metric_label": "Gripper height",
+			"assemble": [{"part": "kit_gripper_base", "parent": "kit_servo_link_100", "ports": ["tip_b_front", "tip_b_back"]}],
+			"tabs": ["Wiring", "Blocks", "Code", "Controls"], "power_tier": 1, "start": "partial", "metric_label": "Gripper height",
 			"answer_hint": true, "answer_code_hint": "Open Code and use this program to raise the gripper."},
 		{"id": "wall-brake", "stage_id": "wall-brake", "kind": "wall-brake", "number": "4", "course": "Beginner",
 			"title": "Brake before the wall", "topic": "Sensor and conditions",
@@ -132,6 +136,23 @@ static func starting_graph(level: Dictionary, stage: Dictionary, wired: bool = t
 		if wired:
 			BeginnerBuilds.wire_power(graph)
 	return graph
+
+
+## Practice with the power cables and assembly exercise parts removed.
+static func practice_graph(level: Dictionary, stage: Dictionary) -> ConnectionGraph:
+	return BeginnerBuilds.detach(starting_graph(level, stage, false), level.get("assemble", []))
+
+
+## Match answer parts by id and ordinal so omitted parts do not shift the visible numbers.
+static func live_index(answer: ConnectionGraph, answer_index: int, live: ConnectionGraph) -> int:
+	if answer_index < 0 or answer_index >= answer.parts.size():
+		return -1
+	var id: StringName = answer.parts[answer_index].part_def.id
+	var ordinal: int = 0
+	for index: int in answer_index:
+		if answer.parts[index].part_def.id == id:
+			ordinal += 1
+	return BeginnerBuilds._first(live, id, ordinal)
 
 
 static func stage_definition(level: Dictionary) -> Dictionary:

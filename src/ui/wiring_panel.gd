@@ -52,6 +52,7 @@ func _ready() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(hint)
 	source_choice = OptionButton.new()
+	source_choice.name = "SourceChoice"
 	source_choice.fit_to_longest_item = false
 	source_choice.clip_text = true
 	source_choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -61,6 +62,7 @@ func _ready() -> void:
 		_update_focus())
 	content.add_child(source_choice)
 	pin_choice = OptionButton.new()
+	pin_choice.name = "PinChoice"
 	pin_choice.fit_to_longest_item = false
 	pin_choice.clip_text = true
 	pin_choice.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -70,6 +72,7 @@ func _ready() -> void:
 		_update_focus())
 	content.add_child(pin_choice)
 	connect_button = SsokTheme.button("Connect wire", "cpu")
+	connect_button.name = "ConnectButton"
 	connect_button.pressed.connect(_connect_wire)
 	content.add_child(connect_button)
 	content.add_child(HSeparator.new())
@@ -86,6 +89,7 @@ func _ready() -> void:
 	legend.label_settings = SsokTheme.dim_settings()
 	content.add_child(legend)
 	power_switch = CheckButton.new()
+	power_switch.name = "PowerSwitch"
 	power_switch.text = "Battery switch on"
 	power_switch.button_pressed = true
 	power_switch.toggled.connect(func(on: bool) -> void:

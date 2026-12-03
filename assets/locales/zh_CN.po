@@ -2713,9 +2713,6 @@ msgstr "电池、主板和 LED"
 msgid "Motors and wheels"
 msgstr "电机和车轮"
 
-msgid "Servo arm and the Blocks and Code tabs"
-msgstr "舵机臂以及积木和代码标签页"
-
 msgid "Distance sensor and condition blocks"
 msgstr "距离传感器和条件积木"
 
@@ -3232,20 +3229,11 @@ msgstr "点亮探测车的眼睛"
 msgid "Connect the battery to light the Rover's LED eye."
 msgstr "连接电池，点亮探测车的 LED 眼睛。"
 
-msgid "The Rover's board and LED are already wired. Connect the battery to the board."
-msgstr "探测车的控制板和 LED 已接好。把电池接到控制板上。"
-
-msgid "The Rover and its program are ready. Power the motor driver and the board so the wheels turn."
-msgstr "探测车和程序已准备好。给电机驱动器和控制板供电，让车轮转动。"
-
 msgid "Raise the gripper"
 msgstr "抬起夹爪"
 
 msgid "Raise the gripper to the green line."
 msgstr "把夹爪抬到绿线。"
-
-msgid "Power the arm, then use Blocks or Code to raise the gripper."
-msgstr "给机械臂供电，再用积木或代码抬起夹爪。"
 
 msgid "Change the shoulder angle to raise the gripper."
 msgstr "调整肩关节角度，抬起夹爪。"
@@ -3306,3 +3294,159 @@ msgstr "低矮型反射传感器"
 
 msgid "Free-rolling wheel bearing"
 msgstr "自由转动轮轴承"
+
+msgid "Stage guide"
+msgstr "关卡指南"
+
+msgid "Guide %d/%d"
+msgstr "指南 %d/%d"
+
+msgid "How it works"
+msgstr "原理"
+
+msgid "Previous step"
+msgstr "上一步"
+
+msgid "Next step"
+msgstr "下一步"
+
+msgid "Skip this step"
+msgstr "跳过此步"
+
+msgid "Back to the current step"
+msgstr "回到当前步骤"
+
+msgid "Collapse guide"
+msgstr "收起指南"
+
+msgid "Open guide"
+msgstr "展开指南"
+
+msgid "Here"
+msgstr "这里"
+
+msgid "Every step is done!"
+msgstr "所有步骤都完成了！"
+
+msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
+msgstr "在接线页依次选“%s”→“%s”，再点“连接导线”。"
+
+msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
+msgstr "装到别的孔上了。按 Ctrl+Z 撤销，再装到绿色孔上。"
+
+msgid "The code uses pin 0. Disconnect this wire and use Pin 0."
+msgstr "代码用的是引脚 0。删掉这根线，改接引脚 0。"
+
+msgid "Not yet? Press “Try again” and check the red ports in Wiring."
+msgstr "还没成功？点“再试一次”，检查接线页里的红色端口。"
+
+msgid "Parts to attach"
+msgstr "需要安装的零件"
+
+msgid "Signal wires to add"
+msgstr "需要添加的信号线"
+
+msgid "(attach first)"
+msgstr "（先安装）"
+
+msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
+msgstr "旋转视角：中键拖动 · 缩放：滚轮 · 旋转零件：R"
+
+msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
+msgstr "把零件库里的“指示 LED”卡片拖到桅杆前方的绿色孔上。"
+
+msgid "An LED on the mast becomes the Rover's eye."
+msgstr "装在桅杆上的 LED 就是漫游车的眼睛。"
+
+msgid "The board sends an “on” signal through Pin 0. The code also uses pin0."
+msgstr "主板通过引脚 0 发出“点亮”信号，代码里用的也是 pin0。"
+
+msgid "Electricity flows from the battery into the board. Thick orange wires carry power."
+msgstr "电从电池流进主板。粗橙色线是电源线。"
+
+msgid "Open the “Blocks” tab and find “Connect LED” and “Turn LED on”."
+msgstr "打开“积木”标签页，找到“连接 LED”和“点亮 LED”。"
+
+msgid "The program turns pin 0 on, then waits 3000 ms so the LED stays lit."
+msgstr "程序打开引脚 0，再等待 3000 ms，LED 就会一直亮着。"
+
+msgid "Press “Run” at the top right."
+msgstr "点击右上角的“运行”。"
+
+msgid "Run starts the physics, and the code runs line by line."
+msgstr "运行后开始物理模拟，代码一行一行执行。"
+
+msgid "Watch the LED stay lit for 1 second."
+msgstr "看 LED 能否亮满 1 秒。"
+
+msgid "The goal shows the measured LED brightness (at least 50%)."
+msgstr "目标显示的是实测 LED 亮度（至少 50%）。"
+
+msgid "Drag “Grouser wheel 90 mm” onto a green motor shaft at the back. Do both sides (%d/2)."
+msgstr "把“履齿轮 90 mm”拖到后方电机的绿色轴上，两边都装（%d/2）。"
+
+msgid "The motor turns its shaft, and the wheel turns with it. The front wheels just roll."
+msgstr "电机转动轴，车轮跟着转。前轮只是跟着滚。"
+
+msgid "Motors need strong current, so the battery feeds the motor driver first."
+msgstr "电机需要大电流，所以电池先接到电机驱动板。"
+
+msgid "The board gets power through the driver and tells it “turn” through pins 0, 8, 12 and 16."
+msgstr "主板经驱动板取电，再通过引脚 0、8、12、16 告诉它“转起来”。"
+
+msgid "Press “Run” and watch how far the Rover drives."
+msgstr "点“运行”，看看漫游车能走多远。"
+
+msgid "While the code waits, the driver turns the wheels with battery power."
+msgstr "代码等待期间，驱动板用电池的电让车轮转动。"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”."
+msgstr "没过线？点“再试一次”，在积木里把“等待”调长，点“将积木应用到代码”，再“运行”。"
+
+msgid "Motors keep turning while the program waits. A longer wait drives farther."
+msgstr "程序等待时电机一直转。等得越久，走得越远。"
+
+msgid "Drag “Gripper carriage” onto the green hole at the tip of the servo link. Jaws are optional."
+msgstr "把“夹爪基座”拖到舵机连杆末端的绿色孔上。夹爪片可装可不装。"
+
+msgid "When the servo turns the link, the gripper at its tip rises with it."
+msgstr "舵机转动连杆时，末端的夹爪也跟着抬起。"
+
+msgid "The power wire gives the servo strength. The signal wire on pin 0 tells it the angle."
+msgstr "电源线给舵机力气，引脚 0 的信号线告诉它角度。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”."
+msgstr "在积木里把“设置相对角度”的 0 改大，再点“将积木应用到代码”。"
+
+msgid "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher."
+msgstr "舵机按给定角度转轴。角度越大，手臂抬得越高。"
+
+msgid "Press “Run” and hold the gripper at the green line for 1 second."
+msgstr "点“运行”，让夹爪在绿线处停 1 秒。"
+
+msgid "The board sends a pulse on pin 0, and the pulse length sets the servo angle."
+msgstr "主板在引脚 0 发出脉冲，脉冲宽度决定舵机角度。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”."
+msgstr "太低？点“再试一次”，在积木里加大角度并应用，再“运行”。"
+
+msgid "Change one number at a time and compare the measured height."
+msgstr "一次只改一个数字，对比测得的高度。"
+
+msgid "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery."
+msgstr "把 LED 眼睛装到漫游车桅杆上，接到主板，再接上电池。"
+
+msgid "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run."
+msgstr "把后轮装到电机上，给驱动板和主板接电，再调整电机转动的时间。"
+
+msgid "Attach the gripper, power the arm, then raise it with Blocks or Code."
+msgstr "装上夹爪，给手臂接电，再用积木或代码把它抬起。"
+
+msgid "Servo arm and the Code tab"
+msgstr "舵机臂和代码标签页"
+
+msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
+msgstr "这个姿势会卡住。按 F 翻面或按 R 旋转，再试着装到绿色孔上。"
+
+msgid "Middle-drag to turn the view and reach the shaft on the other side."
+msgstr "按住鼠标中键拖动，转到能看到另一侧电机轴的角度。"

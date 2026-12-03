@@ -95,6 +95,7 @@ def main() -> None:
                 capture(page, "02-stage-list")
                 click("game_stage_raise-flag")
                 page.wait_for_timeout(1000)
+                # This starter is the assembly exercise; the gripper is attached in the author solution.
                 capture(page, "03-stage-starter")
                 click("game_solution_raise-flag")
                 page.keyboard.press("ArrowDown")

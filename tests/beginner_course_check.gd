@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Beginner course (E3): five levels, semi-assembled starts without power cables, a
-## per-level parts tray, wiring-only first levels, tier 1 power and an unlock line.
+## per-level parts tray, progressive code tabs, tier 1 power and an unlock line.
 
 var checks: int = 0
 var failures: int = 0
@@ -55,14 +55,16 @@ func _load_hint_answer(main: Node3D, level: Dictionary, stage: Dictionary, expec
 		var wire: Dictionary = label.get_meta("answer_wire")
 		power_wires += int(wire.target_port == PowerNet.POWER_IN)
 		_check(label.text.contains(" → ") and not label.text.contains(String(wire.source_port)), level.id + " lists a learner-facing wire direction")
-		_check(label.text.begins_with("#%d " % (wire.source_part + 1))
-			and label.text.contains(" → #%d " % (wire.target_part + 1)), level.id + " shows both matching Wiring part numbers")
+		var source: int = StageLevels.live_index(answer, wire.source_part, main.assembly.graph)
+		var target: int = StageLevels.live_index(answer, wire.target_part, main.assembly.graph)
+		_check(label.text.begins_with("#%d " % (source + 1)) if source >= 0 else label.text.contains("(attach first)"), level.id + " shows the live source number")
+		_check(label.text.contains(" → #%d " % (target + 1)) if target >= 0 else label.text.contains("(attach first)"), level.id + " shows the live target number")
 	_check(power_wires == expected_power_wires, level.id + " lists exactly the power wires for this answer")
 	var code: Label = hud.hint_panel.find_child("AnswerCode", true, false)
 	if level.id == "raise-flag":
 		_check(code != null and code.text == stage.author_solution.source.strip_edges(), "the Arm hint previews the actual author code")
 	else:
-		_check(code == null, level.id + " has no code preview in its wiring-only hint")
+		_check(code == null, level.id + " has no code preview in its hint")
 	if level.id == "light-on":
 		var power_link: Dictionary = answer.links.filter(func(link: Dictionary) -> bool: return link.b_port == PowerNet.POWER_IN)[0]
 		main._reveal_tab("Wiring")
@@ -104,7 +106,7 @@ func _run() -> void:
 		_check(not stage.is_empty(), level.id + " has a stage definition")
 		_check(int(level.power_tier) == 1, level.id + " uses tier 1 power")
 		_check(level.parts.size() < PartTray.ids().size(), level.id + " limits the tray")
-		_check(StageLevels.has_code(level) == (index >= 2), level.id + " code tabs from level 3")
+		_check(StageLevels.has_code(level) and ("Code" in level.tabs) == (index >= 2), level.id + " Blocks start at level 1 and Code at level 3")
 		var answer: ConnectionGraph = StageLevels.starting_graph(level, stage, true)
 		for part: Dictionary in answer.parts:
 			if part.part_def.id != &"stage_wall":
@@ -113,12 +115,15 @@ func _run() -> void:
 		_check(not PowerNet.evaluate(StageLevels.starting_graph(level, stage, false)).problems.is_empty(), level.id + " start is missing power")
 	_check(levels[0].parts.size() == 6, "level 1 shows only the Rover eye assembly parts")
 
+	var catalog: Array[PartDef] = []
 	for index: int in levels.size():
 		var level: Dictionary = levels[index]
 		var stage: Dictionary = StageLevels.stage_definition(level)
 		var main: Node3D = load("res://scenes/main.tscn").instantiate()
 		main.session = {"mode": "stage", "level": level}
 		root.add_child(main)
+		if catalog.is_empty():
+			catalog.assign(main._part_catalog)
 		await _settle()
 		var shown: int = 0
 		for button: Button in main.part_buttons:
@@ -128,11 +133,13 @@ func _run() -> void:
 		var offered: int = level.parts.filter(func(id: String) -> bool: return id in PartTray.ids()).size()
 		_check(shown == offered, level.id + " tray shows every level part (%d/%d)" % [shown, offered])
 		_check(_tab_visible(main, "Wiring"), level.id + " wiring tab")
-		_check(_tab_visible(main, "Code") == StageLevels.has_code(level) and _tab_visible(main, "Blocks") == StageLevels.has_code(level), level.id + " code/blocks tabs follow the level")
+		_check(_tab_visible(main, "Code") == (index >= 2) and _tab_visible(main, "Blocks"), level.id + " code/blocks tabs follow the level")
 		_check(main.stage_hud.chips[2].visible == StageLevels.has_code(level), level.id + " code step chip follows the level")
 		_check(main.stage_hud.hint_action.is_visible_in_tree() == (index < 3), level.id + " the HUD Hint action is limited to stages 1–3")
 		if level.start == "partial":
 			_check(not main.assembly.graph.parts.is_empty() and main.code_edit.text == level.starter_code, level.id + " starts semi-assembled with its program")
+			if level.has("assemble"):
+				_check(MotionSnapshot.encode(main.assembly.graph) == MotionSnapshot.encode(StageLevels.practice_graph(level, stage)), level.id + " starts with the practice graph")
 			# Running before wiring power must not clear the stage.
 			main._on_run_pressed()
 			for tick: int in 90:

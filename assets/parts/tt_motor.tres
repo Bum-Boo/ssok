@@ -12,6 +12,7 @@ local_normal = Vector3(0, 0, -1)
 tag = &"motor_shaft"
 accepts = Array[StringName]([&"wheel_hub", &"kit_axle_8"])
 rotates = true
+snap_mount_face = true
 
 [sub_resource type="Resource" id="Port_shaft_right"]
 script = ExtResource("2_uwo4x")
@@ -21,6 +22,7 @@ local_normal = Vector3(0, 0, 1)
 tag = &"motor_shaft"
 accepts = Array[StringName]([&"wheel_hub", &"kit_axle_8"])
 rotates = true
+snap_mount_face = true
 
 [sub_resource type="Resource" id="Port_mount"]
 script = ExtResource("2_uwo4x")

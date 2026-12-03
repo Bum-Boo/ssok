@@ -6,8 +6,10 @@ const NAMES: Array[String] = ["Assemble", "Wire", "Code", "Run"]
 const HINTS: Array[String] = ["Place parts on the workbench.", "Connect the motors to board pins.", "Edit the blocks or code.", "Press “Run” and watch the goal marker."]
 
 
-static func snapshot(graph: ConnectionGraph, source: String, runtime: MiniRuntime, running: bool, power_tier: int = 0) -> Dictionary:
+static func snapshot(graph: ConnectionGraph, source: String, runtime: MiniRuntime, running: bool, power_tier: int = 0, required: Array = []) -> Dictionary:
 	var assembled: bool = not graph.parts.is_empty()
+	for spec: Dictionary in required:
+		assembled = assembled and StageTutorials.attached(graph, spec)
 	var wired: bool = _motors_wired(graph)
 	if power_tier >= 1 and assembled:
 		# Tier 1: wiring is done only when every part leads back to the battery.

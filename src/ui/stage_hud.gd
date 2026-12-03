@@ -57,6 +57,10 @@ var _layout_area: Rect2
 var run_action: Button
 var _goal_summary: String = ""
 var _goal_detail: String = ""
+var coach: StageCoach
+var coach_phase_hints: Dictionary = {}
+var live_graph: Callable
+var _hint_answer: ConnectionGraph
 
 
 func configure(stage_level: Dictionary, has_next: bool) -> void:
@@ -212,9 +216,22 @@ func _build_goal_card() -> void:
 	add_child(measure_label)
 
 
+func attach_coach(strip: StageCoach) -> void:
+	coach = strip
+	var steps: Container = chip_grid.get_parent()
+	steps.add_child(coach.pill)
+	steps.move_child(coach.pill, chip_grid.get_index() + 1)
+	var box: VBoxContainer = goal_card.get_child(0)
+	box.add_child(coach)
+	if hint_panel != null:
+		box.move_child(coach, hint_panel.get_index())
+
+
 func _build_answer_hint(parent: VBoxContainer) -> void:
 	var stage: Dictionary = StageLevels.stage_definition(level)
-	var wires: Dictionary = StageLevels.answer_hint_links(StageLevels.starting_graph(level, stage))
+	_hint_answer = StageLevels.starting_graph(level, stage)
+	var practice: ConnectionGraph = StageLevels.practice_graph(level, stage)
+	var wires: Dictionary = StageLevels.answer_hint_links(_hint_answer)
 	var card: Array = MenuScreen.card(0)
 	hint_panel = card[0]
 	hint_panel.name = "AnswerHint"
@@ -230,6 +247,12 @@ func _build_answer_hint(parent: VBoxContainer) -> void:
 	guide.add_theme_constant_override("separation", 5)
 	_hint_scroll.add_child(guide)
 	MenuScreen.text(guide, StageLevels.HINT_WIRING)
+	if level.has("assemble"):
+		MenuScreen.text(guide, "Parts to attach", 15, false, SsokTheme.ACCENT)
+		for spec: Dictionary in level.assemble:
+			var part: PartDef = _hint_answer.parts[BeginnerBuilds._first(_hint_answer, StringName(spec.part))].part_def
+			var mount: PartDef = _hint_answer.parts[StageTutorials.parent_index(_hint_answer, spec)].part_def
+			SsokLocale.bind(MenuScreen.text(guide, ""), "%s → %s", [part.display_name, mount.display_name], [0, 1])
 	_add_hint_wires(guide, "Power wires to add", wires.power)
 	if level.has("answer_code_hint"):
 		MenuScreen.text(guide, level.answer_code_hint)
@@ -237,8 +260,18 @@ func _build_answer_hint(parent: VBoxContainer) -> void:
 		code.name = "AnswerCode"
 		code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		code.add_theme_font_override("font", SsokLocale.code_font)
-	_add_hint_wires(guide, "Wires already connected at the start", wires.signals)
-	_refresh_hint_wires()
+	var retained: Array[Dictionary] = []
+	var missing: Array[Dictionary] = []
+	for wire: Dictionary in wires.signals:
+		if StageLevels.live_index(_hint_answer, wire.source_part, practice) < 0 or StageLevels.live_index(_hint_answer, wire.target_part, practice) < 0:
+			missing.append(wire)
+		else:
+			retained.append(wire)
+	if not missing.is_empty():
+		_add_hint_wires(guide, "Signal wires to add", missing)
+	if not retained.is_empty():
+		_add_hint_wires(guide, "Wires already connected at the start", retained)
+	refresh_hint_wires()
 	MenuScreen.text(body, StageLevels.HINT_RUN)
 	hint_answer_action = SsokTheme.button("Load answer")
 	hint_answer_action.name = "LoadHintAnswer"
@@ -265,16 +298,26 @@ func _add_hint_wires(parent: VBoxContainer, heading: String, wires: Array[Dictio
 		_hint_wire_labels.append(label)
 
 
-func _refresh_hint_wires() -> void:
+func refresh_hint_wires() -> void:
+	if _hint_answer == null:
+		return
+	var graph: ConnectionGraph = live_graph.call() if live_graph.is_valid() else _hint_answer
 	for label: Label in _hint_wire_labels:
 		var wire: Dictionary = label.get_meta("answer_wire")
-		label.text = "%s → %s" % [WiringPanel.port_label(wire.source_part, wire.source, wire.source_port),
-			WiringPanel.port_label(wire.target_part, wire.target, wire.target_port)]
+		label.text = "%s → %s" % [_hint_endpoint(graph, wire.source_part, wire.source, wire.source_port),
+			_hint_endpoint(graph, wire.target_part, wire.target, wire.target_port)]
+
+
+func _hint_endpoint(graph: ConnectionGraph, index: int, part_name: String, port: StringName) -> String:
+	var live: int = StageLevels.live_index(_hint_answer, index, graph)
+	if live >= 0:
+		return WiringPanel.port_label(live, part_name, port)
+	return "%s / %s %s" % [tr(part_name), tr(WiringPanel.port_name(port)), tr("(attach first)")]
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_refresh_hint_wires()
+		refresh_hint_wires()
 
 
 func close_hint(return_focus: bool = false) -> bool:
@@ -493,6 +536,9 @@ func layout(area: Rect2) -> void:
 	# Measure translated text, not the clipped Button minimum or a language breakpoint.
 	# A phone-width window gives the goal its own line so Hint keeps its label.
 	var compact_goal: bool = area.size.x < 600.0
+	if coach != null:
+		coach.set_compact(compact_goal)
+		coach.set_pill_compact(false)
 	if _compact_goal.visible != compact_goal:
 		_goal_sentence.reparent(_compact_goal if compact_goal else _top, false)
 		if not compact_goal:
@@ -519,12 +565,20 @@ func layout(area: Rect2) -> void:
 	hint_label.visible = not problem_label.visible
 	var hint_width: float = detail.get_theme_font("font").get_string_size(detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail.get_theme_font_size("font_size")).x
 	var needs_summary: bool = not _goal_summary.is_empty() and not problem_label.visible
-	if not needs_summary and chip_grid.get_combined_minimum_size().x + hint_width + 12 > inner_width:
+	var guide_width: float = coach.pill.get_combined_minimum_size().x + 12 if coach != null else 0.0
+	var chips_width: float = chip_grid.get_combined_minimum_size().x + guide_width
+	if not needs_summary and chips_width + hint_width + 12 > inner_width:
 		hint_label.hide()
-	if chip_grid.get_combined_minimum_size().x > inner_width or (needs_summary and chip_grid.get_combined_minimum_size().x + hint_width + 12 > inner_width):
+	if chips_width > inner_width or (needs_summary and chips_width + hint_width + 12 > inner_width):
 		_compact_chips = true
 		for index: int in chips.size():
 			chips[index].text = "✓" if _completed[index] else "·"
+	if coach != null:
+		# Give the full measured target priority over the guide label in the remaining width.
+		var remaining: float = inner_width - chip_grid.get_combined_minimum_size().x
+		if needs_summary:
+			remaining -= hint_width + 12
+		coach.set_pill_compact(guide_width > remaining)
 	goal_card.position = area.position
 	goal_card.size = Vector2(area.size.x, 0)
 	goal_card.reset_size()
@@ -532,5 +586,7 @@ func layout(area: Rect2) -> void:
 
 
 func _phase_hint(index: int) -> String:
+	if coach_phase_hints.has(index):
+		return coach_phase_hints[index]
 	var steps: Array = level.get("steps", [])
 	return steps[index] if index < steps.size() else WorkshopGuide.HINTS[index]

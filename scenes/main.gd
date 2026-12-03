@@ -27,6 +27,7 @@ const HELP_CONTROLS: int = 10
 const HELP_STAGES: int = 11
 const HELP_AI_CAMERA: int = 12
 const HELP_MOTION_LAB: int = 13
+const HELP_STAGE_GUIDE: int = 14
 
 var assembly: AssemblyMode
 var run_mode: RunMode
@@ -118,6 +119,21 @@ var _used_solution: bool = false
 var _stage_replace_dialog: ConfirmationDialog
 var _stage_reset_dialog: ConfirmationDialog
 var stage_hud: StageHud
+var coach: StageCoach
+var highlight: GuideHighlight
+var _coach_steps: Array[Dictionary] = []
+var _coach_answer: ConnectionGraph
+var _coach_required: Array = []
+var _coach_index: int = -1
+var _coach_browse: int = -1
+var _coach_skipped: Dictionary = {}
+var _coach_tabs_seen: Dictionary = {}
+var _coach_runs: int = 0
+var _coach_attempt_arg: Variant
+var _coach_wire_pair: Dictionary = {}
+var _coach_source_confirmed: bool = false
+var _coach_pin_confirmed: bool = false
+var _coach_target_shown: Control
 var _workbench_environment: Environment
 var _auto_frame: bool = true
 var _framing_dirty: bool = true
@@ -821,6 +837,7 @@ func _build_palette() -> void:
 			parts_box.add_child(flow)
 			_tray_sections[category] = [header, flow]
 		var button := SsokTheme.button(definition.display_name, icon_name)
+		button.name = "Part_" + String(definition.id)
 		# A picture of the real mesh replaces the generic icon wherever one has been rendered.
 		var picture: Texture2D = PartCard.thumbnail(definition.id)
 		if picture != null:
@@ -1036,6 +1053,7 @@ func _filter_parts() -> void:
 		button.visible = matches and category_matches and stage_matches
 		count += int(button.visible)
 	_no_parts.visible = count == 0
+	_guide_dirty = true
 	# A category with nothing to show hides its heading too.
 	for section: Array in _tray_sections.values():
 		var any: bool = false
@@ -1252,9 +1270,11 @@ func _input(event: InputEvent) -> void:
 			and not event.is_command_or_control_pressed() and not event.alt_pressed \
 			and get_viewport().gui_get_focus_owner() == null and not assembly.placement_active \
 			and not (projects.visible or tutorial.visible or motion_lab.visible or pickup_lab.visible or _replace_dialog.visible or _delete_dialog.visible):
-		projects_button.grab_focus()
-		get_viewport().set_input_as_handled()
-		return
+		var initial: Control = stage_hud.find_child("ExitButton", true, false) if coach != null else projects_button
+		if initial.is_visible_in_tree():
+			initial.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("ui_cancel") and stage_hud != null and stage_hud.close_hint(true):
 		get_viewport().set_input_as_handled()
 		return
@@ -1382,7 +1402,16 @@ func _on_run_pressed() -> void:
 		return
 	# Each program start is its own run, also when re-running without leaving physics mode.
 	_begin_run_record()
+	if coach != null:
+		var waiting: int = StageTutorials.current(_coach_steps, _coach_context(), _coach_skipped)
+		if waiting < _coach_steps.size() and _coach_steps[waiting].done.kind == "run_started":
+			_coach_runs += 1
+		var retry_arg: Dictionary = _coach_steps.back().get("arg", {})
+		if not retry_arg.is_empty():
+			var parsed: Dictionary = ServoProgram.parse(code_edit.text, blocks.profile)
+			_coach_attempt_arg = StageTutorials.arg_value(retry_arg, parsed.get("instructions", []))
 	runtime.run(code_edit.text)
+	_guide_dirty = true
 	_refresh_control_ui()
 
 
@@ -1933,8 +1962,8 @@ func _enter_stage(level: Dictionary) -> void:
 	if not saved.is_empty():
 		_load_preset(ProjectStore.graph_from(saved.project), saved.project.source, "Look at the environment, choose parts and build a robot to solve the challenge.")
 	elif level.get("start", "empty") == "partial":
-		# Semi-assembled start: everything is built except the power cables.
-		_load_preset(StageLevels.starting_graph(level, stage, false), level.get("starter_code", ""), "The robot is almost ready. Connect the power in the Wiring tab.")
+		var instruction: String = "Look at the environment, choose parts and build a robot to solve the challenge." if level.has("assemble") else "The robot is almost ready. Connect the power in the Wiring tab."
+		_load_preset(StageLevels.practice_graph(level, stage), level.get("starter_code", ""), instruction)
 	else:
 		_load_preset(ConnectionGraph.new(), level.get("starter_code", ""), "Look at the environment, choose parts and build a robot to solve the challenge.")
 	stages.load_goal(stage)
@@ -1947,7 +1976,15 @@ func _enter_stage(level: Dictionary) -> void:
 	stage_hud = StageHud.new()
 	stage_hud.theme = _ui_root.theme
 	stage_hud.configure(level, not StageLevels.next_after(level.id).is_empty())
+	stage_hud.live_graph = func() -> ConnectionGraph: return assembly.graph
 	_ui_root.add_child(stage_hud)
+	_coach_steps = StageTutorials.steps(level.id)
+	if not _coach_steps.is_empty():
+		_coach_answer = StageLevels.starting_graph(level, stage)
+		_coach_required = level.assemble
+		coach = StageCoach.new()
+		coach.configure(_coach_steps.size(), StageProgress.is_cleared(level.id))
+		stage_hud.attach_coach(coach)
 	stage_hud.start_pressed.connect(func() -> void:
 		get_viewport().gui_release_focus()
 		_set_status("Look at the environment, choose parts and build a robot to solve the challenge."))
@@ -2118,6 +2155,8 @@ func _setup_scene_ui() -> void:
 		popup.add_submenu_node_item("Experiments", experiments)
 	else:
 		# A stage keeps to its challenge: no examples and no experiments.
+		if coach != null:
+			popup.add_item("Stage guide", HELP_STAGE_GUIDE)
 		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS]]:
 			popup.add_item(entry[0], entry[1])
 	popup.id_pressed.connect(_on_help_selected)
@@ -2135,6 +2174,7 @@ func _setup_scene_ui() -> void:
 	(_ui_root.get_node("PartsLibrary") as Control).hide()
 	assembly.graph_changed.connect(func() -> void:
 		_guide_dirty = true
+		stage_hud.refresh_hint_wires()
 		if _power_notice:
 			_power_notice = false
 			stage_hud.show_problem(""))
@@ -2151,6 +2191,8 @@ func _setup_scene_ui() -> void:
 	_cinema_button.offset_bottom = -12
 	_cinema_button.pressed.connect(func() -> void: _set_cinema(not _cinema))
 	_ui_root.add_child(_cinema_button)
+	if coach != null:
+		_setup_coach(popup)
 	_layout_scene_ui()
 	# Start with the scene unobstructed, then open only the relevant tool.
 	_refresh_guide.call_deferred()
@@ -2162,7 +2204,9 @@ func _refresh_guide() -> void:
 	if blocks.has_draft():
 		var generated: Dictionary = ServoProgram.generate(blocks.instructions, blocks.profile)
 		source = generated.get("source", "") if not generated.has("error") and code_edit.text == blocks._source_at_load else ""
-	var state: Dictionary = WorkshopGuide.snapshot(assembly.graph, source, runtime, mode_button.button_pressed, _power_tier())
+	var state: Dictionary = WorkshopGuide.snapshot(assembly.graph, source, runtime, mode_button.button_pressed, _power_tier(), _coach_required)
+	if coach != null:
+		_refresh_coach()
 	stage_hud.show_workflow(state)
 	stage_hud.run_action.text = "Reset robot" if mode_button.button_pressed else "Run"
 	stage_hud.run_action.tooltip_text = stage_hud.run_action.text
@@ -2171,6 +2215,240 @@ func _refresh_guide() -> void:
 		if not _guide_opened:
 			_guide_opened = true
 			_open_guide_phase(_guide_phase)
+
+
+func _setup_coach(help_popup: PopupMenu) -> void:
+	highlight = GuideHighlight.new()
+	highlight.camera = $Camera3D
+	highlight.world_area = _camera_framing_rect
+	_ui_root.add_child(highlight)
+	coach.step_browsed.connect(func(index: int) -> void:
+		_coach_browse = clampi(index, 0, _coach_steps.size() - 1)
+		_refresh_coach())
+	coach.skip_requested.connect(func(index: int) -> void:
+		if index >= 0 and index < _coach_steps.size():
+			_coach_skipped[_coach_steps[index].id] = true
+		_refresh_coach()
+		if _coach_index == _coach_steps.size():
+			coach.set_collapsed(true)
+			coach.pill.grab_focus())
+	coach.collapse_toggled.connect(func(_collapsed: bool) -> void: _refresh_coach())
+	coach.current_requested.connect(func() -> void:
+		_coach_browse = -1
+		_refresh_coach())
+	program_tabs.tab_changed.connect(func(_index: int) -> void: _guide_dirty = true)
+	program_tabs.get_tab_bar().resized.connect(func() -> void: _guide_dirty = true)
+	mode_button.toggled.connect(func(_running: bool) -> void: _guide_dirty = true)
+	for panel: Node in [_side_panel, _ui_root.get_node("PartsLibrary"), stage_hud.result, settings, projects, tutorial,
+			_delete_dialog, _stage_replace_dialog, _stage_reset_dialog, _replace_dialog, _exit_dialog, blocks._read_confirmation, help_popup]:
+		panel.visibility_changed.connect(func() -> void: _guide_dirty = true)
+	wiring_panel.power_toggled.connect(func(_on: bool) -> void: _guide_dirty = true)
+	wiring_panel.source_choice.allow_reselect = true
+	wiring_panel.pin_choice.allow_reselect = true
+	wiring_panel.source_choice.item_selected.connect(func(_index: int) -> void:
+		_coach_source_confirmed = true
+		_coach_pin_confirmed = false
+		_guide_dirty = true)
+	wiring_panel.pin_choice.item_selected.connect(func(_index: int) -> void:
+		_coach_pin_confirmed = true
+		_guide_dirty = true)
+	assembly.placement_changed.connect(func() -> void: _guide_dirty = true)
+	stages.outcome_changed.connect(func(_message: String) -> void: _guide_dirty = true)
+
+
+func _coach_context() -> Dictionary:
+	return {"graph": assembly.graph, "answer": _coach_answer, "required": _coach_required,
+		"source": code_edit.text, "profile": blocks.profile, "has_draft": blocks.has_draft(),
+		"switch_on": wiring_panel.power_switch.button_pressed, "tabs_seen": _coach_tabs_seen,
+		"runs": _coach_runs, "success": stages.evaluator.success, "result_visible": stage_hud.result.visible,
+		"status": stages.evaluator.status}
+
+
+func _refresh_coach() -> void:
+	var ctx: Dictionary = _coach_context()
+	var total: int = _coach_steps.size()
+	var last_index: int = _coach_index
+	var last_display: int = coach.index
+	_coach_index = StageTutorials.current(_coach_steps, ctx, _coach_skipped)
+	if _coach_index < total:
+		var waiting: Dictionary = _coach_steps[_coach_index]
+		if waiting.done.kind == "tab_seen" and _coach_panel_tab(waiting.tab):
+			_coach_tabs_seen[waiting.id] = true
+			_coach_index = StageTutorials.current(_coach_steps, ctx, _coach_skipped)
+	stage_hud.coach_phase_hints.clear()
+	for item: Dictionary in _coach_steps:
+		if not stage_hud.coach_phase_hints.has(item.phase):
+			stage_hud.coach_phase_hints[item.phase] = _coach_action(item, ctx, _coach_wire(item))
+	var browsing: bool = _coach_browse >= 0
+	var index: int = _coach_browse if browsing else mini(_coach_index, total - 1)
+	var completed: bool = ctx.success and not browsing
+	var step: Dictionary = _coach_steps[index]
+	var pair: Dictionary = _coach_wire(step)
+	if pair != _coach_wire_pair:
+		_coach_wire_pair = pair
+		_coach_source_confirmed = false
+		_coach_pin_confirmed = false
+	var notice: String = StageTutorials.attachment_issue(step, assembly.graph, _coach_required, assembly.placement_state())
+	if notice.is_empty() and step.phase != 0 and not ctx.switch_on:
+		notice = StageTutorials.SWITCH_OFF
+	elif step.id == "light-on/observe" and ctx.status == "not_met":
+		notice = StageTutorials.LED_RETRY
+	if completed:
+		coach.show_step(total, total, tr(StageCoach.COMPLETE), "", "", "", true, false)
+	else:
+		var display_step: Dictionary = step
+		if not browsing and ctx.status == "running" and step.done.kind == "outcome" and step.phase == 2:
+			display_step = _coach_steps[index - 1]
+		coach.show_step(index, total, _coach_action(display_step, ctx, _coach_wire(display_step)),
+			"%s · %s" % [tr("How it works"), tr(display_step.why)], tr(display_step.get("tip", "")),
+			tr(notice), StageTutorials.is_done(step, ctx), browsing)
+	highlight.suspended = coach.collapsed or _cinema or _coach_modal_open()
+	highlight.target = null if completed else _coach_target(step, pair, ctx)
+	highlight.world_point = null if completed or mode_button.button_pressed else _coach_world_point(step)
+	highlight.badge_text = "%d/%d" % [index + 1, total]
+	highlight.refresh()
+	if not highlight.suspended:
+		var target: Control = highlight.target as Control if highlight.target is Control else null
+		if target != null and target != _coach_target_shown:
+			_coach_reveal_target.call_deferred(target)
+		_coach_target_shown = target
+		if last_index != _coach_index or last_display != coach.index:
+			highlight.pulse()
+	else:
+		_coach_target_shown = null
+
+
+func _coach_wire(step: Dictionary) -> Dictionary:
+	if step.has("wire"):
+		return StageTutorials.live_wire(step.wire, assembly.graph, _coach_answer)
+	if step.get("power_progress", false):
+		return StageTutorials.next_power_wire(assembly.graph, _coach_answer)
+	return {}
+
+
+func _coach_action(step: Dictionary, ctx: Dictionary, pair: Dictionary) -> String:
+	var progress: Vector2i = StageTutorials.progress(step, ctx)
+	if step.action == StageTutorials.WIRE_ACTION:
+		var action: String = tr(StageLevels.HINT_WIRING)
+		if not pair.is_empty():
+			action = SsokLocale.format_text(step.action, [_coach_port_label(pair.a), _coach_port_label(pair.b)])
+		return action + (" (%d/%d)" % [progress.x, progress.y] if progress.y > 0 else "")
+	return SsokLocale.format_text(step.action, [progress.x] if progress.y > 1 else [])
+
+
+func _coach_port_label(endpoint: Dictionary) -> String:
+	if endpoint.part >= 0:
+		return WiringPanel.port_label(endpoint.part, endpoint.label, endpoint.port)
+	return "%s / %s %s" % [tr(endpoint.label), tr(WiringPanel.port_name(endpoint.port)), tr("(attach first)")]
+
+
+func _coach_panel_tab(tab: String) -> bool:
+	return _side_panel.is_visible_in_tree() and String(program_tabs.get_current_tab_control().name) == tab
+
+
+func _coach_modal_open() -> bool:
+	for panel: Node in [settings, projects, tutorial, _delete_dialog, _stage_replace_dialog, _stage_reset_dialog,
+			_replace_dialog, _exit_dialog, blocks._read_confirmation, _help_menu.get_popup()]:
+		if panel.visible:
+			return true
+	return false
+
+
+func _coach_target(step: Dictionary, pair: Dictionary, ctx: Dictionary) -> Variant:
+	var library_panel: Control = _ui_root.get_node("PartsLibrary")
+	var wired: bool = not pair.is_empty() and StageTutorials.has_wire(assembly.graph, pair.a, pair.b)
+	for key: String in step.targets:
+		if mode_button.button_pressed and key != "run" and key != "result:retry":
+			continue
+		match key:
+			"panel:tray":
+				if not library_panel.visible:
+					return stage_hud.chips[0]
+			"panel:wiring":
+				if not _side_panel.visible:
+					return stage_hud.chips[1]
+				if not _coach_panel_tab("Wiring"):
+					return _coach_tab_rect("Wiring")
+			"panel:blocks":
+				if not _side_panel.visible:
+					return stage_hud.chips[2]
+				if not _coach_panel_tab("Blocks"):
+					return _coach_tab_rect("Blocks")
+			"wiring:source":
+				if not wired and not pair.is_empty() and (not _coach_source_confirmed or not _coach_choice(wiring_panel.sources, wiring_panel.source_choice, pair.a)):
+					return wiring_panel.source_choice
+			"wiring:pin":
+				if not wired and not pair.is_empty() and (not _coach_pin_confirmed or not _coach_choice(wiring_panel.pins, wiring_panel.pin_choice, pair.b)):
+					return wiring_panel.pin_choice
+			"wiring:connect":
+				if not wired and not pair.is_empty():
+					return wiring_panel.connect_button
+			"wiring:switch":
+				if not ctx.switch_on:
+					return wiring_panel.power_switch
+			"blocks:apply":
+				if ctx.has_draft:
+					return blocks.apply_button
+			"result:retry":
+				if ctx.result_visible:
+					return stage_hud.retry_button
+			"run":
+				if not mode_button.button_pressed and not ctx.switch_on:
+					return wiring_panel.power_switch if _coach_panel_tab("Wiring") else stage_hud.chips[1]
+				return stage_hud.run_action if not mode_button.button_pressed else null
+			_:
+				if key.begins_with("tray:"):
+					var tile: Control = library_panel.find_child("Part_" + key.get_slice(":", 1), true, false)
+					if tile != null and tile.is_visible_in_tree() and String(assembly.placement_state().get("definition_id", "")) != key.get_slice(":", 1):
+						return tile
+					if tile != null and not tile.visible:
+						return part_search
+				elif key.begins_with("blocks:arg:"):
+					var arg: Dictionary = step.arg.duplicate()
+					if step.done.kind == "outcome" and _coach_attempt_arg != null:
+						arg.from = _coach_attempt_arg
+					if not StageTutorials.arg_changed(arg, blocks.instructions):
+						for card: Node in blocks.rows.get_children():
+							if card.get_meta("op", "") == arg.op:
+								return card.find_child("Argument_" + arg.name, true, false)
+	return null
+
+
+func _coach_tab_rect(tab: String) -> Rect2:
+	var bar: TabBar = program_tabs.get_tab_bar()
+	for index: int in program_tabs.get_tab_count():
+		if String(program_tabs.get_tab_control(index).name) == tab:
+			var rect: Rect2 = bar.get_tab_rect(index)
+			rect.position += bar.global_position
+			return rect
+	return Rect2()
+
+
+func _coach_choice(entries: Array[Dictionary], choice: OptionButton, endpoint: Dictionary) -> bool:
+	return choice.selected >= 0 and choice.selected < entries.size() and entries[choice.selected].part == endpoint.part and entries[choice.selected].port == endpoint.port
+
+
+func _coach_world_point(step: Dictionary) -> Variant:
+	if not step.has("assemble"):
+		return null
+	for spec: Dictionary in _coach_required:
+		if not StageTutorials.attached(assembly.graph, spec):
+			var parent: int = StageTutorials.parent_index(assembly.graph, spec)
+			if parent >= 0:
+				var part: Dictionary = assembly.graph.parts[parent]
+				var port: Port = RunMode._port(part.part_def, StringName(spec.ports[0]))
+				return part.transform * port.local_position
+	return null
+
+
+func _coach_reveal_target(target: Control) -> void:
+	if not is_instance_valid(target) or highlight.suspended or highlight.target is not Control or highlight.target != target:
+		return
+	var ancestor: Node = target.get_parent()
+	while ancestor is Control:
+		if ancestor is ScrollContainer:
+			ancestor.ensure_control_visible(target)
+		ancestor = ancestor.get_parent()
 
 
 ## A step chip toggles the panel for that step: parts, wiring, or program.
@@ -2259,6 +2537,7 @@ func _set_cinema(on: bool) -> void:
 		_side_panel.visible = _panels_before_cinema[1]
 		tools.visible = _panels_before_cinema[2]
 	stage_hud.visible = not on
+	_guide_dirty = true
 	_cinema_button.text = "Show panels" if on else "Hide panels"
 	_cinema_button.tooltip_text = _cinema_button.text
 	_cinema_button.reset_size()
@@ -2294,6 +2573,11 @@ func _position_scene_panels() -> void:
 
 func _on_help_selected(id: int) -> void:
 	match id:
+		HELP_STAGE_GUIDE:
+			_coach_browse = -1
+			coach.set_collapsed(false)
+			coach.pill.grab_focus()
+			_guide_dirty = true
 		HELP_TUTORIAL:
 			_open_tutorial()
 		HELP_SETTINGS:
