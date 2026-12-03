@@ -2,11 +2,11 @@ class_name StageTutorials
 extends RefCounted
 
 ## Read-only beginner coach data and predicates over the current workshop.
-const WIRE_ACTION: String = "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
+const WIRE_ACTION: String = "Click “%s” and then “%s” in 3D, or connect them in Wiring."
 const WRONG_HOLE: String = "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 const WRONG_PIN: String = "The code uses pin 0. Disconnect this wire and use Pin 0."
 const BLOCKED_POSE: String = "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
-const ORBIT_ROVER: String = "Middle-drag to turn the view and reach the shaft on the other side."
+const ORBIT_ROVER: String = "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
 const SWITCH_OFF: String = "The battery switch is off. Turn it on in the Wiring tab."
 const LED_RETRY: String = "Not yet? Press “Try again” and check the red ports in Wiring."
 
@@ -15,7 +15,7 @@ const LIGHT: Array[Dictionary] = [
 		"action": "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast.",
 		"why": "An LED on the mast becomes the Rover's eye.",
 		"targets": ["panel:tray", "tray:kit_led", "world:0"],
-		"assemble": 0, "tip": "Orbit: middle-drag · Zoom: wheel · Turn part: R"},
+		"assemble": 0, "tip": ORBIT_ROVER},
 	{"id": "light-on/wire-led", "phase": 1, "done": {"kind": "wired"},
 		"action": WIRE_ACTION,
 		"why": "The board sends an “on” signal through Pin 0. The code also uses pin0.",

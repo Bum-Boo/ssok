@@ -55,6 +55,7 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/library_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/robot_lineup_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/stage_coach_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_camera_wire_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()
 	for locale: String in SsokLocale.LOCALES:
@@ -71,7 +72,13 @@ func _run() -> void:
 				_check(not value.is_empty(), locale + " translation: " + key)
 				_check(_placeholders(key) == _placeholders(value), locale + " placeholders: " + key)
 				_check(String(TranslationServer.translate(key)) == value, locale + " native lookup: " + key)
-				for character: String in value:
+				# The coach's alternate text replaces ⟳, and the guide can draw number badges.
+				var displayed: String = value
+				if key == StageTutorials.ORBIT_ROVER:
+					displayed = displayed.replace("⟳", "")
+				elif key in ["① Click here", "② Connect here"]:
+					displayed = displayed.replace("①", "1").replace("②", "2")
+				for character: String in displayed:
 					if character.unicode_at(0) > 32:
 						_check(SsokLocale.ui_font.has_char(character.unicode_at(0)), locale + " glyph: " + character)
 		_check(_main.language_picker.selected == SsokLocale.LOCALES.find(locale), "selector stays in sync")

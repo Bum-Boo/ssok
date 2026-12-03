@@ -49,14 +49,20 @@
       "docs": [
         "docs/DATA_MODEL.md",
         "docs/AUTHORING.md",
+        "docs/CONTROLS.md",
         "docs/design/modular-build.md"
       ],
       "sources": [
         "src/assembly/assembly_mode.gd",
+        "src/assembly/port_wire_controller.gd",
+        "src/ui/blender_camera.gd",
+        "src/ui/camera_pad.gd",
+        "src/ui/placement_toolbar.gd",
         "src/ui/wiring_panel.gd",
         "src/assembly/port_indicators.gd",
         "tests/snap_build_check.gd",
         "tests/snap_build_input_check.gd",
+        "tests/port_click_wiring_check.gd",
         "tests/port_indicators_check.gd",
         "src/core/part_tray.gd",
         "tests/parts_tray_check.gd"
@@ -65,10 +71,14 @@
         "0002",
         "0007",
         "0022",
-        "0039"
+        "0039",
+        "0050"
       ],
       "watch": [
         "src/assembly/*",
+        "src/ui/blender_camera.gd",
+        "src/ui/camera_pad.gd",
+        "src/ui/placement_toolbar.gd",
         "src/ui/wiring_panel.gd",
         "src/core/connection_graph.gd",
         "src/core/part_def.gd",
@@ -495,6 +505,14 @@
         "set_run_mode"
       ]
     },
+    "src/assembly/port_wire_controller.gd": {
+      "class": "PortWireController",
+      "methods": [
+        "port_at",
+        "port_world_position",
+        "cancel_wire"
+      ]
+    },
     "src/core/part_tray.gd": {
       "class": "PartTray",
       "methods": [
@@ -535,7 +553,7 @@
     "execution-flow": {
       "document": "docs/FLOWS.md",
       "sources": {
-        "scenes/main.gd": "767f48e72ca8b09d4ddf83c3bc9d1e4cb3bc62da7c7e1218de027cbb0ed90213",
+        "scenes/main.gd": "cec4c039e36698068b447b3a09f7c16dc015fccb85e85a7cd5ed611c4561e1fb",
         "src/runtime/mini_runtime.gd": "ac4d6c41534d0713b7c8fcf31ef89e0f4849b15a08dc08e9d5adbe6fca709546",
         "src/runtime/run_mode.gd": "aa86dc561c632b93b84ced4d47edbef133eb7e8e72e644eb141827b9e0498b83",
         "src/ui/block_program_panel.gd": "c79c708ab3c228f6a5a1ed0087abe60d82140e62cbbc988f76cd749395684943",

@@ -3328,8 +3328,8 @@ msgstr "这里"
 msgid "Every step is done!"
 msgstr "所有步骤都完成了！"
 
-msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
-msgstr "在接线页依次选“%s”→“%s”，再点“连接导线”。"
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "在 3D 视图中依次点击“%s”和“%s”，也可以在接线面板中连接。"
 
 msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 msgstr "装到别的孔上了。按 Ctrl+Z 撤销，再装到绿色孔上。"
@@ -3349,8 +3349,6 @@ msgstr "需要添加的信号线"
 msgid "(attach first)"
 msgstr "（先安装）"
 
-msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
-msgstr "旋转视角：中键拖动 · 缩放：滚轮 · 旋转零件：R"
 
 msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
 msgstr "把零件库里的“指示 LED”卡片拖到桅杆前方的绿色孔上。"
@@ -3448,5 +3446,77 @@ msgstr "舵机臂和代码标签页"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "这个姿势会卡住。按 F 翻面或按 R 旋转，再试着装到绿色孔上。"
 
-msgid "Middle-drag to turn the view and reach the shaft on the other side."
-msgstr "按住鼠标中键拖动，转到能看到另一侧电机轴的角度。"
+msgid "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
+msgstr "按住鼠标右键拖动，或按右下角的 ⟳ 按钮来转动视角。"
+
+msgid "Front"
+msgstr "前"
+
+msgid "Side"
+msgstr "侧"
+
+msgid "Top"
+msgstr "顶"
+
+msgid "Orbit left 45°"
+msgstr "向左旋转 45°"
+
+msgid "Orbit right 45°"
+msgstr "向右旋转 45°"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "Front view (1)"
+msgstr "正视图 (1)"
+
+msgid "Side view (3)"
+msgstr "侧视图 (3)"
+
+msgid "Top view (7)"
+msgstr "俯视图 (7)"
+
+msgid "Rotate R"
+msgstr "旋转 R"
+
+msgid "Flip F"
+msgstr "翻转 F"
+
+msgid "Change hole Tab"
+msgstr "更换孔位 Tab"
+
+msgid "Cancel Esc"
+msgstr "取消 Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "完成编辑后再接线。"
+
+msgid "Choose an electrical port."
+msgstr "请选择电气端口。"
+
+msgid "Choose a port on another part."
+msgstr "请选择另一个零件上的端口。"
+
+msgid "This port already has a wire."
+msgstr "这个端口已经接线了。"
+
+msgid "Power and signal ports connect separately."
+msgstr "电源端口和信号端口要分别连接。"
+
+msgid "These ports do not match."
+msgstr "请选择相匹配的端口。"
+
+msgid "This project has reached its wire limit."
+msgstr "此项目的连接数量已达上限。"
+
+msgid "① Click here"
+msgstr "① 点这里"
+
+msgid "② Connect here"
+msgstr "② 接到这里"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "按住鼠标右键拖动，或按右下角的向右旋转按钮来转动视角。"

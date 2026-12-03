@@ -3328,8 +3328,8 @@ msgstr "ここ"
 msgid "Every step is done!"
 msgstr "ぜんぶのステップができたよ！"
 
-msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
-msgstr "配線タブで「%s」→「%s」の順に選び、「配線をつなぐ」を押そう。"
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "3D画面で「%s」、次に「%s」を押します。配線タブからもつなげます。"
 
 msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 msgstr "別の穴に付いたよ。Ctrl+Z で戻して、緑の穴に付け直そう。"
@@ -3349,8 +3349,6 @@ msgstr "追加する信号線"
 msgid "(attach first)"
 msgstr "（先に取り付け）"
 
-msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
-msgstr "視点回転: 中ボタンドラッグ · 拡大: ホイール · 部品を回す: R"
 
 msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
 msgstr "パーツライブラリの「表示 LED」カードを、マスト前の緑の穴へドラッグしよう。"
@@ -3448,5 +3446,77 @@ msgstr "サーボアームとコードタブ"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
 
-msgid "Middle-drag to turn the view and reach the shaft on the other side."
-msgstr "中ボタンでドラッグして、反対側の軸が見える角度に回そう。"
+msgid "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
+msgstr "マウスの右ボタンでドラッグするか、右下の ⟳ ボタンで視点を回せます。"
+
+msgid "Front"
+msgstr "正面"
+
+msgid "Side"
+msgstr "側面"
+
+msgid "Top"
+msgstr "上面"
+
+msgid "Orbit left 45°"
+msgstr "左に45°回す"
+
+msgid "Orbit right 45°"
+msgstr "右に45°回す"
+
+msgid "Zoom in"
+msgstr "拡大"
+
+msgid "Zoom out"
+msgstr "縮小"
+
+msgid "Front view (1)"
+msgstr "正面から見る (1)"
+
+msgid "Side view (3)"
+msgstr "側面から見る (3)"
+
+msgid "Top view (7)"
+msgstr "上から見る (7)"
+
+msgid "Rotate R"
+msgstr "回す R"
+
+msgid "Flip F"
+msgstr "反転 F"
+
+msgid "Change hole Tab"
+msgstr "穴を変える Tab"
+
+msgid "Cancel Esc"
+msgstr "キャンセル Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "編集を終えてから線をつなぎましょう。"
+
+msgid "Choose an electrical port."
+msgstr "電気ポートを選びましょう。"
+
+msgid "Choose a port on another part."
+msgstr "別の部品のポートを選びましょう。"
+
+msgid "This port already has a wire."
+msgstr "このポートにはすでに線がつながっています。"
+
+msgid "Power and signal ports connect separately."
+msgstr "電源ポート同士、信号ポート同士をつなぎましょう。"
+
+msgid "These ports do not match."
+msgstr "対応するポートを選びましょう。"
+
+msgid "This project has reached its wire limit."
+msgstr "このプロジェクトの配線数が上限に達しました。"
+
+msgid "① Click here"
+msgstr "① ここを押す"
+
+msgid "② Connect here"
+msgstr "② ここにつなぐ"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "マウスの右ボタンでドラッグするか、右下の「右に回す」ボタンで視点を回せます。"
