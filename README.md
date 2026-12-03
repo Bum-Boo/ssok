@@ -12,7 +12,7 @@ English · 한국어 · 简体中文 · 日本語
 
 ![Actual ssok workshop: independently assembled humanoid, parts catalog and servo program](docs/media/workshop.png)
 
-> The first playable path is the servo-arm flag mission, followed by three measured learning stages.
+> The current source offers a five-stage beginner course and five robot examples in Lab.
 > Learned locomotion and construction-kit experiments remain research exhibits with recorded limitations.
 
 ## Try the workshop
@@ -32,12 +32,11 @@ godot --headless --path . --import --quit
 godot --path .
 ```
 
-1. Choose **Try the flag mission** and load the servo arm, or assemble and wire one yourself.
-2. Choose **Run code**. The flag follows the real servo arm; the goal uses its observed height. **Build this arm yourself** starts assembly and wiring practice.
-3. Return to edit mode. **Blocks** opens first; change an angle, apply it to code, and try again. Code and free assembly remain available.
-4. Open **Load** to save a snapshot in **My robots**, reopen it later, or export its JSON to another device. When the build has a robot library configured, the **Library** tab shows robots others shared; load a copy by card or share code, and share your own after it runs without errors.
-5. Open **Stages** for the flag, finish-line car or sonar braking challenge, or **Free building · Lab** to create and export your own verified challenge.
-6. The **construction-kit humanoid** and its **AI motion lab** remain available as research exhibits.
+1. Choose **Play stages** to light the Rover's LED, cross the finish line, raise the Arm gripper, brake before a wall and build a robot from an empty workbench.
+2. Choose **Free building** and open **Help → Load an example** for SSOK Arm, Rover, Pup, Claw Crane or Dash.
+3. Assemble with the parts tray, wire board pins and edit the Python-style code or blocks. Press **Run** to observe your build.
+4. Open **Load** for local snapshots, JSON transfer and five bundled Featured robots. A configured public library also lets you browse community robots and share your own after a successful run.
+5. Open **Help → Experiments → Research robots** for the existing biped, humanoid and kit bridge experiments.
 
 No account, API key or paid model is needed for local assembly, coding, physics, storage or
 pickup experiments. The optional robot library needs no account either: it uses an anonymous

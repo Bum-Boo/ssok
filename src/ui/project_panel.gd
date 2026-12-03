@@ -377,11 +377,15 @@ func _request_replace() -> void:
 func _request_library_copy(record: Dictionary, robot: Dictionary) -> void:
 	_pending = record
 	_pending_copy = true
-	_pending_origin = {"robot_id": str(robot.get("id", "")), "share_code": str(robot.get("share_code", "")),
-		"title": str(robot.get("title", "")), "nickname": str(robot.get("nickname", ""))}
 	_delete_id = ""
 	_delete_robot = {}
-	_confirmation.dialog_text = TranslationServer.translate("Load a copy of “%s” by %s? It replaces the current assembly and code (save a snapshot first to keep them). Its code runs only when you press “Run”.") % [_pending_origin.title, _pending_origin.nickname]
+	if robot.get("featured", false):
+		_pending_origin = {}
+		_confirmation.dialog_text = TranslationServer.translate("Load a copy of %s? Save a snapshot first to keep your current assembly and code.") % robot.title
+	else:
+		_pending_origin = {"robot_id": str(robot.get("id", "")), "share_code": str(robot.get("share_code", "")),
+			"title": str(robot.get("title", "")), "nickname": str(robot.get("nickname", ""))}
+		_confirmation.dialog_text = TranslationServer.translate("Load a copy of “%s” by %s? It replaces the current assembly and code (save a snapshot first to keep them). Its code runs only when you press “Run”.") % [_pending_origin.title, _pending_origin.nickname]
 	_popup_confirmation()
 
 
@@ -425,7 +429,10 @@ func _confirm_action() -> void:
 		if copy:
 			# Keep a local copy in My robots, remembering where it came from.
 			var saved: Dictionary = ProjectStore.save(record)
-			if saved.has("id") and library_client != null:
+			if saved.has("error"):
+				_status(saved.error, true)
+				return
+			if library_client != null and not origin.is_empty():
 				library_client.session.origins[saved.id] = origin
 				library_client.session.save()
 		project_loaded.emit(record)

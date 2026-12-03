@@ -14,7 +14,7 @@ func _run() -> void:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main._on_answer_pressed()
+	main._load_preset(LegacyProjectFixture.arm(), LegacyProjectFixture.arm_code(), "")
 	var assembly: AssemblyMode = main.assembly
 	var panel: WiringPanel = main.wiring_panel
 	var before: Array[Dictionary] = assembly.graph.parts.duplicate(true)

@@ -1,6 +1,7 @@
 # 0046 — An opt-in public robot library on Supabase, without accounts
 
 - Status: accepted
+- Partially superseded by [0047](0047-robot-lineup-shells-and-desk-servos.md) for empty content in the unconfigured Library tab.
 - Date: 2026-12-02
 - Implements: the owner's robot library request of 2026-12-02 (decisions 1–13 and accepted defaults, task `task_2f50183c93c2`): learners share robots they built and ran, and the Load window opens on a public library.
 - Partially supersedes: [0023](0023-bounded-learning-vm-and-dc-hardware.md), only the sentence holding "server galleries, accounts and community moderation" behind the #33 roadmap gates, and the matching stance in [LEARNING_STAGES](../LEARNING_STAGES.md) ("Authoring and sharing") and [POLICIES](../POLICIES.md). The learner VM, motors, declarative tasks, local challenge files and the absence of analytics remain accepted.

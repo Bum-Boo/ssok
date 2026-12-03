@@ -71,6 +71,41 @@ godot --headless --path . --script tools/godot/make_functional_parts.gd -- kit_c
 The tray picture uses the complete fitted `kit_contact_button` mesh. Its resting basis and
 camera framing follow `make_part_thumbnails.gd`.
 
+## Desktop modules and Blender refits
+
+The source for the 14 desktop parts and six refits is [lineup_meshes.py](lineup_meshes.py).
+Build it with Blender 5.2.2 in background mode. Apply the shared Godot material catalog when baking.
+The existing kit parts are discovered by directory. The curated tray uses its own allowlist.
+The [review record](../../docs/evidence/robot_lineup_parts_2026-12-03/README.md) lists all IDs,
+fixture dimensions, port names, render sheets and packed sizes.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/lineup_meshes.py
+godot --headless --path . --import --quit
+godot --headless --path . -s tools/godot/make_construction_kit_defs.gd -- kit_servo_desk
+python tools/blender/check_construction_kit.py --lineup-only
+godot --headless --path . -s tests/lineup_refit_check.gd
+```
+
+The bake command accepts multiple IDs, including `stage_wall`. For the review renders,
+pass an existing scratch directory and the required part IDs to
+`tools/godot/export_lineup_review.gd` after `--`. The Blender review script uses
+these exported baked faces and surface materials. Include the assembly parts listed in
+`assembly-ports.json`. For comparisons export the six original meshes from a checkout
+of `v0.3.2-library` with the same Godot script and copy their OBJ files to the scratch
+directory with a `base-` prefix. Use an independent scratch directory for that export.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/render_lineup.py -- <scratch>
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/render_lineup.py -- <scratch> robots
+godot --headless --path . -s tools/godot/lineup_thumbnails.gd -- <scratch> <part IDs>
+python tools/blender/lineup_sheets.py <scratch> <sheet-directory>
+```
+
+Godot crops and resamples the transparent Blender renders for the tray. The workstation
+and Web load the same material-bound ArrayMesh and 128 px PNG. Authored OBJ sources
+stay outside the Web pack.
+
 ## Mesh organization
 
 - `make_parts.py`: original part geometry, axis conversion, OBJ export and optional asset library.

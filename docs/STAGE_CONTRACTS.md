@@ -59,34 +59,23 @@ the robot set and remain usable as walls. max_height also supports a catalog-kin
 All new aggregates require v2/index -1. The original six metrics, indexed tokens, v1 parsing,
 fingerprint invalidation and terminal outcomes remain valid.
 
-Built-in stages start empty or restore a validated local workspace; answer loading is an explicit
-confirmed replacement. Flag success observes task flags rather than servo readiness. Finish success
-observes all parts rather than one upright chassis. Wall success observes environment geometry,
-stationary hold and persistent actual contact history rather than requiring a sonar sensor.
-See [ADR 0036](adr/0036-own-build-stages-and-aggregate-goals.md) and [work D](WORK_SUMMARY_D.md).
+The beginner course preserves the IDs light-on, finish-line, raise-flag, wall-brake and first-robot.
+Levels 1 through 4 start partially assembled with the power wiring open. Level 5 starts empty.
+Answer loading explicitly replaces the workbench after confirmation. Stage 3 observes the upper
+mesh bound of the gripper carriage. Finish observes all robot parts. Wall brake observes nearest
+distance, stationary hold and actual contact history.
 
-### Kit answers and curated tray (2026-11-05)
+### Lineup answers and curated tray (2026-12-03)
 
-ADR 0039 replaces the full-catalog tray and chassis/arm answer composition. Lab and all three
-stages share the ordered 48-part `PartTray` allowlist. A nonempty `level.parts` further restricts
-that list; hidden parts remain in the snapshot catalog for legacy projects and presets.
-`KitCarPreset` builds its chassis from kit plates/beams and attaches the two TT motors, wheels,
-caster, micro:bit, driver and sonar with mechanical graph links. The original car and braking
-programs retain their pin/channel wiring and +X travel. `KitFlagArmPreset` connects a weighted
-kit plate base, servo, kit beam and hole-mounted flag; its original `Servo(pin0)` program remains.
-Answer loading lowers the moving arm about the new graph output shaft, without changing stage
-metrics, limits, physics parameters or runtime conversion. Legacy presets and camera checks
-remain available. Source-specific measurements and test output are in [work M2](WORK_SUMMARY_M2.md).
+Rover uses the same chassis family for the light, drive and wall challenges, with only the hardware
+needed by each stage. Arm uses one powered shoulder and a fixed gripper pose. Power tier 1 and the
+cumulative tray stay in effect. Archived parts remain readable by the project decoder. See
+[ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md).
 
-All three author solutions use curated tray parts, as checked by `parts_tray_check`.
-The wall answer uses the compact kit car with 65 mm wheels, the original `BRAKE_CODE`,
-and the same distance, speed, hold and contact rules. Run mode applies a minimum
-20 g solver mass to the caster on a fixed kit-hole connection, anchors that joint at the
-ball centre and replaces the ball's sliding friction with rolling resistance 0.01 that only
-opposes its motion. Undriven TT motors resist back-driving with gearbox friction (10% of stall
-torque). The legacy mount keeps the catalog mass of 5 g and its sliding sphere. See
-[work M2](WORK_SUMMARY_M2.md) for the comparison and the
-[integration record](evidence/integration_v1_2026-11-26/README.md) for the hold measurements.
+Run mode gives a kit-hole caster a minimum 20 g solver mass, anchors the joint at the ball centre
+and applies 0.01 rolling resistance against motion. Undriven TT motors use gearbox friction.
+Legacy caster mounts retain their original mass and sliding sphere. See [work M2](WORK_SUMMARY_M2.md)
+for the earlier comparison.
 
 D-2 adds `cup_count` only for v2, `part_id="*"`, `target_index=-1`. It observes
 `RunMode.cup_object_count()`: unique movable bodies with `environment_role="object"` wholly

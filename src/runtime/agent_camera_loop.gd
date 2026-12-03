@@ -16,6 +16,8 @@ const HOLD_P: float = 8.0
 const HOLD_I: float = 16.0
 const HOLD_POSITION_P: float = 1200.0 # Duty percent per meter of axle travel.
 const READY_BRAKE_DEADBAND: float = 0.6 # Duty percent below which the gearbox stays braked.
+const LEGACY_MOUNT := Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0.075, 0.065, 0))
+const SONAR_MOUNT := Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, 0.018))
 var app: Node3D
 var controller: AppController
 var enabled: bool = false
@@ -27,11 +29,13 @@ var metadata: Dictionary = {}
 var png: PackedByteArray = PackedByteArray()
 var _revision: int = -1
 var _part: int = -1
+var _camera_part: int = -1
 var _body_id: int = 0
 var _channels: Array[DriveMotor] = []
+var _reverse_channels: Array[DriveMotor] = []
 var _viewport: SubViewport
 var _camera: Camera3D
-var _mount: Transform3D = Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0.075, 0.065, 0))
+var _mount: Transform3D = LEGACY_MOUNT
 var _remaining: int = 0
 var _stable: int = 0
 var _settle_elapsed: int = 0
@@ -51,20 +55,7 @@ func begin() -> Dictionary:
 	cancel("new_session")
 	if not app.run_mode.is_built():
 		return {"error": "physics_required"}
-	_part = -1
-	for index: int in app.assembly.graph.parts.size():
-		if app.assembly.graph.parts[index].part_def.id == &"car_chassis":
-			_part = index
-			break
-	if _part < 0:
-		return {"error": "wired_car_required"}
-	_channels.clear()
-	var wires: Dictionary = Wiring.pin_map(app.assembly.graph)
-	for pin: int in wires:
-		var motor: DriveMotor = app.run_mode.motor_on_pin(pin)
-		if motor != null and motor not in _channels:
-			_channels.append(motor)
-	if _channels.size() != 2 or _channels[0].housing != app.run_mode.bodies[_part] or _channels[1].housing != app.run_mode.bodies[_part]:
+	if not _bind_robot():
 		return {"error": "wired_car_required"}
 	app.runtime.stop()
 	app.manual_controller.set_enabled(false)
@@ -80,13 +71,105 @@ func begin() -> Dictionary:
 	return describe()
 
 
+func _bind_robot() -> bool:
+	var config: Dictionary = robot_configuration(app.assembly.graph)
+	if config.is_empty():
+		return false
+	var channels: Array[DriveMotor] = []
+	var reversed: Array[DriveMotor] = []
+	for pin: int in config.pins:
+		var motor: DriveMotor = app.run_mode.motor_on_pin(pin)
+		if motor == null or motor in channels:
+			continue
+		if config.legacy and motor.housing != app.run_mode.bodies[config.part]:
+			return false
+		channels.append(motor)
+		if config.pins[pin] < 0:
+			reversed.append(motor)
+	if channels.size() < 2 or (config.legacy and channels.size() != 2) or (not config.legacy and channels.size() != config.pins.size()):
+		return false
+	_part = config.part
+	_camera_part = config.camera_part
+	_mount = config.mount
+	_channels = channels
+	_reverse_channels = reversed
+	return true
+
+
 func describe() -> Dictionary:
-	var supported: bool = false
-	if app != null:
-		for entry: Dictionary in app.assembly.graph.parts:
-			if entry.part_def.id == &"car_chassis":
-				supported = true
-	return {"enabled": enabled, "state": state, "episode_id": episode_id, "revision": controller.current_revision() if controller != null else 0, "control_generation": control_generation, "frame_id": frame_id, "can_step": enabled and state == "ready" and not _consumed, "robot_supported": supported, "bridge_listening": app.agent_bridge != null and app.agent_bridge.is_listening()}
+	var supported: bool = app != null and not robot_configuration(app.assembly.graph).is_empty()
+	return {"enabled": enabled, "state": state, "episode_id": episode_id, "revision": controller.current_revision() if controller != null else 0, "control_generation": control_generation, "frame_id": frame_id, "can_step": enabled and state == "ready" and not _consumed, "robot_supported": supported, "bridge_listening": app != null and app.agent_bridge != null and app.agent_bridge.is_listening()}
+
+
+## Resolves the same graph prerequisites from Edit and Run, without a renderer or a provider.
+static func robot_configuration(graph: ConnectionGraph) -> Dictionary:
+	if graph == null:
+		return {}
+	var wires: Dictionary = Wiring.pin_map(graph)
+	var pins_by_motor: Dictionary = {}
+	for pin: int in wires:
+		var channel: Dictionary = Wiring.dc_motor_channel(graph, wires, pin)
+		if not channel.is_empty() and not pins_by_motor.has(channel.motor):
+			pins_by_motor[channel.motor] = pin
+	if pins_by_motor.size() < 2:
+		return {}
+	var topology := RobotTopology.new(graph)
+	var shaft_by_motor: Dictionary = {}
+	for hinge: Dictionary in topology.hinges:
+		if pins_by_motor.has(hinge.owner):
+			# RunMode exposes one drive per motor part.
+			shaft_by_motor[hinge.owner] = hinge
+	for part: int in graph.parts.size():
+		if graph.parts[part].part_def.id != &"car_chassis" or shaft_by_motor.size() != 2:
+			continue
+		var legacy_pins: Dictionary = {}
+		for motor: int in shaft_by_motor:
+			if topology.groups[motor] == topology.groups[part]:
+				legacy_pins[pins_by_motor[motor]] = 1
+		if legacy_pins.size() == 2:
+			return {"part": part, "camera_part": part, "mount": LEGACY_MOUNT, "pins": legacy_pins, "legacy": true}
+	var wheel_groups: Dictionary = {}
+	var sonar_ports: Dictionary = {}
+	for wire: Dictionary in wires.values():
+		if graph.parts[wire.part].part_def.id == &"hc_sr04":
+			if not sonar_ports.has(wire.part):
+				sonar_ports[wire.part] = []
+			sonar_ports[wire.part].append(wire.port)
+	for part: int in graph.parts.size():
+		if graph.parts[part].part_def.wheel_radius > 0.0:
+			wheel_groups[topology.groups[part]] = true
+	# Prefer an authored camera fixture when the same robot also carries sonar.
+	for explicit_mount: bool in [true, false]:
+		for part: int in graph.parts.size():
+			var definition: PartDef = graph.parts[part].part_def
+			var mount: Transform3D
+			if explicit_mount:
+				var authored: Variant = definition.get_meta(&"camera_mount", null) if definition.has_meta(&"camera_mount") else null
+				if not authored is Transform3D or not authored.is_finite() or not authored.basis.is_equal_approx(authored.basis.orthonormalized()) or authored.basis.determinant() <= 0.0:
+					continue
+				mount = authored
+			elif &"trig_pin" in sonar_ports.get(part, []) and &"echo_pin" in sonar_ports[part]:
+				mount = SONAR_MOUNT
+			else:
+				continue
+			var body_part: int = topology.groups[part]
+			var forward: Vector3 = -(graph.parts[part].transform * mount).basis.z
+			forward.y = 0.0
+			forward = forward.normalized()
+			var pins: Dictionary = {}
+			var driven_wheels: Dictionary = {}
+			for motor: int in shaft_by_motor:
+				var wheel: int = topology.groups[shaft_by_motor[motor].output]
+				if topology.groups[motor] != body_part or not wheel_groups.has(wheel) or wheel == body_part or driven_wheels.has(wheel):
+					continue
+				var axis: Vector3 = graph.parts[motor].transform.basis * Vector3.FORWARD
+				var alignment: float = axis.cross(Vector3.UP).normalized().dot(forward)
+				if absf(alignment) >= 0.8:
+					pins[pins_by_motor[motor]] = 1 if alignment > 0.0 else -1
+					driven_wheels[wheel] = true
+			if pins.size() >= 2:
+				return {"part": body_part, "camera_part": part, "mount": mount, "pins": pins, "legacy": false}
+	return {}
 
 
 func observe() -> Dictionary:
@@ -127,7 +210,7 @@ func drive_step(args: Dictionary) -> Dictionary:
 	_deadline = Time.get_ticks_msec() + OPERATION_STALL_MS
 	for motor: DriveMotor in _channels:
 		if args.action == "forward":
-			motor.motor_on("forward", 25.0)
+			motor.motor_on("reverse" if motor in _reverse_channels else "forward", 25.0)
 		else:
 			motor.stop()
 	event_recorded.emit({"tool": "drive_step", "args": args.duplicate(), "result": "accepted", "physics_tick": Engine.get_physics_frames()})
@@ -297,7 +380,7 @@ func _capture(generation: int) -> void:
 	if not enabled or generation != control_generation:
 		return
 	var requested_tick: int = Engine.get_physics_frames()
-	_camera.global_transform = app.run_mode.part_global_transform(_part) * _mount
+	_camera.global_transform = app.run_mode.part_global_transform(_camera_part) * _mount
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	if generation != control_generation or not _check_watchdog():
@@ -314,7 +397,7 @@ func _capture(generation: int) -> void:
 	var hash := HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
 	hash.update(png)
-	metadata = {"episode_id": episode_id, "robot_instance_id": str(_body_id), "part_id": _part, "camera_id": "virtual-front-camera", "frame_id": frame_id, "revision": _revision, "control_generation": generation, "settle_confirmed_tick": _settle_tick, "capture_requested_tick": requested_tick, "draw_frame": Engine.get_process_frames(), "physics_tick": Engine.get_physics_frames(), "width": image.get_width(), "height": image.get_height(), "sha256": hash.finish().hex_encode(), "interpolation_enabled": bool(ProjectSettings.get_setting("physics/common/physics_interpolation", false))}
+	metadata = {"episode_id": episode_id, "robot_instance_id": str(_body_id), "part_id": _camera_part, "camera_id": "virtual-front-camera", "frame_id": frame_id, "revision": _revision, "control_generation": generation, "settle_confirmed_tick": _settle_tick, "capture_requested_tick": requested_tick, "draw_frame": Engine.get_process_frames(), "physics_tick": Engine.get_physics_frames(), "width": image.get_width(), "height": image.get_height(), "sha256": hash.finish().hex_encode(), "interpolation_enabled": bool(ProjectSettings.get_setting("physics/common/physics_interpolation", false))}
 	_consumed = false
 	state = "ready"
 	_deadline = Time.get_ticks_msec() + DECISION_TIMEOUT_MS
