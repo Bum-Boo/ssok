@@ -17,6 +17,8 @@ func _run() -> void:
 	var drawer: KitDrawer = main.work_drawer
 	_check(drawer.visible and drawer.tabs.current_tab == 0, "stage offers Parts once on entry")
 	_check(is_instance_valid(main._overview) and main._overview.visible, "first visit shows the stage overview")
+	var overview_timer: Timer = main._overview.find_children("*", "Timer", true, false)[0]
+	_check(is_equal_approx(overview_timer.wait_time, 3.0), "overview lasts three seconds")
 	_check(drawer.panel.size.x == 360 and main._camera_framing_rect().size.x >= 850, "1280 layout preserves at least 850 pixels of the viewport")
 	print("1280 work area width: ", main._camera_framing_rect().size.x)
 	_key(KEY_F9)
@@ -27,6 +29,8 @@ func _run() -> void:
 	for index: int in 4:
 		var number: Label = main.stage_hud.chip_grid._numbers[index]
 		_check(number.is_visible_in_tree() and number.text == KitStepper.NUMBERS[index], "compact viewport keeps the numbered step")
+	for action: Button in [main.coach.pill, main.coach.previous, main.coach.next, main.coach.current, main.coach.collapse]:
+		_check(not action.text.is_empty() and action.icon == null, "coach controls have text labels")
 	drawer.set_pinned(true)
 	main._show_drawer(1, true)
 	_check(drawer.tabs.current_tab == 0, "pin blocks automatic tab selection")

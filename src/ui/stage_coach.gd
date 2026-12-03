@@ -95,7 +95,7 @@ func _ready() -> void:
 
 
 func _fit_action() -> void:
-	var font_pixels: int = action.get_theme_font_size("font_size")
+	var font_pixels: int = SsokType.resolved_size(action)
 	var line: float = action.get_theme_font("font").get_height(font_pixels)
 	var spacing: int = action.get_theme_constant("line_spacing")
 	var lines: int = maxi(1, action.get_line_count())

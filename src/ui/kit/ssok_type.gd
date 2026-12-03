@@ -16,6 +16,10 @@ static func size(role: StringName, scale: float = 1.0) -> int:
 	return roundi(int(SIZES[role]) * scale)
 
 
+static func resolved_size(control: Control) -> int:
+	return control.get_theme_font_size(&"font_size")
+
+
 static func font(role: StringName, medium: bool = false) -> Font:
 	SsokLocale.update_fonts()
 	match role:

@@ -495,7 +495,7 @@ func layout(area: Rect2) -> void:
 	for action: Button in _tool_actions:
 		action.text = action.get_meta("tool_label")
 		action.custom_minimum_size.x = 36
-	var goal_width: float = 0.0 if compact_goal else _goal_sentence.get_theme_font("font").get_string_size(tr(level.get("goal", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, _goal_sentence.get_theme_font_size("font_size")).x
+	var goal_width: float = 0.0 if compact_goal else _goal_sentence.get_theme_font("font").get_string_size(tr(level.get("goal", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, SsokType.resolved_size(_goal_sentence)).x
 	var inner_width: float = area.size.x - goal_card.get_theme_stylebox("panel").get_minimum_size().x
 	var required: float = _top.get_combined_minimum_size().x + goal_width
 	for action: Button in _tool_actions:
@@ -507,7 +507,7 @@ func layout(area: Rect2) -> void:
 	var detail: Label = problem_label if problem_label.visible else hint_label
 	hint_label.visible = not problem_label.visible
 	var guide_width: float = coach.pill.get_combined_minimum_size().x + 12 if coach != null else 0.0
-	var hint_width: float = detail.get_theme_font("font").get_string_size(detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail.get_theme_font_size("font_size")).x
+	var hint_width: float = detail.get_theme_font("font").get_string_size(detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, SsokType.resolved_size(detail)).x
 	var compact_steps: bool = inner_width < 680.0 or (not _goal_summary.is_empty() and hint_width + guide_width + 344.0 > inner_width)
 	chip_grid.show_captions(not compact_steps)
 	chip_grid.custom_minimum_size.x = 132 if compact_steps else 320
