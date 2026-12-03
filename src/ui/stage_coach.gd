@@ -24,6 +24,7 @@ var collapsed: bool = false
 var index: int = 0
 var _total: int = 0
 var _compact: bool = false
+var _compact_pill: bool = false
 var _full_action: String = ""
 var _full_why: String = ""
 var _full_tip: String = ""
@@ -114,6 +115,13 @@ func set_compact(compact: bool) -> void:
 	_refresh_view()
 
 
+func set_pill_compact(compact: bool) -> void:
+	if _compact_pill == compact:
+		return
+	_compact_pill = compact
+	_refresh_pill()
+
+
 func set_collapsed(on: bool) -> void:
 	if collapsed == on:
 		return
@@ -138,9 +146,15 @@ func _refresh_view() -> void:
 		if not line.is_empty():
 			detail.append(line)
 	action.tooltip_text = "\n".join(detail)
-	pill.tooltip_text = OPEN if collapsed else COLLAPSE
+	_refresh_pill()
+
+
+func _refresh_pill() -> void:
+	var progress: String = tr("Guide %d/%d") % [mini(index + 1, _total), _total]
+	var toggle: String = tr(OPEN if collapsed else COLLAPSE)
+	pill.tooltip_text = "%s · %s" % [toggle, progress] if _compact_pill else toggle
 	pill.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	pill.text = tr("Guide %d/%d") % [mini(index + 1, _total), _total]
+	pill.text = "" if _compact_pill else progress
 	pill.icon = SsokTheme.icon("chevron-right") if collapsed else SsokTheme.icon("arrow-left")
 
 

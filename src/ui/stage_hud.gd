@@ -538,6 +538,7 @@ func layout(area: Rect2) -> void:
 	var compact_goal: bool = area.size.x < 600.0
 	if coach != null:
 		coach.set_compact(compact_goal)
+		coach.set_pill_compact(false)
 	if _compact_goal.visible != compact_goal:
 		_goal_sentence.reparent(_compact_goal if compact_goal else _top, false)
 		if not compact_goal:
@@ -572,6 +573,12 @@ func layout(area: Rect2) -> void:
 		_compact_chips = true
 		for index: int in chips.size():
 			chips[index].text = "✓" if _completed[index] else "·"
+	if coach != null:
+		# Give the full measured target priority over the guide label in the remaining width.
+		var remaining: float = inner_width - chip_grid.get_combined_minimum_size().x
+		if needs_summary:
+			remaining -= hint_width + 12
+		coach.set_pill_compact(guide_width > remaining)
 	goal_card.position = area.position
 	goal_card.size = Vector2(area.size.x, 0)
 	goal_card.reset_size()
