@@ -39,12 +39,18 @@ class ReleaseDocumentsTest(unittest.TestCase):
             self.assertGreater(links_checked, 100, "check the complete bundled documentation")
             self.assertEqual([], missing, "archive contains broken documentation links")
             for notice in ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/Godot-LICENSE.txt",
-                           "licenses/Godot-COPYRIGHT.txt", "licenses/Lucide-LICENSE.txt", "licenses/Noto-OFL.txt",
+                           "licenses/Godot-COPYRIGHT.txt", "licenses/Lucide-LICENSE.txt",
                            "licenses/CC-BY-4.0.txt"]:
                 self.assertTrue((extracted / notice).is_file(), notice)
-            self.assertIn("Ssok Sans", (extracted / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8"))
-            source_license = Path(__file__).resolve().parents[1] / "assets/fonts/OFL.txt"
-            self.assertEqual(source_license.read_bytes(), (extracted / "licenses/Noto-OFL.txt").read_bytes())
+            notices = (extracted / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+            fonts = Path(__file__).resolve().parents[1] / "assets/fonts"
+            for family, source, packaged in (
+                ("Ssok CJK", "OFL.txt", "Noto-OFL.txt"),
+                ("Pretendard 1.3.9", "Pretendard-OFL.txt", "Pretendard-OFL.txt"),
+                ("JetBrains Mono 2.304", "JetBrainsMono-OFL.txt", "JetBrainsMono-OFL.txt"),
+            ):
+                self.assertIn(family, notices)
+                self.assertEqual((fonts / source).read_bytes(), (extracted / "licenses" / packaged).read_bytes())
 
 
 if __name__ == "__main__":
