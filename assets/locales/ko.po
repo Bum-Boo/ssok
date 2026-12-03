@@ -3329,8 +3329,8 @@ msgstr "여기"
 msgid "Every step is done!"
 msgstr "모든 단계를 마쳤어요!"
 
-msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
-msgstr "배선 탭에서 ‘%s’ → ‘%s’ 순서로 고르고 ‘배선 연결하기’를 눌러요."
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "3D 화면에서 ‘%s’를 누른 뒤 ‘%s’를 눌러요. 배선 탭에서도 연결할 수 있어요."
 
 msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 msgstr "다른 구멍에 붙었어요. Ctrl+Z로 되돌리고 초록 구멍에 다시 붙여요."
@@ -3350,8 +3350,6 @@ msgstr "추가할 신호선"
 msgid "(attach first)"
 msgstr "(먼저 달기)"
 
-msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
-msgstr "화면 회전: 가운데 버튼 드래그 · 확대: 휠 · 부품 돌리기: R"
 
 msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
 msgstr "부품 라이브러리의 ‘표시 LED’ 카드를 끌어 마스트 앞쪽 초록 구멍에 놓아요."
@@ -3449,5 +3447,77 @@ msgstr "서보 팔, 코드 탭"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "이 자세로는 부품이 걸려요. F로 뒤집거나 R로 돌린 뒤 초록 구멍에 다시 끼워요."
 
-msgid "Middle-drag to turn the view and reach the shaft on the other side."
-msgstr "가운데 버튼을 누른 채 끌어서 반대쪽 축이 보이도록 돌려요."
+msgid "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
+msgstr "오른쪽 버튼으로 끌거나, 화면 오른쪽 아래 ⟳ 버튼으로 돌려요."
+
+msgid "Front"
+msgstr "앞"
+
+msgid "Side"
+msgstr "옆"
+
+msgid "Top"
+msgstr "위"
+
+msgid "Orbit left 45°"
+msgstr "왼쪽으로 45° 돌리기"
+
+msgid "Orbit right 45°"
+msgstr "오른쪽으로 45° 돌리기"
+
+msgid "Zoom in"
+msgstr "확대"
+
+msgid "Zoom out"
+msgstr "축소"
+
+msgid "Front view (1)"
+msgstr "앞에서 보기 (1)"
+
+msgid "Side view (3)"
+msgstr "옆에서 보기 (3)"
+
+msgid "Top view (7)"
+msgstr "위에서 보기 (7)"
+
+msgid "Rotate R"
+msgstr "돌리기 R"
+
+msgid "Flip F"
+msgstr "뒤집기 F"
+
+msgid "Change hole Tab"
+msgstr "구멍 바꾸기 Tab"
+
+msgid "Cancel Esc"
+msgstr "취소 Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "편집을 마친 뒤 선을 이어요."
+
+msgid "Choose an electrical port."
+msgstr "전기 포트를 골라요."
+
+msgid "Choose a port on another part."
+msgstr "다른 부품의 포트를 골라요."
+
+msgid "This port already has a wire."
+msgstr "이 포트에는 이미 선이 연결되어 있어요."
+
+msgid "Power and signal ports connect separately."
+msgstr "전원은 전원 포트끼리, 신호는 신호 포트끼리 이어요."
+
+msgid "These ports do not match."
+msgstr "서로 맞는 포트를 골라요."
+
+msgid "This project has reached its wire limit."
+msgstr "이 프로젝트에서 연결할 수 있는 선의 한도에 도달했어요."
+
+msgid "① Click here"
+msgstr "① 여기 누르기"
+
+msgid "② Connect here"
+msgstr "② 여기에 잇기"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "오른쪽 버튼으로 끌거나, 화면 오른쪽 아래 오른쪽으로 돌리기 버튼을 눌러요."

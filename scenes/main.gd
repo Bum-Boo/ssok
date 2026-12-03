@@ -68,6 +68,7 @@ var _palette_drag: bool = false
 var _palette_dragged: bool = false
 var _palette_press_position: Vector2 = Vector2.ZERO
 var _port_indicators: PortIndicators
+var _port_wire: PortWireController
 ## 3D cables, port highlights and the see-through frame of the wiring view.
 var wire_visuals: WireVisuals
 var program_tabs: TabContainer
@@ -84,6 +85,8 @@ var _workspace_state: Label
 var _side_panel: PanelContainer
 var _empty_panel: PanelContainer
 var _help_panel: PanelContainer
+var _camera_pad: CameraPad
+var _placement_toolbar: PlacementToolbar
 var _no_parts: Label
 var _transform_buttons: Array[Button] = []
 var projects: ProjectPanel
@@ -257,10 +260,16 @@ func _ready() -> void:
 	assembly.status_changed.connect(_set_status)
 	assembly.placement_status_changed.connect(func(message: String, arguments: Array, translated_arguments: Array[int]) -> void:
 		_set_status(message, false, arguments, translated_arguments))
-	assembly.transform_active_changed.connect(func(active: bool) -> void: navigation.navigation_enabled = not active)
-	navigation.placement_active_provider = func() -> bool: return assembly.placement_active
+	assembly.navigation = navigation
 	_port_indicators = PortIndicators.new()
+	_port_indicators.placement_source = assembly
 	add_child(_port_indicators)
+	_port_wire = PortWireController.new(assembly, camera)
+	_port_wire.port_wire_rejected.connect(func(reason: String) -> void: _set_status(reason, true))
+	_port_wire.port_wire_connected.connect(func(_first: Dictionary, _second: Dictionary) -> void:
+		if stage_hud != null:
+			stage_hud.show_problem(""))
+	add_child(_port_wire)
 	wire_visuals = WireVisuals.new()
 	wire_visuals.name = "WireVisuals"
 	add_child(wire_visuals)
@@ -349,7 +358,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	# A tray button owns GUI input until release; placement still follows the pointer.
-	if assembly.placement_active:
+	if assembly.placement_active and not navigation.is_navigating():
 		_update_placement_ray()
 	elif assembly.transform_active:
 		_refresh_port_indicators()
@@ -726,11 +735,12 @@ func _build_help_hud() -> void:
 		button.pressed.connect(_begin_toolbar_transform.bind(command[2]))
 		_transform_buttons.append(button)
 		tools.add_child(button)
-	var frame := SsokTheme.button("", "maximize")
-	frame.custom_minimum_size.x = 36
-	frame.tooltip_text = "Frame robot"
-	frame.pressed.connect(func() -> void: navigation.frame_bounds(_scene_bounds()))
-	tools.add_child(frame)
+	_camera_pad = CameraPad.new(navigation)
+	_camera_pad.area_provider = _viewport_hud_area
+	_ui_root.add_child(_camera_pad)
+	_placement_toolbar = PlacementToolbar.new(assembly, _camera_pad)
+	_placement_toolbar.area_provider = _viewport_hud_area
+	_ui_root.add_child(_placement_toolbar)
 	var help := SsokTheme.button("", "gamepad-2")
 	help.custom_minimum_size.x = 36
 	help.tooltip_text = "Controls"
@@ -1120,11 +1130,16 @@ func _begin_palette_drag(definition: PartDef) -> void:
 
 
 func _update_placement_ray() -> void:
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	if camera == null:
-		return
-	var mouse: Vector2 = get_viewport().get_mouse_position()
-	assembly.update_place_ray(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+	var pointer: Vector2 = get_viewport().get_mouse_position()
+	for widget: Control in [_placement_toolbar, _camera_pad]:
+		# The placement buttons act on the last hole, not the board behind the HUD.
+		if widget.is_visible_in_tree() and widget.get_global_rect().has_point(pointer):
+			return
+	assembly.update_place_cursor(pointer)
+
+
+func _viewport_hud_area() -> Rect2:
+	return Rect2() if _cinema else _camera_framing_rect()
 
 
 func _finish_palette_drag(position: Vector2) -> void:
@@ -1132,13 +1147,13 @@ func _finish_palette_drag(position: Vector2) -> void:
 	if not assembly.placement_active:
 		return
 	# A short tray click picks up the part for the next viewport click.
-	if not _palette_dragged and position.distance_to(_palette_press_position) < 4.0:
+	if not _palette_dragged and position.distance_to(_palette_press_position) <= BlenderCamera.DRAG_THRESHOLD:
 		return
 	var library: Control = _ui_root.get_node("PartsLibrary")
 	if library.visible and library.get_global_rect().has_point(position):
 		assembly.cancel_place()
 	elif get_viewport().gui_get_hovered_control() == null:
-		_update_placement_ray()
+		assembly.update_place_cursor(position)
 		assembly.commit_place()
 
 
@@ -1261,7 +1276,7 @@ func _ensure_assembly_mode() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _palette_drag and event is InputEventMouseMotion and event.position.distance_to(_palette_press_position) > 4.0:
+	if _palette_drag and event is InputEventMouseMotion and event.position.distance_to(_palette_press_position) > BlenderCamera.DRAG_THRESHOLD:
 		_palette_dragged = true
 	if _palette_drag and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_finish_palette_drag(event.position)
@@ -1774,7 +1789,6 @@ func _refresh_control_ui() -> void:
 	if wiring_panel != null:
 		wiring_panel.refresh_actions()
 	if _help_label != null:
-		var camera_help: String = "MMB orbit · Shift+MMB pan · wheel zoom · Numpad 1/3/7 views · Numpad . frame"
 		var edit_help: String = "Line up a hole and click to attach. R rotates, Tab picks another hole."
 		var run_help: String = "W/S forward/back · A/D turn · left stick · Space/gamepad A brake · Esc stop input"
 		if motion_program is HumanoidMotion:
@@ -1783,7 +1797,7 @@ func _refresh_control_ui() -> void:
 			run_help = BundledBipedMotion.HELP
 		if control_source.selected == CONTROL_CODE:
 			run_help = "Code control · “Run” to start · Stop input / code to cancel · Esc stops"
-		_help_label.text = tr(camera_help) + "\n" + tr(run_help if running else edit_help)
+		_help_label.text = tr(run_help if running else edit_help)
 
 
 func _refresh_manual_status() -> void:
@@ -2300,11 +2314,15 @@ func _refresh_coach() -> void:
 		if not browsing and ctx.status == "running" and step.done.kind == "outcome" and step.phase == 2:
 			display_step = _coach_steps[index - 1]
 		coach.show_step(index, total, _coach_action(display_step, ctx, _coach_wire(display_step)),
-			"%s · %s" % [tr("How it works"), tr(display_step.why)], tr(display_step.get("tip", "")),
-			tr(notice), StageTutorials.is_done(step, ctx), browsing)
+			"%s · %s" % [tr("How it works"), tr(display_step.why)], _coach_tip(display_step.get("tip", "")),
+			_coach_tip(notice), StageTutorials.is_done(step, ctx), browsing)
 	highlight.suspended = coach.collapsed or _cinema or _coach_modal_open()
 	highlight.target = null if completed else _coach_target(step, pair, ctx)
 	highlight.world_point = null if completed or mode_button.button_pressed else _coach_world_point(step)
+	var wire_points: Array[Dictionary] = []
+	if not completed and not mode_button.button_pressed:
+		wire_points = _coach_wire_points(pair)
+	highlight.world_points = wire_points
 	highlight.badge_text = "%d/%d" % [index + 1, total]
 	highlight.refresh()
 	if not highlight.suspended:
@@ -2340,6 +2358,12 @@ func _coach_port_label(endpoint: Dictionary) -> String:
 	if endpoint.part >= 0:
 		return WiringPanel.port_label(endpoint.part, endpoint.label, endpoint.port)
 	return "%s / %s %s" % [tr(endpoint.label), tr(WiringPanel.port_name(endpoint.port)), tr("(attach first)")]
+
+
+func _coach_tip(message: String) -> String:
+	if message == StageTutorials.ORBIT_ROVER and not SsokLocale.ui_font.has_char("⟳".unicode_at(0)):
+		return tr("Drag with the right mouse button or press Orbit right at the bottom right to turn the view.")
+	return tr(message)
 
 
 func _coach_panel_tab(tab: String) -> bool:
@@ -2439,6 +2463,16 @@ func _coach_world_point(step: Dictionary) -> Variant:
 				var port: Port = RunMode._port(part.part_def, StringName(spec.ports[0]))
 				return part.transform * port.local_position
 	return null
+
+
+func _coach_wire_points(pair: Dictionary) -> Array[Dictionary]:
+	if pair.is_empty() or StageTutorials.has_wire(assembly.graph, pair.a, pair.b):
+		return []
+	var first: Variant = _port_wire.port_world_position(pair.a)
+	var second: Variant = _port_wire.port_world_position(pair.b)
+	if first is Vector3 and second is Vector3:
+		return [{"point": first, "label": "① Click here"}, {"point": second, "label": "② Connect here"}]
+	return []
 
 
 func _coach_reveal_target(target: Control) -> void:

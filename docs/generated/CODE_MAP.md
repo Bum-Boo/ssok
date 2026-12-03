@@ -12,14 +12,14 @@ ssok/
     app.gd
     main.gd
   src/
-    assembly/  (5 GDScript files)
+    assembly/  (6 GDScript files)
     blocks/  (1 GDScript files)
     core/  (13 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (28 GDScript files)
+    ui/  (30 GDScript files)
   presets/
   assets/
     blender/
@@ -99,6 +99,7 @@ ssok/
 | [src/assembly/assembly_mode.gd](../../src/assembly/assembly_mode.gd) | AssemblyMode |
 | [src/assembly/part_node.gd](../../src/assembly/part_node.gd) | PartNode |
 | [src/assembly/port_indicators.gd](../../src/assembly/port_indicators.gd) | PortIndicators |
+| [src/assembly/port_wire_controller.gd](../../src/assembly/port_wire_controller.gd) | PortWireController |
 | [src/assembly/transform_gizmo.gd](../../src/assembly/transform_gizmo.gd) | TransformGizmo |
 | [src/assembly/wire_visuals.gd](../../src/assembly/wire_visuals.gd) | WireVisuals |
 | [src/blocks/servo_program.gd](../../src/blocks/servo_program.gd) | ServoProgram |
@@ -162,6 +163,7 @@ ssok/
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
+| [src/ui/camera_pad.gd](../../src/ui/camera_pad.gd) | CameraPad |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/guide_highlight.gd](../../src/ui/guide_highlight.gd) | GuideHighlight |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
@@ -170,6 +172,7 @@ ssok/
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |
 | [src/ui/part_card.gd](../../src/ui/part_card.gd) | PartCard |
 | [src/ui/pickup_lab_panel.gd](../../src/ui/pickup_lab_panel.gd) | PickupLabPanel |
+| [src/ui/placement_toolbar.gd](../../src/ui/placement_toolbar.gd) | PlacementToolbar |
 | [src/ui/project_panel.gd](../../src/ui/project_panel.gd) | ProjectPanel |
 | [src/ui/settings_panel.gd](../../src/ui/settings_panel.gd) | SettingsPanel |
 | [src/ui/ssok_locale.gd](../../src/ui/ssok_locale.gd) | SsokLocale |
