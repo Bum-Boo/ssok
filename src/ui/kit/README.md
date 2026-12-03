@@ -14,7 +14,7 @@ Pass existing translation keys to native text-bearing controls. Pass translated 
 - `KitSegmented.create(captions)` and `KitSelect.create(captions)` use native tab/selection signals.
 - `KitStepper.create(captions)` takes four captions. Call `set_progress(current, completed)` with the zero-based current index (or −1 for none) and completion flags from the screen's actual state.
 - Attach one `KitDrawer` to a full-size overlay root. Add content to each `page(index)`. Use `select_tab(index, true)` for automatic selection so the pin is respected.
-- Attach `KitModal` and `KitToast` above screen content. Put modal controls in `body` and `actions`, then call `open(initial_focus)` or `close()`. The toast is nonblocking and dismisses after 2.5 seconds.
+- Attach `KitModal` and `KitToast` above screen content. Put modal controls in `body` and `actions`, then use `present(size, initial_focus)` and `close()`. `KitConfirm` supplies standard confirm and cancel actions. The toast is nonblocking and dismisses after 2.5 seconds.
 - `KitListRow.create` takes the title, optional metadata, thumbnail, dot color and trailing action. Use `KitEmptyState.create` with the title, description and optional action.
 
-Use a single primary action per screen. Keep overrides and StyleBox creation inside this directory. `tests/ui_kit_boundary_check.gd -- --strict` checks the boundary once existing screens have migrated. Wave 1 includes the compatibility facade in `src/ui/ssok_theme.gd` for existing screens and windows.
+Use a single primary action per screen. Keep overrides and StyleBox creation inside this directory. Run `godot --headless --path . --script tests/ui_kit_boundary_check.gd -- --strict` to check the boundary. The workshop and menus replace their Theme while keeping their existing controls.

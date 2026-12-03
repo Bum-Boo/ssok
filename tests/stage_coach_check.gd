@@ -61,7 +61,7 @@ func _run() -> void:
 			await _settle()
 			main = _open(id)
 			await _settle(10)
-			_check(main._coach_index == 3 and main.stage_hud.chips[0].text.ends_with("✓"), "restored attachments and wiring are evaluated again")
+			_check(main._coach_index in [3, 4] and main.stage_hud.chip_grid._checks[0].visible and main.stage_hud.chip_grid._checks[1].visible, "restored attachments and wiring are evaluated again")
 		elif id == "finish-line":
 			await _check_rover(main)
 		else:
@@ -113,6 +113,8 @@ func _check_start(main: Node3D) -> void:
 func _check_layout(main: Node3D) -> void:
 	var hud: StageHud = main.stage_hud
 	var coach: StageCoach = main.coach
+	if is_instance_valid(main._overview):
+		main._overview.dismiss()
 	for locale: String in SsokLocale.LOCALES:
 		SsokLocale.select_locale(locale, false)
 		for appearance: String in ["light", "dark"]:
@@ -129,7 +131,7 @@ func _check_layout(main: Node3D) -> void:
 				_check((not coach.pill.visible or (not pill.intersects(hud.run_action.get_global_rect()) and not pill.intersects(hud.hint_action.get_global_rect()))) and not hud.hint_action.get_global_rect().intersects(hud.run_action.get_global_rect()), label + " visible action buttons do not overlap")
 				_check(main.work_drawer.panel.get_global_rect().position.y >= card.end.y, label + " program panel starts below the card")
 				_check(coach.badge.get_line_count() == 1 and coach.pill.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, label + " step counter and guide button show their full labels")
-				_check(coach.action.get_line_count() <= coach.action.max_lines_visible or coach.action.tooltip_text.contains(coach.action.text), label + " full action available")
+				_check(coach.action.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and coach.action.tooltip_text.contains(coach.action.text), label + " full action available")
 				for line: Label in [coach.action, coach.why, coach.tip]:
 					for character: String in line.text:
 						_check(SsokLocale.ui_font.has_char(character.unicode_at(0)), locale + " coach glyph " + character)
@@ -204,7 +206,7 @@ func _check_assembly(main: Node3D) -> void:
 		await _settle()
 		if specs.size() == 2 and index == 0:
 			_check(main._coach_index == 0 and main.coach.action.text.contains("(1/2)"), "one rear wheel counts as half of assembly")
-	_check(main._coach_index == 1 and main.stage_hud.chips[0].text.ends_with("✓"), id + " correct assembly advances and checks the chip")
+	_check(main._coach_index == 1 and main.stage_hud.chip_grid._checks[0].visible, id + " correct assembly advances and checks the chip")
 	_check(main.work_drawer.visible and main.work_drawer.tabs.current_tab == 1, id + " opens Wiring once after the actual assembly requirement is met")
 
 
@@ -317,12 +319,10 @@ func _check_rover(main: Node3D) -> void:
 	_check(main._coach_index == 4 and main.highlight.target is Control and main.highlight.target == main.stage_hud.retry_button, "unmet run points to Try again")
 	main.stage_hud.retry_button.pressed.emit()
 	await _settle()
-	if main._side_panel.visible:
-		main.program_tabs.current_tab = 2
-	else:
-		main.stage_hud.chips[2].pressed.emit()
+	main.stage_hud.chips[2].pressed.emit()
+	main.program_tabs.current_tab = 2
 	await _settle()
-	var argument: Control = main.highlight.target as Control
+	var argument: Control = main.highlight.target if main.highlight.target is Control else null
 	_check(argument != null and argument.name == "Argument_seconds", "retry points to the Wait argument")
 	_change_number(argument, 3000)
 	await create_timer(0.45).timeout
@@ -342,7 +342,7 @@ func _check_arm(main: Node3D) -> void:
 	_check(main._coach_index == 2 and main.work_drawer.tabs.current_tab == 2, "Arm code step offers the Code drawer")
 	main.program_tabs.current_tab = 2
 	await _settle()
-	var argument: Control = main.highlight.target as Control
+	var argument: Control = main.highlight.target if main.highlight.target is Control else null
 	_check(argument != null and argument.name == "Argument_angle", "Arm points to the angle control")
 	_change_number(argument, 90)
 	await create_timer(0.45).timeout
