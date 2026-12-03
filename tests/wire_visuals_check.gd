@@ -128,6 +128,8 @@ func _check_app() -> void:
 	var board_source: int = panel.sources.find(board_port)
 	_check(board_source >= 0 and board_port in visuals.problems, "the unpowered board gets a 3D problem marker in Wiring")
 	if board_source >= 0:
+		var alternate: Button = panel.find_child("AlternateWiring", true, false) as Button
+		alternate.button_pressed = true
 		panel.source_choice.select(board_source)
 		panel.source_choice.item_selected.emit(board_source)
 		_check(board_port in visuals.focus, "choosing the board port updates the 3D focus while the frame is see-through")

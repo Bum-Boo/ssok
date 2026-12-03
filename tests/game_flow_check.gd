@@ -52,11 +52,23 @@ func _run() -> void:
 	# Untyped like the rest of this script: naming menu classes here would compile them before autoloads.
 	var title: Node = _app.current
 	var ways_in: Array = title.menu.get_children().filter(func(node: Node) -> bool: return node is Button)
-	_check(ways_in == [title.play_button, title.lab_button], "the title offers exactly two ways in")
+	_check(ways_in == [title.play_button, title.lab_button, title.library_button], "the title offers stages, free building and the library")
 	_check(title.play_button.text == "Play stages" and title.lab_button.text == "Free building", "the two ways in are play and free building")
 	_check(title.play_button.has_focus(), "play has the default focus")
 	_check(title.language_picker.is_visible_in_tree() and title.find_child("SettingsButton", true, false).is_visible_in_tree(), "language and settings stay on the title")
 	_check(not title.has_signal("examples_requested") and not title.has_signal("projects_requested"), "examples and projects left the title")
+	_check(title.find_child("LocalRobotPreviews", true, false).get_child_count() == 3 and title.find_children("*", "SupabaseLibrary", true, false).is_empty(), "title builds only three local previews and no network client")
+	title.library_button.pressed.emit()
+	await _frames(2)
+	_check(_app.current_name == "library", "one title click opens the dedicated library")
+	var catalog: Node = _app.current.projects
+	var card: Control = catalog.browser._featured_grid.get_child(0)
+	card.find_child("OpenAndPlay", true, false).pressed.emit()
+	await _frames(6)
+	_check(_app.current_name == "lab" and not _app.current.assembly.graph.parts.is_empty() and not _app.current.runtime.is_running(), "one featured card click enters Lab with a stopped copy")
+	_app.show_title()
+	title = _app.current
+	await _frames(2)
 	await _shot("01_title")
 	title.play_button.pressed.emit()
 	await _frames(2)
@@ -210,6 +222,18 @@ func _run() -> void:
 		_check(main.motion_lab.visible, "the AI motion lab opens from Experiments")
 		main.motion_lab.close_requested.emit()
 		await _frames(2)
+	_app.start_stage("light-on")
+	await _frames(6)
+	main = _app.current
+	var stage_source: String = main.code_edit.text
+	main.stage_hud.library_action.pressed.emit()
+	await _frames(2)
+	var stage_card: Control = main.projects.browser._featured_grid.get_child(0)
+	stage_card.find_child("OpenAndPlay", true, false).pressed.emit()
+	await _frames(8)
+	_check(_app.current_name == "lab" and not _app.current.runtime.is_running(), "stage library opens a copy in the Lab")
+	var stage_save: Dictionary = StageProgress.load_workspace("light-on")
+	_check(not stage_save.is_empty() and stage_save.project.source == stage_source, "opening a library robot preserves the stage workspace")
 	await _finish()
 
 

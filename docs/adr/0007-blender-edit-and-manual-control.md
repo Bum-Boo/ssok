@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-09-15
 - Partially supersedes: [0002](0002-connection-graph-single-source-of-truth.md), only the consequence deferring free-form assembly placement.
-- The viewport gesture ownership is extended by [0050](0050-viewport-gestures-and-direct-wiring.md). Run-mode command ownership remains accepted.
+- The viewport gesture ownership is extended by [0052](0052-viewport-gestures-and-direct-wiring.md). Run-mode command ownership remains accepted.
 
 ## Context
 

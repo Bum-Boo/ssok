@@ -16,7 +16,7 @@ const UI_MESSAGES: Array[String] = [
 	"Build something that moves.",
 	"Start with a robot example, or add parts from the library.",
 	"Start with a biped",
-	"Parts library",
+	"Parts",
 	"Search parts...",
 	"All",
 	"Structure",
@@ -85,6 +85,14 @@ func _run() -> void:
 	_check(not _main._empty_panel.visible, "preset dismisses empty state")
 	var snapshot: String = MotionSnapshot.fingerprint(_main._motion_snapshot())
 	var source: String = _main.code_edit.text
+	var graph: ConnectionGraph = _main.assembly.graph
+	var first_part: Dictionary = graph.parts[0]
+	var repeated: Dictionary = first_part.duplicate()
+	graph.parts.append(repeated)
+	var label_one: String = WiringPanel.part_label(graph, 0, first_part.part_def.display_name)
+	var label_two: String = WiringPanel.part_label(graph, graph.parts.size() - 1, first_part.part_def.display_name)
+	graph.parts.pop_back()
+	_check(label_one != label_two and not label_one.contains("#") and not label_two.contains("#"), "same-name parts get distinct learner-facing ordinals")
 	_main.program_tabs.current_tab = 1
 	_main.program_tabs.current_tab = 0
 	_check(_main.code_edit.text == source and MotionSnapshot.fingerprint(_main._motion_snapshot()) == snapshot, "tabs preserve code and graph")

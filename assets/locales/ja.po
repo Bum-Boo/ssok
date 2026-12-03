@@ -3446,9 +3446,6 @@ msgstr "サーボアームとコードタブ"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
 
-msgid "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
-msgstr "マウスの右ボタンでドラッグするか、右下の ⟳ ボタンで視点を回せます。"
-
 msgid "Front"
 msgstr "正面"
 
@@ -3520,3 +3517,150 @@ msgstr "② ここにつなぐ"
 
 msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
 msgstr "マウスの右ボタンでドラッグするか、右下の「右に回す」ボタンで視点を回せます。"
+
+msgid "Browse community robots"
+msgstr "みんなのロボットを見る"
+
+msgid "Robot library"
+msgstr "ロボットライブラリ"
+
+msgid "Community robots · %d"
+msgstr "みんなのロボット · %d"
+
+msgid "Featured robots 5"
+msgstr "おすすめロボット 5"
+
+msgid "Open and play"
+msgstr "開いて遊ぶ"
+
+msgid "Open in Free building"
+msgstr "自由制作で開く"
+
+msgid "Upload my robot"
+msgstr "自分のロボットを投稿"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "エラーなく一度動かすと投稿できます。"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "コピーとして開きます。「実行」を押すとコードが動きます。"
+
+msgid "No robots have been uploaded yet"
+msgstr "まだ投稿されたロボットはありません"
+
+msgid "Be the first to upload a robot!"
+msgstr "最初のロボットを投稿してみましょう！"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "今はオンラインライブラリに接続できません。おすすめのロボットは開けます。"
+
+msgid "Open a copy?"
+msgstr "コピーを開きますか？"
+
+msgid "Open copy"
+msgstr "コピーを開く"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "%s のコピーを開きますか？今の作業を残すには先に保存してください。"
+
+msgid "Project files"
+msgstr "プロジェクトファイル"
+
+msgid "Export to file"
+msgstr "ファイルに書き出す"
+
+msgid "Import from file"
+msgstr "ファイルから読み込む"
+
+msgid "Project file exported."
+msgstr "プロジェクトファイルを書き出しました。"
+
+msgid "Could not write the project file."
+msgstr "プロジェクトファイルを保存できませんでした。"
+
+msgid "%d/%d"
+msgstr "%d月%d日"
+
+msgid "Just now · %s"
+msgstr "たった今 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d 分前 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d 時間前 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d 日前 · %s"
+
+msgid "Connect somewhere else"
+msgstr "別の場所につなぐ"
+
+msgid "No compatible port available"
+msgstr "つなげられる端子がありません"
+
+msgid "Connect"
+msgstr "接続"
+
+msgid "Power on"
+msgstr "電源オン"
+
+msgid "Power off"
+msgstr "電源オフ"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "配線一覧で「%s」と「%s」をつなぎます。"
+
+msgid "Block options"
+msgstr "ブロックのオプション"
+
+msgid "You edited the code directly."
+msgstr "コードタブで直接編集した内容があります。"
+
+msgid "Replace code with blocks"
+msgstr "ブロックで上書き"
+
+msgid "Keep code"
+msgstr "コードを保持"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "ブロックを変えるとコードが更新されます。「実行」でロボットが動きます。"
+
+msgid "Flow"
+msgstr "制御"
+
+msgid "Trigger pin"
+msgstr "トリガーピン"
+
+msgid "Echo pin"
+msgstr "エコーピン"
+
+msgid "Angle (°)"
+msgstr "角度（°）"
+
+msgid "Wait (ms)"
+msgstr "待つ（ms）"
+
+msgid "Wait (s)"
+msgstr "待つ（秒）"
+
+msgid "Decrease value"
+msgstr "値を減らす"
+
+msgid "Increase value"
+msgstr "値を増やす"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "ゴール線を越えなかったら「もう一度」を押し、ブロックの「待つ」を長くして「実行」を押しましょう。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "ブロックの「相対角度を設定」の 0 を大きな角度に変えましょう。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "高さが足りなければ「もう一度」を押し、ブロックの角度を大きくして「実行」を押しましょう。"
+
+msgid "No saved projects yet."
+msgstr "保存したロボットはまだありません。"

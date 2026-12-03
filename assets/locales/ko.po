@@ -2700,7 +2700,7 @@ msgid "NiMH pack nominal voltage"
 msgstr "NiMH 팩 공칭 전압"
 
 msgid "See-through frame"
-msgstr "판 구조 투명하게"
+msgstr "뼈대 비춰 보기"
 
 msgid "Make beams and plates see-through while this tab is open"
 msgstr "이 탭이 열려 있는 동안 빔과 판을 반투명하게 보여 줍니다"
@@ -3447,9 +3447,6 @@ msgstr "서보 팔, 코드 탭"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "이 자세로는 부품이 걸려요. F로 뒤집거나 R로 돌린 뒤 초록 구멍에 다시 끼워요."
 
-msgid "Drag with the right mouse button or press ⟳ at the bottom right to turn the view."
-msgstr "오른쪽 버튼으로 끌거나, 화면 오른쪽 아래 ⟳ 버튼으로 돌려요."
-
 msgid "Front"
 msgstr "앞"
 
@@ -3521,3 +3518,150 @@ msgstr "② 여기에 잇기"
 
 msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
 msgstr "오른쪽 버튼으로 끌거나, 화면 오른쪽 아래 오른쪽으로 돌리기 버튼을 눌러요."
+
+msgid "Browse community robots"
+msgstr "커뮤니티 로봇 구경하기"
+
+msgid "Robot library"
+msgstr "로봇 라이브러리"
+
+msgid "Community robots · %d"
+msgstr "모두의 로봇 · %d"
+
+msgid "Featured robots 5"
+msgstr "추천 로봇 5"
+
+msgid "Open and play"
+msgstr "열어서 놀기"
+
+msgid "Open in Free building"
+msgstr "자유 제작에서 열기"
+
+msgid "Upload my robot"
+msgstr "내 로봇 올리기"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "한 번 오류 없이 실행하면 올릴 수 있어요"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "사본으로 열려요. 코드는 ‘실행’을 눌러야 움직여요"
+
+msgid "No robots have been uploaded yet"
+msgstr "아직 올라온 로봇이 없어요"
+
+msgid "Be the first to upload a robot!"
+msgstr "첫 번째로 올려 보세요!"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "지금은 온라인 라이브러리에 연결할 수 없어요. 추천 로봇은 바로 열 수 있어요."
+
+msgid "Open a copy?"
+msgstr "사본을 열까요?"
+
+msgid "Open copy"
+msgstr "사본 열기"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "%s의 사본을 열까요? 지금 작업을 남기려면 먼저 저장해요."
+
+msgid "Project files"
+msgstr "프로젝트 파일"
+
+msgid "Export to file"
+msgstr "파일로 내보내기"
+
+msgid "Import from file"
+msgstr "파일에서 가져오기"
+
+msgid "Project file exported."
+msgstr "프로젝트 파일을 내보냈어요."
+
+msgid "Could not write the project file."
+msgstr "프로젝트 파일을 저장하지 못했어요."
+
+msgid "%d/%d"
+msgstr "%d월 %d일"
+
+msgid "Just now · %s"
+msgstr "방금 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d분 전 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d시간 전 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d일 전 · %s"
+
+msgid "Connect somewhere else"
+msgstr "다른 곳에 잇기"
+
+msgid "No compatible port available"
+msgstr "이어 줄 수 있는 포트가 없어요"
+
+msgid "Connect"
+msgstr "연결"
+
+msgid "Power on"
+msgstr "전원 켜짐"
+
+msgid "Power off"
+msgstr "전원 꺼짐"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "배선 목록에서 ‘%s’와 ‘%s’를 이어요."
+
+msgid "Block options"
+msgstr "블록 더보기"
+
+msgid "You edited the code directly."
+msgstr "코드 탭에서 직접 고친 내용이 있어요"
+
+msgid "Replace code with blocks"
+msgstr "블록으로 덮어쓰기"
+
+msgid "Keep code"
+msgstr "코드 유지"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "블록을 바꾸면 코드에 반영돼요. ‘실행’을 누르면 로봇이 움직여요."
+
+msgid "Flow"
+msgstr "흐름"
+
+msgid "Trigger pin"
+msgstr "트리거 핀"
+
+msgid "Echo pin"
+msgstr "에코 핀"
+
+msgid "Angle (°)"
+msgstr "각도(°)"
+
+msgid "Wait (ms)"
+msgstr "기다리기(ms)"
+
+msgid "Wait (s)"
+msgstr "기다리기(초)"
+
+msgid "Decrease value"
+msgstr "값 줄이기"
+
+msgid "Increase value"
+msgstr "값 늘리기"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "결승선을 못 넘었나요? ‘다시 시도’를 누르고 블록에서 ‘기다리기’를 늘린 뒤 ‘실행’을 눌러요."
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "블록에서 ‘상대 각도 정하기’의 0을 더 큰 각도로 바꿔요."
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "높이가 모자라나요? ‘다시 시도’를 누르고 블록에서 각도를 높인 뒤 ‘실행’을 눌러요."
+
+msgid "No saved projects yet."
+msgstr "아직 저장한 로봇이 없어요."

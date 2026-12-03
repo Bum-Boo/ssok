@@ -18,6 +18,7 @@ signal load_hint_answer_requested
 signal reset_build_requested
 signal run_requested
 signal share_requested
+signal library_requested
 
 var level: Dictionary = {}
 var goal_card: PanelContainer
@@ -40,6 +41,7 @@ var _rule: Dictionary = {}
 var chips: Array[Button] = []
 var chip_grid: GridContainer
 var help_action: Button
+var library_action: KitButton
 var hint_action: Button
 var hint_panel: PanelContainer
 var hint_answer_action: Button
@@ -133,6 +135,12 @@ func _build_goal_card() -> void:
 	hint_action.toggle_mode = true
 	hint_action.visible = level.get("answer_hint", false)
 	top.add_child(hint_action)
+	library_action = Kit.button("Robot library", "library-big", &"secondary", SsokTokens.SMALL)
+	library_action.name = "RobotLibraryButton"
+	library_action.set_meta("tool_label", "Robot library")
+	library_action.pressed.connect(func() -> void: library_requested.emit())
+	_tool_actions.append(library_action)
+	top.add_child(library_action)
 	# The step chips open the parts tray and the program panel, so the bar keeps only Help.
 	for entry: Array in [["Help", "book-open", help_requested]]:
 		var action: Button = SsokTheme.button(entry[0], entry[1])
@@ -311,7 +319,7 @@ func refresh_hint_wires() -> void:
 func _hint_endpoint(graph: ConnectionGraph, index: int, part_name: String, port: StringName) -> String:
 	var live: int = StageLevels.live_index(_hint_answer, index, graph)
 	if live >= 0:
-		return WiringPanel.port_label(live, part_name, port)
+		return WiringPanel.port_label(live, part_name, port, graph)
 	return "%s / %s %s" % [tr(part_name), tr(WiringPanel.port_name(port)), tr("(attach first)")]
 
 

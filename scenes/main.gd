@@ -2,6 +2,7 @@ extends Node3D
 
 ## Emitted when the learner leaves this workshop for the menus (router sessions only).
 signal exit_requested
+signal library_lab_requested(record: Dictionary, origin: Dictionary)
 signal next_stage_requested(level_id: String)
 
 ## Slice-1 prototype shell: assembly view on the left, learner code on the right,
@@ -91,6 +92,7 @@ var _no_parts: Label
 var _transform_buttons: Array[Button] = []
 var projects: ProjectPanel
 var projects_button: Button
+var _wire_toast: KitToast
 ## Optional public robot library (ADR 0046); offline unless configured.
 var library: SupabaseLibrary
 ## The library robot the open work was copied from, for remix lineage.
@@ -265,7 +267,12 @@ func _ready() -> void:
 	_port_indicators.placement_source = assembly
 	add_child(_port_indicators)
 	_port_wire = PortWireController.new(assembly, camera)
-	_port_wire.port_wire_rejected.connect(func(reason: String) -> void: _set_status(reason, true))
+	_port_wire.port_wire_rejected.connect(func(reason: String) -> void:
+		_set_status(reason, true)
+		if _wire_toast != null:
+			_wire_toast.show_message(tr(reason)))
+	_port_wire.port_wire_started.connect(func(_endpoint: Dictionary) -> void: _refresh_wire_visuals())
+	_port_wire.port_hovered.connect(func(_endpoint: Dictionary) -> void: _refresh_wire_visuals())
 	_port_wire.port_wire_connected.connect(func(_first: Dictionary, _second: Dictionary) -> void:
 		if stage_hud != null:
 			stage_hud.show_problem(""))
@@ -468,7 +475,7 @@ func _build_ui() -> void:
 	exit_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	exit_button.pressed.connect(_request_exit)
 	bar.add_child(exit_button)
-	projects_button = SsokTheme.button("Load", "folder-open")
+	projects_button = Kit.button("Robot library", "library-big")
 	projects_button.pressed.connect(_open_projects)
 	bar.add_child(projects_button)
 	_workspace_state = Label.new()
@@ -591,9 +598,17 @@ func _build_ui() -> void:
 	controls.add_child(note)
 	blocks = BlockProgramPanel.new()
 	blocks.name = "Blocks"
+	blocks.stage_mode = session.get("mode", "") == "stage"
 	program_tabs.add_child(blocks)
 	blocks.source_requested.connect(func() -> void: blocks.read_source(code_edit.text))
 	blocks.apply_source = _apply_blocks
+	blocks.read_editor = func() -> String: return code_edit.text
+	blocks.auto_apply_allowed = func() -> bool:
+		return blocks.is_visible_in_tree() and not mode_button.button_pressed and not runtime.is_running()
+	code_edit.text_changed.connect(blocks.update_conflict)
+	blocks.visibility_changed.connect(func() -> void:
+		if blocks.is_visible_in_tree() and blocks.has_draft():
+			blocks._changed())
 	blocks.read_source(code_edit.text)
 	wiring_panel = WiringPanel.new()
 	wiring_panel.name = "Wiring"
@@ -601,7 +616,10 @@ func _build_ui() -> void:
 	wiring_panel.can_edit = func() -> bool: return not mode_button.button_pressed
 	wiring_panel.power_toggled.connect(_on_power_toggled)
 	wiring_panel.power_tier = _power_tier
+	wiring_panel.recommend = _recommended_wires
 	program_tabs.add_child(wiring_panel)
+	_wire_toast = KitToast.create()
+	_ui_root.add_child(_wire_toast)
 	wiring_panel.focus_changed.connect(func(_endpoints: Array[Dictionary]) -> void: _refresh_wire_visuals())
 	wiring_panel.xray_toggled.connect(func(_on: bool) -> void: _refresh_wire_visuals())
 	wiring_panel.visibility_changed.connect(_refresh_wire_visuals)
@@ -655,9 +673,14 @@ func _build_ui() -> void:
 	projects = ProjectPanel.new()
 	projects.theme = _ui_root.theme
 	projects.configure(_project_document, _prepare_project_document)
+	projects.can_copy_directly = func() -> bool: return _workspace_key() == _clean_workspace
+	projects.copy_to_lab = session.get("mode") == "stage"
+	projects.prepare_library_copy = _save_stage_workspace
 	add_child(projects)
 	projects.panel_closed.connect(_close_projects)
 	projects.project_loaded.connect(_load_project)
+	projects.library_copy_opened.connect(func(record: Dictionary, origin: Dictionary) -> void:
+		library_lab_requested.emit(record, origin))
 	library = SupabaseLibrary.new()
 	library.name = "RobotLibrary"
 	add_child(library)
@@ -797,7 +820,7 @@ func _build_palette() -> void:
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	var title := Label.new()
-	title.text = "Parts library"
+	title.text = "Parts"
 	title.label_settings = SsokTheme.title_settings()
 	box.add_child(title)
 	var placement_hint := Label.new()
@@ -961,7 +984,7 @@ func _adapt_layout() -> void:
 	var header: Control = _ui_root.get_node("WorkspaceHeader")
 	header.offset_bottom = 12.0 + maxf(62.0, 36.0 * SsokTheme.ui_scale + 24.0)
 	var compact_header: bool = get_viewport().get_visible_rect().size.x < 1200.0 or SsokTheme.ui_scale >= 1.5
-	projects_button.text = "" if compact_header else "Load"
+	projects_button.text = "" if compact_header else "Robot library"
 	mode_button.text = "" if compact_header else "Run mode (physics)"
 	stop_button.text = "" if compact_header else "Stop"
 	motion_lab_button.text = "" if compact_header else "AI motion lab"
@@ -1607,8 +1630,8 @@ func _prepare_project_document() -> Dictionary:
 	return _project_document()
 
 
-func _apply_blocks(source: String) -> bool:
-	if code_edit.text != blocks._source_at_load:
+func _apply_blocks(source: String, replace: bool = false) -> bool:
+	if not replace and code_edit.text != blocks._source_at_load:
 		SsokLocale.bind(blocks.feedback, "Code changed after these blocks were loaded. Read from code before applying.")
 		return false
 	code_edit.text = source
@@ -1629,6 +1652,7 @@ func _apply_preferences() -> void:
 	_refresh_port_indicators()
 	_ui_root.theme.merge_with(SsokTheme.build())
 	SsokTheme.adapt(self)
+	wiring_panel.refresh()
 	_guide_dirty = true
 	code_edit.syntax_highlighter = SsokTheme.code_highlighter()
 	_adapt_layout.call_deferred()
@@ -1682,7 +1706,10 @@ func _open_projects(tab: int = -1, shared_code: String = "") -> void:
 func _close_projects() -> void:
 	assembly.process_mode = Node.PROCESS_MODE_DISABLED if mode_button.button_pressed else Node.PROCESS_MODE_INHERIT
 	navigation.navigation_enabled = true
-	projects_button.grab_focus()
+	if stage_hud != null and stage_hud.library_action.is_visible_in_tree():
+		stage_hud.library_action.grab_focus()
+	else:
+		projects_button.grab_focus()
 	_refresh_control_ui()
 
 
@@ -1922,6 +1949,10 @@ func _apply_session() -> void:
 			_enter_stage(session.get("level", {}))
 		"lab":
 			_enter_lab()
+			var record: Dictionary = session.get("project_record", {})
+			if ProjectStore.valid(record):
+				_load_project(record)
+				_library_parent = session.get("project_origin", {})
 	_adapt_layout.call_deferred()
 
 
@@ -1999,6 +2030,7 @@ func _enter_stage(level: Dictionary) -> void:
 		coach = StageCoach.new()
 		coach.configure(_coach_steps.size(), StageProgress.is_cleared(level.id))
 		stage_hud.attach_coach(coach)
+	wiring_panel.refresh()
 	stage_hud.start_pressed.connect(func() -> void:
 		get_viewport().gui_release_focus()
 		_set_status("Look at the environment, choose parts and build a robot to solve the challenge."))
@@ -2139,6 +2171,7 @@ func _setup_scene_ui() -> void:
 		stage_hud.exit_pressed.connect(_request_exit)
 	stage_hud.goal_card.resized.connect(func() -> void: _position_scene_panels.call_deferred())
 	stage_hud.share_requested.connect(func() -> void: _open_projects(-2))
+	stage_hud.library_requested.connect(_open_projects)
 	stage_hud.run_requested.connect(_on_run_button_pressed)
 	stage_hud.phase_requested.connect(_on_phase_chip)
 	stage_hud.parts_requested.connect(func() -> void: _toggle_overlay(_ui_root.get_node("PartsLibrary")))
@@ -2149,7 +2182,7 @@ func _setup_scene_ui() -> void:
 	var popup: PopupMenu = _help_menu.get_popup()
 	if session.get("mode") == "lab":
 		# Free building holds saved projects, finished examples and the experiments (ADR 0043).
-		popup.add_item("Load", HELP_PROJECTS)
+		popup.add_item("Robot library", HELP_PROJECTS)
 		var example_popup := PopupMenu.new()
 		example_popup.name = "Examples"
 		for index: int in examples_menu.get_popup().item_count:
@@ -2171,7 +2204,7 @@ func _setup_scene_ui() -> void:
 		# A stage keeps to its challenge: no examples and no experiments.
 		if coach != null:
 			popup.add_item("Stage guide", HELP_STAGE_GUIDE)
-		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Load", HELP_PROJECTS]]:
+		for entry: Array in [["Tutorial", HELP_TUTORIAL], ["Settings", HELP_SETTINGS], ["Robot library", HELP_PROJECTS]]:
 			popup.add_item(entry[0], entry[1])
 	popup.id_pressed.connect(_on_help_selected)
 	stage_hud.help_requested.connect(func() -> void:
@@ -2354,15 +2387,23 @@ func _coach_action(step: Dictionary, ctx: Dictionary, pair: Dictionary) -> Strin
 	return SsokLocale.format_text(step.action, [progress.x] if progress.y > 1 else [])
 
 
+func _recommended_wires() -> Array[Dictionary]:
+	var pairs: Array[Dictionary] = []
+	if _coach_answer != null:
+		for step: Dictionary in _coach_steps:
+			var pair: Dictionary = _coach_wire(step)
+			if not pair.is_empty() and not StageTutorials.has_wire(assembly.graph, pair.a, pair.b):
+				pairs.append(pair)
+	return pairs
+
+
 func _coach_port_label(endpoint: Dictionary) -> String:
 	if endpoint.part >= 0:
-		return WiringPanel.port_label(endpoint.part, endpoint.label, endpoint.port)
+		return WiringPanel.port_label(endpoint.part, endpoint.label, endpoint.port, assembly.graph)
 	return "%s / %s %s" % [tr(endpoint.label), tr(WiringPanel.port_name(endpoint.port)), tr("(attach first)")]
 
 
 func _coach_tip(message: String) -> String:
-	if message == StageTutorials.ORBIT_ROVER and not SsokLocale.ui_font.has_char("⟳".unicode_at(0)):
-		return tr("Drag with the right mouse button or press Orbit right at the bottom right to turn the view.")
 	return tr(message)
 
 
@@ -2399,20 +2440,21 @@ func _coach_target(step: Dictionary, pair: Dictionary, ctx: Dictionary) -> Varia
 				if not _coach_panel_tab("Blocks"):
 					return _coach_tab_rect("Blocks")
 			"wiring:source":
-				if not wired and not pair.is_empty() and (not _coach_source_confirmed or not _coach_choice(wiring_panel.sources, wiring_panel.source_choice, pair.a)):
+				if not wired and not pair.is_empty() and wiring_panel.recommended_button(pair) == null and wiring_panel.source_choice.is_visible_in_tree():
 					return wiring_panel.source_choice
 			"wiring:pin":
-				if not wired and not pair.is_empty() and (not _coach_pin_confirmed or not _coach_choice(wiring_panel.pins, wiring_panel.pin_choice, pair.b)):
+				if not wired and not pair.is_empty() and wiring_panel.recommended_button(pair) == null and wiring_panel.pin_choice.is_visible_in_tree():
 					return wiring_panel.pin_choice
 			"wiring:connect":
 				if not wired and not pair.is_empty():
-					return wiring_panel.connect_button
+					var button: Button = wiring_panel.recommended_button(pair)
+					if button != null:
+						return button
+					if wiring_panel.connect_button.is_visible_in_tree():
+						return wiring_panel.connect_button
 			"wiring:switch":
 				if not ctx.switch_on:
 					return wiring_panel.power_switch
-			"blocks:apply":
-				if ctx.has_draft:
-					return blocks.apply_button
 			"result:retry":
 				if ctx.result_visible:
 					return stage_hud.retry_button

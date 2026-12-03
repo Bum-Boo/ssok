@@ -235,19 +235,14 @@ func _choose(entries: Array[Dictionary], picker: OptionButton, endpoint: Diction
 func _wire_current(main: Node3D, verify_chain: bool = false) -> void:
 	var wiring: WiringPanel = main.wiring_panel
 	var pair: Dictionary = main._coach_wire(main._coach_steps[main._coach_index])
-	if verify_chain:
-		_check(main.highlight.target == wiring.source_choice, "source is the first wiring target")
-	if not _choose(wiring.sources, wiring.source_choice, pair.a):
+	var action: Button = wiring.recommended_button(pair)
+	_check(action != null, "checklist offers the live recommended connection")
+	if action == null:
 		return
-	await _settle()
 	if verify_chain:
-		_check(main.highlight.target == wiring.pin_choice, "selecting source guides to pin")
-	if not _choose(wiring.pins, wiring.pin_choice, pair.b):
-		return
-	await _settle()
-	if verify_chain:
-		_check(main.highlight.target == wiring.connect_button, "selecting pin guides to Connect wire")
-	wiring.connect_button.pressed.emit()
+		_check(main.highlight.target == action, "coach points straight to the checklist action")
+		_check(not wiring.source_choice.is_visible_in_tree() and not wiring.pin_choice.is_visible_in_tree(), "two-step wiring stays collapsed")
+	action.pressed.emit()
 	await _settle()
 
 
@@ -267,11 +262,12 @@ func _check_led(main: Node3D) -> void:
 	for locale: String in SsokLocale.LOCALES:
 		SsokLocale.select_locale(locale, false)
 		await _settle()
+		_check(RegEx.create_from_string("#[0-9]+").search(main.coach.action.text) == null, locale + " coach omits graph indices")
 		var input: int = wiring.sources.find({"part": pair.a.part, "port": pair.a.port})
-		_check(input >= 0 and main.coach.action.text.contains(wiring.source_choice.get_item_text(input)), locale + " live input label matches the dropdown")
+		_check(input >= 0 and main.coach.action.text.contains(wiring.source_choice.get_item_text(input)), locale + " live input label matches the readable port")
 		if _choose(wiring.sources, wiring.source_choice, pair.a):
 			var output: int = wiring.pins.find({"part": pair.b.part, "port": pair.b.port})
-			_check(output >= 0 and main.coach.action.text.contains(wiring.pin_choice.get_item_text(output)), locale + " live pin label matches the dropdown")
+			_check(output >= 0 and main.coach.action.text.contains(wiring.pin_choice.get_item_text(output)), locale + " live pin label matches the readable port")
 	SsokLocale.select_locale("en", false)
 	main._coach_source_confirmed = false
 	main._guide_dirty = true
@@ -323,9 +319,7 @@ func _check_rover(main: Node3D) -> void:
 	var argument: Control = main.highlight.target as Control
 	_check(argument != null and argument.name == "Argument_seconds", "retry points to the Wait argument")
 	_change_number(argument, 3000)
-	await _settle()
-	_check(main.highlight.target == main.blocks.apply_button, "edited Wait guides to Apply")
-	main.blocks.apply_button.pressed.emit()
+	await create_timer(0.45).timeout
 	await _settle()
 	_check(main.highlight.target == main.stage_hud.run_action, "applied Wait guides to Run")
 	distance = await _run_to_result(main)
@@ -345,9 +339,7 @@ func _check_arm(main: Node3D) -> void:
 	var argument: Control = main.highlight.target as Control
 	_check(argument != null and argument.name == "Argument_angle", "Arm points to the angle control")
 	_change_number(argument, 90)
-	await _settle()
-	_check(main.highlight.target == main.blocks.apply_button and main._coach_index == 2, "angle draft guides to Apply without completing")
-	main.blocks.apply_button.pressed.emit()
+	await create_timer(0.45).timeout
 	await _settle()
 	_check(main._coach_index == 3, "applied angle completes the coding step")
 	var height: float = await _run_to_result(main)

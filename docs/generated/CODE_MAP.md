@@ -18,8 +18,8 @@ ssok/
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
-    screens/  (4 GDScript files)
-    ui/  (45 GDScript files)
+    screens/  (5 GDScript files)
+    ui/  (46 GDScript files)
   presets/
   assets/
     blender/
@@ -155,6 +155,7 @@ ssok/
 | [src/runtime/sonar_sensor.gd](../../src/runtime/sonar_sensor.gd) | SonarSensor |
 | [src/runtime/stage_evaluator.gd](../../src/runtime/stage_evaluator.gd) | StageEvaluator |
 | [src/runtime/wiring.gd](../../src/runtime/wiring.gd) | Wiring |
+| [src/screens/library_screen.gd](../../src/screens/library_screen.gd) | LibraryScreen |
 | [src/screens/loading_screen.gd](../../src/screens/loading_screen.gd) | LoadingScreen |
 | [src/screens/menu_screen.gd](../../src/screens/menu_screen.gd) | MenuScreen |
 | [src/screens/stage_select_screen.gd](../../src/screens/stage_select_screen.gd) | StageSelectScreen |
@@ -170,6 +171,7 @@ ssok/
 | [src/ui/kit/kit.gd](../../src/ui/kit/kit.gd) | Kit |
 | [src/ui/kit/kit_button.gd](../../src/ui/kit/kit_button.gd) | KitButton |
 | [src/ui/kit/kit_card.gd](../../src/ui/kit/kit_card.gd) | KitCard |
+| [src/ui/kit/kit_card_grid.gd](../../src/ui/kit/kit_card_grid.gd) | KitCardGrid |
 | [src/ui/kit/kit_drawer.gd](../../src/ui/kit/kit_drawer.gd) | KitDrawer |
 | [src/ui/kit/kit_empty_state.gd](../../src/ui/kit/kit_empty_state.gd) | KitEmptyState |
 | [src/ui/kit/kit_list_row.gd](../../src/ui/kit/kit_list_row.gd) | KitListRow |

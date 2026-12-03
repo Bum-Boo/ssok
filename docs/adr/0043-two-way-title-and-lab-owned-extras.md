@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Partially superseded by [0047](0047-robot-lineup-shells-and-desk-servos.md) for the Lab example roster and arm-practice entries.
+- The title's two-route limit is superseded by [0050](0050-robot-library-discovery.md), which adds the community library.
 - Date: 2026-11-26
 - Implements: the owner's stage 1 simplification request of 2026-11-26: the title spread four entries (Play stages, Free building, Explore examples, Open my project) where a game or simulator offers two, and research features must stay out of the stage flow. It follows section 3 of [ssok-redesign-20261111](../design/ssok-redesign-20261111.md): the title chooses between the course and free building only, and a stage keeps its own "show the finished build" (its solution).
 - Partially supersedes: [0028](0028-game-screen-flow-and-stage-levels.md), only the examples menu scene and the `example` workshop session. Routing, level scenes, stage outcomes and the standalone empty-session workshop remain accepted.

@@ -47,6 +47,8 @@ Godot TranslationServer의 자동 번역을 사용한다. 변수 포함 문장�
 보존한다. 사용자 데이터 인자는 기본적으로 번역하지 않으며, 부품명 등만 명시적으로 지정한다.
 프로토콜의 ID·키·상태 enum을 번역된 문자열로 교체해서는 안 된다.
 
+라이브러리, 배선 추천과 블록 편집의 원문 목록은 `tools/localization/uiux_wave2_m1_messages.json`에 있어요. 로봇 이름, 닉네임, 코드와 파일 데이터는 번역하지 않아요.
+
 카메라 패드·배치 도구줄·3D 배선의 원문 목록은
 `tools/localization/uiux_camera_wire_messages.json`에 있다. 글꼴에 회전 기호가 없으면
 패드는 같은 동작의 아이콘을 쓰고 코치 팁은 해당 버튼의 이름을 표시한다.

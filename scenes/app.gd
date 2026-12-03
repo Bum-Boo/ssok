@@ -2,7 +2,7 @@ extends Node
 
 ## Screen router. Menus are separate 2D scenes; each stage loads a fresh workshop with its
 ## own level scene, so nothing from a previous stage or free build leaks into the next one.
-## The title offers two ways in (ADR 0043): stages, or the Lab with projects and examples.
+## The title also offers the independent community library route (ADR 0050).
 
 const WORKSHOP: String = "res://scenes/main.tscn"
 const SCREENS: Dictionary = {
@@ -63,6 +63,7 @@ func show_title() -> void:
 	var screen: TitleScreen = _screen("title") as TitleScreen
 	screen.stages_requested.connect(show_stages)
 	screen.lab_requested.connect(start_workshop.bind({"mode": "lab"}))
+	screen.library_requested.connect(show_library)
 	_replace(screen, "title")
 
 
@@ -82,6 +83,17 @@ func start_stage(level_id: String) -> void:
 	start_workshop({"mode": "stage", "level": level})
 
 
+func show_library() -> void:
+	var screen := LibraryScreen.new()
+	screen.back_requested.connect(show_title)
+	screen.robot_opened.connect(_open_library_copy)
+	_replace(screen, "library")
+
+
+func _open_library_copy(record: Dictionary, origin: Dictionary) -> void:
+	start_workshop({"mode": "lab", "project_record": record, "project_origin": origin})
+
+
 func start_workshop(session: Dictionary) -> void:
 	var loading: LoadingScreen = _screen("loading") as LoadingScreen
 	loading.level = session.get("level", {})
@@ -96,6 +108,7 @@ func start_workshop(session: Dictionary) -> void:
 	var back_to: Callable = show_stages if session.mode == "stage" else show_title
 	workshop.connect("exit_requested", back_to)
 	workshop.connect("next_stage_requested", start_stage)
+	workshop.connect("library_lab_requested", _open_library_copy)
 	_replace(workshop, session.mode)
 
 
@@ -109,3 +122,5 @@ func _on_preferences_changed() -> void:
 			rebuild[current_name].call()
 			if settings_open:
 				(current as TitleScreen).settings.open_panel()
+		elif current is LibraryScreen:
+			current.refresh_theme()

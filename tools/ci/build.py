@@ -129,6 +129,8 @@ DOCUMENTATION_REFERENCES = (
     "src/ui/kit/kit.gd",
     "src/ui/kit/kit_button.gd",
     "src/ui/kit/kit_card.gd",
+    "src/ui/kit/kit_card_grid.gd",
+    "src/screens/library_screen.gd",
     "src/ui/kit/kit_drawer.gd",
     "src/ui/kit/kit_empty_state.gd",
     "src/ui/kit/kit_list_row.gd",

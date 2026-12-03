@@ -176,9 +176,7 @@ sequenceDiagram
 
 ## 공개 로봇 라이브러리 (ADR 0046)
 
-불러오기 창([ProjectPanel](../src/ui/project_panel.gd))은 라이브러리·내 로봇·코드·JSON 탭이에요. `ssok/library/*` 설정이 비면
-[SupabaseLibrary](../src/library/supabase_library.gd)가 꺼져 내 로봇 탭으로 열리고 요청을 보내지 않아요. 설정이 있으면
-[LibraryBrowser](../src/ui/library_browser.gd)가 탭을 열 때 anon 키로 목록을 읽어요. 쓰기(공유·좋아요·신고·삭제)만 익명 가입/토큰 갱신을 거쳐요.
+[LibraryScreen](../src/screens/library_screen.gd)과 작업실의 [ProjectPanel](../src/ui/project_panel.gd)은 [LibraryBrowser](../src/ui/library_browser.gd)를 공용으로 써요. 모두의 로봇 · 추천 로봇 · 내 로봇을 구분하고 온라인 서비스가 꺼지거나 응답하지 않으면 추천 로봇을 열어요. 타이틀은 로컬 썸네일만 읽어요. 공개 목록 조회는 라이브러리의 커뮤니티 보기에서 시작해요.
 
 ```mermaid
 sequenceDiagram
@@ -198,10 +196,12 @@ sequenceDiagram
     Panel->>Client: detail / find_code
     Client->>Server: robots 조회 (RLS: 숨김 제외)
     Panel->>Panel: ProjectStore.parse로 다시 검증
-    Panel->>User: 작성자 표시 후 교체 확인
-    User->>Panel: 확인
+    opt 저장하지 않은 작업 또는 공유 링크
+        Panel->>User: 작성자 표시 후 교체 확인
+        User->>Panel: 확인
+    end
     alt 로컬 사본 저장 성공
-        Panel->>Main: 사본 출처 기록 후 project_loaded / project_origin
+        Panel->>Main: 사본과 출처 전달 (스테이지에서는 저장 후 Lab으로 이동)
     else 로컬 사본 저장 실패
         Panel->>Panel: 오류 표시 후 현재 작업실 유지
     end
@@ -225,6 +225,7 @@ sequenceDiagram
 flowchart LR
     Title[타이틀: 플레이 / 자유 제작] -->|플레이| Select[스테이지 선택]
     Title -->|자유 제작| Lab[자유 제작 작업실 lab 세션]
+    Title -->|커뮤니티 로봇 구경하기| Library[로봇 라이브러리] -->|열어서 놀기| Lab
     Select -->|Lab 카드| Lab
     Lab --> Help[도움: 불러오기 / 예제 불러오기 / 실험]
     Help --> Experiments[실험: AI 카메라 / AI 동작 실험실]
@@ -237,8 +238,7 @@ flowchart LR
 ```
 
 [app.gd](../scenes/app.gd)는 타이틀 → 스테이지 선택 → 로딩 → 새 작업실을 연결해요.
-[ADR 0043](adr/0043-two-way-title-and-lab-owned-extras.md)에 따라 타이틀의 큰 버튼은 플레이(Play stages, 처음 포커스)와
-자유 제작(Free building) 두 개이고, 아래에 언어 선택과 설정이 남아요. 예제 목록 화면과 `example` 세션은 없어요.
+[ADR 0050](adr/0050-robot-library-discovery.md)에 따라 타이틀에서는 플레이(첫 포커스), 자유 제작, 커뮤니티 로봇 구경하기를 골라요. 언어 선택과 설정은 아래에 있어요. 예제 목록 화면과 `example` 세션은 없어요.
 자유 제작을 나가면 타이틀로, 스테이지를 나가면 스테이지 선택으로 돌아가요.
 스테이지 선택에는 생성 이미지(`assets/stages/art`)·난이도·배우는 것을 담은 카드와 Lab 카드가 있어요. `stage`는 기존
 [StageLevels](../src/core/stage_levels.gd)의 레벨 씬으로 기본 바닥을 바꿔요.
@@ -253,7 +253,7 @@ flowchart LR
 감상 보기예요. 실행하면 패널이 숨고 멈추면 이전 상태로 돌아와요. 카메라는 불러오기·창 크기 변경·맞춤 버튼에서만 다시 잡고,
 패널이 만들고 있는 로봇을 가릴 때만 예외로 다시 잡아요. 새로 놓는 납작한 부품은 작업대에 눕혀 놓여요.
 자유 제작은 코드·블록·배선 탭만 보이고 조종 안내·스테이지·AI 카메라는 도움 메뉴에서 열어요.
-부품 트레이는 종류별 제목 아래 그림 타일(한 줄 3개)로 나오고, 그림은 실제 메시에서 뽑아요. 블록은 종류를 나타내는 색 띠가 있는 카드로 그려요.
+부품 트레이는 종류별 제목 아래 그림 타일(한 줄 3개)로 나오고, 그림은 실제 메시에서 뽑아요. 블록 칩은 보드가 선언한 명령을 분류해요. 블록 편집은 300ms 후 코드에 반영되며, 직접 수정한 코드가 있으면 선택을 기다려요. 배선은 그래프에서 아직 연결하지 않은 포트와 추천 연결을 보여 줘요. [ADR 0051](adr/0051-block-auto-apply-and-checklist.md).
 어두운 테마는 배경만 어둡게 그리고 금속 부품이 비추는 하늘은 밝게 유지해요.
 가리키거나 초점을 둔 부품은 카드(그림·이름·실제 제품·정격·출처)가 트레이 아래에 나와요([ADR 0042](adr/0042-tray-pictures-and-part-cards.md)).
 배선 탭의 첫 메뉴에는 아직 잇지 않은 포트만(신호 먼저, 전기 단계 1부터 전원 포함) 나오고 포트는 "전원", "핀 0"처럼 읽는 이름으로 보여요.

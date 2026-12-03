@@ -104,7 +104,7 @@ func _run() -> void:
 					_panel_heading(main._side_panel, "Connect what still needs a wire", context)
 					_panel_heading(main._side_panel, "Move your robot", context)
 					_panel_heading(main._side_panel, "Stages and free building", context)
-					_panel_heading(main._ui_root.get_node("PartsLibrary"), "Parts library", context)
+					_panel_heading(main._ui_root.get_node("PartsLibrary"), "Parts", context)
 					_panel_heading(main.projects, "Keep building. Pick up where you left off.", context)
 					_panel_heading(main.tutorial, "Tutorial", context)
 					_check(_label_size(main.tutorial.heading) == SsokType.size(SsokType.SECTION, scale), context + " help step heading uses Section")

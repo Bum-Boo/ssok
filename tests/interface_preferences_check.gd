@@ -41,7 +41,7 @@ func _run() -> void:
 	await _settle()
 	_main._load_lineup("arm")
 	_main.code_edit.text += "\n# learner 日本語 中文 초안\n"
-	_main.blocks._add_block()
+	(_main.blocks.find_child("BlockChip_sleep", true, false) as Button).pressed.emit()
 	_main.blocks.instructions.append({"op": "raw", "raw": "learner_name = 42", "indent": 0})
 	_main.blocks._rebuild()
 	var before: String = _workspace()
@@ -51,7 +51,7 @@ func _run() -> void:
 		await _settle()
 		_check(_workspace() == before, locale + " preserves graph, code, draft, tab and mode")
 		_check(root.gui_get_focus_owner() == _main.language_picker, locale + " keeps language focus")
-		var title: Label = _main.blocks.rows.get_child(0).get_child(0).get_child(1) as Label
+		var title: Button = _main.blocks.rows.get_child(0).get_meta("selector") as Button
 		_check(title.text == _main.blocks.profile.operation("servo").label, locale + " retains untranslated block title key")
 		var raw: Label = _main.blocks.rows.get_child(_main.blocks.rows.get_child_count() - 1) as Label
 		_check(raw.text == SsokLocale.format_text("Code block\n%s", ["learner_name = 42"]), locale + " translates raw caption while preserving learner source")

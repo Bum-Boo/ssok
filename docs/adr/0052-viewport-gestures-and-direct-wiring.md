@@ -1,4 +1,4 @@
-# 0050 — Share viewport gestures between navigation, placement and direct wiring
+# 0052 — Share viewport gestures between navigation, placement and direct wiring
 
 - Status: accepted
 - Date: 2026-12-03

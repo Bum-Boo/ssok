@@ -35,7 +35,7 @@ godot --path .
 1. Choose **Play stages** to light the Rover's LED, cross the finish line, raise the Arm gripper, brake before a wall and build a robot from an empty workbench.
 2. Choose **Free building** and open **Help → Load an example** for SSOK Arm, Rover, Pup, Claw Crane or Dash.
 3. Assemble with the parts tray, wire board pins and edit the Python-style code or blocks. Press **Run** to observe your build.
-4. Open **Load** for local snapshots, JSON transfer and five bundled Featured robots. A configured public library also lets you browse community robots and share your own after a successful run.
+4. Open **Robot library** from the workshop or **Browse community robots** from the title. Featured robots open offline, local snapshots and project files are in My robots, and a configured community library accepts uploads after a clean run.
 5. Open **Help → Experiments → Research robots** for the existing biped, humanoid and kit bridge experiments.
 
 No account, API key or paid model is needed for local assembly, coding, physics, storage or

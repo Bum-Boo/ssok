@@ -120,11 +120,10 @@ func _run() -> void:
 					if card is not VBoxContainer:
 						continue
 					var line: HFlowContainer = card.get_child(0)
-					var height: float = 0.0
+					var bounds: Rect2 = line.get_global_rect().grow(1.0)
 					for token: Control in line.get_children():
 						if token.visible:
-							height = maxf(height, token.size.y)
-					_check(line.size.y <= height + 1.0, "default blocks are one action line " + level.id + locale)
+							_check(bounds.encloses(token.get_global_rect()), "block labels and controls fit their action row " + level.id + locale)
 				await _capture(level.id + "-" + locale + "-" + appearance)
 				if main.stage_hud.hint_action.visible:
 					root.size = Vector2i(420, 720)

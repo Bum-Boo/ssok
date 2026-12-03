@@ -6,9 +6,11 @@ extends MenuScreen
 
 signal stages_requested
 signal lab_requested
+signal library_requested
 
 var play_button: Button
 var lab_button: Button
+var library_button: KitButton
 var language_picker: OptionButton
 var settings: SettingsPanel
 var logo: TextureRect
@@ -32,6 +34,22 @@ func build() -> void:
 	play_button = _menu_button(menu, "Play stages", "flag", "Clear challenges one by one.", stages_requested)
 	primary(play_button)
 	lab_button = _menu_button(menu, "Free building", "hammer", "Build anything with every part. Open saved projects and examples from Help.", lab_requested)
+	library_button = Kit.button("Browse community robots", "library-big", &"ghost")
+	library_button.name = "CommunityLibrary"
+	library_button.pressed.connect(func() -> void: library_requested.emit())
+	menu.add_child(library_button)
+	var previews := HBoxContainer.new()
+	previews.name = "LocalRobotPreviews"
+	previews.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu.add_child(previews)
+	for index: int in 3:
+		var robot: Dictionary = RobotLineup.ROBOTS[index]
+		var thumbnail := TextureRect.new()
+		thumbnail.texture = RobotLineup.thumbnail(robot)
+		thumbnail.custom_minimum_size = Vector2(70, 38)
+		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		previews.add_child(thumbnail)
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_theme_constant_override("separation", 10)

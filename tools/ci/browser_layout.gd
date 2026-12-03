@@ -100,7 +100,7 @@ func _run() -> void:
 	if _failed:
 		return
 	main.program_tabs.current_tab = 0
-	main._open_projects()
+	main._open_projects(ProjectPanel.TAB_MINE)
 	var requested_size: Vector2i = root.size - 2 * main.projects.position
 	await _settle()
 	# Recover popup_centered's requested size when the headless backend reports its minimum.
@@ -108,10 +108,10 @@ func _run() -> void:
 	await _settle()
 	_point("project_name", main.projects.title_edit)
 	_point("save", main.projects.save_button)
-	_point("export", _button(main.projects, "Export project"))
+	_point("export", main.projects.find_child("ProjectFiles", true, false))
 	# Save and Export live on the My robots tab of the Load window (ADR 0046).
-	var load_tabs: TabBar = main.projects.tabs.get_tab_bar()
-	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(ProjectPanel.TAB_MINE))
+	var load_tabs: TabBar = main.projects.catalog_tabs
+	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(2))
 	_point("close_projects", _button(main.projects, "Close"))
 	main.projects.title_edit.text = "Browser saved arm"
 	main.projects.save_current()
@@ -120,7 +120,7 @@ func _run() -> void:
 		push_error("Layout capture requires isolated user data and one saved project")
 		quit(1)
 		return
-	_rect("saved_first", main.projects.library, main.projects.library.get_item_rect(0))
+	_point("saved_first", main.projects.library.get_child(0).find_children("*", "Button", true, false)[0])
 	_point("open", main.projects.open_button)
 	# Use the same bounded confirmation sizing as an actual saved-project Open.
 	main.projects.library.select(0)
@@ -151,27 +151,16 @@ func _run() -> void:
 	main.program_tabs.current_tab = 2
 	await _settle()
 	_point("blocks_scroll", main.blocks.scroll)
-	main.blocks.scroll.scroll_vertical = 1000000
-	await _settle()
-	_point("block_operation", main.blocks.operation_picker)
-	_point("add_block", _button(main.blocks, "Add block"))
-	var wait_operation: int = -1
-	for index: int in main.blocks.profile.api.size():
-		if main.blocks.profile.api[index].id == "sleep":
-			wait_operation = index
-			break
-	if wait_operation < 0:
-		push_error("Browser authoring requires a Wait block")
-		quit(1)
-		return
-	main.blocks.operation_picker.select(wait_operation)
-	main.blocks._add_block()
+	_point("read_blocks", main.blocks.read_button)
+	var palette_buttons: Array[Node] = main.blocks.palette.find_children("BlockChip_*", "Button", true, false)
+	var sleep_chip: Node = main.blocks.palette.find_child("BlockChip_sleep", true, false)
+	var block_palette_tabs: int = 2 + palette_buttons.find(sleep_chip)
+	main.blocks._add_block("sleep")
 	await _settle()
 	main.blocks.scroll.scroll_vertical = 1000000
 	await _settle()
 	var last_card: Control = main.blocks.rows.get_child(main.blocks.rows.get_child_count() - 1)
 	_point("block_seconds", last_card.find_child("Argument_seconds", true, false))
-	_point("apply_blocks", _button(main.blocks, "Apply blocks to code"))
 	_point("settings_button", main.settings_button)
 	main._open_settings()
 	var settings_requested_size: Vector2i = root.size - 2 * main.settings.position
@@ -196,7 +185,7 @@ func _run() -> void:
 		_fail("Cannot write browser layout: " + args[0])
 		return
 	var layout := {"viewport": [root.size.x, root.size.y], "points": _points, "wire_choices": _wire_choices,
-		"challenge_ids": challenge_ids, "block_wait_index": wait_operation, "program_tab_count": program_tab_count,
+		"challenge_ids": challenge_ids,  "program_tab_count": program_tab_count, "block_palette_tabs": block_palette_tabs,
 		"native_solutions": _native_solutions, "course_builds": _course_builds}
 	output.store_string(JSON.stringify(layout, "  ") + "\n")
 	print("Browser layout: %d control anchors" % _points.size())
@@ -207,11 +196,10 @@ func _arm_wiring(main: Node3D) -> void:
 	var graph: ConnectionGraph = main.assembly.graph
 	var panel: WiringPanel = main.wiring_panel
 	var motor: Dictionary = Wiring.pin_map(graph)[3]
-	var label: String = WiringPanel.port_label(motor.part, graph.parts[motor.part].part_def.display_name, motor.port)
 	var disconnect: Button
-	for row: HBoxContainer in panel.connections.get_children():
-		if label in (row.get_child(0) as Label).text.split(" → "):
-			disconnect = row.get_child(1) as Button
+	for row: Control in panel.connections.get_children():
+		if motor in row.get_meta("endpoints", []):
+			disconnect = row.find_child("DisconnectWire", true, false) as Button
 			break
 	if disconnect == null:
 		_fail("Missing Arm shoulder signal wire")
@@ -223,6 +211,10 @@ func _arm_wiring(main: Node3D) -> void:
 	if source < 0:
 		_fail("Disconnected shoulder signal is not available in Wiring")
 		return
+	var alternate: Button = panel.find_child("AlternateWiring", true, false) as Button
+	_point("wiring_alternate", alternate)
+	alternate.button_pressed = true
+	await _settle()
 	_point("wire_source", panel.source_choice)
 	_wire_choices.source_steps = source + 1
 	panel.source_choice.select(source)
@@ -342,25 +334,29 @@ func _native_routes() -> void:
 	_tab("lab_stages_tab", bar, 4)
 	lab.program_tabs.current_tab = 3
 	await _settle()
+	var alternate: Button = lab.wiring_panel.find_child("AlternateWiring", true, false) as Button
+	_point("lab_wiring_alternate", alternate)
+	alternate.button_pressed = true
+	await _settle()
 	_point("lab_wire_pin", lab.wiring_panel.pin_choice)
 	_point("lab_wire_connect", lab.wiring_panel.connect_button)
 	if lab.wiring_panel.connections.get_child_count() == 0:
 		_fail("Lab example has no wiring rows")
 		return
-	_point("lab_wire_disconnect_first", lab.wiring_panel.connections.get_child(0).get_child(1))
+	_point("lab_wire_disconnect_first", lab.wiring_panel.connections.get_child(0).find_child("DisconnectWire", true, false))
 	lab.program_tabs.current_tab = 4
 	await _settle()
 	lab.stages.get_child(0).scroll_vertical = 1000000
 	await _settle()
 	_point("lab_stage_export", _button(lab.stages, "Export verified challenge"))
-	lab._open_projects()
+	lab._open_projects(ProjectPanel.TAB_MINE)
 	var projects_size: Vector2i = root.size - 2 * lab.projects.position
 	await _settle()
 	lab.projects.size = projects_size
 	await _settle()
 	_point("lab_project_name", lab.projects.title_edit)
 	_point("lab_save", lab.projects.save_button)
-	_point("lab_export", _button(lab.projects, "Export project"))
+	_point("lab_export", lab.projects.find_child("ProjectFiles", true, false))
 	_point("lab_close_projects", _button(lab.projects, "Close"))
 	lab.projects.close_panel()
 	router.free()

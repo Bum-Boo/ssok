@@ -1,7 +1,6 @@
 # 개발 참여 시작점
 
-이 문서는 새 개발자와 AI 세션의 공통 입구예요. 이력 전체를 읽지 않고 작업 범위에 맞는 문서와 코드로 이동해요.
-
+이 문서는 새 개발자와 AI 세션의 공통 입구예요. 작업 범위에 맞는 문서와 코드로 이동해요.
 ## 처음 읽는 순서
 
 1. [AGENTS](../AGENTS.md)의 공통 규칙을 읽어요.
@@ -15,8 +14,9 @@
 
 | 작업 | 먼저 읽을 문서 | 코드 시작점 | ADR 번호 |
 |---|---|---|---|
-| 조립, 배선, Undo | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md), [조작법](CONTROLS.md) | `src/assembly/assembly_mode.gd`, `src/assembly/port_wire_controller.gd`, `src/ui/wiring_panel.gd` | 0002, 0007, 0022, 0050 |
+| 조립, 배선, Undo | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md), [조작법](CONTROLS.md) | `src/assembly/assembly_mode.gd`, `src/assembly/port_wire_controller.gd`, `src/ui/wiring_panel.gd` | 0002, 0007, 0022, 0052 |
 | 저장, 가져오기, 버전 | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md) | `src/core/project_store.gd`, `src/runtime/motion_snapshot.gd` | 0002, 0016, 0022 |
+| 로봇 라이브러리와 사본 열기 | [제품 정책](POLICIES.md), [라이브러리 ADR](adr/0050-robot-library-discovery.md) | `src/screens/library_screen.gd`, `src/ui/library_browser.gd`, `src/ui/project_panel.gd` | 0046, 0050 |
 | 보드, 언어, 블록 | [실행 흐름](FLOWS.md), [저작 흐름](AUTHORING.md) | `src/core/board_profile.gd`, `src/runtime/mini_runtime.gd`, `src/profiles/learner_program.gd` | 0004, 0007, 0023 |
 | 물리, 모터 | [아키텍처](ARCHITECTURE.md), [실행 흐름](FLOWS.md) | `src/runtime/run_mode.gd`, `src/runtime/servo_drive.gd` | 0003, 0020; 로봇별 ADR 추가 |
 | 첫 경험, 과제, UI | [제품 정책](POLICIES.md), [실행 흐름의 화면 흐름](FLOWS.md), [깃발 임무](FLAG_MISSION.md), [번역](LOCALIZATION.md), [설정 계약](INTERFACE_PREFERENCES.md) | `scenes/app.gd`, `src/screens/`, `src/core/stage_levels.gd`, `src/ui/stage_hud.gd`, `scenes/main.gd` | 0007, 0022, 0023, 0025, 0028, 0030 |
