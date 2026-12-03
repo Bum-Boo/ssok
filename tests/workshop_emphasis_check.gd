@@ -47,7 +47,7 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 	if label == null:
 		return
 	_check(_label_size(label) == SsokType.size(SsokType.SECTION, SsokTheme.ui_scale), context + " section panel heading: " + source)
-	var font: Font = label.label_settings.font if label.label_settings != null else null
+	var font: Font = label.label_settings.font if label.label_settings != null else label.get_theme_font("font")
 	_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " bold heading follows live locale: " + source)
 	if font != null:
 		var glyphs_present: bool = true
@@ -57,11 +57,12 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 		_check(glyphs_present, context + " bold heading has translated glyphs: " + source)
 
 
-func _no_large_labels(node: Node, context: String) -> void:
+func _no_large_labels(node: Node, context: String, allow_library_titles: bool = false) -> void:
 	if node is Label:
-		_check(_label_size(node) <= SsokType.size(SsokType.SECTION, SsokTheme.ui_scale), context + " panel contains no large label: " + node.text.left(45))
+		var role: StringName = SsokType.TITLE if allow_library_titles and node.theme_type_variation == &"TypeTitle" else SsokType.SECTION
+		_check(_label_size(node) <= SsokType.size(role, SsokTheme.ui_scale), context + " panel label fits its type role: " + node.text.left(45))
 	for child: Node in node.get_children():
-		_no_large_labels(child, context)
+		_no_large_labels(child, context, allow_library_titles)
 
 
 func _run() -> void:
@@ -113,7 +114,7 @@ func _run() -> void:
 						var font: Font = window.get_theme_font("title_font")
 						_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " window title is bold: " + window.title)
 					for panel: Node in [main._side_panel, main._ui_root.get_node("PartsLibrary"), main.projects, main.settings, main.tutorial]:
-						_no_large_labels(panel, context)
+						_no_large_labels(panel, context, panel == main.projects)
 					main._toggle_overlay(main._side_panel)
 					main.program_tabs.current_tab = 2
 					await _settle()

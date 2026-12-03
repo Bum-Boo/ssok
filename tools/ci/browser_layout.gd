@@ -151,16 +151,24 @@ func _run() -> void:
 	main.program_tabs.current_tab = 2
 	await _settle()
 	_point("blocks_scroll", main.blocks.scroll)
-	_point("read_blocks", main.blocks.read_button)
-	var palette_buttons: Array[Node] = main.blocks.palette.find_children("BlockChip_*", "Button", true, false)
-	var sleep_chip: Node = main.blocks.palette.find_child("BlockChip_sleep", true, false)
-	var block_palette_tabs: int = 2 + palette_buttons.find(sleep_chip)
+	var sleep_chip: Control = main.blocks.palette.find_child("BlockChip_sleep", true, false) as Control
+	var scroll_bar: VScrollBar = main.blocks.scroll.get_v_scroll_bar()
+	main.blocks.scroll.scroll_vertical = 0
+	await _settle()
+	var thumb_center: float = scroll_bar.size.y * scroll_bar.page / (2.0 * scroll_bar.max_value)
+	_rect("blocks_palette_thumb", scroll_bar, Rect2(0, thumb_center, scroll_bar.size.x, 0))
+	main.blocks.scroll.ensure_control_visible(sleep_chip)
+	await _settle()
+	var thumb_end: float = thumb_center + scroll_bar.size.y * scroll_bar.value / scroll_bar.max_value
+	_rect("blocks_palette_target", scroll_bar, Rect2(0, thumb_end, scroll_bar.size.x, 0))
+	_point("add_block", sleep_chip)
 	main.blocks._add_block("sleep")
+	await create_timer(0.35).timeout
 	await _settle()
 	main.blocks.scroll.scroll_vertical = 1000000
 	await _settle()
 	var last_card: Control = main.blocks.rows.get_child(main.blocks.rows.get_child_count() - 1)
-	_point("block_seconds", last_card.find_child("Argument_seconds", true, false))
+	_point("block_seconds", last_card.find_child("Argument_seconds", true, false) as LineEdit)
 	_point("settings_button", main.settings_button)
 	main._open_settings()
 	var settings_requested_size: Vector2i = root.size - 2 * main.settings.position
@@ -185,7 +193,7 @@ func _run() -> void:
 		_fail("Cannot write browser layout: " + args[0])
 		return
 	var layout := {"viewport": [root.size.x, root.size.y], "points": _points, "wire_choices": _wire_choices,
-		"challenge_ids": challenge_ids,  "program_tab_count": program_tab_count, "block_palette_tabs": block_palette_tabs,
+		"challenge_ids": challenge_ids,  "program_tab_count": program_tab_count,
 		"native_solutions": _native_solutions, "course_builds": _course_builds}
 	output.store_string(JSON.stringify(layout, "  ") + "\n")
 	print("Browser layout: %d control anchors" % _points.size())
