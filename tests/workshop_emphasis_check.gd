@@ -46,9 +46,9 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 	_check(label != null, context + " heading exists: " + source)
 	if label == null:
 		return
-	_check(_label_size(label) == SsokTheme.font_size(16), context + " middle panel heading: " + source)
-	var font: FontVariation = label.label_settings.font if label.label_settings != null else null
-	_check(font != null and font.variation_embolden > 0 and font == SsokLocale.ui_bold_font and font.variation_face_index == SsokLocale.ui_font.variation_face_index, context + " bold heading follows live locale: " + source)
+	_check(_label_size(label) == SsokType.size(SsokType.SECTION, SsokTheme.ui_scale), context + " section panel heading: " + source)
+	var font: Font = label.label_settings.font if label.label_settings != null else null
+	_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " bold heading follows live locale: " + source)
 	if font != null:
 		var glyphs_present: bool = true
 		for character: String in tr(source):
@@ -59,7 +59,7 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 
 func _no_large_labels(node: Node, context: String) -> void:
 	if node is Label:
-		_check(_label_size(node) <= SsokTheme.font_size(16), context + " panel contains no large label: " + node.text.left(45))
+		_check(_label_size(node) <= SsokType.size(SsokType.SECTION, SsokTheme.ui_scale), context + " panel contains no large label: " + node.text.left(45))
 	for child: Node in node.get_children():
 		_no_large_labels(child, context)
 
@@ -107,11 +107,11 @@ func _run() -> void:
 					_panel_heading(main._ui_root.get_node("PartsLibrary"), "Parts library", context)
 					_panel_heading(main.projects, "Keep building. Pick up where you left off.", context)
 					_panel_heading(main.tutorial, "Tutorial", context)
-					_check(_label_size(main.tutorial.heading) == roundi(16 * scale), context + " help step heading is middle")
+					_check(_label_size(main.tutorial.heading) == SsokType.size(SsokType.SECTION, scale), context + " help step heading uses Section")
 					for window: Window in [main.settings, main.projects, main.tutorial]:
-						_check(window.get_theme_font_size("title_font_size") == roundi(16 * scale), context + " window title is middle: " + window.title)
-						var font: FontVariation = window.get_theme_font("title_font") as FontVariation
-						_check(font != null and font.variation_embolden > 0, context + " window title is bold: " + window.title)
+						_check(window.get_theme_font_size("title_font_size") == SsokType.size(SsokType.TITLE, scale), context + " window title uses Title: " + window.title)
+						var font: Font = window.get_theme_font("title_font")
+						_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " window title is bold: " + window.title)
 					for panel: Node in [main._side_panel, main._ui_root.get_node("PartsLibrary"), main.projects, main.settings, main.tutorial]:
 						_no_large_labels(panel, context)
 					main._toggle_overlay(main._side_panel)

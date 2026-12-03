@@ -17,7 +17,7 @@ from fontTools.ttLib import TTFont
 
 
 PROJECT = Path(__file__).resolve().parents[2]
-OUTPUT = PROJECT / "assets/fonts/SsokSans-Regular.otf"
+OUTPUT = PROJECT / "build/SsokSans-Regular.otf"
 SOURCE_SHA256 = "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
 UNIHAN_SHA256 = "b8f000df69de7828d21326a2ffea462b04bc7560022989f7cc704f10521ef3e0"
 SOURCE_TYPES = ("*.po", "*.pot", "*.json", "*.gd", "*.tscn")
@@ -173,6 +173,7 @@ def main() -> None:
     if not args.check:
         if args.source is None:
             parser.error("--source is required when building")
+        args.output.parent.mkdir(parents=True, exist_ok=True)
         build(args.source, args.output, points)
     with TTFont(args.output) as font:
         missing = sorted(points - font.getBestCmap().keys())

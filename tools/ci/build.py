@@ -150,6 +150,8 @@ DOCUMENTATION_REFERENCES = (
     "AGENTS.md",
     "assets/fonts/README.md",
     "assets/fonts/OFL.txt",
+    "assets/fonts/Pretendard-OFL.txt",
+    "assets/fonts/JetBrainsMono-OFL.txt",
     "assets/materials/README.md",
     "assets/modular_humanoid/README.md",
     "presets/biped_motion.gd",
@@ -184,6 +186,8 @@ def copy_notices(destination: Path, with_evidence: bool = True) -> None:
     notices.mkdir(exist_ok=True)
     sources = {
         "Noto-OFL.txt": PROJECT / "assets/fonts/OFL.txt",
+        "Pretendard-OFL.txt": PROJECT / "assets/fonts/Pretendard-OFL.txt",
+        "JetBrainsMono-OFL.txt": PROJECT / "assets/fonts/JetBrainsMono-OFL.txt",
         "Lucide-LICENSE.txt": PROJECT / "assets/icons/lucide/LICENSE",
         "Godot-LICENSE.txt": PROJECT / "tools/release/licenses/Godot-LICENSE.txt",
         "CC-BY-4.0.txt": PROJECT / "tools/release/licenses/CC-BY-4.0.txt",

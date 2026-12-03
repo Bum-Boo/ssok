@@ -19,7 +19,7 @@ ssok/
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
     screens/  (4 GDScript files)
-    ui/  (28 GDScript files)
+    ui/  (43 GDScript files)
   presets/
   assets/
     blender/
@@ -165,6 +165,21 @@ ssok/
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/guide_highlight.gd](../../src/ui/guide_highlight.gd) | GuideHighlight |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
+| [src/ui/kit/kit.gd](../../src/ui/kit/kit.gd) | Kit |
+| [src/ui/kit/kit_button.gd](../../src/ui/kit/kit_button.gd) | KitButton |
+| [src/ui/kit/kit_card.gd](../../src/ui/kit/kit_card.gd) | KitCard |
+| [src/ui/kit/kit_drawer.gd](../../src/ui/kit/kit_drawer.gd) | KitDrawer |
+| [src/ui/kit/kit_empty_state.gd](../../src/ui/kit/kit_empty_state.gd) | KitEmptyState |
+| [src/ui/kit/kit_list_row.gd](../../src/ui/kit/kit_list_row.gd) | KitListRow |
+| [src/ui/kit/kit_modal.gd](../../src/ui/kit/kit_modal.gd) | KitModal |
+| [src/ui/kit/kit_number.gd](../../src/ui/kit/kit_number.gd) | KitNumber |
+| [src/ui/kit/kit_segmented.gd](../../src/ui/kit/kit_segmented.gd) | KitSegmented |
+| [src/ui/kit/kit_select.gd](../../src/ui/kit/kit_select.gd) | KitSelect |
+| [src/ui/kit/kit_stepper.gd](../../src/ui/kit/kit_stepper.gd) | KitStepper |
+| [src/ui/kit/kit_toast.gd](../../src/ui/kit/kit_toast.gd) | KitToast |
+| [src/ui/kit/ssok_theme_builder.gd](../../src/ui/kit/ssok_theme_builder.gd) | SsokThemeBuilder |
+| [src/ui/kit/ssok_tokens.gd](../../src/ui/kit/ssok_tokens.gd) | SsokTokens |
+| [src/ui/kit/ssok_type.gd](../../src/ui/kit/ssok_type.gd) | SsokType |
 | [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
 | [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |

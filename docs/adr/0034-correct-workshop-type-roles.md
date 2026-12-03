@@ -1,6 +1,6 @@
 # 0034 — Assign workshop type sizes to the intended content
 
-- Status: accepted
+- Status: accepted; three fixed size tiers, single-face font requirement and synthetic heading weight partially superseded by [0049](0049-pretendard-type-system.md)
 - Date: 2026-10-22
 - Implements: owner task A-5, Claude's fixed findings from actual RTX 4090 renders.
 - Partially supersedes: [0032](0032-compact-workshop-presentation.md), only the assignment

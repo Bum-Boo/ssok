@@ -283,18 +283,23 @@
         "src/ui/interface_preferences.gd",
         "src/ui/settings_panel.gd",
         "src/ui/ssok_theme.gd",
+        "src/ui/kit/ssok_theme_builder.gd",
         "scenes/main.gd"
       ],
       "adrs": [
         "0007",
         "0016",
         "0026",
-        "0030"
+        "0030",
+        "0049"
       ],
       "watch": [
         "src/ui/interface_preferences.gd",
         "src/ui/settings_panel.gd",
         "src/ui/ssok_theme.gd",
+        "src/ui/kit/ssok_theme_builder.gd",
+        "src/ui/kit/ssok_tokens.gd",
+        "src/ui/kit/ssok_type.gd",
         "tests/interface_preferences_check.gd",
         "tools/ci/browser_settings.py"
       ]

@@ -25,6 +25,7 @@
 - `src/ui/interface_preferences.gd`: Preferences autoload. 저장값은 허용 키·타입·범위를 확인하고 손상된 항목은 기본값으로 복구해요.
 - `src/ui/settings_panel.gd`: 스크롤 가능한 설정 창, 즉시 적용/저장 결과, 언어 선택과 포커스 복원.
 - `src/ui/ssok_theme.gd`: 의미별 팔레트, 글꼴 배율, 구문 색상과 공유 Theme. 밝은 테마는 별도 팔레트예요. 새 Theme를 만든 뒤 기존 리소스에 한 번 병합해 모든 창이 함께 갱신돼요.
+- [UI 키트](../src/ui/kit/README.md)는 `SsokThemeBuilder.apply(root, dark, text_scale, code_scale)`로 새 Theme를 루트에 붙여요. 새 컨트롤은 `SsokType` 역할과 테마 변형을 상속해요. [ADR 0049](adr/0049-pretendard-type-system.md)를 따릅니다.
 - `scenes/main.gd`: 설정 입구, 모달 입력 경계, 반응형 상단과 임무/시작 카드 위치. 좁거나 낮은 창에서는 중복 시작 카드를 숨기고 임무의 시작 행동을 유지해요.
 - `src/ui/flag_mission.gd`: 기존 선택/연결/성공 효과음의 음량과 즉시 음소거. 물리 성공 판정과 시각 피드백은 소리와 독립적이에요.
 

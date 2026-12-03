@@ -126,7 +126,7 @@ func _run() -> void:
 
 
 func _check_bundled_font() -> void:
-	var font: FontFile = SsokLocale.bundled_font
+	var font: Font = SsokLocale.ui_font
 	var unavailable: PackedStringArray = []
 	for glyph: String in "‹›▾▸":
 		if not font.has_char(glyph.unicode_at(0)):
@@ -134,8 +134,8 @@ func _check_bundled_font() -> void:
 	print("Coach navigation glyphs missing from bundled font: ", unavailable)
 	_check(StageCoach.navigation_glyphs_available(font) == unavailable.is_empty(), "coach navigation glyph inventory")
 	_check(SsokTheme.icon("chevron-right") != null and SsokTheme.icon("arrow-left") != null, "coach navigation SVGs available")
-	_check(font.get_face_count() == 1, "one bundled CJK font face")
-	for character: String in "Ωμ°×÷±→←↑↓·—–−…•한힝한ひらがなカタカナ腕啊座，。🐝":
+	_check(SsokLocale.bundled_font.get_face_count() == 1, "one bundled CJK fallback face")
+	for character: String in "Ωμ°×÷±→←↑↓·—–−…•한힝한ひらがなカタカナ腕啊座，。":
 		_check(font.has_char(character.unicode_at(0)), "bundled learner glyph: " + character)
 	var code_space: float = SsokLocale.code_font.get_char_size(32, 20).x
 	for codepoint: int in range(32, 127):

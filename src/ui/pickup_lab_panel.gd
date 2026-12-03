@@ -140,6 +140,7 @@ func _build_ui() -> void:
 	result_list.item_selected.connect(_select_result)
 	experiments.add_child(result_list)
 	selected_label = _label(experiments, "No measured result yet.")
+	selected_label.theme_type_variation = &"MeasurementLabel"
 	var actions := HFlowContainer.new()
 	experiments.add_child(actions)
 	name_edit = LineEdit.new()

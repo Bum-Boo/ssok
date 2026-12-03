@@ -75,12 +75,7 @@ func _ready() -> void:
 
 	title_label = Label.new()
 	title_label.add_theme_color_override("font_color", Color.WHITE)
-	var title_font: Font = get_theme_font("title_font").duplicate()
-	if title_font is FontVariation:
-		title_font.variation_embolden = 1
-	elif title_font is FontFile:
-		title_font.font_weight = 700
-	title_label.add_theme_font_override("font", title_font)
+	title_label.add_theme_font_override("font", get_theme_font("title_font"))
 	title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.text = title_text

@@ -26,9 +26,10 @@ func _initialize() -> void:
 		if not ResourceLoader.exists(scene):
 			push_error("Missing application scene: " + scene)
 			failures += 1
-	if not ResourceLoader.exists("res://assets/fonts/SsokSans-Regular.otf", "FontFile"):
-		push_error("Missing bundled workshop font")
-		failures += 1
+	for font_name: String in ["Pretendard-Regular.otf", "Pretendard-Medium.otf", "Pretendard-Bold.otf", "SsokCJK-Regular.otf", "JetBrainsMono-Regular.ttf"]:
+		if not ResourceLoader.exists("res://assets/fonts/" + font_name, "FontFile"):
+			push_error("Missing bundled workshop font: " + font_name)
+			failures += 1
 	for id: String in ["arm", "rover", "pup", "claw-crane", "dash"]:
 		if not ResourceLoader.exists("res://assets/featured_robots/" + id + ".png", "Texture2D"):
 			push_error("Missing featured robot thumbnail: " + id)

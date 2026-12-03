@@ -168,6 +168,7 @@ func _build_controls() -> void:
 	history_label = _label(box, "Evaluation history appears here (baseline, then candidates).")
 	box.add_child(HSeparator.new())
 	result_label = _label(box, "No measured result yet.")
+	result_label.theme_type_variation = &"MeasurementLabel"
 	var result_actions := VBoxContainer.new()
 	box.get_parent().get_parent().add_child(result_actions)
 	apply_button = _button(result_actions, "Apply best to WASD program (edit mode only)", apply_best)
