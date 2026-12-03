@@ -1,15 +1,16 @@
 class_name RoverPreset
 extends RefCounted
 
-const ANSWER_CODE: String = """left = Motor(pin0)
+const DRIVE_PREFIX: String = """left = Motor(pin0)
 right = Motor(pin12)
 lights = LED(pin13)
 lights.on()
 left.motor_on("forward", 55)
 right.motor_on("forward", 55)
-sleep(3000)
-stop()
 """
+const STARTER_WAIT_MS: int = 1000
+const STARTER_CODE: String = DRIVE_PREFIX + "sleep(%d)\nstop()\n" % STARTER_WAIT_MS
+const ANSWER_CODE: String = DRIVE_PREFIX + "sleep(3000)\nstop()\n"
 const SHORT_DRIVE: String = "left = Motor(pin0)\nright = Motor(pin12)\nleft.forward(55)\nright.forward(55)\nsleep(500)\nstop()\n"
 const BRAKE_CODE: String = """left = Motor(pin0)
 right = Motor(pin12)

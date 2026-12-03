@@ -1083,6 +1083,8 @@ static func _definition_boxes(definition: PartDef) -> Array[AABB]:
 func _placement_overlaps() -> bool:
 	var definition: PartDef = _place.definition
 	var pose: Transform3D = _place.transform
+	var target: int = _place.target_part
+	var mounting_face: Port = _part_nodes[target].get_port(_place.target_port) if target >= 0 else null
 	for box: AABB in _definition_boxes(definition):
 		# Thin stock keeps a central plane when the 2 mm inset consumes its thickness.
 		var inset_size := (box.size - Vector3.ONE * 0.004).max(Vector3.ONE * 0.000001)
@@ -1091,9 +1093,28 @@ func _placement_overlaps() -> bool:
 			if other == _place.moving:
 				continue
 			for other_box: AABB in _definition_boxes(other.part_def):
+				if other.graph_index == target and mounting_face.snap_mount_face:
+					other_box = _behind_mounting_face(other_box, mounting_face)
+					if not other_box.has_volume():
+						continue
 				if _boxes_overlap(pose, inset, other.global_transform, other_box):
 					return true
 	return false
+
+
+## Protruding shafts and hardware on the back of a link can enlarge a single mesh AABB.
+## At the selected mounting face, let the aligned part occupy only the outward side.
+static func _behind_mounting_face(box: AABB, port: Port) -> AABB:
+	var axis: int = port.local_normal.abs().max_axis_index()
+	if absf(port.local_normal[axis]) < 0.999:
+		return box
+	var start: Vector3 = box.position
+	var end: Vector3 = box.end
+	if port.local_normal[axis] > 0.0:
+		end[axis] = minf(end[axis], port.local_position[axis])
+	else:
+		start[axis] = maxf(start[axis], port.local_position[axis])
+	return AABB(start, (end - start).max(Vector3.ZERO))
 
 
 ## Separating-axis test avoids false blocks from rotated world AABBs.

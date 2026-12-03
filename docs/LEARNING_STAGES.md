@@ -1,14 +1,23 @@
 # Stages, Lab and learner hardware (#31, #33–#36)
 
 The title offers a five-stage beginner course and free building (Lab). Stages 1 through 4
-start with a partially assembled robot and missing power wires. Stage 5 begins with an empty
-workbench. Clearing a stage requires the actual measured outcome. The author solution is loaded
-only after a deliberate choice. The Lab's Stages tool also opens and exports portable challenges.
+start with a partially assembled robot and missing power wires. In stages 1–3 the learner also
+attaches the Rover's LED, the Rover's rear wheels or the Arm's gripper carriage, respectively.
+Stage 5 begins with an empty workbench. Clearing a stage requires the actual measured outcome.
+The author solution is loaded only after a deliberate choice. The Lab's Stages tool also opens
+and exports portable challenges.
 
 SSOK Rover appears in stages 1, 2, 4 and the stage 5 answer. SSOK Arm's single-shoulder version
 raises a gripper to the green line in stage 3. These examples use micro:bit V2 and millisecond sleep.
 The full Arm, Pup and Claw Crane use a virtual sixteen-channel controller and seconds-based sleep.
 Lab examples and teaching builds are described in [ADR 0047](adr/0047-robot-lineup-shells-and-desk-servos.md).
+
+The optional guide under the goal highlights a tray tile and snap port, then the Wiring
+menus, Blocks and run controls. Its steps explain the circuit or motion and point to the
+next action. Preview or skip with the navigation buttons, or reopen it from Help → Stage
+guide. The first two stages expose Blocks and Wiring. Text Code opens at stage 3. In stage 2,
+the initial 1,000 ms wait is deliberately short so learners can compare the first measured
+distance with a longer trial. [ADR 0048](adr/0048-guided-beginner-stages.md).
 
 Learner code supports variables, finite arithmetic, comparisons, Boolean logic, if/elif/else,
 while, `for i in range(...)`, break/continue/pass, graph-bound Servo/Motor/Sonar and tick-based sleep/running_time.

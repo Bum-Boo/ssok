@@ -13,6 +13,8 @@ var _source_at_load: String = ""
 var _instructions_at_load: Array = []
 var _read_confirmation: ConfirmationDialog
 var scroll: ScrollContainer
+var read_button: Button
+var apply_button: Button
 
 
 func _ready() -> void:
@@ -29,7 +31,8 @@ func _ready() -> void:
 	caption.label_settings = SsokTheme.title_settings()
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(caption)
-	var read_button: Button = SsokTheme.button("Read from code", "code-xml")
+	read_button = SsokTheme.button("Read from code", "code-xml")
+	read_button.name = "ReadFromCode"
 	read_button.pressed.connect(_request_read)
 	content.add_child(read_button)
 	rows = VBoxContainer.new()
@@ -49,7 +52,8 @@ func _ready() -> void:
 	add_button.tooltip_text = "Add block"
 	add_button.pressed.connect(_add_block)
 	add_row.add_child(add_button)
-	var apply_button: Button = SsokTheme.button("Apply blocks to code", "code-xml")
+	apply_button = SsokTheme.button("Apply blocks to code", "code-xml")
+	apply_button.name = "ApplyBlocks"
 	apply_button.pressed.connect(_apply)
 	content.add_child(apply_button)
 	feedback = Label.new()
@@ -131,6 +135,7 @@ func _rebuild() -> void:
 				rows.add_child(code)
 			continue
 		var card := VBoxContainer.new()
+		card.set_meta("op", item.op)
 		rows.add_child(card)
 		card.set_meta("source_line", index + 1)
 		# Each block is a filled card with a colour bar for its kind. Execution feedback is an
