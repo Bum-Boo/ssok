@@ -6,6 +6,7 @@ var apply_source: Callable
 var read_editor: Callable
 var auto_apply_allowed: Callable
 var stage_mode: bool
+var dialog_host: Control
 
 var profile: BoardProfile = BoardProfile.new()
 var instructions: Array = []
@@ -17,7 +18,7 @@ var _debounce: Timer
 var feedback: Label
 var _source_at_load: String = ""
 var _instructions_at_load: Array = []
-var _read_confirmation: ConfirmationDialog
+var _read_confirmation: KitConfirm
 var scroll: ScrollContainer
 var read_button: Button
 
@@ -79,11 +80,9 @@ func _ready() -> void:
 	feedback = Kit.label("", SsokType.CAPTION)
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(feedback)
-	_read_confirmation = ConfirmationDialog.new()
-	_read_confirmation.title = "Keep your changes?"
-	_read_confirmation.dialog_text = "Replace unapplied blocks with the current code?"
+	_read_confirmation = KitConfirm.create_confirmation("Keep your changes?", "Replace unapplied blocks with the current code?")
 	_read_confirmation.confirmed.connect(func() -> void: source_requested.emit())
-	add_child(_read_confirmation)
+	(dialog_host if dialog_host != null else self).add_child(_read_confirmation)
 
 
 ## Colour bar of a block: what kind of thing it does.
@@ -103,7 +102,7 @@ func has_draft() -> bool:
 
 func _request_read() -> void:
 	if has_draft():
-		_read_confirmation.popup_centered()
+		_read_confirmation.ask()
 	else:
 		source_requested.emit()
 
@@ -152,6 +151,7 @@ func _build_palette() -> void:
 		elif op in ["button", "button_pressed", "line_sensor", "line_value", "line_dark", "sonar", "distance", "sensor_value"]:
 			key = "Sensors"
 		var chip: KitButton = Kit.button(descriptor.label, "", &"ghost", SsokTokens.SMALL)
+		chip.theme_type_variation = &"PaletteChip"
 		chip.name = "BlockChip_" + op
 		chip.icon = _color_chip(kind_color_of(op))
 		chip.pressed.connect(_add_block.bind(op))

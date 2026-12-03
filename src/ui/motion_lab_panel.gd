@@ -1,5 +1,5 @@
 class_name MotionLabPanel
-extends Window
+extends KitModal
 
 signal panel_closed
 
@@ -38,7 +38,7 @@ var _search_fingerprint: String = ""
 var _poll_timer: Timer
 var _cancel_pending: bool = false
 var _start_uncertain: bool = false
-var _forget_dialog: ConfirmationDialog
+var _forget_dialog: KitConfirm
 var workflow_tabs: TabContainer
 
 
@@ -50,13 +50,8 @@ func configure(snapshot_provider: Callable, policy_provider: Callable, editing_p
 
 
 func _ready() -> void:
-	visible = false
-	title = "ssok - AI motion lab"
-	size = Vector2i(720, 750)
-	min_size = Vector2i(560, 500)
-	transient = true
-	exclusive = true
-	close_requested.connect(_close_panel)
+	setup("ssok - AI motion lab")
+	closed.connect(_on_modal_closed)
 	client = MotionLabClient.new()
 	add_child(client)
 	client.response_received.connect(_on_response)
@@ -72,7 +67,7 @@ func _ready() -> void:
 
 
 func open_panel() -> void:
-	popup_centered(_fitted_size())
+	present(_fitted_size())
 	refresh_apply_state()
 	if workflow_tabs.current_tab == 1:
 		goal_edit.grab_focus()
@@ -85,22 +80,11 @@ func _fitted_size() -> Vector2i:
 
 func _fit_open_panel() -> void:
 	if visible:
-		size = _fitted_size()
-		move_to_center()
+		present(_fitted_size())
 
 
 func _build_controls() -> void:
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	add_child(margin)
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
-	margin.add_child(layout)
+	var layout: VBoxContainer = body
 	_label(layout, "Motion search - wired biped", 22)
 	_label(layout, "Propose parameters -> simulate -> compare -> explicitly apply. This does not train GPT weights. Other robot programs are not supported yet.")
 	workflow_tabs = TabContainer.new()
@@ -126,9 +110,7 @@ func _build_controls() -> void:
 	connect_button = _button(connection_actions, "Check connection", check_connection)
 	disconnect_button = _button(connection_actions, "Disconnect / forget", _confirm_forget)
 	disconnect_button.tooltip_text = "Recover from an unavailable bridge. Forgetting does not cancel a remote job."
-	_forget_dialog = ConfirmationDialog.new()
-	_forget_dialog.title = "Forget local search status?"
-	_forget_dialog.dialog_text = "This only disconnects the local UI. It does NOT cancel a search on the bridge.\nA submitted job may still run and API charges may continue.\nCheck or stop the bridge before starting another paid search.\nLocal connection status and pending results will be cleared."
+	_forget_dialog = KitConfirm.create_confirmation("Forget local search status?", "This only disconnects the local UI. It does NOT cancel a search on the bridge.\nA submitted job may still run and API charges may continue.\nCheck or stop the bridge before starting another paid search.\nLocal connection status and pending results will be cleared.")
 	_forget_dialog.confirmed.connect(_forget_confirmed)
 	add_child(_forget_dialog)
 	provider_label = _label(box, "Not connected. OPENAI_API_KEY is configured only on the bridge.")
@@ -163,7 +145,7 @@ func _build_controls() -> void:
 	start_button.theme_type_variation = &"PrimaryButton"
 	cancel_button = _button(actions, "Cancel search", cancel_search)
 	status_label = _label(layout, "Load Biped under Experiments > Research robots, configure the bridge, then check the connection.")
-	status_label.add_theme_color_override("font_color", SsokTheme.ACCENT)
+	status_label.theme_type_variation = &"AccentCaption"
 	box = _tab_page("3. Results")
 	history_label = _label(box, "Evaluation history appears here (baseline, then candidates).")
 	box.add_child(HSeparator.new())
@@ -192,7 +174,7 @@ func _tab_page(title_text: String) -> VBoxContainer:
 	page.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 16)
+	Kit.spacing(content, SsokTokens.S4)
 	scroll.add_child(content)
 	return content
 
@@ -202,7 +184,7 @@ func _label(parent: Node, text: String, font_size: int = 14) -> Label:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", SsokTheme.font_size(font_size))
+	label.theme_type_variation = &"TypeSection" if font_size >= 18 else &"TypeBody"
 	parent.add_child(label)
 	return label
 
@@ -359,7 +341,7 @@ func _on_failure(kind: String, message: String) -> void:
 
 
 func _confirm_forget() -> void:
-	_forget_dialog.popup_centered()
+	_forget_dialog.ask()
 
 
 func _forget_confirmed() -> void:
@@ -538,13 +520,10 @@ func _notification(what: int) -> void:
 
 
 func _close_panel() -> void:
+	close()
+
+
+func _on_modal_closed() -> void:
 	if _active() or client.current_request() == "start":
 		cancel_search()
-	hide()
 	panel_closed.emit()
-
-
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		_close_panel()

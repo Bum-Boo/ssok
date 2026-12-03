@@ -73,7 +73,7 @@ func _run() -> void:
 	main.examples_menu.get_popup().id_pressed.emit(1)
 	_check(main._replace_dialog.visible, "starter replacement requires a decision for unsaved work")
 	_check(main.code_edit.text == "# unsaved learner changes" and MotionSnapshot.fingerprint(main._motion_snapshot()) == before, "pending starter preserves code and graph")
-	main._replace_dialog.hide()
+	main._replace_dialog.close()
 	main._replace_dialog.confirmed.emit()
 	_check(MotionSnapshot.encode(main.assembly.graph) == MotionSnapshot.encode(RoverPreset.build()), "explicit replacement loads requested example")
 	main.free()

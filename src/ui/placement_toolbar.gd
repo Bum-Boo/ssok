@@ -11,6 +11,7 @@ func _init(assembly: AssemblyMode, camera_pad: Control) -> void:
 	_assembly = assembly
 	_camera_pad = camera_pad
 	name = "PlacementToolbar"
+	theme_type_variation = &"Card"
 	_buttons = GridContainer.new()
 	_buttons.columns = 2
 	add_child(_buttons)
@@ -37,7 +38,7 @@ func _process(_delta: float) -> void:
 
 
 func _add_button(label: String, action: Callable, icon: String = "") -> void:
-	var button: Button = SsokTheme.button(label, icon)
+	var button: KitButton = Kit.button(label, icon, &"ghost", SsokTokens.SMALL)
 	button.clip_text = false
 	button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	button.pressed.connect(action)

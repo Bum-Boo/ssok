@@ -6,6 +6,7 @@ var failures: int = 0
 var _prefs: InterfacePreferences
 var _workshop: PackedScene
 var _catalog: Array[PartDef] = []
+var _active_workshop: Node3D
 
 
 func _initialize() -> void:
@@ -22,12 +23,16 @@ func _check(condition: bool, description: String) -> void:
 func _settle(count: int = 6) -> void:
 	for frame: int in count:
 		await process_frame
+	while is_instance_valid(_active_workshop) and Time.get_ticks_msec() < _active_workshop._coach_hold_until:
+		await process_frame
+	await process_frame
 
 
 func _open(id: String) -> Node3D:
 	var main: Node3D = _workshop.instantiate()
 	main.session = {"mode": "lab"} if id == "lab" else {"mode": "stage", "level": StageLevels.find(id)}
 	root.add_child(main)
+	_active_workshop = main
 	if _catalog.is_empty():
 		_catalog.assign(main._part_catalog)
 	return main
@@ -98,7 +103,7 @@ func _check_start(main: Node3D) -> void:
 	var expected: Dictionary = {"light-on": 1, "finish-line": 2, "raise-flag": 3}
 	_check(main._coach_answer.parts.size() - graph.parts.size() == expected[id], id + " omits the assembly exercise parts")
 	_check(main.coach.is_visible_in_tree() and main._coach_index == 0, id + " starts on first coach step")
-	_check(main._ui_root.get_node("PartsLibrary").visible and not main._side_panel.visible, id + " starts with the tray only")
+	_check(main._parts_panel.visible and not main._side_panel.visible, id + " starts with the tray only")
 	var spec: Dictionary = main.session.level.assemble[0]
 	var parent: PartNode = main.assembly._part_nodes[StageTutorials.parent_index(graph, spec)]
 	_check(main.highlight.target is Button and main.highlight.target.name == "Part_" + spec.part, id + " highlights the specific tray tile")
@@ -120,9 +125,9 @@ func _check_layout(main: Node3D) -> void:
 				var label: String = "%s %s %s %s" % [main.session.level.id, locale, appearance, root.size]
 				var card: Rect2 = hud.goal_card.get_global_rect()
 				var pill: Rect2 = coach.pill.get_global_rect()
-				_check(Rect2(Vector2.ZERO, root.size).encloses(card) and card.encloses(coach.get_global_rect()), label + " coach and goal fit")
-				_check(not pill.intersects(hud.run_action.get_global_rect()) and not pill.intersects(hud.hint_action.get_global_rect()) and not hud.hint_action.get_global_rect().intersects(hud.run_action.get_global_rect()), label + " action buttons do not overlap")
-				_check(main._side_panel.get_global_rect().position.y >= card.end.y, label + " program panel starts below the card")
+				_check(Rect2(Vector2.ZERO, root.size).encloses(card) and Rect2(Vector2.ZERO, root.size).encloses(coach.get_global_rect()) and not card.intersects(coach.get_global_rect()), label + " coach and goal fit")
+				_check((not coach.pill.visible or (not pill.intersects(hud.run_action.get_global_rect()) and not pill.intersects(hud.hint_action.get_global_rect()))) and not hud.hint_action.get_global_rect().intersects(hud.run_action.get_global_rect()), label + " visible action buttons do not overlap")
+				_check(main.work_drawer.panel.get_global_rect().position.y >= card.end.y, label + " program panel starts below the card")
 				_check(coach.badge.get_line_count() == 1 and coach.pill.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING, label + " step counter and guide button show their full labels")
 				_check(coach.action.get_line_count() <= coach.action.max_lines_visible or coach.action.tooltip_text.contains(coach.action.text), label + " full action available")
 				for line: Label in [coach.action, coach.why, coach.tip]:
@@ -157,7 +162,7 @@ func _check_navigation(main: Node3D) -> void:
 	_check(coach.collapsed and not main.highlight.visible, "collapse hides highlight")
 	main._on_help_selected(main.HELP_STAGE_GUIDE)
 	_check(not coach.collapsed and coach.index == main._coach_index, "Stage guide Help opens the current step")
-	_check(main._ui_root.get_node("PartsLibrary").visible and not main._side_panel.visible, "coach navigation does not move panels")
+	_check(main._parts_panel.visible and not main._side_panel.visible, "coach navigation does not move panels")
 	_check(graph == MotionSnapshot.encode(main.assembly.graph) and source == main.code_edit.text and blocks == main.blocks.instructions and power == main.wiring_panel.power_switch.button_pressed, "navigation leaves graph, source, draft and power alone")
 	main._coach_skipped.clear()
 	main._refresh_coach()
@@ -200,7 +205,7 @@ func _check_assembly(main: Node3D) -> void:
 		if specs.size() == 2 and index == 0:
 			_check(main._coach_index == 0 and main.coach.action.text.contains("(1/2)"), "one rear wheel counts as half of assembly")
 	_check(main._coach_index == 1 and main.stage_hud.chips[0].text.ends_with("✓"), id + " correct assembly advances and checks the chip")
-	_check(main._ui_root.get_node("PartsLibrary").visible and not main._side_panel.visible and main.highlight.target == main.stage_hud.chips[1], id + " highlights Wire without moving either panel")
+	_check(main.work_drawer.visible and main.work_drawer.tabs.current_tab == 1, id + " opens Wiring once after the actual assembly requirement is met")
 
 
 func _place_exercise_part(main: Node3D, spec: Dictionary, from_camera: bool) -> void:
@@ -240,7 +245,7 @@ func _wire_current(main: Node3D, verify_chain: bool = false) -> void:
 	if action == null:
 		return
 	if verify_chain:
-		_check(main.highlight.target == action, "coach points straight to the checklist action")
+		_check(main.highlight.target is Control and main.highlight.target == action, "coach points straight to the checklist action")
 		_check(not wiring.source_choice.is_visible_in_tree() and not wiring.pin_choice.is_visible_in_tree(), "two-step wiring stays collapsed")
 	action.pressed.emit()
 	await _settle()
@@ -274,19 +279,20 @@ func _check_led(main: Node3D) -> void:
 	await _settle()
 	await _wire_current(main, true)
 	_check(main._coach_index == 2, "connecting LED signal advances to power")
+	main._drawer_closed_by_learner = true
 	await _wire_current(main)
-	main._side_panel.hide()
+	main.work_drawer.hide()
 	await _settle()
-	_check(main._coach_index == 3 and main.highlight.target == main.stage_hud.chips[2], "LED code step points to the Code chip when the panel is closed")
+	_check(main._coach_index == 3 and main.highlight.target is Control and main.highlight.target == main.stage_hud.chips[2], "LED code step points to the Code chip when the panel is closed")
 	main.stage_hud.chips[2].pressed.emit()
 	await _settle()
-	_check(main._coach_index == 4 and main.highlight.target == main.stage_hud.run_action, "opening Blocks completes the read step")
+	_check(main._coach_index == 4 and main.highlight.target is Control and main.highlight.target == main.stage_hud.run_action, "opening Blocks completes the read step")
 
 
 func _run_to_result(main: Node3D) -> float:
 	main.stage_hud.run_action.pressed.emit()
 	await _settle(2)
-	_check(main.highlight.target == null or main.highlight.target == main.stage_hud.run_action or main.highlight.target == main.stage_hud.retry_button, "only Run and result targets may highlight during physics")
+	_check(main.highlight.target == null or main.highlight.target is Control and main.highlight.target == main.stage_hud.run_action or main.highlight.target is Control and main.highlight.target == main.stage_hud.retry_button, "only Run and result targets may highlight during physics")
 	var maximum: float = -INF
 	for tick: int in 720:
 		await physics_frame
@@ -308,7 +314,7 @@ func _check_rover(main: Node3D) -> void:
 	var distance: float = await _run_to_result(main)
 	print("Rover learner starter peak m: ", distance)
 	_check(main.stages.evaluator.status == "not_met" and distance <= 0.4, "learner starter stays at least 10 cm short of the finish")
-	_check(main._coach_index == 4 and main.highlight.target == main.stage_hud.retry_button, "unmet run points to Try again")
+	_check(main._coach_index == 4 and main.highlight.target is Control and main.highlight.target == main.stage_hud.retry_button, "unmet run points to Try again")
 	main.stage_hud.retry_button.pressed.emit()
 	await _settle()
 	if main._side_panel.visible:
@@ -321,7 +327,7 @@ func _check_rover(main: Node3D) -> void:
 	_change_number(argument, 3000)
 	await create_timer(0.45).timeout
 	await _settle()
-	_check(main.highlight.target == main.stage_hud.run_action, "applied Wait guides to Run")
+	_check(main.highlight.target is Control and main.highlight.target == main.stage_hud.run_action, "applied Wait guides to Run")
 	distance = await _run_to_result(main)
 	print("Rover learner answer peak m: ", distance)
 	_check(main.stages.evaluator.success and distance >= 0.5 and main.coach.badge.text == "✓" and main.coach.action.text == StageCoach.COMPLETE, "longer Wait succeeds and completes the guide")
@@ -333,7 +339,7 @@ func _check_arm(main: Node3D) -> void:
 	await _wire_current(main)
 	_check(main.coach.action.text.contains("(1/2)"), "Arm tracks the two power cables")
 	await _wire_current(main)
-	_check(main._coach_index == 2 and main.highlight.target is Rect2, "Arm code step points to the Blocks tab")
+	_check(main._coach_index == 2 and main.work_drawer.tabs.current_tab == 2, "Arm code step offers the Code drawer")
 	main.program_tabs.current_tab = 2
 	await _settle()
 	var argument: Control = main.highlight.target as Control

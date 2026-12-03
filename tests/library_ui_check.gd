@@ -54,7 +54,7 @@ func _check_offline() -> void:
 	_check(not main.library.enabled(), "library stays offline under a test script")
 	main._open_projects()
 	await process_frame
-	_check(panel.visible and panel.title == "Robot library", "the window is called Robot library")
+	_check(panel.visible and panel.title_label.text == "Robot library", "the window is called Robot library")
 	_check(panel.tabs.current_tab == ProjectPanel.TAB_LIBRARY and panel.catalog_tabs.current_tab == 1, "offline opens the Featured robots tab")
 	_check(panel.share_button.disabled, "upload waits for eligibility")
 	_check(not panel._shared_section.visible, "no sharing controls offline")
@@ -130,7 +130,7 @@ func _check_online() -> void:
 	for frame: int in 4:
 		await process_frame
 	_check(panel.tabs.current_tab == ProjectPanel.TAB_LIBRARY, "library tab opens first")
-	_check(panel.gui_get_focus_owner() == panel.browser.search_edit, "search has focus")
+	_check(root.gui_get_focus_owner() == panel.browser.search_edit, "search has focus")
 	_check(_count("/rest/v1/robots?") >= 1 and _requests[0].url.contains("hidden=is.false"), "opening the library lists robots")
 	_check(not _requested("/auth/v1/"), "browsing does not sign in")
 	_check(panel.browser.grid.get_child_count() == 2, "two community cards shown")
@@ -198,7 +198,7 @@ func _check_online() -> void:
 			panel.library.select(index)
 	panel.request_open()
 	await process_frame
-	panel._confirmation.hide()
+	panel._confirmation.close()
 	panel._confirmation.confirmed.emit()
 	await process_frame
 	_check(main._library_parent.get("robot_id") == ROBOT, "reopening that snapshot restores the remix parent")
@@ -292,7 +292,7 @@ func _check_online() -> void:
 	panel.browser.delete_button.pressed.emit()
 	await process_frame
 	_check(panel._confirmation.visible and not _requested("DELETE"), "delete asks first")
-	panel._confirmation.hide()
+	panel._confirmation.close()
 
 	# Copy puts the code and the share link on the clipboard.
 	panel.browser.copy_button.pressed.emit()

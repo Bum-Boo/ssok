@@ -42,7 +42,7 @@ func _ready() -> void:
 	scroll.add_child(content)
 	var heading := Label.new()
 	heading.text = "Stages and free building"
-	heading.label_settings = SsokTheme.title_settings()
+	heading.theme_type_variation = &"TypeSection"
 	content.add_child(heading)
 	_picker = OptionButton.new()
 	_catalog = StageCatalog.builtins()
@@ -140,7 +140,7 @@ func _refresh_targets() -> void:
 	_target.clear()
 	for index: int in assembly.graph.parts.size():
 		var part: Dictionary = assembly.graph.parts[index]
-		_target.add_item("%s #%d" % [tr(part.part_def.display_name), index + 1])
+		_target.add_item(PartNames.label(assembly.graph, index, part.part_def.display_name))
 		_target.set_item_metadata(_target.item_count - 1, index)
 	_proof_fingerprint = ""
 

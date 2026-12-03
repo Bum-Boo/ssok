@@ -45,10 +45,34 @@ func _populate() -> void:
 	_menus()
 	_range_controls()
 	_labels()
+	_layout_variations()
 	_theme.set_constant(&"separation", &"VBoxContainer", SsokTokens.S2)
 	_theme.set_constant(&"separation", &"HBoxContainer", SsokTokens.S2)
 	_theme.set_constant(&"separation", &"HSeparator", SsokTokens.S2)
 	_theme.set_stylebox(&"separator", &"HSeparator", box(_colors[&"line.soft"], 0, Color.TRANSPARENT, 0))
+
+
+static func spacing_name(type: String, horizontal: int, vertical: int = -1) -> StringName:
+	return StringName("%s_%d_%d" % [type, horizontal, maxi(0, vertical)])
+
+
+func _layout_variations() -> void:
+	var gaps: Array[int] = [0, SsokTokens.S1, SsokTokens.S2, SsokTokens.S3, SsokTokens.S4, SsokTokens.S5, SsokTokens.S6]
+	for gap: int in gaps:
+		for type: String in ["HBoxContainer", "VBoxContainer", "MarginContainer"]:
+			var role: StringName = spacing_name(type, gap)
+			_theme.set_type_variation(role, type)
+			if type == "MarginContainer":
+				for side: String in ["left", "right", "top", "bottom"]:
+					_theme.set_constant("margin_" + side, role, gap)
+			else:
+				_theme.set_constant(&"separation", role, gap)
+		for vertical: int in gaps:
+			for type: String in ["HFlowContainer", "GridContainer"]:
+				var role: StringName = spacing_name(type, gap, vertical)
+				_theme.set_type_variation(role, type)
+				_theme.set_constant(&"h_separation", role, gap)
+				_theme.set_constant(&"v_separation", role, vertical)
 
 
 func _buttons() -> void:
@@ -67,6 +91,18 @@ func _buttons() -> void:
 	_button_states(&"PrimaryButton", accent, _colors[&"accent.hover"], _colors[&"accent.hover"], surface)
 	_button_states(&"SecondaryButton", surface, tint, _colors[&"accent.tint"], ink, _colors[&"line"])
 	_button_states(&"DangerButton", Color.TRANSPARENT, tint, _colors[&"accent.tint"], _colors[&"danger"])
+	for role: StringName in [&"PartTile", &"PaletteChip", &"CaptionButton", &"MenuButtonLabel", &"PhaseButton", &"PhaseCurrentButton"]:
+		_theme.set_type_variation(role, &"Button")
+	_theme.set_stylebox(&"normal", &"PhaseCurrentButton", box(_colors[&"accent.tint"], SsokTokens.S1))
+	_theme.set_constant(&"icon_max_width", &"PartTile", SsokTokens.LARGE)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
+		_theme.set_color("icon_%s_color" % state, &"PartTile", Color.WHITE)
+		_theme.set_color("icon_%s_color" % state, &"PaletteChip", Color.WHITE)
+	_theme.set_font_size(&"font_size", &"PartTile", SsokType.size(SsokType.CAPTION, _scale))
+	_theme.set_font_size(&"font_size", &"CaptionButton", SsokType.size(SsokType.CAPTION, _scale))
+	_theme.set_font_size(&"font_size", &"MenuButtonLabel", SsokType.size(SsokType.SECTION, _scale))
+	_theme.set_type_variation(&"TextButtonLink", &"Button")
+	_button_states(&"TextButtonLink", Color.TRANSPARENT, tint, _colors[&"accent.tint"], accent)
 	for type: StringName in [&"CheckBox", &"CheckButton", &"OptionButton"]:
 		_button_states(type, Color.TRANSPARENT, tint, _colors[&"accent.tint"], ink)
 		_theme.set_stylebox(&"focus", type, _focus)
@@ -116,9 +152,17 @@ func _panels() -> void:
 	for variation: StringName in [&"Card", &"DrawerPanel", &"ModalPanel", &"ToastPanel", &"ListRow"]:
 		_theme.set_type_variation(variation, &"PanelContainer")
 	_theme.set_stylebox(&"panel", &"Card", card)
+	for variation: StringName in [&"PictureCard", &"GoalReadout", &"CoachCard", &"GoalStrip"]:
+		_theme.set_type_variation(variation, &"Card")
+	_theme.set_stylebox(&"panel", &"PictureCard", box(surface, 0, line))
+	_theme.set_stylebox(&"panel", &"GoalReadout", box(Color(surface, 0.9), SsokTokens.S2, line))
+	_theme.set_stylebox(&"panel", &"CoachCard", box(surface, SsokTokens.S2, line))
+	_theme.set_stylebox(&"panel", &"GoalStrip", box(Color(surface, 0.94), SsokTokens.S2, line))
 	_theme.set_type_variation(&"FocusedCard", &"Card")
 	_theme.set_stylebox(&"panel", &"FocusedCard", box(surface, SsokTokens.S4, _colors[&"accent"]))
 	_theme.set_stylebox(&"panel", &"DrawerPanel", card)
+	_theme.set_type_variation(&"DrawerContent", &"PanelContainer")
+	_theme.set_stylebox(&"panel", &"DrawerContent", box(Color.TRANSPARENT))
 	_theme.set_stylebox(&"panel", &"ModalPanel", floating)
 	_theme.set_stylebox(&"panel", &"ToastPanel", floating)
 	_theme.set_stylebox(&"panel", &"ListRow", box(surface, SsokTokens.S2, Color.TRANSPARENT, 0))
@@ -276,6 +320,12 @@ func _labels() -> void:
 	_theme.set_color(&"font_color", &"StepperCurrentLabel", ink)
 	_theme.set_type_variation(&"WarningLabel", &"TypeBody")
 	_theme.set_color(&"font_color", &"WarningLabel", _colors[&"warning"])
+	_theme.set_type_variation(&"ErrorLabel", &"TypeCaption")
+	_theme.set_color(&"font_color", &"ErrorLabel", _colors[&"danger"])
+	_theme.set_type_variation(&"AccentCaption", &"TypeCaption")
+	_theme.set_color(&"font_color", &"AccentCaption", _colors[&"accent"])
+	_theme.set_type_variation(&"BrandDisplay", &"TypeDisplay")
+	_theme.set_color(&"font_color", &"BrandDisplay", _colors[&"accent"])
 	_theme.set_type_variation(&"StatusIcon", &"TextureRect")
 	_theme.set_color(&"modulate", &"StatusIcon", _colors[&"accent"])
 

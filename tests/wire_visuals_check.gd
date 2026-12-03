@@ -143,13 +143,13 @@ func _check_app() -> void:
 	_check(panel.focus.size() == 2 and visuals.highlighted_wire_count() == 1, "hovering a wire highlights it in 3D")
 	_check(assembly.xray_part_count() >= frame.size() and board_port in visuals.problems and visuals.marker_count() == problem_count + 2, "hover, problem markers and the see-through frame coexist")
 	row.mouse_exited.emit()
-	main._on_phase_chip(1)
+	main._show_drawer(1, false, true)
 	await process_frame
 	_check(assembly.xray_part_count() == 0 and visuals.marker_count() == 0, "closing the Wiring drawer restores the frame and clears highlights")
 	main._on_phase_chip(1)
 	await process_frame
 	_check(assembly.xray_part_count() >= frame.size() and board_port in visuals.problems, "reopening the same tab restores X-ray and problem markers")
-	main.program_tabs.current_tab = 2
+	main._show_drawer(2)
 	await process_frame
 	_check(assembly.xray_part_count() == 0 and visuals.marker_count() == 0, "leaving the tab restores the frame and clears highlights")
 	main.free()

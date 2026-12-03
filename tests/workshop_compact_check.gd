@@ -63,11 +63,9 @@ func _run() -> void:
 					var header_height: float = strip.size.y
 					if main.coach != null:
 						var coaching: Rect2 = main.coach.get_global_rect()
-						var rows: VBoxContainer = hud.goal_card.get_child(0)
-						header_height -= coaching.size.y + rows.get_theme_constant("separation")
-						_check(strip.encloses(coaching) and coaching.size.y <= 100 * scale, context + " coach fits its own row")
+						_check(not strip.intersects(coaching) and Rect2(Vector2.ZERO, root.size).encloses(coaching), context + " coach stays below the goal strip")
 						_button_fits(main.coach.pill, context)
-					_check(header_height <= 96 * scale, context + " bounded goal and progress rows " + str(header_height))
+					_check(header_height <= 112 * scale, context + " bounded goal and progress rows " + str(header_height))
 					for row: Container in [hud._top, hud.chip_grid]:
 						var previous: Control
 						for child: Control in row.get_children():
@@ -82,23 +80,23 @@ func _run() -> void:
 					for button: Button in hud._tool_actions + hud.chips + [hud.run_action]:
 						_button_fits(button, context)
 						_check(strip.encloses(button.get_global_rect()), context + " button inside strip")
-					for panel: Control in [main._side_panel, main._ui_root.get_node("PartsLibrary")]:
+					for panel: Control in [main._side_panel, main._parts_panel]:
 						main._toggle_overlay(panel)
 						if not panel.visible:
 							main._toggle_overlay(panel)
 						await _settle()
-						var rect: Rect2 = panel.get_global_rect()
+						var rect: Rect2 = main.work_drawer.panel.get_global_rect()
 						_check(rect.end.y <= root.size.y + 1 and rect.position.y >= main.stage_hud.goal_card.get_global_rect().end.y, context + " editor docks between strip and window bottom " + str(rect))
 						_check(not rect.intersects(strip), context + " editor does not overlap strip")
 						_check(Rect2(Vector2.ZERO, root.size).encloses(rect), context + " editor inside viewport")
 						_check(panel.get_node("OverlayScroll").size.y > 80, context + " editor scroll viewport visible")
-						panel.hide()
+						main.work_drawer.hide()
 					main._toggle_overlay(main._side_panel)
 					main.program_tabs.current_tab = 2
 					await _settle()
 					_min_block_viewport = minf(_min_block_viewport, main.blocks.scroll.size.y)
 					_check(main.blocks.scroll.size.y >= 80, context + " block input viewport visible " + str(main.blocks.scroll.size))
-					main._side_panel.hide()
+					main.work_drawer.hide()
 					# Restore full labels after compacting and a dynamic language change.
 					root.size = Vector2i(1440, 900)
 					await _settle()

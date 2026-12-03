@@ -1,5 +1,5 @@
 class_name ProjectPanel
-extends Window
+extends KitModal
 
 ## Shared robot library content for the full screen and workshop window.
 signal panel_closed
@@ -18,7 +18,7 @@ var copy_to_lab: bool = false
 var catalog_tabs: KitSegmented
 var copy_confirmation: KitModal
 var _copy_message: Label
-var _file_dialog: FileDialog
+var _file_dialog: KitProjectFile
 var _file_input: JavaScriptObject
 var _file_reader: JavaScriptObject
 var _file_selected_callback: JavaScriptObject
@@ -52,7 +52,7 @@ var _prepare_document: Callable
 var _share_state: Callable
 var _records: Array[Dictionary] = []
 var _shared: Array = []
-var _confirmation: ConfirmationDialog
+var _confirmation: KitConfirm
 var _pending: Dictionary = {}
 var _pending_origin: Dictionary = {}
 var _pending_copy: bool = false
@@ -83,28 +83,23 @@ func library_enabled() -> bool:
 
 
 func _ready() -> void:
-	title = "Robot library"
-	visible = false
-	exclusive = true
-	transient = true
-	unresizable = true
-	min_size = Vector2i(640, 450)
-	size = Vector2i(900, 640)
-	close_requested.connect(close_panel)
-	var layout := VBoxContainer.new()
-	var frame: KitCard = KitCard.create(layout)
+	var layout: VBoxContainer
 	if embedded_in != null:
-		embedded_in.add_child(frame)
-		frame.custom_minimum_size.y = 530
-		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		hide()
+		var frame_and_body: Array = MenuScreen.card(0)
+		var embedded_card: Control = frame_and_body[0]
+		embedded_in.add_child(embedded_card)
+		embedded_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		layout = frame_and_body[1]
 	else:
-		add_child(frame)
-		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		setup("Robot library")
+		closed.connect(func() -> void: panel_closed.emit())
+		layout = body
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	var heading: Label = Kit.label("Robot library", SsokType.TITLE)
-	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(heading)
+	var space := Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(space)
 	var share_area := VBoxContainer.new()
 	header.add_child(share_area)
 	share_button = Kit.button("Upload my robot", "upload")
@@ -149,10 +144,7 @@ func _ready() -> void:
 	var close_button: Button = _full_label(Kit.button("Close"))
 	close_button.pressed.connect(close_panel)
 	footer.add_child(close_button)
-	_confirmation = ConfirmationDialog.new()
-	_confirmation.theme = theme
-	_confirmation.title = "Confirm project action"
-	_confirmation.dialog_autowrap = true
+	_confirmation = KitConfirm.create_confirmation("Confirm project action", "")
 	_confirmation.confirmed.connect(_confirm_action)
 	var dialog_parent: Node = embedded_in if embedded_in != null else self
 	dialog_parent.add_child(_confirmation)
@@ -336,7 +328,7 @@ func open_panel(tab: int = -1) -> void:
 	_status("Save creates a new snapshot; earlier versions are kept." if embedded_in == null else "")
 	if embedded_in == null:
 		var available: Vector2i = _available_size()
-		popup_centered(Vector2i(mini(roundi(900 * SsokTheme.ui_scale), available.x), mini(roundi(640 * SsokTheme.ui_scale), available.y)))
+		present(Vector2(mini(roundi(900 * SsokTheme.ui_scale), available.x), mini(roundi(640 * SsokTheme.ui_scale), available.y)))
 	if tab == TAB_TRANSFER:
 		tabs.current_tab = TAB_TRANSFER
 	else:
@@ -358,15 +350,11 @@ func open_shared_code(code: String) -> void:
 
 func close_panel() -> void:
 	if upload_dialog.visible:
-		upload_dialog.hide()
-	hide()
-	panel_closed.emit()
-
-
-func _input(event: InputEvent) -> void:
-	if visible and not _confirmation.visible and not copy_confirmation.visible and not upload_dialog.visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		close_panel()
+		upload_dialog.close()
+	if embedded_in == null:
+		close()
+	else:
+		panel_closed.emit()
 
 
 func _on_tab_changed(tab: int) -> void:
@@ -417,15 +405,12 @@ func export_current() -> void:
 	_status("Project JSON is ready. Keep a copy outside this device.")
 
 
-func _project_file_dialog(save: bool) -> FileDialog:
+func _show_project_files(save: bool) -> void:
 	if _file_dialog == null:
-		_file_dialog = FileDialog.new()
-		_file_dialog.access = FileDialog.ACCESS_USERDATA
-		_file_dialog.add_filter("*.json", "JSON")
+		_file_dialog = KitProjectFile.new()
 		_file_dialog.file_selected.connect(_project_file_selected)
-		(embedded_in if embedded_in != null else self).add_child(_file_dialog)
-	_file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE if save else FileDialog.FILE_MODE_OPEN_FILE
-	return _file_dialog
+		(embedded_overlay if embedded_overlay != null else self).add_child(_file_dialog)
+	_file_dialog.choose(save)
 
 
 func _export_file() -> void:
@@ -448,9 +433,7 @@ func _export_file() -> void:
 		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), "ssok-project.json", "application/json")
 	else:
 		_export_bytes = text.to_utf8_buffer()
-		var dialog: FileDialog = _project_file_dialog(true)
-		dialog.current_file = "ssok-project.json"
-		dialog.popup_centered_ratio(0.65)
+		_show_project_files(true)
 
 
 func _pick_file() -> void:
@@ -462,7 +445,7 @@ func _pick_file() -> void:
 		_file_input.onchange = _file_selected_callback
 		_file_input.click()
 	else:
-		_project_file_dialog(false).popup_centered_ratio(0.65)
+		_show_project_files(false)
 
 
 func _read_web_file(_args: Array) -> void:
@@ -487,7 +470,7 @@ func _web_file_loaded(_args: Array) -> void:
 
 
 func _project_file_selected(path: String) -> void:
-	if _file_dialog.file_mode == FileDialog.FILE_MODE_SAVE_FILE:
+	if _file_dialog.saving:
 		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 		if file == null or not file.store_buffer(_export_bytes):
 			_status("Could not write the project file.", true)
@@ -748,9 +731,9 @@ func _full_label(button: Button) -> Button:
 func _available_size() -> Vector2i:
 	# Embedded titles sit above the centered content rect, so reserve one title height on each side.
 	var area := Vector2i(get_tree().root.get_visible_rect().size)
-	return area - Vector2i(32, 2 * SsokTheme.font_size(36) + 16)
+	return area - Vector2i(32, 2 * SsokType.size(SsokType.TITLE, SsokTheme.ui_scale) + 16)
 
 
 func _popup_confirmation() -> void:
 	# A fixed width lets the wrapped body grow downward within the screen.
-	_confirmation.popup_centered(Vector2i(mini(SsokTheme.font_size(420), _available_size().x), 0))
+	_confirmation.ask()

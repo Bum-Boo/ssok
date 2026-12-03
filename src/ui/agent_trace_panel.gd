@@ -191,13 +191,6 @@ func _init() -> void:
 	_refresh_state()
 
 
-func _notification(what: int) -> void:
-	# The shared theme has no read-only LineEdit look; reuse its normal field style.
-	if what == NOTIFICATION_THEME_CHANGED and _hash_field != null:
-		_hash_field.add_theme_stylebox_override(&"read_only", get_theme_stylebox(&"normal", &"LineEdit"))
-		_hash_field.add_theme_color_override(&"font_uneditable_color", get_theme_color(&"font_color", &"LineEdit"))
-
-
 func set_state(snapshot: Dictionary) -> void:
 	_snapshot = snapshot.duplicate(true)
 	_refresh_state()

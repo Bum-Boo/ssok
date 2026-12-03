@@ -7,44 +7,65 @@ const ACTIVE_MODAL: StringName = &"ssok_active_modal"
 
 var body: VBoxContainer
 var actions: HBoxContainer
-var close_button: KitButton
+var dismiss_button: KitButton
+var frame: PanelContainer
+var title_label: Label
+var _preferred_size: Vector2
 var _previous_focus: WeakRef
 var _previous_modal: WeakRef
 
 
 static func create(title: String, close_hint: String) -> KitModal:
 	var modal := KitModal.new()
-	modal.hide()
-	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal.setup(title, close_hint)
+	return modal
+
+
+func setup(title: String, close_hint: String = "Close") -> void:
+	hide()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = SsokTokens.DIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	modal.add_child(dim)
+	add_child(dim)
 
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	modal.add_child(center)
-	var frame := PanelContainer.new()
+	add_child(center)
+	frame = PanelContainer.new()
 	frame.theme_type_variation = &"ModalPanel"
 	center.add_child(frame)
 	var layout := VBoxContainer.new()
 	frame.add_child(layout)
-	var heading := HBoxContainer.new()
-	layout.add_child(heading)
-	var title_label: Label = Kit.label(title, SsokType.TITLE)
+	var chrome := HBoxContainer.new()
+	layout.add_child(chrome)
+	title_label = Kit.label(title, SsokType.TITLE)
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title_label)
-	modal.close_button = Kit.icon_button("x", close_hint)
-	modal.close_button.pressed.connect(modal.close)
-	heading.add_child(modal.close_button)
-	modal.body = VBoxContainer.new()
-	layout.add_child(modal.body)
-	modal.actions = HBoxContainer.new()
-	modal.actions.alignment = BoxContainer.ALIGNMENT_END
-	layout.add_child(modal.actions)
-	return modal
+	chrome.add_child(title_label)
+	dismiss_button = Kit.icon_button("x", close_hint)
+	dismiss_button.pressed.connect(close)
+	chrome.add_child(dismiss_button)
+	body = VBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(body)
+	actions = HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	layout.add_child(actions)
+	resized.connect(_fit_frame)
+
+
+func present(preferred_size: Vector2, initial_focus: Control = null) -> void:
+	_preferred_size = preferred_size
+	_fit_frame()
+	open(initial_focus)
+	_fit_frame.call_deferred()
+
+
+func _fit_frame() -> void:
+	var available: Vector2 = get_viewport_rect().size - Vector2.ONE * SsokTokens.S6
+	frame.custom_minimum_size = _preferred_size.min(available).max(Vector2.ZERO)
 
 
 func _enter_tree() -> void:
@@ -63,10 +84,13 @@ func open(initial_focus: Control = null) -> void:
 	var focus: Control = viewport.gui_get_focus_owner()
 	_previous_focus = weakref(focus) if focus != null else null
 	_previous_modal = viewport.get_meta(ACTIVE_MODAL, null) as WeakRef if viewport.has_meta(ACTIVE_MODAL) else null
+	var previous: KitModal = _previous_modal.get_ref() as KitModal if _previous_modal != null else null
+	z_index = previous.z_index + 1 if previous != null else 60
 	viewport.set_meta(ACTIVE_MODAL, weakref(self))
+	move_to_front()
 	show()
 	if not is_instance_valid(initial_focus) or not is_ancestor_of(initial_focus) or not _focusable(initial_focus):
-		initial_focus = close_button
+		initial_focus = dismiss_button
 	initial_focus.grab_focus()
 
 
@@ -128,7 +152,7 @@ func _recover_focus() -> void:
 	if visible and _is_active():
 		var focus: Control = get_viewport().gui_get_focus_owner()
 		if focus == null or not is_ancestor_of(focus):
-			close_button.grab_focus()
+			dismiss_button.grab_focus()
 
 
 func _collect_focus(parent: Node, inputs: Array[Control]) -> void:

@@ -53,7 +53,7 @@ static func create(title: String, tab_captions: PackedStringArray, pin_hint: Str
 	drawer.tabs.tab_changed.connect(drawer._show_tab)
 	layout.add_child(drawer.tabs)
 	drawer._body = ScrollContainer.new()
-	drawer._body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	drawer._body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	drawer._body.follow_focus = true
 	drawer._body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(drawer._body)
@@ -105,7 +105,8 @@ func _show_tab(index: int) -> void:
 
 
 func _fit_panel() -> void:
-	var width: float = floorf(size.x * SsokTokens.DRAWER_FRACTION)
+	var base: float = 440.0 if size.x >= 1900.0 else (400.0 if size.x >= 1420.0 else 360.0)
+	var width: float = minf(base, floorf(size.x * SsokTokens.DRAWER_FRACTION))
 	panel.position = Vector2(size.x - width, 0)
 	panel.size = Vector2(width, size.y)
 

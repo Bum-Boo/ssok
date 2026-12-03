@@ -80,10 +80,10 @@ func _run() -> void:
 	await _settle()
 	_point("stage_export", _button(main.stages, "Export verified challenge"))
 	main.stages.get_child(0).scroll_vertical = 0
-	main._replace_dialog.popup_centered()
+	main._replace_dialog.ask()
 	await _settle()
-	_point("stage_confirm", main._replace_dialog.get_ok_button())
-	main._replace_dialog.hide()
+	_point("stage_confirm", main._replace_dialog.confirm_button)
+	main._replace_dialog.close()
 	main.program_tabs.current_tab = 0
 	await _settle()
 	tab_bar.ensure_tab_visible(0)
@@ -101,10 +101,6 @@ func _run() -> void:
 		return
 	main.program_tabs.current_tab = 0
 	main._open_projects(ProjectPanel.TAB_MINE)
-	var requested_size: Vector2i = root.size - 2 * main.projects.position
-	await _settle()
-	# Recover popup_centered's requested size when the headless backend reports its minimum.
-	main.projects.size = requested_size
 	await _settle()
 	_point("project_name", main.projects.title_edit)
 	_point("save", main.projects.save_button)
@@ -126,23 +122,9 @@ func _run() -> void:
 	main.projects.library.select(0)
 	main.projects._refresh_actions()
 	main.projects.request_open()
-	var confirmation: ConfirmationDialog = main.projects._confirmation
-	var confirmation_size: Vector2i = root.size - 2 * confirmation.position
 	await _settle()
-	# The headless backend reports 200px despite the requested width. Reflow first,
-	# then center at that width before restoring its requested rect, as above.
-	confirmation.size = confirmation_size
-	await _settle()
-	confirmation.popup_centered(Vector2i(confirmation_size.x, 0))
-	confirmation_size = root.size - 2 * confirmation.position
-	await _settle()
-	# Prevent the dummy backend's stale wrapped-content minimum from expanding it.
-	confirmation.wrap_controls = false
-	confirmation.min_size = Vector2i.ZERO
-	confirmation.size = confirmation_size
-	await _settle()
-	_point("project_confirm", confirmation.get_ok_button())
-	main.projects._confirmation.hide()
+	_point("project_confirm", main.projects._confirmation.confirm_button)
+	main.projects._confirmation.close()
 	main.projects.tabs.current_tab = ProjectPanel.TAB_TRANSFER
 	await _settle()
 	_point("transfer_text", main.projects.transfer_edit)
@@ -171,9 +153,6 @@ func _run() -> void:
 	_point("block_seconds", last_card.find_child("Argument_seconds", true, false) as LineEdit)
 	_point("settings_button", main.settings_button)
 	main._open_settings()
-	var settings_requested_size: Vector2i = root.size - 2 * main.settings.position
-	await _settle()
-	main.settings.size = settings_requested_size
 	await _settle()
 	_point("settings_language", main.settings.language_picker)
 	_point("settings_appearance", main.settings.appearance_picker)
@@ -264,6 +243,9 @@ func _native_routes() -> void:
 		if not await _workshop_ready(router, "stage"):
 			return
 		var workshop: Node3D = router.current
+		if is_instance_valid(workshop._overview):
+			workshop._overview.dismiss()
+			await _settle()
 		if catalog.is_empty():
 			catalog.assign(workshop._part_catalog)
 		if workshop.coach != null:
@@ -284,8 +266,7 @@ func _native_routes() -> void:
 		_point("game_solution_" + level.id, workshop.stage_hud.find_child("SolutionMenu", true, false))
 		workshop.stage_hud.solution_requested.emit()
 		await _confirmation_point("game_confirm_" + level.id, workshop._stage_replace_dialog)
-		workshop._stage_replace_dialog.confirmed.emit()
-		workshop._stage_replace_dialog.hide()
+		workshop._stage_replace_dialog.confirm_button.pressed.emit()
 		await _settle()
 		if "Blocks" in level.tabs:
 			_point("game_program_" + level.id, workshop.stage_hud.chips[2])
@@ -325,6 +306,7 @@ func _native_routes() -> void:
 	_point("lab_stop", lab.stage_hud.run_action)
 	_point("lab_help", lab.stage_hud.help_action)
 	lab._on_learned_biped_pressed()
+	lab._reveal_tab("Controls")
 	await _settle()
 	_point("lab_manual_start", lab._manual_start)
 	# Use the same Help example action to populate wiring and blocks for their anchors.
@@ -338,9 +320,9 @@ func _native_routes() -> void:
 	var bar: TabBar = lab.program_tabs.get_tab_bar()
 	_tab("lab_code_tab", bar, 0)
 	_tab("lab_blocks_tab", bar, 2)
-	_tab("lab_wiring_tab", bar, 3)
+	_tab("lab_wiring_tab", lab.work_drawer.tabs, 1)
 	_tab("lab_stages_tab", bar, 4)
-	lab.program_tabs.current_tab = 3
+	lab._show_drawer(1)
 	await _settle()
 	var alternate: Button = lab.wiring_panel.find_child("AlternateWiring", true, false) as Button
 	_point("lab_wiring_alternate", alternate)
@@ -352,15 +334,12 @@ func _native_routes() -> void:
 		_fail("Lab example has no wiring rows")
 		return
 	_point("lab_wire_disconnect_first", lab.wiring_panel.connections.get_child(0).find_child("DisconnectWire", true, false))
-	lab.program_tabs.current_tab = 4
+	lab._reveal_tab("Stages")
 	await _settle()
 	lab.stages.get_child(0).scroll_vertical = 1000000
 	await _settle()
 	_point("lab_stage_export", _button(lab.stages, "Export verified challenge"))
 	lab._open_projects(ProjectPanel.TAB_MINE)
-	var projects_size: Vector2i = root.size - 2 * lab.projects.position
-	await _settle()
-	lab.projects.size = projects_size
 	await _settle()
 	_point("lab_project_name", lab.projects.title_edit)
 	_point("lab_save", lab.projects.save_button)
@@ -371,21 +350,9 @@ func _native_routes() -> void:
 	await _settle()
 
 
-func _confirmation_point(name: String, dialog: ConfirmationDialog) -> void:
-	# As with the legacy project confirmation, reflow at the requested width before
-	# recovering the rect that the dummy headless window backend discards.
-	var requested_size: Vector2i = root.size - 2 * dialog.position
+func _confirmation_point(name: String, dialog: KitConfirm) -> void:
 	await _settle()
-	dialog.size = requested_size
-	await _settle()
-	dialog.popup_centered(Vector2i(requested_size.x, 0))
-	requested_size = root.size - 2 * dialog.position
-	await _settle()
-	dialog.wrap_controls = false
-	dialog.min_size = Vector2i.ZERO
-	dialog.size = requested_size
-	await _settle()
-	_point(name, dialog.get_ok_button())
+	_point(name, dialog.confirm_button)
 
 
 func _workshop_ready(router: Node, mode: String) -> bool:

@@ -27,7 +27,7 @@ func build() -> void:
 	var tagline: Label = text(content, "Build a robot, code it, and watch it move.", 20)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	menu = VBoxContainer.new()
-	menu.add_theme_constant_override("separation", 12)
+	Kit.spacing(menu, SsokTokens.S3)
 	menu.custom_minimum_size.x = 380
 	menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	content.add_child(menu)
@@ -52,7 +52,7 @@ func build() -> void:
 		previews.add_child(thumbnail)
 	var footer := HBoxContainer.new()
 	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.add_theme_constant_override("separation", 10)
+	Kit.spacing(footer, SsokTokens.S3)
 	content.add_child(footer)
 	language_picker = OptionButton.new()
 	language_picker.name = "LanguagePicker"
@@ -70,7 +70,6 @@ func build() -> void:
 	settings_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	footer.add_child(settings_button)
 	settings = SettingsPanel.new()
-	settings.theme = theme
 	add_child(settings)
 	settings_button.pressed.connect(settings.open_panel)
 	settings.panel_closed.connect(settings_button.grab_focus)
@@ -106,7 +105,7 @@ func _fit_to_viewport() -> void:
 	var gaps: float = content_gaps * content.get_theme_constant("separation") + menu_gaps * menu.get_theme_constant("separation")
 	var bare: float = content.get_combined_minimum_size().y - logo.custom_minimum_size.y - gaps
 	var available: float = get_viewport_rect().size.y - 64.0 - 2.0
-	var content_separation: int = 18
+	var content_separation: int = SsokTokens.S4
 	var menu_separation: int = 12
 	var logo_height: float = 150.0
 	if bare + content_gaps * content_separation + menu_gaps * menu_separation + logo_height > available:
@@ -114,9 +113,9 @@ func _fit_to_viewport() -> void:
 		menu_separation = 8
 		logo_height = floorf(clampf(available - bare - content_gaps * content_separation - menu_gaps * menu_separation, 88.0, 150.0))
 	if content.get_theme_constant("separation") != content_separation:
-		content.add_theme_constant_override("separation", content_separation)
+		Kit.spacing(content, content_separation)
 	if menu.get_theme_constant("separation") != menu_separation:
-		menu.add_theme_constant_override("separation", menu_separation)
+		Kit.spacing(menu, menu_separation)
 	if logo.custom_minimum_size.y != logo_height:
 		logo.custom_minimum_size.y = logo_height
 
@@ -137,13 +136,11 @@ func _show_logo_with_play() -> void:
 func _menu_button(parent: Control, label: String, icon_name: String, detail: String, action: Signal) -> Button:
 	var button: Button = SsokTheme.button(label, icon_name)
 	button.custom_minimum_size.y = 52
-	button.add_theme_font_size_override("font_size", SsokTheme.font_size(18))
+	button.theme_type_variation = &"MenuButtonLabel"
 	button.tooltip_text = detail
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(func() -> void: action.emit())
 	parent.add_child(button)
-	var caption: Label = text(parent, detail, 13, true)
-	caption.custom_minimum_size.y = 0
 	return button
 
 

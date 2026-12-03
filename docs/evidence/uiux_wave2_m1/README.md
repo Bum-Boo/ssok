@@ -4,7 +4,7 @@
 
 - Wave 1 통합 커밋 `1f4a0fddbc102cfd230eb2a6827b54fb96b713b1`. 부모는 UI 키트·글꼴 `d1be89e6fbac5049e11696d26fdc535b8f69a219`과 카메라·3D 배선 `a003879fdb48bb924999d532dc6edbe91f126347`이에요. 양쪽에 있던 회전 아이콘은 키트 쪽 자산을 택했어요.
 - 구현 커밋 `5f336f16729c160556aad674c61cb9c46b1c71b5`. 이 보고서는 후속 기록 커밋에 들어 있어요.
-- [ADR 0050](../../adr/0050-robot-library-discovery.md)은 로봇 라이브러리 진입과 사본 열기, [ADR 0051](../../adr/0051-block-auto-apply-and-checklist.md)은 배선 체크리스트와 블록 자동 반영을 기록해요. 통합 중 번호가 겹친 Wave 1 카메라 결정을 [ADR 0052](../../adr/0052-viewport-gestures-and-direct-wiring.md)로 옮겼어요.
+- [ADR 0050](../../adr/0050-robot-library-discovery.md)은 로봇 라이브러리 진입과 사본 열기, [ADR 0053](../../adr/0053-block-auto-apply-and-checklist.md)은 배선 체크리스트와 블록 자동 반영을 기록해요. 통합 중 번호가 겹친 Wave 1 카메라 결정을 [ADR 0052](../../adr/0052-viewport-gestures-and-direct-wiring.md)로 옮겼어요.
 
 ## 구현과 확인 범위
 

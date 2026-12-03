@@ -32,7 +32,8 @@ func _run() -> void:
 				continue
 			var button: Button = inventory[id]
 			var definition: PartDef = button.get_meta("part_definition")
-			_check(button.visible and button.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED and button.text == definition.display_name and button.tr(button.text) == String(TranslationServer.translate(definition.display_name)), "translated tray label " + locale + ": " + id)
+			var caption: Label = (button as KitPartTile).caption
+			_check(button.visible and caption.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED and caption.text == definition.display_name and caption.tr(caption.text) == String(TranslationServer.translate(definition.display_name)), "translated tray label " + locale + ": " + id)
 			main.part_search.text = TranslationServer.translate(definition.display_name)
 			main._filter_parts()
 			_check(button.visible, "localized search reaches " + locale + ": " + id)

@@ -21,23 +21,23 @@ func _run() -> void:
 	_check(root.gui_get_focus_owner() == main.projects_button, "first Tab enters the toolbar from the 3D workspace")
 	await _key(root, KEY_ENTER)
 	_check(main.projects.visible, "Enter opens the focused Projects button")
-	_check(main.projects.gui_get_focus_owner() == main.projects.catalog_tabs, "offline library starts at the segmented tabs")
-	await _key(main.projects, KEY_RIGHT)
+	_check(root.gui_get_focus_owner() == main.projects.catalog_tabs, "offline library starts at the segmented tabs")
+	await _key(root, KEY_RIGHT)
 	_check(main.projects.tabs.current_tab == ProjectPanel.TAB_MINE, "Right opens My robots from Recommended robots")
-	await _key(main.projects, KEY_TAB)
-	_check(main.projects.gui_get_focus_owner() == main.projects.title_edit, "Tab reaches the project name from My robots")
-	await _key(main.projects, KEY_TAB)
-	_check(main.projects.gui_get_focus_owner() == main.projects.save_button, "Tab reaches Save from the project name")
+	await _key(root, KEY_TAB)
+	_check(root.gui_get_focus_owner() == main.projects.title_edit, "Tab reaches the project name from My robots")
+	await _key(root, KEY_TAB)
+	_check(root.gui_get_focus_owner() == main.projects.save_button, "Tab reaches Save from the project name")
 	var title: String = "Keyboard review %d" % OS.get_process_id()
 	main.projects.title_edit.text = title
-	await _key(main.projects, KEY_ENTER)
+	await _key(root, KEY_ENTER)
 	var saved: Array[Dictionary] = []
 	for item: Dictionary in ProjectStore.list_projects():
 		if item.record.title == title:
 			saved.append(item)
 	_check(saved.size() == 1, "Enter on Save creates the named project snapshot")
 	main.projects.title_edit.grab_focus()
-	await _key(main.projects, KEY_ESCAPE)
+	await _key(root, KEY_ESCAPE)
 	_check(not main.projects.visible and main.navigation.navigation_enabled, "Escape in the project name closes Projects and restores navigation")
 	if main.projects.visible:
 		main.projects.close_panel()
@@ -57,14 +57,14 @@ func _run() -> void:
 	if found_chip:
 		_check(main.blocks.scroll.get_global_rect().intersects(wait_chip.get_global_rect()), "focused block chip scrolls into view")
 	main._open_tutorial()
-	await _key(main.tutorial, KEY_ESCAPE)
+	await _key(root, KEY_ESCAPE)
 	_check(not main.tutorial.visible, "Escape closes the tutorial")
 	main._open_motion_lab()
-	await _key(main.motion_lab, KEY_ESCAPE)
+	await _key(root, KEY_ESCAPE)
 	_check(not main.motion_lab.visible, "Escape closes the biped motion lab")
 	main._on_modular_pressed()
 	main._open_motion_lab()
-	await _key(main.pickup_lab, KEY_ESCAPE)
+	await _key(root, KEY_ESCAPE)
 	_check(not main.pickup_lab.visible, "Escape closes the pickup lab")
 	main._on_biped_pressed()
 	main.mode_button.button_pressed = true
@@ -83,7 +83,7 @@ func _run() -> void:
 	main.code_edit.grab_focus()
 	await _key(root, KEY_S, true)
 	_check(main.projects.visible, "Ctrl+S opens Projects from the code editor")
-	await _key(main.projects, KEY_ESCAPE)
+	await _key(root, KEY_ESCAPE)
 	main.free()
 	for item: Dictionary in saved:
 		ProjectStore.remove(item.id)

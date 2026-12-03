@@ -138,7 +138,7 @@ func _run() -> void:
 		for tab: int in range(3):
 			panel.workflow_tabs.current_tab = tab
 			await process_frame
-			await _capture(locale + "-lab-" + str(tab), panel)
+			await _capture(locale + "-lab-" + str(tab), root)
 		_check(panel.apply_button.visible and panel.apply_button.disabled, "result action visible but no unmeasured application")
 		_check(not panel.allow_paid.button_pressed, "tab changes never consent to paid requests")
 		panel._close_panel()

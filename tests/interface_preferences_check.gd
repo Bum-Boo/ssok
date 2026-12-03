@@ -70,7 +70,7 @@ func _run() -> void:
 		_check(_main.settings.language_picker.selected == SsokLocale.LOCALES.find(locale), locale + " settings language mirrors toolbar")
 		_check(_main.settings.close_button.size.x >= 80.0, locale + " Close has a visible text target")
 		await _capture("settings-" + locale)
-		await _key(_main.settings, KEY_ESCAPE)
+		await _key(root, KEY_ESCAPE)
 		_check(not _main.settings.visible and root.gui_get_focus_owner() == _main.settings_button, locale + " Esc closes settings and restores toolbar focus")
 	for appearance: String in ["light", "dark"]:
 		_prefs.set_preference("appearance", appearance, _path)
@@ -84,7 +84,7 @@ func _run() -> void:
 		_check((theme.get_stylebox("embedded_unfocused_border", "Window") as StyleBoxFlat).bg_color == SsokTheme.BG, appearance + " embedded window retains palette when browser focus changes")
 		_check(_contrast(SsokTheme.TEXT_DIM, SsokTheme.BG_RAISED) >= 4.5, appearance + " secondary text contrast")
 		_check(_contrast(theme.get_color("font_color", "PrimaryButton"), SsokTheme.ACCENT) >= 4.5, appearance + " primary contrast")
-		_check(_main.projects.theme == theme and _main.settings.theme == theme, appearance + " openable windows share live theme")
+		_check(_main.projects.get_theme_default_font() == theme.default_font and _main.settings.get_theme_default_font_size() == theme.default_font_size, appearance + " openable windows share live theme")
 		_prefs.set_preference("code_scale", 2.0, _path)
 		for scale: float in [1.0, 1.5, 2.0, 1.0]:
 			_prefs.set_preference("text_scale", scale, _path)

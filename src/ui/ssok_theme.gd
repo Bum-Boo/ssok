@@ -43,82 +43,6 @@ static func configure(use_dark: bool, text_scale: float, source_scale: float) ->
 	SIGNAL_WIRE = tokens[&"wire.signal"]
 
 
-static func font_size(base: int) -> int:
-	# Preserve existing screen layouts until their roles are migrated to SsokType.
-	var tier: int = 14 if base <= 14 else (16 if base <= 22 else 28)
-	return roundi(tier * ui_scale)
-
-
-static func remember(node: Node) -> void:
-	# Overrides retain their semantic role and unscaled size across preference changes.
-	if node is Control or node is Window:
-		var colors: Dictionary = node.get_meta("ssok_colors", {})
-		var sizes: Dictionary = node.get_meta("ssok_sizes", {})
-		var styles: Dictionary = node.get_meta("ssok_styles", {})
-		for property: Dictionary in node.get_property_list():
-			var name: String = property.name
-			if name.begins_with("theme_override_colors/") and not colors.has(name):
-				var role: String = _color_role(node.get(name))
-				if not role.is_empty():
-					colors[name] = role
-			elif name.begins_with("theme_override_font_sizes/") and not sizes.has(name) and node.has_theme_font_size_override(name.get_slice("/", 1)):
-				sizes[name] = float(node.get(name)) / ui_scale
-			elif name.begins_with("theme_override_styles/") and not styles.has(name):
-				var style: Variant = node.get(name)
-				if style is StyleBoxFlat:
-					var fields: Dictionary = {}
-					for field: String in ["bg_color", "border_color"]:
-						var role: String = _color_role(style.get(field))
-						if not role.is_empty():
-							fields[field] = role
-					styles[name] = fields
-		node.set_meta("ssok_colors", colors)
-		node.set_meta("ssok_sizes", sizes)
-		node.set_meta("ssok_styles", styles)
-		if node is Control and node.modulate != Color.WHITE and not node.has_meta("ssok_modulate"):
-			var role: String = _color_role(node.modulate)
-			if not role.is_empty():
-				node.set_meta("ssok_modulate", role)
-	if node is Label and node.label_settings != null and not node.has_meta("ssok_label_size"):
-		node.set_meta("ssok_label_size", float(node.label_settings.font_size) / ui_scale)
-		node.set_meta("ssok_label_color", _color_role(node.label_settings.font_color))
-	for child: Node in node.get_children():
-		remember(child)
-
-
-static func adapt(node: Node) -> void:
-	if node is Control or node is Window:
-		var colors: Dictionary = node.get_meta("ssok_colors", {})
-		for name: String in colors:
-			node.set(name, palette()[colors[name]])
-		var sizes: Dictionary = node.get_meta("ssok_sizes", {})
-		for name: String in sizes:
-			node.set(name, roundi(float(sizes[name]) * ui_scale))
-		var styles: Dictionary = node.get_meta("ssok_styles", {})
-		for name: String in styles:
-			var style: StyleBoxFlat = node.get(name) as StyleBoxFlat
-			if style != null:
-				for field: String in styles[name]:
-					style.set(field, palette()[styles[name][field]])
-		if node is Control and node.has_meta("ssok_modulate"):
-			node.modulate = palette()[node.get_meta("ssok_modulate")]
-	if node is Label and node.label_settings != null and node.has_meta("ssok_label_size"):
-		node.label_settings.font_size = roundi(float(node.get_meta("ssok_label_size")) * ui_scale)
-		var role: String = node.get_meta("ssok_label_color", "")
-		if not role.is_empty():
-			node.label_settings.font_color = palette()[role]
-	for child: Node in node.get_children():
-		adapt(child)
-
-
-static func _color_role(value: Variant) -> String:
-	if value is Color:
-		for role: String in palette():
-			if value == palette()[role]:
-				return role
-	return ""
-
-
 static func code_highlighter() -> CodeHighlighter:
 	var syntax := CodeHighlighter.new()
 	syntax.number_color = Color("e6bb84" if dark else "895214")
@@ -145,32 +69,10 @@ static func icon(name: String) -> Texture2D:
 
 
 static func button(text: String, icon_name: String = "") -> Button:
-	var control := Button.new()
-	control.text = text
-	control.custom_minimum_size.y = 36
+	var control: KitButton = Kit.button(text, icon_name, &"ghost")
 	control.custom_minimum_size.x = 36 if text.length() <= 2 else 80
 	control.focus_mode = Control.FOCUS_ALL
 	control.clip_text = true
 	control.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	control.tooltip_text = text
-	if not icon_name.is_empty():
-		control.icon = icon(icon_name)
 	return control
-
-
-static func title_settings() -> LabelSettings:
-	var settings := LabelSettings.new()
-	settings.font = SsokType.font(SsokType.SECTION)
-	settings.font_size = SsokType.size(SsokType.SECTION, ui_scale)
-	settings.line_spacing = SsokType.line_spacing(SsokType.SECTION, ui_scale)
-	settings.font_color = TEXT
-	return settings
-
-
-static func dim_settings() -> LabelSettings:
-	var settings := LabelSettings.new()
-	settings.font = SsokType.font(SsokType.CAPTION)
-	settings.font_size = SsokType.size(SsokType.CAPTION, ui_scale)
-	settings.line_spacing = SsokType.line_spacing(SsokType.CAPTION, ui_scale)
-	settings.font_color = TEXT_DIM
-	return settings

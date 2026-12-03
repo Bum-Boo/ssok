@@ -1,7 +1,8 @@
 # 0048 — Guide beginners through assembly, wiring, blocks and actual runs
 
 - Status: accepted
-- The manual apply and dropdown-first coach actions are superseded by [0051](0051-block-auto-apply-and-checklist.md).
+- The manual apply and dropdown-first coach actions are superseded by [0053](0053-block-auto-apply-and-checklist.md).
+- The coach placement, first-visit overview and phase panel rules are superseded by [0051](0051-workshop-drawer-and-coach.md).
 - Date: 2026-12-03
 - Implements: the owner's request for button-by-button guidance and explanations through stage 3, with decisions D1–D4 from the 2026-12-03 StageCoach design.
 - Partially supersedes: [0044](0044-beginner-course-progressive-unlocks.md), for the power-wires-only starting builds in stages 1–3, the hidden Blocks tab in stages 1–2, and the ready-to-pass stage 2 program. The cumulative tray, tier 1 power, stable stage IDs and stages 4–5 remain accepted.

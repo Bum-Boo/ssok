@@ -63,31 +63,33 @@ func _run() -> void:
 		if catalog.is_empty():
 			catalog.assign(main._part_catalog)
 		await _settle()
-		_check(not main.stage_hud.briefing.visible, level.id + " no central introduction")
+		_check(not main.stage_hud.briefing.visible, level.id + " the overview does not use the old modal")
+		if is_instance_valid(main._overview):
+			main._overview.dismiss()
 		if level.get("start", "empty") == "partial" and not level.has("assemble"):
 			# ADR 0044: a semi-assembled start opens the power wiring step.
 			_check(main._side_panel.visible and main._guide_phase == 1, level.id + " semi-assembled stage opens wiring (phase %d, panel %s)" % [main._guide_phase, main._side_panel.visible])
 		else:
-			_check(main._ui_root.get_node("PartsLibrary").visible and not main._side_panel.visible, level.id + " assembly exercise opens the parts tray")
+			_check(main._parts_panel.visible and not main._side_panel.visible, level.id + " assembly exercise opens the parts tray")
 			_check(main.stage_hud.chips.size() == 4 and main._guide_phase == 0, level.id + " starts on assembly")
 		_check(main.goal_display.label != null and not main.goal_display.label.text.is_empty(), level.id + " goal label exists in screen space")
 		main._load_preset(StageLevels.starting_graph(level, StageLevels.stage_definition(level)), StageLevels.stage_definition(level).author_solution.source, "")
 		await _settle()
-		main._side_panel.visible = false
+		main.work_drawer.hide()
 		main.stage_hud.program_requested.emit()
-		_check(main._side_panel.visible, "program overlay can open")
+		_check(main.work_drawer.visible and main.work_drawer.tabs.current_tab == 2, "Code can open in the work drawer")
 		main.stage_hud.program_requested.emit()
-		_check(not main._side_panel.visible, "program overlay can collapse")
+		_check(not main.work_drawer.visible, "the work drawer can collapse")
 		main.code_edit.text = "invalid???"
 		await _settle()
-		_check(not StageLevels.has_code(level) or (main._guide_phase == 2 and not main._side_panel.visible), "invalid source marks the code step without moving panels")
+		_check(not StageLevels.has_code(level) or (not main.work_drawer.visible), "invalid source marks the code step without moving panels")
 		main.code_edit.text = StageLevels.stage_definition(level).author_solution.source
 		main.blocks.reset_source(main.code_edit.text)
 		await _settle()
 		main.program_tabs.current_tab = 2
 		main.stage_hud.run_requested.emit()
 		await _settle()
-		_check(main.mode_button.button_pressed and main._guide_phase == 3 and not main._side_panel.visible, "run mode completes run chip and exposes scene")
+		_check(main.mode_button.button_pressed and not main.work_drawer.visible, "run mode completes run chip and exposes scene")
 		_check(main.program_tabs.current_tab == 2, "running blocks never changes to code")
 		for index: int in 5:
 			await physics_frame
@@ -109,11 +111,10 @@ func _run() -> void:
 				_prefs.changed.emit()
 				await _settle()
 				_check(Rect2(Vector2.ZERO, root.size).encloses(main.stage_hud.goal_card.get_global_rect()), "strip fits " + locale + appearance)
-				main._ui_root.get_node("PartsLibrary").hide()
-				main._side_panel.hide()
+				main.work_drawer.hide()
 				main.stage_hud.parts_requested.emit()
 				main.stage_hud.program_requested.emit()
-				_check(main._ui_root.get_node("PartsLibrary").visible and main._side_panel.visible, "a wide window keeps the tray and the program open together")
+				_check(not main._parts_panel.is_visible_in_tree() and main._side_panel.is_visible_in_tree(), "even a wide viewport shows one work drawer page")
 				main.program_tabs.current_tab = 2
 				await _settle()
 				for card: Control in main.blocks.rows.get_children():
@@ -134,9 +135,9 @@ func _run() -> void:
 					var screen := Rect2(Vector2.ZERO, root.size)
 					_check(screen.encloses(hud.goal_card.get_global_rect()) and screen.encloses(hud.hint_answer_action.get_global_rect()), "narrow screen fits the hint and answer action " + level.id + locale + appearance)
 					_check(not hud.hint_action.get_global_rect().intersects(hud.run_action.get_global_rect()), "hint and Run remain separate " + locale + appearance)
-					_check(hud.goal_card.get_global_rect().encloses(main.coach.get_global_rect()), "narrow screen fits the coach " + locale + appearance)
-					_check(not main.coach.pill.get_global_rect().intersects(hud.hint_action.get_global_rect()) and not main.coach.pill.get_global_rect().intersects(hud.run_action.get_global_rect()), "coach toggle, hint and Run remain separate " + locale + appearance)
-					_check(main.wiring_view_open() and main._side_panel.get_global_rect().position.y > hud.hint_panel.get_global_rect().end.y, "Wiring stays available below the open hint " + locale + appearance)
+					_check(screen.encloses(main.coach.get_global_rect()) and not hud.goal_card.get_global_rect().intersects(main.coach.get_global_rect()), "narrow screen fits the coach " + locale + appearance)
+					_check(not main.coach.pill.visible or (not main.coach.pill.get_global_rect().intersects(hud.hint_action.get_global_rect()) and not main.coach.pill.get_global_rect().intersects(hud.run_action.get_global_rect())), "visible coach toggle, hint and Run remain separate " + locale + appearance)
+					_check(main.wiring_view_open() and main.work_drawer.panel.get_global_rect().position.y >= hud.hint_panel.get_global_rect().end.y, "Wiring stays available below the open hint " + locale + appearance)
 					hud.close_hint()
 					root.size = Vector2i(1440, 900)
 					await _settle()
@@ -144,7 +145,7 @@ func _run() -> void:
 			_prefs.values.text_scale = 2.0
 			_prefs.changed.emit()
 			await _settle()
-			_check(main._side_panel.get_global_rect().position.y >= main.stage_hud.goal_card.get_global_rect().end.y, "enlarged compact panels remain below strip")
+			_check(main.work_drawer.panel.get_global_rect().position.y >= main.stage_hud.goal_card.get_global_rect().end.y, "enlarged compact panels remain below strip")
 			_check(Rect2(Vector2.ZERO, root.size).encloses(main.stage_hud.run_action.get_global_rect()), "enlarged compact run action fits " + locale)
 			await _capture(level.id + "-" + locale + "-compact")
 			root.size = Vector2i(1440, 900)
@@ -166,7 +167,7 @@ func _run() -> void:
 	lab.session = {"mode": "lab"}
 	root.add_child(lab)
 	await _settle()
-	_check(lab._guide_phase == 0 and lab._ui_root.get_node("PartsLibrary").visible and not lab._side_panel.visible, "Lab opens parts for empty assembly")
+	_check(lab._guide_phase == 0 and not lab.work_drawer.visible, "Lab leaves empty assembly unobstructed until the learner opens the drawer")
 	_check(not lab.stage_hud.hint_action.visible and lab.stage_hud.hint_panel == null, "the answer hint is absent in the Lab")
 	_check(not lab.examples_menu.visible, "starter answers leave the parts tray")
 	lab._load_lineup("arm")

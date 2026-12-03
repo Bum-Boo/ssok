@@ -237,9 +237,9 @@ func wired_servo_channels() -> Array[Dictionary]:
 		var board: PartDef = _graph.parts[board_index].part_def
 		channels.append({
 			"pin": pin, "part": part_index, "board_part": board_index,
-			"label": "%s #%d · %s #%d / D%d" % [
-				definition.display_name, part_index + 1,
-				board.display_name, board_index + 1, pin],
+			"label": "%s · %s / D%d" % [
+				PartNames.label(_graph, part_index, definition.display_name),
+				PartNames.label(_graph, board_index, board.display_name), pin],
 		})
 	return channels
 

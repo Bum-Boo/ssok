@@ -26,7 +26,7 @@ var measure_label: Label
 var hint_label: Label
 var problem_label: Label
 var briefing: Control
-var result: Control
+var result: KitModal
 var next_button: Button
 var retry_button: Button
 var share_button: Button
@@ -39,11 +39,11 @@ var _result_icon: TextureRect
 var _has_next: bool = false
 var _rule: Dictionary = {}
 var chips: Array[Button] = []
-var chip_grid: GridContainer
+var chip_grid: KitStepper
 var help_action: Button
 var library_action: KitButton
 var hint_action: Button
-var hint_panel: PanelContainer
+var hint_panel: VBoxContainer
 var hint_answer_action: Button
 var _hint_scroll: ScrollContainer
 var _hint_wire_labels: Array[Label] = []
@@ -54,8 +54,8 @@ var _compact_goal: HBoxContainer
 var _goal_tag: Label
 var _goal_sentence: Label
 var _completed: Array = [false, false, false, false]
-var _compact_chips: bool = false
 var _layout_area: Rect2
+var _running: bool = false
 var run_action: Button
 var _goal_summary: String = ""
 var _goal_detail: String = ""
@@ -81,29 +81,29 @@ func _ready() -> void:
 	briefing = Control.new()
 	briefing.visible = false
 	add_child(briefing)
-	result = _modal("Result")
-	_build_result(result.get_meta("box"))
-	result.visible = false
+	result = KitModal.create("", "Close")
+	result.name = "Result"
+	result.closed.connect(func() -> void: run_action.show())
+	add_child(result)
+	_build_result(result.body)
 
 
 
 func _build_goal_card() -> void:
 	goal_card = PanelContainer.new()
 	goal_card.name = "GoalCard"
-	var frame: StyleBoxFlat = get_theme_stylebox("panel", "PanelContainer").duplicate()
-	frame.set_content_margin_all(10)
-	goal_card.add_theme_stylebox_override("panel", frame)
+	goal_card.theme_type_variation = &"GoalStrip"
 	goal_card.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(goal_card)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	Kit.spacing(box, SsokTokens.S1)
 	goal_card.add_child(box)
 	_compact_goal = HBoxContainer.new()
 	_compact_goal.hide()
 	box.add_child(_compact_goal)
 	var top := HBoxContainer.new()
 	_top = top
-	top.add_theme_constant_override("separation", 8)
+	Kit.spacing(top, SsokTokens.S2)
 	box.add_child(top)
 	var back: Button = SsokTheme.button("", "arrow-left")
 	back.name = "ExitButton"
@@ -114,20 +114,19 @@ func _build_goal_card() -> void:
 	_goal_tag = number
 	number.name = "GoalTag"
 	number.text = "Now"
-	number.add_theme_font_size_override("font_size", SsokTheme.font_size(14))
-	number.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	number.theme_type_variation = &"TypeCaption"
 	top.add_child(number)
 	var goal := Label.new()
 	_goal_sentence = goal
 	goal.name = "GoalSentence"
 	goal.text = level.get("goal", "")
 	goal.tooltip_text = level.get("goal", "")
-	goal.add_theme_font_size_override("font_size", SsokTheme.font_size(28))
+	goal.theme_type_variation = &"TypeDisplay"
 	goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	goal.max_lines_visible = 1
 	goal.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(goal)
-	hint_action = SsokTheme.button("Hint", "sparkles")
+	hint_action = Kit.button("Hint", "lightbulb", &"ghost")
 	hint_action.name = "HintButton"
 	hint_action.custom_minimum_size.x = 0
 	hint_action.clip_text = false
@@ -175,35 +174,19 @@ func _build_goal_card() -> void:
 	run_action.pressed.connect(func() -> void: run_requested.emit())
 	top.add_child(run_action)
 	var steps := HBoxContainer.new()
-	steps.add_theme_constant_override("separation", 12)
+	Kit.spacing(steps, SsokTokens.S3)
 	box.add_child(steps)
-	chip_grid = GridContainer.new()
-	chip_grid.columns = 4
-	chip_grid.add_theme_constant_override("h_separation", 6)
+	chip_grid = KitStepper.create(WorkshopGuide.NAMES)
+	chip_grid.custom_minimum_size.x = 220
+	chip_grid.phase_requested.connect(func(index: int) -> void: phase_requested.emit(index))
 	steps.add_child(chip_grid)
-	for index: int in 4:
-		var chip: Button = SsokTheme.button(WorkshopGuide.NAMES[index], ["box", "cpu", "code-xml", "play"][index])
-		chip.custom_minimum_size = Vector2(0, 28)
-		chip.clip_text = false
-		chip.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		chip.add_theme_font_size_override("font_size", SsokTheme.font_size(16))
-		chip.tooltip_text = _phase_hint(index)
-		chip.pressed.connect(func() -> void: phase_requested.emit(index))
-		chip_grid.add_child(chip)
-		chips.append(chip)
-		# Wiring-only levels (no code tab yet) do not show a Code step.
-		chip.visible = index != 2 or level.is_empty() or StageLevels.has_code(level)
-		for state: String in ["normal", "hover", "pressed", "focus"]:
-			var pill: StyleBoxFlat = chip.get_theme_stylebox(state).duplicate()
-			pill.content_margin_top = 3
-			pill.content_margin_bottom = 3
-			pill.set_corner_radius_all(14)
-			chip.add_theme_stylebox_override(state, pill)
+	chips.assign(chip_grid.buttons)
+	for index: int in chips.size():
+		chips[index].tooltip_text = _phase_hint(index)
 
 	hint_label = Label.new()
 	hint_label.name = "Hint"
-	hint_label.add_theme_font_size_override("font_size", SsokTheme.font_size(14))
-	hint_label.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	hint_label.theme_type_variation = &"TypeCaption"
 	hint_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_label.max_lines_visible = 1
 	hint_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -213,7 +196,7 @@ func _build_goal_card() -> void:
 	problem_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	problem_label.max_lines_visible = 1
 	problem_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	problem_label.add_theme_color_override("font_color", SsokTheme.ERROR)
+	problem_label.theme_type_variation = &"ErrorLabel"
 	problem_label.visible = false
 	steps.add_child(problem_label)
 	if hint_action.visible:
@@ -229,10 +212,8 @@ func attach_coach(strip: StageCoach) -> void:
 	var steps: Container = chip_grid.get_parent()
 	steps.add_child(coach.pill)
 	steps.move_child(coach.pill, chip_grid.get_index() + 1)
-	var box: VBoxContainer = goal_card.get_child(0)
-	box.add_child(coach)
-	if hint_panel != null:
-		box.move_child(coach, hint_panel.get_index())
+	add_child(coach)
+	layout(_layout_area)
 
 
 func _build_answer_hint(parent: VBoxContainer) -> void:
@@ -240,19 +221,18 @@ func _build_answer_hint(parent: VBoxContainer) -> void:
 	_hint_answer = StageLevels.starting_graph(level, stage)
 	var practice: ConnectionGraph = StageLevels.practice_graph(level, stage)
 	var wires: Dictionary = StageLevels.answer_hint_links(_hint_answer)
-	var card: Array = MenuScreen.card(0)
-	hint_panel = card[0]
+	hint_panel = VBoxContainer.new()
 	hint_panel.name = "AnswerHint"
 	hint_panel.hide()
 	parent.add_child(hint_panel)
-	var body: VBoxContainer = card[1]
+	var body: VBoxContainer = hint_panel
 	_hint_scroll = ScrollContainer.new()
 	_hint_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_hint_scroll.focus_mode = Control.FOCUS_ALL
 	body.add_child(_hint_scroll)
 	var guide := VBoxContainer.new()
 	guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	guide.add_theme_constant_override("separation", 5)
+	Kit.spacing(guide, SsokTokens.S1)
 	_hint_scroll.add_child(guide)
 	MenuScreen.text(guide, StageLevels.HINT_WIRING)
 	if level.has("assemble"):
@@ -267,7 +247,7 @@ func _build_answer_hint(parent: VBoxContainer) -> void:
 		var code: Label = MenuScreen.text(guide, stage.author_solution.source.strip_edges(), 15)
 		code.name = "AnswerCode"
 		code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		code.add_theme_font_override("font", SsokLocale.code_font)
+		code.theme_type_variation = &"TypeCode"
 	var retained: Array[Dictionary] = []
 	var missing: Array[Dictionary] = []
 	for wire: Dictionary in wires.signals:
@@ -339,36 +319,6 @@ func close_hint(return_focus: bool = false) -> bool:
 	return true
 
 
-func _modal(node_name: String) -> Control:
-	var layer := Control.new()
-	layer.name = node_name
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(layer)
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.0)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(shade)
-	var center := VBoxContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_left = 16
-	center.offset_right = -16
-	center.offset_top = 16
-	# Clear the bottom-centre "Hide panels" button so the last result action stays clickable.
-	center.offset_bottom = -64
-	center.alignment = BoxContainer.ALIGNMENT_END
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(center)
-	var parts: Array = MenuScreen.card(460)
-	parts[0].custom_minimum_size.x = 460
-	parts[0].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	center.add_child(parts[0])
-	parts[1].add_theme_constant_override("separation", 12)
-	layer.set_meta("box", parts[1])
-	return layer
-
-
 func _build_result(box: VBoxContainer) -> void:
 	_result_icon = TextureRect.new()
 	_result_icon.texture = SsokTheme.icon("trophy")
@@ -377,8 +327,7 @@ func _build_result(box: VBoxContainer) -> void:
 	_result_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_result_icon.modulate = SsokTheme.ACCENT
 	box.add_child(_result_icon)
-	_result_title = MenuScreen.text(box, "", 28)
-	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_title = result.title_label
 	_result_detail = MenuScreen.text(box, "", 16)
 	_result_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	unlock_label = MenuScreen.text(box, "", 15, false, SsokTheme.ACCENT)
@@ -402,7 +351,7 @@ func _build_result(box: VBoxContainer) -> void:
 	retry_button.name = "RetryButton"
 	retry_button.custom_minimum_size.y = 44
 	retry_button.pressed.connect(func() -> void:
-		result.visible = false
+		result.close()
 		run_action.visible = true
 		retry_requested.emit())
 	box.add_child(retry_button)
@@ -425,17 +374,16 @@ func show_briefing() -> void:
 
 func show_workflow(state: Dictionary) -> void:
 	_current_phase = state.current
+	_running = state.get("running", false)
 	_completed = state.completed
-	var instruction: String = "Challenge running. Watching the real robot." if _completed[3] else _phase_hint(_current_phase)
+	var instruction: String = "Challenge running. Watching the real robot." if _running or _completed[3] else _phase_hint(_current_phase)
 	SsokLocale.bind(hint_label, instruction)
 	hint_label.tooltip_text = hint_label.text
 	_apply_goal_summary()
+	chip_grid.set_progress(_current_phase, PackedByteArray(state.completed.map(func(done: bool) -> int: return int(done))))
 	for index: int in chips.size():
-		chips[index].auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		chips[index].text = ("" if _compact_chips else tr(WorkshopGuide.NAMES[index]) + " ") + ("✓" if state.completed[index] else "·")
 		var chip_hint: String = instruction if index == _current_phase else _phase_hint(index)
 		chips[index].tooltip_text = tr(WorkshopGuide.NAMES[index]) + ": " + tr(chip_hint)
-		chips[index].add_theme_color_override("font_color", SsokTheme.ACCENT if index == state.current else SsokTheme.TEXT_DIM)
 	if _layout_area.size.x > 0:
 		layout.call_deferred(_layout_area)
 
@@ -443,7 +391,7 @@ func show_workflow(state: Dictionary) -> void:
 func show_goal_summary(text: String, detail: String) -> void:
 	_goal_summary = text
 	_goal_detail = detail
-	var instruction: String = "Challenge running. Watching the real robot." if _completed[3] else _phase_hint(_current_phase)
+	var instruction: String = "Challenge running. Watching the real robot." if _running or _completed[3] else _phase_hint(_current_phase)
 	SsokLocale.bind(hint_label, instruction)
 	hint_label.tooltip_text = hint_label.text
 	_apply_goal_summary()
@@ -461,7 +409,6 @@ func _apply_goal_summary() -> void:
 func show_success(detail: String, arguments: Array = [], unlocked: String = "") -> void:
 	close_hint()
 	briefing.visible = false
-	result.visible = true
 	run_action.visible = false
 	_result_icon.texture = SsokTheme.icon("trophy")
 	_result_icon.modulate = SsokTheme.ACCENT
@@ -474,15 +421,13 @@ func show_success(detail: String, arguments: Array = [], unlocked: String = "") 
 	next_button.visible = _has_next
 	share_button.visible = share_available
 	share_button.theme_type_variation = &"Button"
-	share_button.remove_theme_color_override("icon_normal_color")
 	retry_button.text = "Try again"
-	(next_button if _has_next else retry_button).grab_focus.call_deferred()
+	result.present(Vector2(460, 0), next_button if _has_next else retry_button)
 
 
 func show_failure(message: String) -> void:
 	close_hint()
 	briefing.visible = false
-	result.visible = true
 	run_action.visible = false
 	_result_icon.texture = SsokTheme.icon("rotate-ccw")
 	_result_icon.modulate = SsokTheme.TEXT_DIM
@@ -493,16 +438,14 @@ func show_failure(message: String) -> void:
 	next_button.visible = false
 	share_button.visible = share_available
 	share_button.theme_type_variation = &"Button"
-	share_button.remove_theme_color_override("icon_normal_color")
 	retry_button.text = "Try again"
-	retry_button.grab_focus.call_deferred()
+	result.present(Vector2(460, 0), retry_button)
 
 
 ## Free building has no goal: a clean finished program offers sharing instead of a verdict.
 func show_run_finished() -> void:
 	close_hint()
 	briefing.visible = false
-	result.visible = true
 	run_action.visible = false
 	_result_icon.texture = SsokTheme.icon("play")
 	_result_icon.modulate = SsokTheme.ACCENT
@@ -513,9 +456,8 @@ func show_run_finished() -> void:
 	share_button.visible = true
 	MenuScreen.primary(share_button)
 	retry_button.theme_type_variation = &"Button"
-	retry_button.remove_theme_color_override("icon_normal_color")
 	retry_button.text = "Keep building"
-	share_button.grab_focus.call_deferred()
+	result.present(Vector2(460, 0), share_button)
 
 
 ## `value` is null while nothing is being measured.
@@ -538,9 +480,6 @@ func layout(area: Rect2) -> void:
 	_layout_area = area
 	if _hint_scroll != null:
 		_hint_scroll.custom_minimum_size.y = minf(get_viewport_rect().size.y * 0.28, 220.0)
-	var frame: StyleBoxFlat = goal_card.get_theme_stylebox("panel")
-	frame.bg_color = Color(SsokTheme.BG, 0.94)
-	frame.border_color = SsokTheme.BORDER
 	# Measure translated text, not the clipped Button minimum or a language breakpoint.
 	# A phone-width window gives the goal its own line so Hint keeps its label.
 	var compact_goal: bool = area.size.x < 600.0
@@ -565,28 +504,22 @@ func layout(area: Rect2) -> void:
 		var previous: float = action.get_combined_minimum_size().x
 		action.text = ""
 		required -= previous - action.get_combined_minimum_size().x
-	# Omit the hint first. Only then compact the four chips; all details stay in tooltips.
-	_compact_chips = false
-	for index: int in chips.size():
-		chips[index].text = tr(WorkshopGuide.NAMES[index]) + (" ✓" if _completed[index] else " ·")
 	var detail: Label = problem_label if problem_label.visible else hint_label
 	hint_label.visible = not problem_label.visible
-	var hint_width: float = detail.get_theme_font("font").get_string_size(detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail.get_theme_font_size("font_size")).x
-	var needs_summary: bool = not _goal_summary.is_empty() and not problem_label.visible
 	var guide_width: float = coach.pill.get_combined_minimum_size().x + 12 if coach != null else 0.0
-	var chips_width: float = chip_grid.get_combined_minimum_size().x + guide_width
-	if not needs_summary and chips_width + hint_width + 12 > inner_width:
+	var hint_width: float = detail.get_theme_font("font").get_string_size(detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, detail.get_theme_font_size("font_size")).x
+	var compact_steps: bool = inner_width < 680.0 or (not _goal_summary.is_empty() and hint_width + guide_width + 344.0 > inner_width)
+	chip_grid.show_captions(not compact_steps)
+	chip_grid.custom_minimum_size.x = 132 if compact_steps else 320
+	if _goal_summary.is_empty() and chip_grid.custom_minimum_size.x + hint_width + guide_width > inner_width:
 		hint_label.hide()
-	if chips_width > inner_width or (needs_summary and chips_width + hint_width + 12 > inner_width):
-		_compact_chips = true
-		for index: int in chips.size():
-			chips[index].text = "✓" if _completed[index] else "·"
 	if coach != null:
-		# Give the full measured target priority over the guide label in the remaining width.
-		var remaining: float = inner_width - chip_grid.get_combined_minimum_size().x
-		if needs_summary:
-			remaining -= hint_width + 12
-		coach.set_pill_compact(guide_width > remaining)
+		coach.pill.visible = coach.collapsed or not compact_steps
+		var width: float = minf(360, area.size.x)
+		coach.custom_minimum_size.x = width
+		coach.size = Vector2(width, 0)
+		coach.reset_size()
+		coach.position = Vector2(area.position.x, maxf(goal_card.position.y + goal_card.size.y + SsokTokens.S2, area.end.y - coach.size.y - SsokTokens.S5))
 	goal_card.position = area.position
 	goal_card.size = Vector2(area.size.x, 0)
 	goal_card.reset_size()

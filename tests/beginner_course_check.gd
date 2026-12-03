@@ -135,7 +135,7 @@ func _run() -> void:
 		_check(shown == offered, level.id + " tray shows every level part (%d/%d)" % [shown, offered])
 		_check(_tab_visible(main, "Wiring"), level.id + " wiring tab")
 		_check(_tab_visible(main, "Code") == (index >= 2) and _tab_visible(main, "Blocks"), level.id + " code/blocks tabs follow the level")
-		_check(main.stage_hud.chips[2].visible == StageLevels.has_code(level), level.id + " code step chip follows the level")
+		_check(main.stage_hud.chips[2].visible and (StageLevels.has_code(level) or main.program_tabs.is_tab_hidden(0)), level.id + " retains the Code number while locking text code to the level")
 		_check(main.stage_hud.hint_action.is_visible_in_tree() == (index < 3), level.id + " the HUD Hint action is limited to stages 1–3")
 		if level.start == "partial":
 			_check(not main.assembly.graph.parts.is_empty() and main.code_edit.text == level.starter_code, level.id + " starts semi-assembled with its program")

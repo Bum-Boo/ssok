@@ -1,5 +1,5 @@
 class_name PickupLabPanel
-extends Window
+extends KitModal
 
 signal panel_closed
 
@@ -49,7 +49,7 @@ var _remote_id: String = ""
 var _remote_unknown: bool = false
 var _cancel_pending: bool = false
 var _poll_timer: Timer
-var _forget_dialog: ConfirmationDialog
+var _forget_dialog: KitConfirm
 
 
 func configure(snapshot_provider: Callable, editing_provider: Callable, apply_policy: Callable) -> void:
@@ -59,12 +59,8 @@ func configure(snapshot_provider: Callable, editing_provider: Callable, apply_po
 
 
 func _ready() -> void:
-	visible = false
-	title = "Pickup learning lab"
-	min_size = Vector2i(860, 500)
-	transient = true
-	exclusive = true
-	close_requested.connect(_close_panel)
+	setup("Pickup learning lab")
+	closed.connect(_on_modal_closed)
 	client = MotionLabClient.new()
 	add_child(client)
 	client.response_received.connect(_on_response)
@@ -80,22 +76,13 @@ func _ready() -> void:
 
 func open_panel() -> void:
 	var available: Vector2i = get_tree().root.size - Vector2i(48, 48)
-	popup_centered(Vector2i(mini(1240, available.x), mini(840, available.y)))
+	present(Vector2i(mini(1240, available.x), mini(840, available.y)))
 	_refresh_saved()
 	_refresh()
 
 
 func _build_ui() -> void:
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	add_child(margin)
-	var layout := VBoxContainer.new()
-	margin.add_child(layout)
+	var layout: VBoxContainer = body
 	_label(layout, "Pickup learning lab", 24)
 	_label(layout, "Watch independent physics trials, compare outcomes, then save a scenario. Luna proposes controller parameters; GPT weights are not trained.")
 	tabs = TabContainer.new()
@@ -103,7 +90,7 @@ func _build_ui() -> void:
 	layout.add_child(tabs)
 	var experiments: VBoxContainer = _page("Experiments")
 	var controls := HFlowContainer.new()
-	controls.add_theme_constant_override("h_separation", 8)
+	Kit.spacing(controls, SsokTokens.S2, SsokTokens.S2)
 	experiments.add_child(controls)
 	source = OptionButton.new()
 	source.add_item("Local search (no GPT)")
@@ -175,7 +162,7 @@ func _build_ui() -> void:
 	endpoint_edit.text_changed.connect(_connection_changed)
 	token_edit.text_changed.connect(_connection_changed)
 	_button(connection, "Check connection", check_connection)
-	_button(connection, "Disconnect / forget", func() -> void: _forget_dialog.popup_centered())
+	_button(connection, "Disconnect / forget", func() -> void: _forget_dialog.ask())
 	provider_label = _label(connection, "Not connected. OPENAI_API_KEY is configured only on the bridge.")
 	_label(connection, "Pickup goal (sent with measured feedback, never learner source code)")
 	goal_edit = TextEdit.new()
@@ -188,13 +175,11 @@ func _build_ui() -> void:
 	allow_paid.text = "Allow paid OpenAI requests for this search"
 	connection.add_child(allow_paid)
 	_label(connection, "At most one Luna request per round, within the shared bridge call budget. Cancellation may still bill an in-flight call. No automatic paid retries; results may fail.")
-	_forget_dialog = ConfirmationDialog.new()
-	_forget_dialog.title = "Forget local search status?"
-	_forget_dialog.dialog_text = "This only disconnects the local UI. It does NOT cancel a search on the bridge.\nA submitted job may still run and API charges may continue.\nCheck or stop the bridge before starting another paid search.\nLocal connection status and pending results will be cleared."
+	_forget_dialog = KitConfirm.create_confirmation("Forget local search status?", "This only disconnects the local UI. It does NOT cancel a search on the bridge.\nA submitted job may still run and API charges may continue.\nCheck or stop the bridge before starting another paid search.\nLocal connection status and pending results will be cleared.")
 	_forget_dialog.confirmed.connect(_forget_connection)
 	add_child(_forget_dialog)
 	status_label = _label(layout, "Ready for local physics search. Luna is optional.")
-	status_label.add_theme_color_override("font_color", SsokTheme.ACCENT)
+	status_label.theme_type_variation = &"AccentCaption"
 	_button(layout, "Close", _close_panel)
 
 
@@ -585,20 +570,18 @@ func _clear_trials() -> void:
 
 
 func _close_panel() -> void:
+	close()
+
+
+func _on_modal_closed() -> void:
 	if _active or not _remote_id.is_empty() or client.current_request() == "pickup_start":
 		cancel_search()
 	_clear_trials()
-	hide()
 	panel_closed.emit()
 
 
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		_close_panel()
-
-
 func _exit_tree() -> void:
+	super._exit_tree()
 	if client != null and not _remote_id.is_empty():
 		client.cancel_pickup(_remote_id)
 	_clear_trials()
@@ -632,7 +615,7 @@ func _page(label: String) -> VBoxContainer:
 	tabs.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 12)
+	Kit.spacing(content, SsokTokens.S3)
 	scroll.add_child(content)
 	return content
 
@@ -645,7 +628,7 @@ func _label(parent: Node, text: String, font_size: int = 14) -> Label:
 	if parent is HFlowContainer:
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	label.add_theme_font_size_override("font_size", SsokTheme.font_size(font_size))
+	label.theme_type_variation = &"TypeSection" if font_size >= 18 else &"TypeBody"
 	parent.add_child(label)
 	return label
 

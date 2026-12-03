@@ -19,8 +19,8 @@ var _background: Color
 var _last_badge: String = ""
 var _text_scale: float = 0.0
 var _pulse: Tween
-var _border := StyleBoxFlat.new()
-var _badge := StyleBoxFlat.new()
+var _border := SsokThemeBuilder.box(Color.TRANSPARENT)
+var _badge := SsokThemeBuilder.box(Color.TRANSPARENT)
 
 
 func _ready() -> void:
@@ -28,9 +28,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_border.bg_color = Color.TRANSPARENT
-	_border.set_corner_radius_all(8)
+	_border.set_corner_radius_all(SsokTokens.RADIUS)
 	_border.set_expand_margin_all(3)
-	_badge.set_corner_radius_all(7)
+	_badge.set_corner_radius_all(SsokTokens.RADIUS)
 	hide()
 	set_process(false)
 
@@ -108,7 +108,7 @@ func projected_world_labels() -> Array[Dictionary]:
 
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
-	var font_px: int = SsokTheme.font_size(14)
+	var font_px: int = SsokType.size(SsokType.CAPTION, SsokTheme.ui_scale)
 	if _target_rect.has_area():
 		draw_style_box(_border, _target_rect)
 		var width: float = font.get_string_size(_last_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + 12

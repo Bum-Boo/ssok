@@ -17,6 +17,11 @@ static func label(text: String, role: StringName = SsokType.BODY) -> Label:
 	return control
 
 
+static func spacing(container: Container, horizontal: int, vertical: int = -1) -> void:
+	# A named Theme variation keeps spacing independent of preference changes.
+	container.theme_type_variation = SsokThemeBuilder.spacing_name(container.get_class(), horizontal, vertical)
+
+
 static func badge(text: String) -> Label:
 	var control: Label = label(text, SsokType.CAPTION)
 	control.theme_type_variation = &"Badge"

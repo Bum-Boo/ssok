@@ -113,14 +113,6 @@ func start_workshop(session: Dictionary) -> void:
 
 
 func _on_preferences_changed() -> void:
-	# Menus are rebuilt with the new theme; the workshop applies preferences itself.
-	if current is MenuScreen and current_name != "loading":
+	if current is MenuScreen:
 		SsokTheme.configure(Preferences.dark_appearance(), Preferences.values.text_scale, Preferences.values.code_scale)
-		var rebuild: Dictionary = {"title": show_title, "stages": show_stages}
-		if rebuild.has(current_name):
-			var settings_open: bool = current is TitleScreen and (current as TitleScreen).settings.visible
-			rebuild[current_name].call()
-			if settings_open:
-				(current as TitleScreen).settings.open_panel()
-		elif current is LibraryScreen:
-			current.refresh_theme()
+		current.refresh_theme()

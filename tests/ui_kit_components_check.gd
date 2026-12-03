@@ -107,7 +107,7 @@ func _run() -> void:
 	_key(KEY_TAB)
 	_check(root.gui_get_focus_owner() == last, "Tab advances within modal")
 	_key(KEY_TAB)
-	_check(root.gui_get_focus_owner() == modal.close_button, "Tab wraps to modal close")
+	_check(root.gui_get_focus_owner() == modal.dismiss_button, "Tab wraps to modal close")
 	_key(KEY_TAB, true)
 	_check(root.gui_get_focus_owner() == last, "Shift+Tab wraps within modal")
 	primary.grab_focus()

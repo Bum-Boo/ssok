@@ -79,7 +79,7 @@ func _run() -> void:
 		_main.tutorial_button.pressed.emit()
 		_main.tutorial.show_step(0)
 		await process_frame
-		await _capture(locale + "-tutorial", _main.tutorial)
+		await _capture(locale + "-tutorial", root)
 		_main.tutorial.close_panel()
 		_main._on_modular_pressed()
 		await process_frame

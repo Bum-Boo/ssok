@@ -105,7 +105,7 @@ func _run() -> void:
 	await _frames(2)
 	_check(not main.stage_hud.briefing.visible, "the scene remains unobstructed")
 	_check(not main._ui_root.get_node("WorkspaceHeader").visible and not main._ui_root.get_node("WorkspaceFooter").visible and main._ui_root.get_node("ViewportTools").visible, "stage hides header and footer while retaining edit tools")
-	_check(main._side_panel.get_global_rect().position.y > main.stage_hud.goal_card.get_global_rect().end.y, "the program overlay starts below the task strip")
+	_check(main.work_drawer.panel.get_global_rect().position.y >= main.stage_hud.goal_card.get_global_rect().end.y, "the program overlay starts below the task strip")
 	var camera_area: Rect2 = main._camera_framing_rect()
 	_check(camera_area.position.y >= main.stage_hud.goal_card.get_global_rect().end.y, "camera framing starts below the goal card")
 	await _shot("05_stage")
@@ -183,7 +183,7 @@ func _run() -> void:
 	main = _app.current as Node3D
 	_check(main != null and main.session.mode == "lab", "free building opens a lab workshop")
 	if main != null:
-		_check(main._ui_root.get_node("PartsLibrary").visible and main.get_node_or_null("Floor") != null, "lab keeps the full library and default floor")
+		_check(not main.work_drawer.visible and main.get_node_or_null("Floor") != null, "lab starts with a closed drawer and the default floor")
 		_check(not main.stages._picker.visible and main.program_tabs.is_tab_hidden(4), "lab starts with the everyday tabs and no stage picker")
 		_check(_tab_hidden(main, "AI") and not main.motion_lab_button.is_visible_in_tree(), "lab starts without the AI camera or motion lab on screen")
 		var help: PopupMenu = main._help_menu.get_popup()
@@ -220,7 +220,7 @@ func _run() -> void:
 		_submenu(main._help_menu.get_popup(), "Experiments").id_pressed.emit(main.HELP_MOTION_LAB)
 		await _frames(2)
 		_check(main.motion_lab.visible, "the AI motion lab opens from Experiments")
-		main.motion_lab.close_requested.emit()
+		main.motion_lab.close()
 		await _frames(2)
 	_app.start_stage("light-on")
 	await _frames(6)

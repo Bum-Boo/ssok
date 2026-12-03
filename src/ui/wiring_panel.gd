@@ -409,17 +409,7 @@ static func port_label(part: int, part_name: String, id: StringName, graph: Conn
 
 
 static func part_label(graph: ConnectionGraph, index: int, display_name: String) -> String:
-	var caption: String = TranslationServer.translate(display_name)
-	if graph == null or index < 0 or index >= graph.parts.size():
-		return caption
-	var ordinal: int = 0
-	var count: int = 0
-	for i: int in graph.parts.size():
-		if graph.parts[i].part_def.display_name == display_name:
-			count += 1
-			if i <= index:
-				ordinal += 1
-	return TranslationServer.translate("%s %d") % [caption, ordinal] if count > 1 else caption
+	return PartNames.label(graph, index, display_name)
 
 
 ## A learner-facing name for a port id such as `pin_0`, `power_out_2` or `trig_pin`.
