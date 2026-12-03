@@ -33,7 +33,7 @@ static func field(caption: String, input: LineEdit) -> VBoxContainer:
 	return field_box
 
 
-static func number(low: float, high: float, step: float, initial: float, decrease_hint: String, increase_hint: String) -> KitNumber:
+static func number(low: float, high: float, step: float, initial: float = NAN, decrease_hint: String = "−", increase_hint: String = "+") -> KitNumber:
 	return KitNumber.create(low, high, step, initial, decrease_hint, increase_hint)
 
 

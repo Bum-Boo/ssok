@@ -29,6 +29,12 @@ func _run() -> void:
 	stack.add_child(select)
 	var number: KitNumber = Kit.number(-1.0, 2.0, 0.25, 0.0, "Decrease", "Increase")
 	stack.add_child(number)
+	var bounded: KitNumber = Kit.number(0.0, 1.0, 0.3)
+	_check(bounded.value == bounded.minimum and bounded.decrease.disabled, "number defaults to its lower bound")
+	bounded.value = bounded.maximum
+	bounded.decrease.pressed.emit()
+	_check(is_equal_approx(bounded.value, 0.9), "number steps from an unaligned upper bound")
+	bounded.free()
 	var action: KitButton = Kit.button("Connect")
 	stack.add_child(KitListRow.create("Motor", "Signal", SsokTheme.icon("cpu"), Color.BLUE, action))
 	stack.add_child(KitEmptyState.create("box", "No saved robots", "Build a robot to get started.", Kit.button("Start")))

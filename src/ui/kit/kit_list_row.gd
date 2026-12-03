@@ -15,10 +15,11 @@ static func create(title: String, caption: String = "", thumbnail: Texture2D = n
 		picture.custom_minimum_size = Vector2(48, 36)
 		row.add_child(picture)
 	if dot.a > 0.0:
-		var mark := ColorRect.new()
-		mark.color = dot
+		var mark := Panel.new()
+		mark.add_theme_stylebox_override(&"panel", SsokThemeBuilder.box(dot))
 		mark.custom_minimum_size = Vector2(SsokTokens.S2, SsokTokens.S2)
 		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(mark)
 	var labels := VBoxContainer.new()
 	labels.size_flags_horizontal = Control.SIZE_EXPAND_FILL

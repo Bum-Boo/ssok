@@ -13,6 +13,9 @@ import threading
 from playwright.sync_api import sync_playwright
 from browser_smoke import Handler, capture_view, load_layout
 
+UI_BODY_SIZE = 15
+CODE_SIZE = 14
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -106,8 +109,8 @@ def main() -> None:
                 choose("settings_language", 0)
                 wait("window.__ssokInterface.locale === 'ko'")
                 choose("settings_code", 4)
-                wait("window.__ssokInterface.code_font_size === 30")
-                check(state()["ui_font_size"] == 14, "code 200 percent does not enlarge interface text")
+                wait(f"window.__ssokInterface.code_font_size === {2 * CODE_SIZE}")
+                check(state()["ui_font_size"] == UI_BODY_SIZE, "code 200 percent does not enlarge interface text")
                 click("settings_mute")
                 wait("window.__ssokInterface.values.muted")
                 click("settings_volume")
@@ -118,7 +121,7 @@ def main() -> None:
                 wait("window.__ssokInterface.values.volume === 25")
                 choose("settings_appearance", 2)
                 choose("settings_text", 4)
-                wait("window.__ssokInterface.ui_font_size === 28")
+                wait(f"window.__ssokInterface.ui_font_size === {2 * UI_BODY_SIZE}")
                 capture_view(page, output / "03-text-200-settings.png")
                 page.keyboard.press("Escape")
                 wait("!window.__ssokInterface.settings_open")
@@ -126,14 +129,14 @@ def main() -> None:
                 check(after["program_panel_right"] <= after["viewport_width"], "Korean 200 percent program panel stays inside browser viewport")
                 for key in ("source_hash", "graph_hash", "draft_hash", "run_mode", "code_running"):
                     check(after[key] == before[key], key + " preserved through live settings")
-                check(after["code_font_size"] == 30, "interface 200 percent leaves code at its independent 200 percent")
+                check(after["code_font_size"] == 2 * CODE_SIZE, "interface 200 percent leaves code at its independent 200 percent")
                 # Godot's user:// sync to IndexedDB is asynchronous.
                 page.wait_for_timeout(8000)
                 page.reload(wait_until="networkidle", timeout=120000)
                 wait("window.__ssokInterface.locale === 'ko'")
                 restored = state()
                 check(restored["values"] == after["values"], "all five preferences persist through real browser reload")
-                check(restored["dark"] and restored["ui_font_size"] == 28 and restored["code_font_size"] == 30,
+                check(restored["dark"] and restored["ui_font_size"] == 2 * UI_BODY_SIZE and restored["code_font_size"] == 2 * CODE_SIZE,
                     "persisted theme and both font sizes apply on new app startup")
                 capture_view(page, output / "05-reloaded.png")
                 errors.extend(item["text"] for item in logs if item["type"] == "error" or item["text"].startswith(("ERROR:", "SCRIPT ERROR:")))
