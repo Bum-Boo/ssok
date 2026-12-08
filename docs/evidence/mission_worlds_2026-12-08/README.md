@@ -46,3 +46,29 @@ and open the local address yourself. The browser test instead creates and closes
 server and Chromium context. The `ssok_verify=1` readbacks expose observations and control positions;
 they do not create parts, change code, or start runs. Browser input is pointer/keyboard, not a
 learner study or a physical device test.
+
+## Observed results
+
+Source `2017651`, official Windows 4.7.2 and the matching no-threads Web release template.
+Native import and main scene load passed. The campaign gate passed **149 assertions**, including
+the 36 IDs, 17 enabled mission starts, valid outcomes, progress/workspace isolation, unlocks,
+and explicit short-drive and bad lighthouse signal cases. The same program passed both
+letterpress layouts. Classic game flow passed **61**, snap integration input passed **122**,
+and four-language catalog validation passed **81,953** assertions. The localization utility
+reported the existing bundled-font warning for coach glyphs ▾ and ▸. The docs validator,
+runtime identity validator, and 11 maintenance-tool tests passed.
+
+Actual Chromium pointer/keyboard input cleared **1-1**, **1-2**, **2-1** and **3-3** with no
+browser errors. On 1-2 it aimed at a blocked spot, clicked without committing a link, retried
+the open hole, observed the counterpart name and check, left the stage, reopened it, reselected
+the restored part, and ran the completed arm. The middle and high tests used the visible Show
+solution menu and Run button, not direct state injection. The high test also exercised both
+physical trials. Lab captured the loose floor part and a separate successful drag-to-snap.
+Full Lab rejection/reopen equivalence was not rerun in Web. Native driver coverage and
+four-language render captures for the attachment feature are in the
+[attachment handoff](../attachment_feedback_2026-12-08/README.md).
+
+The ignored `build/browser-campaign-exact/` directory holds status, measurements, and screenshots.
+English browser captures show some existing stepper abbreviations, ellipsis in long map buttons,
+and no campaign four-language screenshot matrix was run. The image cards reuse classic artwork.
+No publication, touch-device check, full release suite or independent UI approval.
