@@ -25,6 +25,9 @@ func _check_stage(id: String) -> void:
 	workshop.session = {"mode": "stage", "level": level}
 	root.add_child(workshop)
 	await process_frame
+	# This fixture jumps straight to wiring after assembly, so the opening overview is over.
+	if is_instance_valid(workshop._overview):
+		workshop._overview.dismiss()
 	var assembly: AssemblyMode = workshop.assembly
 	var wires: PortWireController = workshop._port_wire
 	var answer: ConnectionGraph = workshop._coach_answer
