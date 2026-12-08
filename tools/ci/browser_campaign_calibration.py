@@ -114,6 +114,17 @@ def main() -> None:
                 page.keyboard.press("Enter")
                 ctrl("confirm")
 
+            def edit_source(program):
+                if not current()["controls"]["editor"]:
+                    ctrl("code")
+                    if not current()["controls"]["editor"]:
+                        ctrl("code_tab")
+                ctrl("editor")
+                page.evaluate("(program) => navigator.clipboard.writeText(program)", program)
+                page.keyboard.press("Control+a")
+                page.keyboard.press("Control+v")
+                wait("(program) => window.__ssokCampaign?.source?.trim() === program.trim()", program)
+
             def play():
                 ctrl("run")
                 wait("() => ['success', 'not_met', 'indeterminate'].includes(window.__ssokCampaign?.result?.status) "
@@ -123,9 +134,11 @@ def main() -> None:
             route("play")
             for id in targets:
                 report = audit["attempts"].setdefault(id, {})
+                step = "open"
                 try:
                     open_stage(id)
                     assert current()["result"]["status"] == "idle" and not current()["cleared"], "Not a fresh uncleared stage"
+                    step = "load reference"
                     solution()
                     answer = wait("() => window.__ssokCampaign?.source")
                     miss = answer
@@ -133,27 +146,24 @@ def main() -> None:
                         assert old in miss, old
                         miss = miss.replace(old, new)
                     if miss != answer:
-                        ctrl("code")
-                        if not current()["controls"]["editor"]:
-                            ctrl("code_tab")
-                        ctrl("editor")
-                        page.evaluate("(program) => navigator.clipboard.writeText(program)", miss)
-                        page.keyboard.press("Control+a")
-                        page.keyboard.press("Control+v")
-                        wait("(program) => window.__ssokCampaign?.source?.trim() === program.trim()", miss)
+                        step = "enter near-miss source"
+                        edit_source(miss)
+                        step = "run near miss"
                         near = play()
                         report["near"] = near["result"]
                         report["near_trials"] = near["trials"]
                         assert near["result"]["status"] == "not_met" and near["result"]["measurements"] and not near["cleared"], near["result"]
                         shot(id + "-near")
+                        step = "retry and enter valid source"
                         ctrl("retry")
-                        solution()
-                        wait("(program) => window.__ssokCampaign?.source?.trim() === program.trim()", answer)
+                        edit_source(answer)
+                    step = "run valid attempt"
                     valid = play()
                     report["valid"] = valid["result"]
                     report["trials"] = valid["trials"]
                     assert valid["result"]["status"] == "success" and valid["cleared"], valid["result"]
                     shot(id + "-clear")
+                    step = "reopen workspace"
                     ctrl("retry")
                     ctrl("exit")
                     wait("() => window.__ssokRoute?.screen === 'stages'")
@@ -165,8 +175,9 @@ def main() -> None:
                     wait("() => window.__ssokRoute?.screen === 'stages'")
                 except Exception as error:
                     report["error"] = str(error)
+                    report["step"] = step
                     report["last"] = current()
-                    print(id, "FAIL", type(error).__name__, str(error)[:300], flush=True)
+                    print(id, "FAIL", step, type(error).__name__, str(error)[:300], flush=True)
                     shot(id + "-error")
                     if current() and current()["controls"]["retry"]:
                         ctrl("retry")

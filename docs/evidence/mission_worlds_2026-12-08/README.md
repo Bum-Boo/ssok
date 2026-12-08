@@ -1,5 +1,8 @@
 # Mission Worlds · local candidate handoff
 
+This is the first candidate's historical receipt. See [calibration follow-up](calibration.md)
+for changes and verification after `9267eed`.
+
 Start: `9fbeef2`. Integrated inputs: design `6e78e6f` → `213306b`, attachment feedback
 `4f837f6` → `17fb78a`, UI release PR #53 through `57038da` → `17039b3`.
 Nothing was pushed, published, merged into main, or added to the earlier UI deployment.
