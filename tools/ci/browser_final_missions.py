@@ -19,7 +19,7 @@ IDS = ("3-9", "3-11", "3-12")
 NEAR_MISSES = {
     "3-9": ("range(290)", "range(93)"),
     "3-11": ("antenna.write_relative(0)", "antenna.write_relative(90)"),
-    "3-12": ("sleep(1850)", "sleep(120)"),
+    "3-12": ("sleep(2400)", "sleep(120)"),
 }
 
 

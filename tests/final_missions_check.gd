@@ -86,7 +86,7 @@ static func near_miss(id: String, source: String) -> String:
 	match id:
 		"3-9": return source.replace("range(290)", "range(93)")
 		"3-11": return source.replace("antenna.write_relative(0)", "antenna.write_relative(90)")
-		"3-12": return source.replace("sleep(1850)", "sleep(120)")
+		"3-12": return source.replace("sleep(2400)", "sleep(120)")
 	return ""
 
 

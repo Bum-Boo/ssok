@@ -83,16 +83,13 @@ if docked:
     left.forward(14)
     right.forward(14)
     sleep(2200)
-    left.backward(36)
-    right.backward(36)
+    left.backward(46)
+    right.backward(46)
     for step in range(100):
         if not switch.is_pressed():
             break
         sleep(25)
-    sleep(160)
-    left.backward(20)
-    right.backward(20)
-    sleep(1850)
+    sleep(2400)
 stop()
 sleep(1300)
 """
