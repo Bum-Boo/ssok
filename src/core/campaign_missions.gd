@@ -34,6 +34,13 @@ static func all() -> Array[Dictionary]:
 		level.available = row[4] in READY and row[4] not in CALIBRATION
 		level.parts = []
 		level.answer_hint = level.available
+		if String(level.id) in GalleryMissions.IDS:
+			level.available = true
+			level.answer_hint = true
+			level.parts = GalleryMissions.tray(level.id)
+			var assembly_hint: String = GalleryMissions.hint(level.id)
+			level.hint = assembly_hint
+			level.steps = [assembly_hint, assembly_hint, GalleryMissions.code_hint(level.id), RUN_ACTION]
 		levels.append(level)
 	return levels
 
@@ -73,13 +80,16 @@ static func next_after(id: String) -> Dictionary:
 static func unlocked(level: Dictionary, cleared: Dictionary, opened: Dictionary = {}) -> bool:
 	if not level.get("available", false):
 		return false
+	# These were already independent entry points before the gallery gaps opened.
+	if level.id in ["2-7", "2-11"]:
+		return true
 	var order: int = int(level.id.get_slice("-", 1))
 	var previous: Dictionary = find("%d-%d" % [int(level.world) + 1, order - 1])
 	return order == 1 or cleared.has(level.id) or opened.has(level.id) or not previous.get("available", false) or cleared.has(previous.id)
 
 
 static func trial_count(level: Dictionary) -> int:
-	return 2 if level.get("challenge", "") in ["reflect", "correct", "filter", "dock"] else 1
+	return 2 if level.get("id", "") == "2-12" or level.get("challenge", "") in ["reflect", "correct", "filter", "dock"] else 1
 
 
 static func definition(level: Dictionary) -> Dictionary:
@@ -89,6 +99,8 @@ static func definition(level: Dictionary) -> Dictionary:
 
 
 static func _make_definition(level: Dictionary) -> Dictionary:
+	if String(level.id) in GalleryMissions.IDS:
+		return GalleryMissions.definition(level)
 	var answer: ConnectionGraph
 	var starter: ConnectionGraph
 	var code: String
@@ -139,6 +151,8 @@ static func _copy_graph(graph: ConnectionGraph) -> ConnectionGraph:
 
 static func guide(level: Dictionary) -> Array[Dictionary]:
 	var steps: Array[Dictionary] = []
+	if String(level.id) in GalleryMissions.IDS:
+		steps = GalleryMissions.guide(level)
 	match level.id:
 		"1-2":
 			steps.append({"id": "1-2/attach", "phase": 0, "done": {"kind": "attached"},

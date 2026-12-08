@@ -142,6 +142,13 @@ static func is_done(step: Dictionary, context: Dictionary) -> bool:
 			return int(context.runs) > 0
 		"outcome":
 			return context.success
+		"gallery_assembly":
+			return GalleryMissions.build_ready(graph, context.answer)
+		"gallery_wiring":
+			return GalleryMissions.build_ready(graph, context.answer) and GalleryMissions.wire_suggestions(graph, context.answer).is_empty()
+		"gallery_code":
+			var source: String = context.source.strip_edges()
+			return not context.has_draft and not source.is_empty() and source != GalleryMissions.START_SOURCE.strip_edges()
 	return false
 
 

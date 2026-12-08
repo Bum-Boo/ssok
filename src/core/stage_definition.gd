@@ -7,6 +7,7 @@ const CAMPAIGN_METRICS: Array[String] = [
 	"sequence", "eye_zone", "eye_strips", "turn_yaw", "spawn_radius", "tool_zone", "matching_light",
 	"object_lift", "safe_approach", "gear_ratio", "chassis_height", "button_contact", "spawn_distance", "platform_wheels", "wired_light",
 	"bay_yaw", "rear_distance", "sample_in_cup",
+	GalleryMissions.METRIC,
 ]
 const MAX_BYTES: int = 1048576
 

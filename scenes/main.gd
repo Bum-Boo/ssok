@@ -2116,6 +2116,7 @@ func _reset_attempt(reset_trials: bool = true) -> void:
 		_mission_trials.clear()
 		_install_mission_trial(0)
 	if is_instance_valid(_level):
+		GalleryField.reset_moon(_level)
 		_level.show_mission_result(false)
 	if stage_hud != null:
 		stage_hud.result.close()
@@ -2621,6 +2622,8 @@ func _coach_action(step: Dictionary, ctx: Dictionary, pair: Dictionary) -> Strin
 func _recommended_wires() -> Array[Dictionary]:
 	var pairs: Array[Dictionary] = []
 	if _coach_answer != null:
+		if String(session.get("level", {}).get("id", "")) in GalleryMissions.IDS:
+			return GalleryMissions.wire_suggestions(assembly.graph, _coach_answer)
 		for step: Dictionary in _coach_steps:
 			var pair: Dictionary = _coach_wire(step)
 			if not pair.is_empty() and not StageTutorials.has_wire(assembly.graph, pair.a, pair.b):

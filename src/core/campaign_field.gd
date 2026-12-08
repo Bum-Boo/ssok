@@ -25,6 +25,12 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 	root.name = "Markers"
 	stage.add_child(root)
 	var field: Dictionary = {"trial": trial}
+	if String(level.id) in GalleryMissions.IDS:
+		var gallery: Dictionary = GalleryField.install(level.id, level.title, root, field)
+		stage.mission_anchor = gallery.anchor
+		stage.mission_sign = gallery.sign
+		stage.mission_field = field
+		return field
 	var anchor: Vector3
 	var reward: MeshInstance3D
 	match level.challenge:

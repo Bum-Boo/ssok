@@ -226,6 +226,11 @@ func _show_result() -> void:
 		"sensor_missing", "sensor_unavailable": message = "The target sensor is unavailable. Check its wiring and try again."
 		"user_stop": message = "Attempt stopped. Your build and code are kept."
 		"program_finished": message = "The program ended before the goal was met. Change it and try again."
+	var gallery_message: String = GalleryMissions.failure_message(evaluator.reason)
+	if evaluator.stage.get("id", "") == "2-6" and evaluator.reason in ["program_finished", "time_limit"] and not evaluator.measurements.is_empty():
+		gallery_message = GalleryMissions.moon_retry_message(int(evaluator.measurements[0].value))
+	if not gallery_message.is_empty():
+		message = gallery_message
 	SsokLocale.bind(_status, message)
 	outcome_changed.emit(message)
 

@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Accumulates ordered evidence for one attempt. Reset never changes the learner's build.
 var field: Dictionary = {}
+var _gallery := GalleryObservation.new()
 var _phase: int = 0
 var _lit: float = 0.0
 var _dark: float = 0.0
@@ -25,6 +26,7 @@ var _milestones: Array[Dictionary] = []
 
 
 func reset() -> void:
+	_gallery = GalleryObservation.new()
 	_phase = 0
 	_lit = 0.0
 	_dark = 0.0
@@ -47,6 +49,8 @@ func reset() -> void:
 
 
 func start_valid(graph: ConnectionGraph) -> bool:
+	if field.has("gallery_id"):
+		return GalleryObservation.start_valid(field.gallery_id, graph)
 	if field.has("spawn_limit"):
 		var front: float = -INF
 		for part: Dictionary in graph.parts:
@@ -70,6 +74,10 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 	if field.is_empty():
 		return {"error": "mission_environment_missing"}
 	match metric:
+		GalleryMissions.METRIC:
+			if not field.has("gallery_id"):
+				return {"error": "mission_environment_missing"}
+			return _gallery.observe(field, mode, judge)
 		"light_signal":
 			var sample: Dictionary = judge.measurement("led_lit", -1, mode)
 			if sample.has("error"):

@@ -112,7 +112,7 @@ func _refresh() -> void:
 		var current: String = "%.3f %s" % [float(value) * scale, unit] if value != null else tr("Measurement unavailable")
 		if rule.metric in StageDefinition.CAMPAIGN_METRICS:
 			metric = tr({"light_signal": "Completed light signals", "light_dark": "Seconds dark", "checkpoints": "Checkpoints passed",
-				"parked": "Inside parking zone", "wheel_turn": "Wheel rotation", "wheel_speed": "Wheel speed", "sequence": "Steps observed",
+				"parked": "Inside parking zone", "wheel_turn": "Wheel rotation", "wheel_speed": "Wheel speed", "sequence": "Steps observed", GalleryMissions.METRIC: "Steps observed",
 				"eye_zone": "Sensor inside marked zone", "eye_strips": "Distinct strips crossed", "turn_yaw": "Turn angle", "spawn_radius": "Distance from start",
 				"tool_zone": "Tool inside target", "matching_light": "Light matches the surface", "object_lift": "Object rise", "safe_approach": "Safe final approach",
 				"gear_ratio": "Measured gear ratio", "chassis_height": "Height (m)", "spawn_distance": "Distance from start", "button_contact": "Button contact",
@@ -127,6 +127,9 @@ func _refresh() -> void:
 			current = "%.3f %s" % [float(value), unit] if value != null else tr("Measurement unavailable")
 		var lower_only: bool = rule.max >= 50.0 and rule.metric != "turn_yaw"
 		var target: String = "≥ %.3f %s" % [float(rule.min) * scale, unit] if lower_only else "%.3f–%.3f %s" % [float(rule.min) * scale, float(rule.max) * scale, unit]
+		if rule.metric == GalleryMissions.METRIC:
+			target = str(int(rule.min))
+			current = str(int(value)) if value != null else tr("Measurement unavailable")
 		var observed: String = tr("%s: %s / Target: %s") % [metric, current, target]
 		if index == 0:
 			_summary = tr("%s / Target: %s") % [current, target]
@@ -134,7 +137,8 @@ func _refresh() -> void:
 			lines.append(tr("Target: %s (%s)") % [target, metric])
 		else:
 			lines.append(observed)
-			lines.append(tr("Hold: %.1f / %.1f s") % [float(sample.get("held_seconds", 0.0)), float(rule.hold_seconds)])
+			if rule.metric != GalleryMissions.METRIC:
+				lines.append(tr("Hold: %.1f / %.1f s") % [float(sample.get("held_seconds", 0.0)), float(rule.hold_seconds)])
 	label.text = "\n".join(lines)
 
 
