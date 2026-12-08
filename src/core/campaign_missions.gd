@@ -13,6 +13,8 @@ const ARM_SIGNAL: Dictionary = {"a": ["kit_servo_desk", "signal"], "b": ["microb
 const BOARD_LED: Dictionary = {"a": ["kit_led", "signal_pin"], "b": ["microbit", "pin_13"]}
 const DASH_RIG: Array[Dictionary] = [{"part": "tt_motor", "parent": "kit_mount_dash", "ports": ["motor_right_back"]}]
 const READY: Array[String] = ["wheel", "barrier", "park", "flashes", "brake", "mat", "beacon_stop", "turn", "reach", "reflect", "strips", "expose", "correct", "gear", "sample", "filter", "dock", "reverse"]
+const CALIBRATION: Array[String] = ["reach", "reflect", "gear", "filter", "dock", "reverse"]
+static var _definitions: Dictionary = {}
 
 
 static func all() -> Array[Dictionary]:
@@ -29,7 +31,7 @@ static func all() -> Array[Dictionary]:
 	for row: Array in CampaignCourse.ROWS:
 		var art: String = "lab" if row[4] in ["flashes", "reflect", "expose", "gear", "pointer"] else "raise-flag" if row[4] in ["barrier", "reach", "sample", "hysteresis"] else "wall-brake" if row[4] in ["brake", "dock", "correct", "beacon_stop", "doorbell"] else "finish-line"
 		var level: Dictionary = _mission(row[0], row[1], row[2], row[3], art, row[4])
-		level.available = row[4] in READY
+		level.available = row[4] in READY and row[4] not in CALIBRATION
 		level.parts = []
 		level.answer_hint = level.available
 		levels.append(level)
@@ -81,6 +83,12 @@ static func trial_count(level: Dictionary) -> int:
 
 
 static func definition(level: Dictionary) -> Dictionary:
+	if not _definitions.has(level.id):
+		_definitions[level.id] = _make_definition(level)
+	return _definitions[level.id].duplicate(true)
+
+
+static func _make_definition(level: Dictionary) -> Dictionary:
 	var answer: ConnectionGraph
 	var starter: ConnectionGraph
 	var code: String
@@ -112,7 +120,7 @@ static func definition(level: Dictionary) -> Dictionary:
 			starter_code = code
 			rules.append(StageDefinition.rule("min_x", "*", 0.5, 100.0))
 		_:
-			if not level.available:
+			if level.challenge not in READY:
 				return {}
 			return CampaignRecipes.definition(level)
 	var stage: Dictionary = StageDefinition.create(level.id, level.title, answer, code, rules)
@@ -139,7 +147,7 @@ static func guide(level: Dictionary) -> Array[Dictionary]:
 			steps.append({"id": "1-3/wire", "phase": 1, "done": {"kind": "wired"},
 				"action": level.hint, "why": level.goal, "targets": ["panel:wiring", "wiring:source", "wiring:pin", "wiring:connect"], "wire": DRIVER_POWER})
 		"1-4":
-			steps.append({"id": "1-4/program", "phase": 2, "done": {"kind": "tab_seen"}, "tab": "Blocks",
+			steps.append({"id": "1-4/program", "phase": 2, "done": {"kind": "code_has_op", "op": "led_off"},
 				"action": level.hint, "why": level.goal, "targets": ["panel:blocks"]})
 	steps.append({"id": level.id + "/run", "phase": 3, "done": {"kind": "outcome"},
 		"action": level.hint if level.id == "1-1" else RUN_ACTION, "why": level.goal, "targets": ["run"]})

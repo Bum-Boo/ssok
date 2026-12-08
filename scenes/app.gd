@@ -17,6 +17,7 @@ var _last_world: int = -1
 
 
 func _ready() -> void:
+	set_process(BrowserEvidence.is_web_probe())
 	SsokTheme.configure(Preferences.dark_appearance(), Preferences.values.text_scale, Preferences.values.code_scale)
 	Preferences.changed.connect(_on_preferences_changed)
 	if _direct_workshop_requested():
@@ -28,6 +29,23 @@ func _ready() -> void:
 		start_workshop({"mode": "lab", "library_code": shared_code})
 		return
 	show_title()
+
+
+func _process(_delta: float) -> void:
+	if Engine.get_process_frames() % 12 != 0 or not is_instance_valid(current):
+		return
+	var points: Dictionary = {}
+	if current is TitleScreen:
+		points.play = BrowserEvidence.point(current.play_button)
+		points.lab = BrowserEvidence.point(current.lab_button)
+	elif current is StageSelectScreen:
+		for index: int in current.world_buttons.size():
+			points["world_%d" % index] = BrowserEvidence.point(current.world_buttons[index])
+		for id: String in current.play_buttons:
+			var button: Button = current.play_buttons[id]
+			if button.is_visible_in_tree() and not button.disabled:
+				points[id] = BrowserEvidence.point(button)
+	JavaScriptBridge.eval("window.__ssokRoute = " + JSON.stringify({"screen": current_name, "points": points}) + ";", true)
 
 
 ## Evidence-only URLs historically opened the standalone workshop. An explicit

@@ -40,7 +40,7 @@ static func definition(level: Dictionary) -> Dictionary:
 			BeginnerBuilds.without(answer, [&"hc_sr04"])
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), CampaignMissions.LEFT_WHEEL)
 			StageTutorials.remove_wire(starter, CampaignMissions.LEFT_CONTROL)
-			code = _timed_drive(25, 1050)
+			code = _timed_drive(25, 1650)
 			starter_code = _timed_drive(25, 400)
 			rules.assign([StageDefinition.rule("x", "kit_mount_rover", 0.35, 0.50, 0.5), _rule(STOPPED, 0, 0.015, 0.5)])
 		"flashes":
@@ -82,7 +82,7 @@ static func definition(level: Dictionary) -> Dictionary:
 				rules.append(_rule("led_lit", 0.5, 1, 0.5))
 				rules.append(_rule("eye_strips", 3, 3))
 			elif level.challenge == "filter":
-				code = DRIVE + SENSOR + "n = 0\nleft.forward(18)\nright.forward(18)\nwhile n < 3:\n    if eye.is_dark():\n        n = n + 1\n    else:\n        n = 0\n    sleep(20)\nstop()\nsleep(800)\n"
+				code = DRIVE + SENSOR + "n = 0\nleft.forward(18)\nright.forward(18)\nwhile n < 3:\n    if eye.is_dark():\n        n = n + 1\n    else:\n        n = 0\n    sleep(30)\nstop()\nsleep(800)\n"
 			else:
 				code = DRIVE + SENSOR + "while not eye.is_dark():\n    left.forward(18)\n    right.forward(18)\n    sleep(25)\nstop()\nsleep(800)\n"
 			starter_code = DRIVE + SENSOR
@@ -93,7 +93,7 @@ static func definition(level: Dictionary) -> Dictionary:
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), CampaignMissions.DASH_RIG)
 			for pin: int in [12, 16]:
 				StageTutorials.remove_wire(starter, {"a": ["motor_driver", "input_%d" % pin], "b": ["microbit", "pin_%d" % pin]})
-			code = DRIVE + "left.forward(20)\nright.backward(20)\nsleep(540)\nstop()\nsleep(900)\n"
+			code = DRIVE + "left.forward(20)\nright.backward(20)\nsleep(1770)\nstop()\nsleep(900)\n"
 			starter_code = DRIVE
 			rules.assign([_rule("turn_yaw", 75, 105, 0.4), _rule("spawn_radius", 0, 0.10, 0.4), _rule(STOPPED, 0, 0.015, 0.4)])
 		"reach":

@@ -113,7 +113,7 @@ func _show_world(index: int) -> void:
 		var top: Label = text(card, "", 13, true)
 		SsokLocale.bind(top, "STAGE %s", [level.number])
 		text(card, level.title, 20)
-		var goal: Label = text(card, level.goal, 15)
+		var goal: Label = text(card, level.goal if level.available else "Coming soon", 15)
 		goal.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		var done: bool = cleared.has(level.id)
 		if done:

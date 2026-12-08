@@ -111,7 +111,16 @@ func _refresh() -> void:
 		var metric: String = tr({"min_x": "Distance driven", "max_height": "Flag height" if rule.part_id == "flag" else "Height (m)", "robot_speed": "Speed", "wall_distance": "Distance to wall", "height": "Flag height", "x": "Distance driven", "sonar_distance": "Distance to wall", "speed": "Speed", "upright": "Upright", "wall_contact": "Wall contact", "led_lit": "LED brightness"}.get(rule.metric, rule.metric))
 		var current: String = "%.3f %s" % [float(value) * scale, unit] if value != null else tr("Measurement unavailable")
 		if rule.metric in StageDefinition.CAMPAIGN_METRICS:
-			metric = tr({"light_signal": "Completed light signals", "checkpoints": "Checkpoints passed", "parked": "Inside parking zone"}.get(rule.metric, rule.metric))
+			metric = tr({"light_signal": "Completed light signals", "light_dark": "Seconds dark", "checkpoints": "Checkpoints passed",
+				"parked": "Inside parking zone", "wheel_turn": "Wheel rotation", "wheel_speed": "Wheel speed", "sequence": "Steps observed",
+				"eye_zone": "Sensor inside marked zone", "eye_strips": "Distinct strips crossed", "turn_yaw": "Turn angle", "spawn_radius": "Distance from start",
+				"tool_zone": "Tool inside target", "matching_light": "Light matches the surface", "object_lift": "Object rise", "safe_approach": "Safe final approach",
+				"gear_ratio": "Measured gear ratio"}.get(rule.metric, rule.metric))
+			if rule.metric in ["turn_yaw", "wheel_turn", "wheel_speed"]:
+				unit = "°/s" if rule.metric == "wheel_speed" else "°"
+			elif rule.metric in ["spawn_radius", "object_lift"]:
+				unit = "m"
+			current = "%.3f %s" % [float(value), unit] if value != null else tr("Measurement unavailable")
 		var target: String = "≥ %.3f %s" % [float(rule.min) * scale, unit] if rule.max >= 50.0 else "%.3f–%.3f %s" % [float(rule.min) * scale, float(rule.max) * scale, unit]
 		var observed: String = tr("%s: %s / Target: %s") % [metric, current, target]
 		if index == 0:

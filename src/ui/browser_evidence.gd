@@ -28,12 +28,23 @@ var _learner: AppController
 var _preferences: InterfacePreferences
 
 
+static func is_web_probe() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval(
+		"new URLSearchParams(window.location.search).get('ssok_verify') === '1'", true))
+
+
+static func point(control: Control) -> Array:
+	if not is_instance_valid(control) or not control.is_visible_in_tree():
+		return []
+	var center: Vector2 = control.get_global_rect().get_center()
+	return [center.x, center.y]
+
+
 func _ready() -> void:
 	_app = get_parent()
 	_preferences = get_node("/root/Preferences") as InterfacePreferences
 	process_physics_priority = 100
-	set_physics_process(OS.has_feature("web") and bool(JavaScriptBridge.eval(
-		"new URLSearchParams(window.location.search).get('ssok_verify') === '1'", true)))
+	set_physics_process(is_web_probe())
 
 
 func _physics_process(_delta: float) -> void:
@@ -58,6 +69,46 @@ func _physics_process(_delta: float) -> void:
 			"run_mode": _app.mode_button.button_pressed, "code_running": _app.runtime.is_running(),
 		}
 		JavaScriptBridge.eval("window.__ssokInterface = " + JSON.stringify(preferences) + ";", true)
+		_publish_mission()
+
+
+func _publish_mission() -> void:
+	var hud: StageHud = _app.stage_hud
+	if hud == null:
+		return
+	var graph: ConnectionGraph = _app.assembly.graph
+	var camera: Camera3D = _app.get_node("Camera3D")
+	var controls: Dictionary = {
+		"exit": point(hud.goal_card.find_child("ExitButton", true, false)),
+		"run": point(hud.run_action), "next": point(hud.next_button), "retry": point(hud.retry_button),
+		"menu": point(hud.find_child("SolutionMenu", true, false)),
+		"confirm": point(_app._stage_replace_dialog.confirm_button) if is_instance_valid(_app._stage_replace_dialog) else [],
+		"assembly": point(hud.chips[0]), "wiring": point(hud.chips[1]), "code": point(hud.chips[2]),
+		"search": point(_app.part_search),
+	}
+	var parts: Dictionary = {}
+	for button: Button in _app.part_buttons:
+		if button.is_visible_in_tree():
+			parts[String(button.get_meta("part_definition").id)] = point(button)
+	var holes: Dictionary = {}
+	var world_parts: Dictionary = {}
+	for index: int in graph.parts.size():
+		var item: Dictionary = graph.parts[index]
+		var id: String = String(item.part_def.id)
+		var at: Vector2 = camera.unproject_position(item.transform.origin)
+		world_parts[id] = [at.x, at.y]
+		for port: Port in item.part_def.ports:
+			if port.kind == Port.Kind.MECH:
+				var p: Vector2 = camera.unproject_position(item.transform * port.local_position)
+				holes[id + "/" + String(port.id)] = [p.x, p.y]
+	var feedback: AttachmentFeedback = _app._attachment_feedback
+	var audit: Dictionary = {
+		"id": _app.session.get("level", {}).get("id", ""), "controls": controls, "tray": parts, "holes": holes, "parts": world_parts,
+		"result": _app.stages.evaluator.result(), "trials": _app._mission_trials,
+		"feedback": {"title": feedback._title.text, "detail": feedback._detail.text, "visible": feedback._card.visible} if is_instance_valid(feedback) else {},
+		"held": _app.assembly.placement_active, "link_count": graph.links.size(), "part_count": graph.parts.size(),
+	}
+	JavaScriptBridge.eval("window.__ssokCampaign = " + JSON.stringify(audit) + ";", true)
 
 
 func _observe() -> void:
@@ -199,3 +250,4 @@ func _exit_tree() -> void:
 		JavaScriptBridge.eval("delete window.__ssokPhysics;", true)
 		JavaScriptBridge.eval("delete window.__ssokLearning;", true)
 		JavaScriptBridge.eval("delete window.__ssokInterface;", true)
+		JavaScriptBridge.eval("delete window.__ssokCampaign;", true)

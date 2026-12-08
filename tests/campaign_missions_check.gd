@@ -53,6 +53,12 @@ func _run() -> void:
 			main._load_preset(ProjectStore.graph_from(stage.author_solution), stage.author_solution.source, "")
 		await _attempt(main)
 		_check(main.stages.evaluator.success and StageProgress.is_cleared(id), id + " measured clear " + str(main.stages.evaluator.result()))
+		if not main.stages.evaluator.success:
+			print("Details %s runtime=%s HUD=%s" % [id, main.runtime.last_failure, main.stage_hud._result_detail.text])
+			for index: int in main.run_mode.bodies.size():
+				var name: StringName = main.run_mode._graph.parts[index].part_def.id
+				if name in [&"kit_gripper_base", &"kit_mount_dash", &"kit_line_sensor_low"]:
+					print("part %s bounds=%s" % [name, StageEvaluator.part_bounds(main.run_mode, index)])
 		if CampaignMissions.trial_count(level) > 1:
 			_check(main._mission_trials.size() == CampaignMissions.trial_count(level), id + " all physical trials")
 		_check(main._save_stage_workspace(), id + " saves workspace")

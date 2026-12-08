@@ -109,7 +109,7 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 			if level.challenge == "strips":
 				strips = [Rect2(0.23, -0.19, 0.065, 0.38), Rect2(0.40, -0.19, 0.065, 0.38), Rect2(0.60, -0.19, 0.15, 0.38)]
 			elif level.challenge == "filter":
-				strips.push_front(Rect2(0.23, -0.19, 0.010 if trial == 0 else 0.016, 0.38))
+				strips.push_front(Rect2(0.23, -0.19, 0.008 if trial == 0 else 0.013, 0.38))
 			elif level.challenge == "reflect":
 				strips = [Rect2(-0.17, -0.19, 0.34, 0.38)]
 				field.reference_dark = trial == 0

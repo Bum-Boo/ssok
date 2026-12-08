@@ -16,6 +16,7 @@ var _wheel_degrees: float = 0.0
 var _safe: bool = true
 var _dark_total: float = 0.0
 var _last_position: Vector3
+var _max_spawn_radius: float = 0.0
 
 
 func reset() -> void:
@@ -32,6 +33,7 @@ func reset() -> void:
 	_safe = true
 	_dark_total = 0.0
 	_last_position = Vector3.ZERO
+	_max_spawn_radius = 0.0
 
 
 func start_valid(graph: ConnectionGraph) -> bool:
@@ -140,7 +142,8 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 			var initial: Transform3D = mode._graph.parts[index].transform
 			var current: Transform3D = mode.part_global_transform(index)
 			if metric == "spawn_radius":
-				return _value(Vector2(initial.origin.x, initial.origin.z).distance_to(Vector2(current.origin.x, current.origin.z)))
+				_max_spawn_radius = maxf(_max_spawn_radius, Vector2(initial.origin.x, initial.origin.z).distance_to(Vector2(current.origin.x, current.origin.z)))
+				return _value(_max_spawn_radius)
 			var start := Vector2(initial.basis.x.x, initial.basis.x.z).normalized()
 			var direction := Vector2(current.basis.x.x, current.basis.x.z).normalized()
 			return _value(absf(rad_to_deg(start.angle_to(direction))))

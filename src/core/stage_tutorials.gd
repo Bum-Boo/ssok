@@ -130,6 +130,14 @@ static func is_done(step: Dictionary, context: Dictionary) -> bool:
 				return false
 			var parsed: Dictionary = ServoProgram.parse(context.source, context.profile)
 			return arg_changed(step.arg, parsed.get("instructions", []))
+		"code_has_op":
+			if context.has_draft:
+				return false
+			var parsed: Dictionary = ServoProgram.parse(context.source, context.profile)
+			for command: Dictionary in parsed.get("instructions", []):
+				if command.op == step.done.op:
+					return true
+			return false
 		"run_started":
 			return int(context.runs) > 0
 		"outcome":
