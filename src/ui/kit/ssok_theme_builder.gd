@@ -152,12 +152,13 @@ func _panels() -> void:
 	for variation: StringName in [&"Card", &"DrawerPanel", &"ModalPanel", &"ToastPanel", &"ListRow"]:
 		_theme.set_type_variation(variation, &"PanelContainer")
 	_theme.set_stylebox(&"panel", &"Card", card)
-	for variation: StringName in [&"PictureCard", &"GoalReadout", &"CoachCard", &"GoalStrip"]:
+	for variation: StringName in [&"PictureCard", &"GoalReadout", &"CoachCard", &"GoalStrip", &"AttachmentMarker"]:
 		_theme.set_type_variation(variation, &"Card")
 	_theme.set_stylebox(&"panel", &"PictureCard", box(surface, 0, line))
 	_theme.set_stylebox(&"panel", &"GoalReadout", box(Color(surface, 0.9), SsokTokens.S2, line))
 	_theme.set_stylebox(&"panel", &"CoachCard", box(surface, SsokTokens.S2, line))
 	_theme.set_stylebox(&"panel", &"GoalStrip", box(Color(surface, 0.94), SsokTokens.S2, line))
+	_theme.set_stylebox(&"panel", &"AttachmentMarker", box(surface, SsokTokens.S1, line, 14))
 	_theme.set_type_variation(&"FocusedCard", &"Card")
 	_theme.set_stylebox(&"panel", &"FocusedCard", box(surface, SsokTokens.S4, _colors[&"accent"]))
 	_theme.set_stylebox(&"panel", &"DrawerPanel", card)

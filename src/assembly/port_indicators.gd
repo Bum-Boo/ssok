@@ -65,7 +65,7 @@ func refresh(graph: ConnectionGraph, selected_index: int = -1, placement: Dictio
 		_graph_signature = graph_signature
 		_rebuild_graph()
 		_ring_signature = 0
-	var signature: int = hash([graph_signature, selected_index, placement.get("active", false), placement.get("moving_part", -1), placement.get("target_part", -1), placement.get("target_port", &""), SsokTheme.ACCENT, SsokTheme.SHAFT])
+	var signature: int = hash([graph_signature, selected_index, placement.get("active", false), placement.get("definition_id", &""), placement.get("moving_part", -1), placement.get("target_part", -1), placement.get("target_port", &""), placement.get("blocked", false), SsokTheme.ACCENT, SsokTheme.SHAFT])
 	if signature != _ring_signature:
 		_ring_signature = signature
 		_update_rings(selected_index, placement)
@@ -186,17 +186,21 @@ func _exterior_bolt_face(link: Dictionary, endpoint: Dictionary) -> Dictionary:
 
 func _update_rings(selected_index: int, placement: Dictionary) -> void:
 	var shown: Array[Dictionary] = []
-	for entry: Dictionary in _free_ports:
-		if placement.get("active", false) and entry.part == placement.get("moving_part", -1):
-			continue
-		if placement.get("active", false) or entry.part == selected_index:
-			shown.append(entry)
+	if placement.get("active", false) and is_instance_valid(placement_source) and placement_source.placement_active:
+		for item: Dictionary in placement_source.placement_holes():
+			shown.append({"part": item.part.graph_index, "port": item.port})
+	else:
+		for entry: Dictionary in _free_ports:
+			if placement.get("active", false) and entry.part == placement.get("moving_part", -1):
+				continue
+			if placement.get("active", false) or entry.part == selected_index:
+				shown.append(entry)
 	rings.multimesh.instance_count = shown.size()
 	for index: int in shown.size():
 		var entry: Dictionary = shown[index]
 		var port: Port = entry.port
 		var pose: Transform3D = _graph.parts[entry.part].transform
-		var target: bool = entry.part == placement.get("target_part", -1) and port.id == placement.get("target_port", &"")
+		var target: bool = not placement.get("blocked", false) and entry.part == placement.get("target_part", -1) and port.id == placement.get("target_port", &"")
 		var shaft: bool = port.rotates or String(port.tag).contains("shaft") or String(port.tag).contains("axle") or String(port.tag).contains("hub")
 		var color: Color = Color(SsokTheme.SHAFT, 0.7) if shaft else Color(SsokTheme.ACCENT, 0.55)
 		if target:

@@ -98,6 +98,7 @@ func _run() -> void:
 	_check(AssemblyMode._boxes_overlap(Transform3D.IDENTITY, unit, Transform3D(Basis.IDENTITY, Vector3(0.01, 0, 0)), unit), "overlapping collision boxes obstruct")
 	_check(not AssemblyMode._boxes_overlap(Transform3D.IDENTITY, unit, Transform3D(Basis.IDENTITY, Vector3(0.02, 0, 0)), unit), "face contact is allowed")
 	_check_wire_preservation()
+	await _check_projected_pick_commit(plate_def, beam_def)
 	indicators.free()
 	assembly.free()
 	await process_frame
@@ -124,6 +125,33 @@ func _check_wire_preservation() -> void:
 	edit.undo()
 	_check(edit._snapshot() == original, "move Undo restores original transform and both link kinds")
 	edit.free()
+
+
+func _check_projected_pick_commit(plate_def: PartDef, beam_def: PartDef) -> void:
+	var edit := AssemblyMode.new()
+	root.add_child(edit)
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	camera.position = Vector3.UP
+	camera.look_at(Vector3.ZERO, Vector3.FORWARD)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 0.6
+	camera.make_current()
+	await process_frame
+	var plate := edit.spawn_part(plate_def, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.06, 0)))
+	var hole := plate.get_port_global_position(&"h2_front")
+	var just_outside := camera.unproject_position(hole + Vector3.LEFT * 0.011)
+	edit.begin_place(beam_def)
+	var origin := camera.project_ray_origin(just_outside)
+	var ray := camera.project_ray_normal(just_outside)
+	_check(edit._pick_placement_part(origin, ray).is_empty(), "halo fixture deliberately misses the plate body")
+	edit.update_place_cursor(just_outside)
+	var shown := edit.placement_state()
+	_check(shown.target_port == &"h2_front" and not shown.blocked, "screen-space halo previews a specific hole outside the body ray")
+	var count := edit.commit_place()
+	_check(count > 0 and edit.graph.links[0].b_port == shown.target_port and edit.selected_part.global_transform.is_equal_approx(shown.transform), "commit keeps the exact previously displayed halo pick and pose")
+	edit.free()
+	camera.free()
 
 
 func _port(definition: PartDef, id: StringName) -> Port:

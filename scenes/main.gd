@@ -96,6 +96,7 @@ var _empty_panel: PanelContainer
 var _help_panel: PanelContainer
 var _camera_pad: CameraPad
 var _placement_toolbar: PlacementToolbar
+var _attachment_feedback: AttachmentFeedback
 var _no_parts: Label
 var _transform_buttons: Array[Button] = []
 var projects: ProjectPanel
@@ -760,6 +761,8 @@ func _build_help_hud() -> void:
 	_placement_toolbar = PlacementToolbar.new(assembly, _camera_pad)
 	_placement_toolbar.area_provider = _viewport_hud_area
 	_ui_root.add_child(_placement_toolbar)
+	_attachment_feedback = AttachmentFeedback.new(assembly, _viewport_hud_area)
+	_ui_root.add_child(_attachment_feedback)
 	var help := SsokTheme.button("", "gamepad-2")
 	help.custom_minimum_size.x = 36
 	help.tooltip_text = "Controls"
@@ -1612,6 +1615,9 @@ func _project_document() -> Dictionary:
 func _prepare_project_document() -> Dictionary:
 	if blocks.has_draft() and not blocks._apply():
 		return {"error": "Resolve the block editor error before saving or exporting. Your changes are kept."}
+	# A held part can have temporarily released joints. Save only the committed build.
+	assembly.cancel_place()
+	assembly.cancel_transform()
 	return _project_document()
 
 

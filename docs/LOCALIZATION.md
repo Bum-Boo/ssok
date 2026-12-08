@@ -55,6 +55,8 @@ Godot TranslationServer의 자동 번역을 사용한다. 변수 포함 문장�
 `tools/localization/uiux_camera_wire_messages.json`에 있다. 글꼴에 회전 기호가 없으면
 패드는 같은 동작의 아이콘을 쓰고 코치 팁은 해당 버튼의 이름을 표시한다.
 배선 번호 ①·② 글리프가 없으면 `GuideHighlight`가 원과 숫자를 그린다.
+기계 결합의 상태와 거부 이유는 `tools/localization/attachment_feedback_messages.json`에 있다.
+`tests/snap_feedback_check.gd`는 Stage와 Lab에서 상태 문구와 연결부 표시를 확인한다.
 
 검증: `godot --headless --path . --language en --script tests/localization_check.gd`.
 화면 확인: 같은 명령에서 `--headless`를 빼고 `-- --screenshots`를 추가하면

@@ -123,12 +123,15 @@
 | 막힘(겹침) | 여기는 막혀 있어요. 다른 구멍에 대 보세요. | This spot is blocked. Try another hole. |
 | 막힘(맞는 구멍 없음) | 이 부품에는 맞는 구멍이 없어요. 바닥이나 다른 부품에 놓아요. | This part has no matching hole here. Try the floor or another part. |
 | 확정 | 구멍 %d곳에 붙였어요. | Attached at %d holes. |
-| 바닥에 놓음 | 바닥에 놓았어요. | Placed on the floor. |
+| 바닥에 놓음 | 바닥에 놓았어요. 고정되지 않았어요. | Placed on the floor. Not attached. |
 | 다시 끼우기 | %s 옮기는 중이에요. 구멍을 골라 다시 붙여요. | Moving %s. Pick a hole to attach it again. |
 | 취소 | 끼우기를 그만뒀어요. | Placement cancelled. |
 
 - 지금의 "Added %s - G to move, R to rotate, Enter to confirm"와 G·R을 가르치는 안내(`main.gd`, `tutorial_panel.gd`, 스테이지 안내)는 위 문구 기준으로 바꿔요. G·R은 `docs/CONTROLS.md`의 고급 조작 절에만 남겨요.
 - 탭 이름: 전체 All, 구조 Structure, 움직임 Motion, 전자 Electronics, 센서 Sensors, 환경 Environment.
+- Stage와 Lab의 장면 표시에는 별도의 미리보기/고정/미고정 상태가 있어요. 미리보기는 핀, 거부는 X,
+  실제 연결은 체크 모양으로 구별해요. 점유와 비호환 메시지를 포함한 네 언어 원문은
+  [스냅 피드백 inventory](../../tools/localization/attachment_feedback_messages.json)에 있어요.
 
 ## 시험 가능한 API
 
@@ -144,7 +147,8 @@
 | `flip_place() -> void` | 앵커를 반대 면 포트로 |
 | `commit_place() -> int` | 확정. 만든 링크 수, 막힘이면 −1 |
 | `cancel_place() -> void` | 취소 |
-| `placement_state() -> Dictionary` | `active`, `definition_id`, `anchor_port`, `target_part`, `target_port`, `twist`, `blocked`, `reason`, `transform`, `pending_links` |
+| `placement_state() -> Dictionary` | 후보 구멍, 앵커, 고스트 자세, 거부 이유, 후보 링크와 장면 표시 위치 `focus_point` |
+| `mechanical_links_for(part) -> Array[Dictionary]` | 선택 부품의 실제 기계 링크를 상대 부품 및 포트와 함께 읽기 |
 
 ## 범위 밖
 

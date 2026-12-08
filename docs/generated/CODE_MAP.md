@@ -19,7 +19,7 @@ ssok/
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
     screens/  (5 GDScript files)
-    ui/  (50 GDScript files)
+    ui/  (51 GDScript files)
   presets/
   assets/
     blender/
@@ -162,6 +162,7 @@ ssok/
 | [src/screens/stage_select_screen.gd](../../src/screens/stage_select_screen.gd) | StageSelectScreen |
 | [src/screens/title_screen.gd](../../src/screens/title_screen.gd) | TitleScreen |
 | [src/ui/agent_trace_panel.gd](../../src/ui/agent_trace_panel.gd) | AgentTracePanel |
+| [src/ui/attachment_feedback.gd](../../src/ui/attachment_feedback.gd) | AttachmentFeedback |
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |

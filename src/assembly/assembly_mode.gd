@@ -9,9 +9,12 @@ signal status_changed(message: String)
 signal transform_active_changed(active: bool)
 signal placement_changed()
 signal placement_status_changed(message: String, arguments: Array, translated_arguments: Array[int])
+signal mechanical_attachment_committed()
 
 const MAX_NUMERIC_CHARACTERS := 16
 const HOLE_PICK_RADIUS := 24.0
+const OCCUPIED_HOLE := "This hole is already in use. Try an open hole."
+const INCOMPATIBLE_HOLE := "These holes do not fit together. Try a different hole or part."
 
 @export var snap_radius: float = 0.025
 
@@ -219,8 +222,10 @@ func confirm_transform() -> void:
 		return
 	var before: Dictionary = _before_transform
 	var moved := not _selected_part.global_transform.is_equal_approx(_start_transform)
+	var attached := false
 	if moved:
-		try_snap(_selected_part)
+		if try_snap(_selected_part):
+			attached = not mechanical_links_for(_selected_part).is_empty()
 	else:
 		_restore_snapshot(before)
 	_finish_transform()
@@ -228,6 +233,8 @@ func confirm_transform() -> void:
 		_record_action(before)
 	graph_changed.emit()
 	status_changed.emit("Transform confirmed · Ctrl+Z to undo" if moved else "Transform unchanged")
+	if attached:
+		mechanical_attachment_committed.emit()
 
 
 func cancel_transform() -> void:
@@ -347,20 +354,38 @@ func snap(part: PartNode, part_port_id: StringName, other_part: PartNode, other_
 		return false
 	if graph.links.size() >= MotionSnapshot.MAX_LINKS:
 		return false
+	var aligned_transform := part.global_transform
 	if source_port.kind == Port.Kind.MECH:
-		var aligned_transform := align_port_transform(part.global_transform, source_port, other_part.get_port_global_position(other_port_id), other_part.get_port_global_normal(other_port_id))
+		aligned_transform = align_port_transform(part.global_transform, source_port, other_part.get_port_global_position(other_port_id), other_part.get_port_global_normal(other_port_id))
 		if maxf(absf(aligned_transform.origin.x), maxf(absf(aligned_transform.origin.y), absf(aligned_transform.origin.z))) > MotionSnapshot.MAX_POSITION:
 			status_changed.emit("Parts must stay within 100 m of the workspace origin.")
 			return false
-		part.global_transform = aligned_transform
-		_update_graph_transform(part)
 	var link: Dictionary = {
 		"a_part": part.graph_index, "a_port": part_port_id,
 		"b_part": other_part.graph_index, "b_port": other_port_id,
 	}
 	graph.links.append(link)
+	if source_port.kind == Port.Kind.MECH:
+		part.global_transform = aligned_transform
+		_update_graph_transform(part)
 	link_added.emit(link)
 	return true
+
+
+## Return the real mechanical endpoints for inspection, oriented from the selected part.
+func mechanical_links_for(part: PartNode) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not is_instance_valid(part):
+		return result
+	for link: Dictionary in graph.links:
+		var from_a: bool = link.a_part == part.graph_index
+		if not from_a and link.b_part != part.graph_index:
+			continue
+		var port := part.get_port(link.a_port if from_a else link.b_port)
+		if port != null and port.kind == Port.Kind.MECH:
+			result.append({"port": port.id, "part": link.b_part if from_a else link.a_part,
+				"other_port": link.b_port if from_a else link.a_port})
+	return result
 
 
 func connect_wire(first_index: int, first_port_id: StringName, second_index: int, second_port_id: StringName) -> bool:
@@ -839,7 +864,7 @@ func _start_place(definition: PartDef, moving: PartNode) -> void:
 		"anchor_port": _anchor_memory.get(definition.id, &""), "target_part": -1, "target_port": &"",
 		"twist": 0, "blocked": true, "reason": "Place it on the floor, or move it over a part to attach.",
 		"transform": source, "source": source, "pending_links": [], "ray_origin": Vector3.ZERO,
-		"ray_direction": Vector3.ZERO, "screen_position": Vector2.INF}
+		"ray_direction": Vector3.ZERO, "screen_position": Vector2.INF, "focus_point": Vector3.INF}
 	_ghost = MeshInstance3D.new()
 	_ghost.name = "PlacementGhost"
 	_ghost.mesh = definition.mesh
@@ -860,7 +885,7 @@ func placement_state() -> Dictionary:
 		"moving_part": _place.moving.graph_index if _place.moving != null else -1,
 		"target_part": _place.target_part, "target_port": _place.target_port, "twist": _place.twist,
 		"blocked": _place.blocked, "reason": _place.reason, "transform": _place.transform,
-		"pending_links": _place.pending_links.duplicate(true)}
+		"focus_point": _place.focus_point, "pending_links": _place.pending_links.duplicate(true)}
 
 
 func update_place_ray(origin: Vector3, direction: Vector3, screen_position := Vector2.INF) -> void:
@@ -871,46 +896,61 @@ func update_place_ray(origin: Vector3, direction: Vector3, screen_position := Ve
 	_place.screen_position = screen_position
 	var hit := _pick_placement_part(origin, _place.ray_direction)
 	var candidate: Port
+	var target: PartNode = hit.get("part")
 	if screen_position.is_finite():
 		var projected: Dictionary = _pick_projected_hole(screen_position)
 		if not projected.is_empty():
-			hit = {"part": projected.part}
+			target = projected.part
 			candidate = projected.port
-	elif not hit.is_empty():
-		candidate = _nearest_hit_hole(hit.part, hit.position, _place.ray_direction)
+	elif target != null:
+		candidate = _nearest_hit_hole(target, hit.position, _place.ray_direction)
 	_place.target_part = -1
 	_place.target_port = &""
 	_place.blocked = false
 	_place.reason = ""
+	_place.focus_point = Vector3.INF
 	var definition: PartDef = _place.definition
-	if hit.is_empty():
+	var loose_pose: Transform3D = _place.source
+	if _place.moving == null:
+		loose_pose.basis = resting_basis(definition)
+	loose_pose.basis = Basis(Vector3.UP, _place.twist * PI * 0.5) * loose_pose.basis
+	var bounds: AABB = Transform3D(loose_pose.basis, Vector3.ZERO) * definition.mesh.get_aabb()
+	if target == null:
 		var floor_point: Variant = Plane(Vector3.UP, PresetBuild.FLOOR_TOP).intersects_ray(origin, direction.normalized())
 		if floor_point is not Vector3:
 			_place.blocked = true
 			_place.reason = "Place it on the floor, or move it over a part to attach."
 		else:
-			var pose: Transform3D = _place.source
-			if _place.moving == null:
-				pose.basis = resting_basis(definition)
-			pose.basis = Basis(Vector3.UP, _place.twist * PI * 0.5) * pose.basis
-			var bounds: AABB = Transform3D(pose.basis, Vector3.ZERO) * definition.mesh.get_aabb()
-			pose.origin = Vector3(snappedf(floor_point.x, 0.01), PresetBuild.FLOOR_TOP - bounds.position.y, snappedf(floor_point.z, 0.01))
-			_place.transform = pose
+			_place.focus_point = floor_point
+			loose_pose.origin = Vector3(snappedf(floor_point.x, 0.01), PresetBuild.FLOOR_TOP - bounds.position.y, snappedf(floor_point.z, 0.01))
+		_place.transform = loose_pose
 	else:
-		var target: PartNode = hit.part
+		var point: Vector3 = target.get_port_global_position(candidate.id) if candidate != null else hit.position
+		_place.focus_point = point
+		# A refused preview follows the pointer without looking seated in the hole.
+		var reach: float = maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z)) * 0.5
+		loose_pose.origin = point - _place.ray_direction * (reach + 0.004) - bounds.get_center()
+		_place.transform = loose_pose
 		if candidate == null:
 			_place.blocked = true
 			_place.reason = "This part has no matching hole here. Try the floor or another part."
+		elif _is_port_linked(target.graph_index, candidate.id):
+			_place.blocked = true
+			_place.reason = OCCUPIED_HOLE
 		else:
 			var anchors := _compatible_anchors(candidate)
-			var anchor: Port = anchors[0]
-			for port: Port in anchors:
-				if port.id == _place.anchor_port:
-					anchor = port
-			_place.anchor_port = anchor.id
-			_place.target_part = target.graph_index
-			_place.target_port = candidate.id
-			_place.transform = align_port_transform(_place.source, anchor, target.get_port_global_position(candidate.id), target.get_port_global_normal(candidate.id), _place.twist)
+			if anchors.is_empty():
+				_place.blocked = true
+				_place.reason = INCOMPATIBLE_HOLE
+			else:
+				var anchor: Port = anchors[0]
+				for port: Port in anchors:
+					if port.id == _place.anchor_port:
+						anchor = port
+				_place.anchor_port = anchor.id
+				_place.target_part = target.graph_index
+				_place.target_port = candidate.id
+				_place.transform = align_port_transform(_place.source, anchor, point, target.get_port_global_normal(candidate.id), _place.twist)
 	var pose: Transform3D = _place.transform
 	if not pose.is_finite() or maxf(absf(pose.origin.x), maxf(absf(pose.origin.y), absf(pose.origin.z))) > MotionSnapshot.MAX_POSITION:
 		_place.blocked = true
@@ -921,7 +961,10 @@ func update_place_ray(origin: Vector3, direction: Vector3, screen_position := Ve
 	_place.pending_links = _coincident_place_links() if not _place.blocked else []
 	if graph.links.size() + _place.pending_links.size() > MotionSnapshot.MAX_LINKS:
 		_place.blocked = true
-		_place.reason = "This spot is blocked. Try another hole."
+		_place.reason = "The project has reached its connection limit. Remove a connection or place the part on the floor."
+	if _place.blocked:
+		_place.transform = loose_pose
+		_place.pending_links = []
 	_refresh_ghost()
 	placement_changed.emit()
 
@@ -930,8 +973,17 @@ func placement_holes() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not placement_active:
 		return result
-	if _place.has("holes"):
+	for item: Dictionary in _placement_targets():
+		if item.available:
+			result.append(item)
+	return result
+
+
+func _placement_targets() -> Array[Dictionary]:
+	var signature: int = hash([graph.parts.size(), graph.links])
+	if _place.get("holes_signature") == signature:
 		return _place.holes
+	var result: Array[Dictionary] = []
 	var occupied: Dictionary = {}
 	for link: Dictionary in graph.links:
 		occupied[[link.a_part, link.a_port]] = true
@@ -940,10 +992,10 @@ func placement_holes() -> Array[Dictionary]:
 		if part == _place.moving:
 			continue
 		for port: Port in part.part_def.ports:
-			if port.kind == Port.Kind.MECH and not occupied.has([part.graph_index, port.id]) \
-					and not _compatible_anchors(port).is_empty():
-				result.append({"part": part, "port": port})
+			if port.kind == Port.Kind.MECH:
+				result.append({"part": part, "port": port, "available": not occupied.has([part.graph_index, port.id]) and not _compatible_anchors(port).is_empty()})
 	_place.holes = result
+	_place.holes_signature = signature
 	return result
 
 
@@ -953,13 +1005,13 @@ func _pick_projected_hole(screen_position: Vector2) -> Dictionary:
 		return {}
 	var nearest: float = HOLE_PICK_RADIUS * HOLE_PICK_RADIUS
 	var chosen: Dictionary = {}
-	for item: Dictionary in placement_holes():
+	for item: Dictionary in _placement_targets():
 		var point: Vector3 = item.part.get_port_global_position(item.port.id)
 		if camera.is_position_behind(point):
 			continue
 		var projected: Vector2 = camera.unproject_position(point)
 		var distance: float = projected.distance_squared_to(screen_position)
-		if distance > nearest:
+		if distance > nearest or (is_equal_approx(distance, nearest) and not chosen.is_empty() and (chosen.available or not item.available)):
 			continue
 		var direction: Vector3 = camera.project_ray_normal(projected)
 		if item.part.get_port_global_normal(item.port.id).dot(direction) >= 0.0:
@@ -975,18 +1027,33 @@ func _pick_projected_hole(screen_position: Vector2) -> Dictionary:
 
 func _nearest_hit_hole(target: PartNode, point: Vector3, direction: Vector3) -> Port:
 	var candidate: Port
+	var exact: Port
+	var exact_depth := INF
+	var exact_available := false
 	var nearest := INF
 	var facing := -INF
 	for port: Port in target.part_def.ports:
-		if port.kind != Port.Kind.MECH or _is_port_linked(target.graph_index, port.id) or _compatible_anchors(port).is_empty():
+		if port.kind != Port.Kind.MECH:
 			continue
-		var distance := target.get_port_global_position(port.id).distance_squared_to(point)
 		var visibility := target.get_port_global_normal(port.id).dot(-direction)
+		var offset := target.get_port_global_position(port.id) - point
+		var depth := offset.dot(direction)
+		var available := not _is_port_linked(target.graph_index, port.id) and not _compatible_anchors(port).is_empty()
+		# A ray aimed at a socket must not silently switch to a neighboring one. The
+		# surface hit can be on a protrusion well before that socket (e.g. a TT motor).
+		var preferred := depth < exact_depth or (is_equal_approx(depth, exact_depth) and available and not exact_available)
+		if visibility > 0.0 and (offset - direction * depth).length_squared() <= 0.00000025 and preferred:
+			exact = port
+			exact_depth = depth
+			exact_available = available
+		if not available:
+			continue
+		var distance := offset.length_squared()
 		if distance < nearest - 0.00000001 or (absf(distance - nearest) <= 0.00000001 and visibility > facing):
 			candidate = port
 			nearest = distance
 			facing = visibility
-	return candidate
+	return exact if exact != null else candidate
 
 
 func _compatible_anchors(target: Port) -> Array[Port]:
@@ -1044,27 +1111,32 @@ func flip_place() -> void:
 func commit_place() -> int:
 	if not placement_active:
 		return -1
-	# Revalidate occupancy and obstruction immediately before mutating the graph.
-	update_place_ray(_place.ray_origin, _place.ray_direction)
+	# Revalidate the same screen-space pick, not a body-ray fallback to a different hole.
+	update_place_ray(_place.ray_origin, _place.ray_direction, _place.screen_position)
 	if _place.blocked:
 		status_changed.emit(_place.reason)
 		return -1
 	var before: Dictionary = _place.before
 	var part: PartNode = _place.moving
+	if part == null and graph.parts.size() >= MotionSnapshot.MAX_PARTS:
+		status_changed.emit("This project supports up to 256 parts. Delete a part before adding another.")
+		return -1
+	var index: int = graph.parts.size() if part == null else part.graph_index
+	var links: Array[Dictionary] = []
+	for pending: Dictionary in _place.pending_links:
+		links.append({"a_part": index, "a_port": pending.a_port, "b_part": pending.b_part, "b_port": pending.b_port})
+	# Install the complete transaction before showing the aligned part or notifying observers.
 	if part == null:
-		if graph.parts.size() >= MotionSnapshot.MAX_PARTS:
-			return -1
-		var index := graph.parts.size()
 		graph.parts.append({"part_def": _place.definition, "transform": _place.transform})
+	for link: Dictionary in links:
+		graph.links.append(link)
+	if part == null:
 		part = _create_part_node(_place.definition, index, _place.transform)
 	else:
 		part.global_transform = _place.transform
 		_update_graph_transform(part)
 		part.show()
-	var links: Array = _place.pending_links
-	for pending: Dictionary in links:
-		var link := {"a_part": part.graph_index, "a_port": pending.a_port, "b_part": pending.b_part, "b_port": pending.b_port}
-		graph.links.append(link)
+	for link: Dictionary in links:
 		link_added.emit(link)
 	_anchor_memory[_place.definition.id] = _place.anchor_port
 	_finish_place()
@@ -1072,10 +1144,11 @@ func commit_place() -> int:
 	_record_action(before)
 	graph_changed.emit()
 	if links.is_empty():
-		status_changed.emit("Placed on the floor.")
+		status_changed.emit("Placed on the floor. Not attached.")
 	else:
 		var translated_arguments: Array[int] = []
 		placement_status_changed.emit("Attached at %d holes.", [links.size()], translated_arguments)
+		mechanical_attachment_committed.emit()
 	return links.size()
 
 
@@ -1107,6 +1180,7 @@ func _finish_place() -> void:
 func _refresh_ghost() -> void:
 	if _ghost == null:
 		return
+	_ghost.visible = (_place.focus_point as Vector3).is_finite()
 	_ghost.global_transform = _place.transform
 	_ghost_material.set_shader_parameter("tint", SsokTheme.ERROR if _place.blocked else SsokTheme.ACCENT)
 
@@ -1271,7 +1345,8 @@ func _placement_input(event: InputEvent) -> bool:
 			if (event.pressed and not _move_drag) or (not event.pressed and _move_drag):
 				if get_viewport().gui_get_hovered_control() == null:
 					update_place_cursor(event.position)
-					commit_place()
+					if commit_place() < 0:
+						_move_drag = false
 				elif _move_drag:
 					cancel_place()
 				else:
