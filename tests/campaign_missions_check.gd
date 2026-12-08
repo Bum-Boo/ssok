@@ -33,6 +33,8 @@ func _run() -> void:
 			for level: Dictionary in CampaignMissions.all():
 				if level.available:
 					targets.append(level.id)
+		elif selection == "routes":
+			targets.clear()
 	for id: String in targets:
 		var level: Dictionary = StageLevels.find(id)
 		var stage: Dictionary = StageLevels.stage_definition(level)
@@ -138,7 +140,8 @@ func _check_campaign_route() -> void:
 		_check(CampaignMissions.unlocked(level, StageProgress.load_cleared()), level.id + " opens in course order")
 		var stage: Dictionary = StageLevels.stage_definition(level)
 		var project: Dictionary = stage.scene
-		_check(StageProgress.save_workspace(level.id, project, false) == OK and StageProgress.load_workspace(level.id).project == project,
+		var serialized: Variant = JSON.parse_string(JSON.stringify(project))
+		_check(StageProgress.save_workspace(level.id, project, false) == OK and StageProgress.load_workspace(level.id).project == serialized,
 			level.id + " independent workspace round-trip")
 		entered[level.id] = true
 		_check(StageProgress.mark_cleared(level.id) == OK, level.id + " test clear persists")
