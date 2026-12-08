@@ -4,6 +4,9 @@ extends KitCard
 signal assembly_requested
 signal dismissed
 
+const LIFETIME_MSEC: int = 3000
+var _expires_at_msec: int = -1
+
 
 static func create_overview(title: String, goal: String) -> KitStageOverview:
 	var card := KitStageOverview.new()
@@ -37,22 +40,20 @@ static func create_overview(title: String, goal: String) -> KitStageOverview:
 	skip.text = "Skip"
 	skip.pressed.connect(card.dismiss)
 	actions.add_child(skip)
-	var lifetime := Timer.new()
-	lifetime.one_shot = true
-	lifetime.wait_time = 3.0
-	lifetime.ignore_time_scale = true
-	lifetime.timeout.connect(card.dismiss)
-	card.add_child(lifetime)
-	card.ready.connect(card._start_lifetime.bind(lifetime))
 	return card
 
 
-func _start_lifetime(lifetime: Timer) -> void:
-	# First-use WebGL shader compilation can take longer than the card's entire lifetime.
+func _ready() -> void:
+	# Ignore the initial frame's accumulated delta when WebGL first compiles its shaders.
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 	if is_inside_tree() and visible:
-		lifetime.start()
+		_expires_at_msec = Time.get_ticks_msec() + LIFETIME_MSEC
+
+
+func _process(_delta: float) -> void:
+	if _expires_at_msec >= 0 and Time.get_ticks_msec() >= _expires_at_msec:
+		dismiss()
 
 
 func dismiss() -> void:

@@ -102,8 +102,8 @@ func _check_start(main: Node3D) -> void:
 	var graph: ConnectionGraph = main.assembly.graph
 	var expected: Dictionary = {"light-on": 1, "finish-line": 2, "raise-flag": 3}
 	_check(main._coach_answer.parts.size() - graph.parts.size() == expected[id], id + " omits the assembly exercise parts")
-	_check(main.coach.is_visible_in_tree() and main._coach_index == 0, id + " starts on first coach step")
-	_check(is_instance_valid(main._overview) and main._overview.is_visible_in_tree(), id + " shows the overview on a new visit")
+	_check(main._coach_index == 0, id + " starts on first coach step")
+	_check(is_instance_valid(main._overview) and main._overview.is_visible_in_tree() and not main.coach.is_visible_in_tree(), id + " shows an unobstructed overview on a new visit")
 	_check(main._parts_panel.visible and not main._side_panel.visible, id + " starts with the tray only")
 	var spec: Dictionary = main.session.level.assemble[0]
 	var parent: PartNode = main.assembly._part_nodes[StageTutorials.parent_index(graph, spec)]
@@ -116,6 +116,7 @@ func _check_layout(main: Node3D) -> void:
 	var coach: StageCoach = main.coach
 	if is_instance_valid(main._overview):
 		main._overview.dismiss()
+	_check(coach.is_visible_in_tree(), main.session.level.id + " restores the coach when the overview closes")
 	for locale: String in SsokLocale.LOCALES:
 		SsokLocale.select_locale(locale, false)
 		for appearance: String in ["light", "dark"]:

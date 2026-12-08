@@ -2229,9 +2229,14 @@ func _setup_scene_ui() -> void:
 			_overview = KitStageOverview.create_overview(session.level.title, session.level.goal)
 			_ui_root.add_child(_overview)
 			stage_hud.run_action.hide()
+			coach.hide()
+			goal_display.hide()
 			_overview.assembly_requested.connect(func() -> void: _show_drawer(0))
 			_overview.dismissed.connect(func() -> void:
 				_overview = null
+				coach.visible = not coach.collapsed
+				goal_display.show()
+				_guide_dirty = true
 				stage_hud.run_action.visible = not stage_hud.result.visible)
 	_layout_scene_ui()
 	# Start with the scene unobstructed, then open only the relevant tool.
@@ -2274,8 +2279,8 @@ func _refresh_guide() -> void:
 func _show_guide_progress(state: Dictionary) -> void:
 	var had_progress: bool = not _guide_results.is_empty()
 	var messages: Array[String] = [
-		"Assembly done! Let?s connect the wires.",
-		"Wiring done! Let?s try the blocks.",
+		"Assembly done! Let’s connect the wires.",
+		"Wiring done! Let’s try the blocks.",
 		"Code ready! Press Run to see what happens.",
 		"Run complete!"]
 	for index: int in state.completed.size():
@@ -2497,7 +2502,7 @@ func _refresh_coach() -> void:
 				pictured.append(definition)
 				break
 	coach.show_parts(pictured)
-	highlight.suspended = coach.collapsed or _cinema or _coach_modal_open()
+	highlight.suspended = coach.collapsed or _cinema or _coach_modal_open() or is_instance_valid(_overview)
 	var guide_step: Dictionary = _coach_steps[mini(_coach_index, total - 1)] if hold else step
 	var guide_pair: Dictionary = _coach_wire(guide_step) if hold else pair
 	highlight.target = null if completed else _coach_target(guide_step, guide_pair, ctx)
@@ -2790,6 +2795,9 @@ func _position_scene_panels() -> void:
 		return
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var top: float = stage_hud.goal_card.get_global_rect().end.y + 12.0
+	for toast: KitToast in [_phase_toast, _wire_toast]:
+		if toast != null:
+			toast.set_top_inset(top)
 	var tools: Control = _ui_root.get_node("ViewportTools")
 	if tools.visible:
 		tools.position = Vector2(12.0, top)
