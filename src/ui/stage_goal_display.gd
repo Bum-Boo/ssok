@@ -115,11 +115,15 @@ func _refresh() -> void:
 				"parked": "Inside parking zone", "wheel_turn": "Wheel rotation", "wheel_speed": "Wheel speed", "sequence": "Steps observed",
 				"eye_zone": "Sensor inside marked zone", "eye_strips": "Distinct strips crossed", "turn_yaw": "Turn angle", "spawn_radius": "Distance from start",
 				"tool_zone": "Tool inside target", "matching_light": "Light matches the surface", "object_lift": "Object rise", "safe_approach": "Safe final approach",
-				"gear_ratio": "Measured gear ratio", "chassis_height": "Height (m)", "spawn_distance": "Distance from start", "button_contact": "Wall contact"}.get(rule.metric, rule.metric))
-			if rule.metric in ["turn_yaw", "wheel_turn", "wheel_speed"]:
+				"gear_ratio": "Measured gear ratio", "chassis_height": "Height (m)", "spawn_distance": "Distance from start", "button_contact": "Button contact",
+				"bay_yaw": "Bay alignment", "rear_distance": "Rear distance", "platform_wheels": "All wheels on platform", "wired_light": "LED brightness",
+				"sample_in_cup": "Sample in cup"}.get(rule.metric, rule.metric))
+			if rule.metric in ["turn_yaw", "bay_yaw", "wheel_turn", "wheel_speed"]:
 				unit = "°/s" if rule.metric == "wheel_speed" else "°"
 			elif rule.metric in ["spawn_radius", "object_lift"]:
 				unit = "m"
+			elif rule.metric == "rear_distance":
+				unit = "cm"
 			current = "%.3f %s" % [float(value), unit] if value != null else tr("Measurement unavailable")
 		var lower_only: bool = rule.max >= 50.0 and rule.metric != "turn_yaw"
 		var target: String = "≥ %.3f %s" % [float(rule.min) * scale, unit] if lower_only else "%.3f–%.3f %s" % [float(rule.min) * scale, float(rule.max) * scale, unit]

@@ -13,7 +13,7 @@ const ARM_SIGNAL: Dictionary = {"a": ["kit_servo_desk", "signal"], "b": ["microb
 const BOARD_LED: Dictionary = {"a": ["kit_led", "signal_pin"], "b": ["microbit", "pin_13"]}
 const DASH_RIG: Array[Dictionary] = [{"part": "tt_motor", "parent": "kit_mount_dash", "ports": ["motor_right_back"]}]
 const READY: Array[String] = ["wheel", "barrier", "park", "flashes", "brake", "mat", "beacon_stop", "ticket", "turn", "reach", "reflect", "ramp", "strips", "doorbell", "expose", "correct", "gear", "sample", "filter", "dock", "reverse"]
-const CALIBRATION: Array[String] = ["reflect", "gear", "dock", "reverse", "sample", "ticket", "ramp", "doorbell"]
+const CALIBRATION: Array[String] = []
 static var _definitions: Dictionary = {}
 
 
@@ -70,12 +70,12 @@ static func next_after(id: String) -> Dictionary:
 
 ## First mission of each world is an independent entry point. Classic clears do not
 ## claim success in a physically different challenge.
-static func unlocked(level: Dictionary, cleared: Dictionary) -> bool:
+static func unlocked(level: Dictionary, cleared: Dictionary, opened: Dictionary = {}) -> bool:
 	if not level.get("available", false):
 		return false
 	var order: int = int(level.id.get_slice("-", 1))
 	var previous: Dictionary = find("%d-%d" % [int(level.world) + 1, order - 1])
-	return order == 1 or cleared.has(level.id) or not previous.get("available", false) or cleared.has(previous.id)
+	return order == 1 or cleared.has(level.id) or opened.has(level.id) or not previous.get("available", false) or cleared.has(previous.id)
 
 
 static func trial_count(level: Dictionary) -> int:

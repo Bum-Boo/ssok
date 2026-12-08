@@ -143,6 +143,12 @@ func observe(run_mode: RunMode, graph: ConnectionGraph, delta: float) -> void:
 		all_met = all_met and met and held[index] + 0.000001 >= rule.hold_seconds
 		measurements.append({"metric": rule.metric, "part_index": target.index, "value": value,
 			"state": sample.get("state", "valid"), "held_seconds": held[index], "met": met})
+		for key: String in ["details", "evidence"]:
+			if sample.has(key):
+				measurements.back()[key] = sample[key]
+		if not sample.get("failure", "").is_empty():
+			finish("not_met", sample.failure)
+			return
 	if all_met:
 		finish("success")
 

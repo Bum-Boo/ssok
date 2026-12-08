@@ -2,6 +2,8 @@ extends SceneTree
 
 var _failures: int = 0
 var _checks: int = 0
+var _trace: bool = false
+const NEAR_PATH: String = "res://tests/fixtures/campaign_calibration_near.json"
 
 
 func _initialize() -> void:
@@ -20,8 +22,10 @@ func _run() -> void:
 		_check(not ids.has(level.id) and (not level.available or StageDefinition.valid(StageLevels.stage_definition(level))), level.id + " unique valid mission")
 		ids[level.id] = true
 	_check(ids.size() == 36, "12 mission IDs for each of three worlds")
+	var near_cases: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NEAR_PATH))
 	var targets: PackedStringArray = PackedStringArray(["1-1", "1-2", "1-3", "1-4"])
 	if not OS.get_cmdline_user_args().is_empty():
+		_trace = "trace" in OS.get_cmdline_user_args()
 		var selection: String = OS.get_cmdline_user_args()[0]
 		targets = selection.split(",")
 		if selection == "enabled":
@@ -66,8 +70,35 @@ func _run() -> void:
 			await _attempt(main)
 			_check(not main.stages.evaluator.success, "1-3 powered short trip does not clear")
 			main._reset_attempt()
+		if near_cases.has(id):
+			var near_source: String = stage.author_solution.source
+			for patch: Array in near_cases[id]:
+				_check(near_source.contains(patch[0]), id + " near-case changes an existing command")
+				near_source = near_source.replace(patch[0], patch[1])
+			main._load_preset(ProjectStore.graph_from(stage.author_solution), near_source, "")
+			await _attempt(main)
+			var rejected: Dictionary = main.stages.evaluator.result()
+			_check(rejected.status == "not_met" and not rejected.measurements.is_empty()
+				and rejected.reason != "program_error" and not StageProgress.is_cleared(id),
+				id + " physical near-miss rejected " + str(rejected))
+			main._reset_attempt()
+		if id == "3-1":
+			var wrong_ratio: ConnectionGraph = ProjectStore.graph_from(stage.author_solution)
+			var reducer: int = BeginnerBuilds._first(wrong_ratio, &"kit_gear_3")
+			wrong_ratio.parts[reducer].part_def = MotionSnapshot._catalog()["kit_gear_2"]
+			main._load_preset(wrong_ratio, stage.author_solution.source, "")
+			await _attempt(main)
+			var wrong_result: Dictionary = main.stages.evaluator.result()
+			var observed_ratio: float = 0.0
+			for sample: Dictionary in wrong_result.measurements:
+				observed_ratio = float(sample.value) if sample.metric == "gear_ratio" else observed_ratio
+			_check(wrong_result.status == "not_met" and not StageProgress.is_cleared(id),
+				"3-1 running the 1:2 reducer cannot clear the 1:3 target (%s)" % observed_ratio)
+			main._reset_attempt()
 		if id != "1-1":
 			main._load_preset(ProjectStore.graph_from(stage.author_solution), stage.author_solution.source, "")
+		if _trace:
+			print("TRACE START %s %s" % [id, main.stages.evaluator.mission.field])
 		await _attempt(main)
 		_check(main.stages.evaluator.success and StageProgress.is_cleared(id), id + " measured clear " + str(main.stages.evaluator.result()))
 		if not main.stages.evaluator.success:
@@ -85,19 +116,81 @@ func _run() -> void:
 		main.queue_free()
 		await process_frame
 	_check(StageProgress.cleared_with_solution("light-on") and StageProgress.load_workspace("light-on").used_solution, "classic progress and workspace survive")
+	_check_campaign_route()
+	if "write-progress" in OS.get_cmdline_user_args():
+		var output: FileAccess = FileAccess.open("res://build/campaign-verified-progress.json", FileAccess.WRITE)
+		output.store_string(FileAccess.get_file_as_string(StageProgress.path))
 	DirAccess.remove_absolute(StageProgress.path)
 	print("Campaign checks: %d, failures: %d" % [_checks, _failures])
 	quit(int(_failures > 0))
+
+
+func _check_campaign_route() -> void:
+	var previous_path: String = StageProgress.path
+	StageProgress.path = previous_path + ".route"
+	var enabled: int = 0
+	var entered: Dictionary = {}
+	for level: Dictionary in CampaignMissions.all():
+		if not level.available:
+			_check(not CampaignMissions.unlocked(level, StageProgress.load_cleared()), level.id + " disabled ID cannot open")
+			continue
+		enabled += 1
+		_check(CampaignMissions.unlocked(level, StageProgress.load_cleared()), level.id + " opens in course order")
+		var stage: Dictionary = StageLevels.stage_definition(level)
+		var project: Dictionary = stage.scene
+		_check(StageProgress.save_workspace(level.id, project, false) == OK and StageProgress.load_workspace(level.id).project == project,
+			level.id + " independent workspace round-trip")
+		entered[level.id] = true
+		_check(StageProgress.mark_cleared(level.id) == OK, level.id + " test clear persists")
+	_check(StageProgress.load_opened() == entered, "%d workspace keys remain accessible" % enabled)
+	_check(CampaignMissions.unlocked(StageLevels.find("1-2"), {}, StageProgress.load_opened()), "older saved mission stays accessible without a new prerequisite")
+	DirAccess.remove_absolute(StageProgress.path)
+	StageProgress.path = previous_path
 
 
 func _attempt(main: Node3D) -> void:
 	main._on_run_button_pressed()
 	for tick: int in 1080:
 		await physics_frame
+		if _trace and tick % 15 == 0 and main.run_mode.is_built():
+			_sample(main)
 		if main.stages.evaluator.status == "success" and not main.stage_hud.result.visible:
 			continue
 		if main.stages.evaluator.status in ["success", "not_met", "indeterminate", "cancelled"] or not main.mode_button.button_pressed:
 			break
+
+
+func _sample(main: Node3D) -> void:
+	var mode: RunMode = main.run_mode
+	var judge: StageEvaluator = main.stages.evaluator
+	var parts: Dictionary = {}
+	var keys: Array[StringName] = [&"kit_mount_dash", &"kit_mount_rover", &"kit_contact_button", &"kit_line_sensor_low",
+		&"kit_env_ball", &"kit_env_cup", &"kit_gripper_base", &"hc_sr04"]
+	for key: StringName in keys:
+		var index: int = BeginnerBuilds._first(mode._graph, key)
+		if index >= 0:
+			var pose: Transform3D = mode.part_global_transform(index)
+			parts[String(key)] = [pose.origin, mode.bodies[index].linear_velocity.length()]
+			if key == &"kit_contact_button":
+				parts["button"] = mode.buttons[index].is_pressed()
+			if key == &"hc_sr04":
+				var sonar: SonarSensor = mode.sonar_for_part(index)
+				parts["sonar"] = sonar.last_distance_cm if sonar != null else -1.0
+	for index: int in mode.gears:
+		var gear: GearConstraint = mode.gears[index]
+		parts["gear"] = [gear.input.angular_velocity, gear.output.angular_velocity]
+	if not mode.buttons.is_empty():
+		parts["led"] = judge.measurement("led_lit", -1, mode).get("value")
+	if not judge.environment_walls.is_empty():
+		parts["gap"] = judge.measurement("wall_distance", -1, mode).get("value")
+	if judge.mission.field.has("sample_rig"):
+		var rig: RunMode = mode.get_node_or_null(NodePath(judge.mission.field.sample_rig)) as RunMode
+		if rig != null and rig.is_built():
+			parts["bench_ball"] = rig.bodies[0].global_position
+			parts["bench_cup"] = rig.cup_object_count()
+			parts["jaw_holding"] = mode._grippers.any(func(gripper: ContactGripper) -> bool: return gripper.is_holding())
+	print("TRACE %s #%d %.3f %s %s power=%s %s phase=%d/%0.2f" % [main.session.level.id, main._mission_trial, judge.elapsed,
+		main.runtime.state, main.runtime.last_failure, mode.power_problems(), parts, judge.mission._step, judge.mission._step_hold])
 
 
 func _check(condition: bool, report: String) -> void:

@@ -97,7 +97,7 @@ func show_stages() -> void:
 
 func start_stage(level_id: String) -> void:
 	var level: Dictionary = StageLevels.find(level_id)
-	if level.is_empty() or level.get("campaign", false) and not CampaignMissions.unlocked(level, StageProgress.load_cleared()):
+	if level.is_empty() or level.get("campaign", false) and not CampaignMissions.unlocked(level, StageProgress.load_cleared(), StageProgress.load_opened()):
 		show_stages()
 		return
 	_last_world = level.get("world", -1)

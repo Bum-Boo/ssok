@@ -46,6 +46,19 @@ static func is_cleared(id: String) -> bool:
 	return load_cleared().has(id)
 
 
+## A previously entered workspace remains accessible when a new prerequisite ships.
+static func load_opened() -> Dictionary:
+	var opened: Dictionary = {}
+	var data: Dictionary = _load()
+	for key: Variant in data.visits:
+		if key is String and data.visits[key] == true:
+			opened[key] = true
+	for key: Variant in data.workspaces:
+		if key is String and key.begins_with("stage:") and _valid_workspace(data.workspaces[key]):
+			opened[key.trim_prefix("stage:")] = true
+	return opened
+
+
 static func record_first_visit(id: String) -> bool:
 	var data: Dictionary = _load()
 	if data.cleared.has(id) or data.visits.has(id):
@@ -76,6 +89,8 @@ static func save_workspace(id: String, project: Dictionary, used_solution: bool)
 
 static func load_workspace(id: String) -> Dictionary:
 	var value: Variant = _load().workspaces.get("stage:" + id, {})
-	if not value is Dictionary or not ProjectStore.valid(value.get("project")) or not value.get("used_solution") is bool:
-		return {}
-	return value
+	return value if _valid_workspace(value) else {}
+
+
+static func _valid_workspace(value: Variant) -> bool:
+	return value is Dictionary and ProjectStore.valid(value.get("project")) and value.get("used_solution") is bool

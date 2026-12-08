@@ -22,7 +22,7 @@ static func is_jaw(definition: PartDef) -> bool:
 	return false
 
 
-static func discover(hardware: RunMode, graph: ConnectionGraph) -> Array[ContactGripper]:
+static func discover(hardware: RunMode, graph: ConnectionGraph, stage_payloads: Array[RigidBody3D] = []) -> Array[ContactGripper]:
 	var bases: Array[int] = []
 	var jaws: Array[int] = []
 	for part: int in graph.parts.size():
@@ -39,6 +39,9 @@ static func discover(hardware: RunMode, graph: ConnectionGraph) -> Array[Contact
 	for channel: Dictionary in hardware.wired_servo_channels():
 		wired[channel.part] = hardware.servos[channel.part]
 	var payloads: Dictionary[RigidBody3D, bool] = {}
+	for payload: RigidBody3D in stage_payloads:
+		if is_instance_valid(payload):
+			payloads[payload] = true
 	for part: int in graph.parts.size():
 		var definition: PartDef = graph.parts[part].part_def
 		if not topology.connected_parts.has(part) and (definition.get_meta(&"graspable", false) == true

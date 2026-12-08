@@ -83,7 +83,8 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 					for y: float in [0.12, 0.155]:
 						_box(root, Vector3(0.14, y, -0.065), Vector3(0.13, 0.005, 0.035), TEAL)
 				"sample":
-					field.sequence = [_phase(0, [["object_lift", 0.035, 1]]), _phase(0.5, [["cup_count", 1, 1]])]
+					_install_sample(stage, root, field)
+					field.sequence = [_phase(0, [["object_lift", 0.035, 1]]), _phase(0.5, [["sample_in_cup", 1, 1]])]
 		"park", "reverse":
 			var bay := Rect2(-0.60, -0.16, 0.34, 0.32) if level.challenge == "reverse" else Rect2(0.35, -0.16, 0.15, 0.32)
 			field.parking = bay
@@ -91,8 +92,9 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 			anchor = Vector3(bay.get_center().x, FLOOR + 0.07, 0)
 			reward = _sign(root, anchor + Vector3(0, 0, -0.18), level.title, INK)
 			if level.challenge == "reverse":
-				_obstacle(stage, Vector3(-0.64, FLOOR + 0.05, 0), Vector3(0.04, 0.10, 0.38), INK)
+				_obstacle(stage, Vector3(-0.64, FLOOR + 0.07, 0), Vector3(0.04, 0.14, 0.38), INK)
 				_obstacle(stage, Vector3(0.21, FLOOR + 0.05, 0.17), Vector3(0.12, 0.10, 0.028), GOLD)
+				field.reverse_entry = bay.end.x + 0.05
 			else:
 				field.spawn_limit = 0.32
 		"brake", "beacon_stop", "correct", "dock":
@@ -141,30 +143,86 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 			var ramp_mesh := MeshInstance3D.new()
 			ramp_mesh.mesh = ramp.mesh
 			body.add_child(ramp_mesh)
+			# A continuous profile avoids the duplicate contact edge at the crest.
 			var shape := ConvexPolygonShape3D.new()
-			shape.points = ramp.collision_points
+			var profile := PackedVector3Array()
+			for z: float in [-0.17, 0.17]:
+				for point: Vector2 in [Vector2(0.19, FLOOR), Vector2(0.59, FLOOR + 0.07053), Vector2(0.99, FLOOR + 0.07053), Vector2(0.99, FLOOR)]:
+					profile.append(body.transform.affine_inverse() * Vector3(point.x, point.y, z))
+			shape.points = profile
 			var collider := CollisionShape3D.new()
 			collider.shape = shape
 			body.add_child(collider)
-			_obstacle(stage, Vector3(0.79, FLOOR + 0.035, 0), Vector3(0.40, 0.070, 0.35), Color("#496469"))
-			field.parking = Rect2(0.59, -0.17, 0.39, 0.34)
+			_box(root, Vector3(0.79, FLOOR + 0.035265, 0), Vector3(0.40, 0.07053, 0.34), Color("#496469"))
+			field.parking = Rect2(0.59, -0.125, 0.30, 0.25)
+			field.sequence = [_phase(0.1, [["chassis_height", 0.08, 0.125]]),
+				_phase(0.5, [["platform_wheels", 1, 1], ["robot_speed", 0, 0.015]])]
 			anchor = Vector3(0.79, 0.19, 0)
 			reward = _sign(root, anchor + Vector3(0, 0, -0.16), level.title, INK)
 		"ticket", "doorbell":
 			_lane(root, 0.4)
-			_obstacle(stage, Vector3(0.415, FLOOR + 0.055, 0), Vector3(0.025, 0.11, 0.32), Color("#bd6b4a"))
+			var center_y: float = FLOOR + 0.055 if level.challenge == "ticket" else 0.179
+			var height: float = 0.11 if level.challenge == "ticket" else 0.020
+			var plate: StaticBody3D = _obstacle(stage, Vector3(0.415, center_y, 0), Vector3(0.025, height, 0.32), Color("#bd6b4a"))
+			plate.set_meta(&"campaign_contact", &"service_plate")
 			anchor = Vector3(0.40, 0.16, 0)
 			reward = _sign(root, anchor, level.title, INK)
 			field.spawn_limit = 0.26
-			var end_checks: Array = [["button_contact", 0, 0], ["led_lit", 0, 0.05]]
+			field.button_target = &"service_plate"
+			field.button_light_only = level.challenge == "doorbell"
+			var end_checks: Array = [["button_contact", 0, 0], ["wired_light", 0, 0.05]]
 			if level.challenge == "ticket":
 				end_checks.append_array([["spawn_distance", 0, 0.08], ["robot_speed", 0, 0.015]])
-			field.sequence = [_phase(0.1, [["button_contact", 0, 0], ["led_lit", 0, 0.05]]),
-				_phase(0.4, [["button_contact", 1, 1], ["led_lit", 0.5, 1]]), _phase(0.5 if level.challenge == "ticket" else 0.3, end_checks)]
+			field.sequence = [_phase(0.1, [["button_contact", 0, 0], ["wired_light", 0, 0.05]]),
+				_phase(0.3 if level.challenge == "ticket" else 0.4, [["button_contact", 1, 1], ["wired_light", 0.5, 1]]),
+				_phase(0.5 if level.challenge == "ticket" else 0.3, end_checks)]
 	stage.mission_anchor = anchor
 	stage.mission_sign = reward
 	stage.mission_field = field
 	return field
+
+
+## The supplied bench owns the ball and cup. Learners cannot drag them into a winning pose.
+static func _install_sample(stage: StageLevel, root: Node3D, field: Dictionary) -> void:
+	var layout: ConnectionGraph = ClawCranePreset.build()
+	var props := ConnectionGraph.new()
+	for id: StringName in [&"kit_env_ball", &"kit_env_cup"]:
+		var entry: Dictionary = layout.parts[BeginnerBuilds._first(layout, id)].duplicate()
+		props.parts.append(entry)
+	props.parts[1].transform.origin.z = -0.237
+	var pickup: Vector3 = props.parts[0].transform.origin
+	var rig := RunMode.new()
+	rig.name = "SpecimenBench"
+	root.add_child(rig)
+	rig.build(props)
+	rig.bodies[0].freeze = true
+	rig.bodies[0].continuous_cd = true
+	rig.bodies[0].linear_damp = 0.45
+	field.sample_rig = String(rig.get_path())
+	field.sample_origin = pickup
+	# A low cradle stops idle rolling without squeezing the sphere or touching the jaws.
+	for edge: Vector2 in [Vector2(0.020, 0), Vector2(-0.020, 0), Vector2(0, 0.020), Vector2(0, -0.020)]:
+		var along_x: bool = edge.x != 0.0
+		var lip_size := Vector3(0.004 if along_x else 0.038, 0.007, 0.038 if along_x else 0.004)
+		_obstacle(stage, Vector3(pickup.x + edge.x, FLOOR + 0.0035, pickup.z + edge.y), lip_size, GOLD)
+	_obstacle(stage, Vector3(0.207, FLOOR + 0.035, -0.07), Vector3(0.18, 0.07, 0.014), INK)
+
+
+static func sample_payloads(stage: StageLevel, running: bool) -> Array[RigidBody3D]:
+	var payloads: Array[RigidBody3D] = []
+	if not is_instance_valid(stage) or not stage.mission_field.has("sample_rig"):
+		return payloads
+	var rig: RunMode = stage.get_node_or_null(NodePath(stage.mission_field.sample_rig)) as RunMode
+	if rig == null or not rig.is_built():
+		return payloads
+	var ball: RigidBody3D = rig.bodies[0]
+	ball.freeze = not running
+	ball.global_position = stage.mission_field.sample_origin
+	ball.linear_velocity = Vector3.ZERO
+	ball.angular_velocity = Vector3.ZERO
+	if running:
+		payloads.append(ball)
+	return payloads
 
 
 static func _lane(parent: Node3D, end_x: float) -> void:

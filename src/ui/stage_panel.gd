@@ -220,6 +220,7 @@ func _show_result() -> void:
 		"target_missing", "target_changed": message = "The target part changed or was removed. Choose it again and recreate the challenge."
 		"part_limit": message = "This build exceeds the challenge part limit. Remove parts and try again."
 		"mission_start": message = "Start behind the line or below the target, then move there during the run."
+		"light_before_contact": message = "The light stayed on without the button touching the plate."
 		"time_limit": message = "Time is up. Change your build or code and try again."
 		"program_error": message = "The program stopped with an error. Fix the highlighted code and try again."
 		"sensor_missing", "sensor_unavailable": message = "The target sensor is unavailable. Check its wiring and try again."

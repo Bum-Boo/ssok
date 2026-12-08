@@ -33,7 +33,7 @@ var _rolling_balls: Array[RigidBody3D] = []
 var _grippers: Array[ContactGripper] = []
 
 
-func build(graph: ConnectionGraph) -> void:
+func build(graph: ConnectionGraph, stage_payloads: Array[RigidBody3D] = []) -> void:
 	teardown()
 	_graph = graph
 	var groups: Array[int] = []
@@ -84,7 +84,7 @@ func build(graph: ConnectionGraph) -> void:
 	for link: Dictionary in graph.links:
 		_make_joint(link)
 	refresh_power()
-	_grippers = ContactGripper.discover(self, graph)
+	_grippers = ContactGripper.discover(self, graph, stage_payloads)
 
 
 ## Re-evaluates power for the built robot, for example after the switch is flipped.

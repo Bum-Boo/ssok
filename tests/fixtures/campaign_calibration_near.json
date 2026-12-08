@@ -1,0 +1,10 @@
+{
+  "1-12": [["sleep(1500)", "sleep(280)"]],
+  "2-3": [["if eye.is_dark():", "if eye.value() < 1024:"]],
+  "2-4": [["sleep(3000)", "sleep(2580)"]],
+  "2-8": [["led.off()\nwhile", "led.on()\nsleep(160)\nled.off()\nwhile"]],
+  "3-1": [["sleep(2000)", "sleep(80)"]],
+  "3-2": [["turntable.write_relative(94)", "turntable.write_relative(48)"]],
+  "3-8": [["left.forward(6)", "left.forward(21)"], ["right.forward(6)", "right.forward(21)"]],
+  "3-10": [["sonar.distance_cm() > 8", "sonar.distance_cm() > 23"]]
+}

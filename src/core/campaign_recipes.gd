@@ -60,7 +60,7 @@ static func definition(level: Dictionary) -> Dictionary:
 					code += "for scan in range(280):\n    d = sonar.distance_cm()\n    if d > 24:\n        left.forward(15)\n        right.forward(15)\n    elif d < 20:\n        left.backward(15)\n        right.backward(15)\n    else:\n        stop()\n    sleep(25)\nstop()\n"
 					rules.assign([StageDefinition.rule("sonar_distance", "hc_sr04", 20, 24, 0.5), _rule(STOPPED, 0, 0.015, 0.5), _rule("wall_contact", 0, 0)])
 				"dock":
-					code += "while sonar.distance_cm() > 14.8:\n    d = sonar.distance_cm()\n    if d > 40:\n        left.forward(55)\n        right.forward(55)\n    elif d > 28:\n        left.forward(24)\n        right.forward(24)\n    else:\n        left.forward(10)\n        right.forward(10)\n    sleep(20)\nstop()\nsleep(800)\n"
+					code += "while sonar.distance_cm() > 12:\n    d = sonar.distance_cm()\n    if d > 43:\n        left.forward(55)\n        right.forward(55)\n    elif d > 34:\n        left.forward(20)\n        right.forward(20)\n    else:\n        left.forward(6)\n        right.forward(6)\n    sleep(20)\nstop()\nsleep(1200)\n"
 				_:
 					code += "while sonar.distance_cm() > 14.8:\n    left.forward(25)\n    right.forward(25)\n    sleep(20)\nstop()\n"
 			if level.challenge == "beacon_stop":
@@ -107,17 +107,24 @@ static func definition(level: Dictionary) -> Dictionary:
 			BeginnerBuilds.without(answer, [&"hc_sr04"])
 			starter = BeginnerBuilds.without(CampaignMissions._copy_graph(answer), [&"kit_wheel_grouser_90"])
 			StageTutorials.remove_wire(starter, CampaignMissions.DRIVER_POWER)
-			code = _timed_drive(45, 1700)
+			code = DRIVE + "left.forward(48)\nright.forward(48)\nsleep(3000)\nleft.forward(18)\nright.forward(18)\nsleep(380)\nstop()\nsleep(1500)\n"
 			starter_code = DRIVE
-			rules.assign([_rule("parked", 1, 1, 0.5), _rule("chassis_height", 0.165, 0.22, 0.5), _rule(STOPPED, 0, 0.015, 0.5)])
+			rules.assign([_rule("sequence", 2, 2)])
 		"ticket", "doorbell":
-			answer = DashPreset.build(false)
-			BeginnerBuilds.without(answer, [&"kit_line_sensor_low"])
-			var beam: int = PresetBuild.attach(answer, 0, "left_sensor_front", "kit_beam_100", "h0_back", Basis(Vector3.BACK, Vector3.RIGHT, Vector3.UP))
-			var button: int = PresetBuild.attach(answer, beam, "h4_front", "kit_contact_button", "mount_0_back", RoverPreset.FORWARD_MOUNT)
+			var button: int
+			if level.challenge == "ticket":
+				answer = DashPreset.build(false)
+				BeginnerBuilds.without(answer, [&"kit_line_sensor_low"])
+				var beam: int = PresetBuild.attach(answer, 0, "left_sensor_front", "kit_beam_100", "h0_back", PresetBuild.SIDE)
+				button = PresetBuild.attach(answer, beam, "h4_front", "kit_contact_button", "mount_0_back", RoverPreset.FORWARD_MOUNT)
+				var led: int = PresetBuild.attach(answer, 0, "right_sensor_front", "kit_led", "mount_0_back")
+				PresetBuild.link(answer, PowerNet.board_part(answer), "pin_13", led, "signal_pin")
+			else:
+				answer = RoverPreset.build()
+				BeginnerBuilds.without(answer, [&"hc_sr04"])
+				var mast: int = BeginnerBuilds._first(answer, &"kit_sensor_mast")
+				button = PresetBuild.attach(answer, mast, "head_0_front", "kit_contact_button", "mount_0_back", RoverPreset.FORWARD_MOUNT)
 			PresetBuild.link(answer, PowerNet.board_part(answer), "pin_1", button, "signal_pin")
-			var led: int = PresetBuild.attach(answer, 0, "right_sensor_front", "kit_led", "mount_0_back")
-			PresetBuild.link(answer, PowerNet.board_part(answer), "pin_13", led, "signal_pin")
 			starter = BeginnerBuilds.without(CampaignMissions._copy_graph(answer), [&"kit_contact_button", &"kit_led", &"kit_beam_100"])
 			if level.challenge == "ticket":
 				BeginnerBuilds.without(starter, [&"tt_motor", &"wheel_65", &"motor_driver", &"ball_caster"])
@@ -147,22 +154,35 @@ static func definition(level: Dictionary) -> Dictionary:
 		"gear":
 			answer = _gear_build()
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), [{"part": "kit_axle_40", "parent": "tt_motor", "ports": ["shaft_left"]}])
-			code = DRIVE + "left.forward(30)\nsleep(2000)\nstop()\n"
+			code = "left = Motor(pin0, pin8)\nleft.forward(30)\nsleep(2000)\nstop()\n"
 			starter_code = code
 			rules.assign([_rule("gear_ratio", 2.8, 3.2, 0.5)])
 		"sample":
 			answer = ClawCranePreset.build()
-			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), ARM_LINK)
-			code = ClawCranePreset.ANSWER_CODE
+			BeginnerBuilds.without(answer, [&"kit_env_ball", &"kit_env_cup"])
+			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer),
+				[{"part": "kit_servo_link_100", "parent": "kit_servo_desk", "parent_ordinal": 1, "ports": ["output"]}])
+			code = "turntable = Servo(2)\nboom = Servo(3)\njaw = Servo(4)\nturntable.write_relative(0)\nboom.write_relative(0)\njaw.write_relative(0)\nsleep(0.6)\njaw.write_relative(48)\nsleep(0.8)\nboom.write_relative(60)\nsleep(1.2)\nturntable.write_relative(94)\nsleep(1.4)\nboom.write_relative(53)\nsleep(0.75)\njaw.write_relative(0)\nsleep(1.8)\n"
 			starter_code = ""
 			rules.assign([_rule("sequence", 2, 2)])
 		"reverse":
 			answer = DashPreset.build(false)
 			BeginnerBuilds.without(answer, [&"kit_line_sensor_low"])
+			var rear_arm: int = PresetBuild.attach(answer, 0, "motor_right_front", "kit_beam_100", "h4_back", PresetBuild.SIDE)
+			var rear_facing := Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT)
+			var sonar: int = PresetBuild.attach(answer, rear_arm, "h0_front", "hc_sr04", "kit_h0_back", rear_facing)
+			PresetBuild.attach(answer, rear_arm, "h1_front", "kit_beam_60", "h1_back", Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP))
+			var board: int = PowerNet.board_part(answer)
+			PresetBuild.link(answer, board, "pin_1", sonar, "trig_pin")
+			PresetBuild.link(answer, board, "pin_2", sonar, "echo_pin")
+			BeginnerBuilds.strip_power(answer)
+			BeginnerBuilds.wire_power(answer)
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), CampaignMissions.DASH_RIG)
-			code = DRIVE + "left.backward(22)\nright.backward(22)\nsleep(2220)\nstop()\nsleep(900)\n"
+			BeginnerBuilds.without(starter, [&"hc_sr04", &"kit_beam_60"])
+			code = DRIVE + SONAR + "left.forward(19)\nright.backward(19)\nsleep(210)\nstop()\nsleep(260)\nwhile sonar.distance_cm() > 8:\n    if sonar.distance_cm() > 26:\n        left.backward(26)\n        right.backward(26)\n    else:\n        left.backward(12)\n        right.backward(12)\n    sleep(25)\nstop()\nsleep(380)\nleft.backward(19)\nright.forward(19)\nsleep(220)\nstop()\nsleep(1000)\n"
 			starter_code = DRIVE
-			rules.assign([_rule("parked", 1, 1, 0.5), _rule("turn_yaw", 0, 12, 0.5), _rule(STOPPED, 0, 0.015, 0.5), _rule("wall_contact", 0, 0)])
+			rules.assign([_rule("parked", 1, 1, 0.5), _rule("bay_yaw", 0, 12, 0.5), _rule("rear_distance", 3, 14, 0.5),
+				_rule(STOPPED, 0, 0.015, 0.5), _rule("wall_contact", 0, 0)])
 		_:
 			return {}
 	var stage: Dictionary = StageDefinition.create(level.id, level.title, answer, code, rules)
@@ -200,8 +220,9 @@ static func _gear_build() -> ConnectionGraph:
 	BeginnerBuilds.without(graph, [&"hc_sr04", &"kit_wheel_grouser_90"])
 	PresetBuild.move_up(graph, 0.075)
 	var motor: int = BeginnerBuilds._first(graph, &"tt_motor")
-	var axle: int = PresetBuild.attach(graph, motor, "shaft_left", "kit_axle_40", "motor_hub", graph.parts[motor].transform.basis)
-	var gear: int = PresetBuild.attach(graph, axle, "front", "kit_gear_3", "input", graph.parts[axle].transform.basis)
-	var output: int = PresetBuild.attach(graph, gear, "output", "kit_axle_40", "back", graph.parts[gear].transform.basis)
-	PresetBuild.attach(graph, output, "front", "kit_wheel_90", "kit_hub", graph.parts[output].transform.basis)
+	var outward := Basis(Vector3.UP, PI)
+	var axle: int = PresetBuild.attach(graph, motor, "shaft_left", "kit_axle_40", "motor_hub", outward)
+	var gear: int = PresetBuild.attach(graph, axle, "front", "kit_gear_3", "input")
+	var output: int = PresetBuild.attach(graph, gear, "output", "kit_axle_40", "back", outward)
+	PresetBuild.attach(graph, output, "front", "kit_wheel_90", "kit_hub", outward)
 	return graph

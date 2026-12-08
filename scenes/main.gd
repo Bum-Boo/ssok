@@ -1375,7 +1375,7 @@ func _on_mode_toggled(run: bool) -> void:
 		_begin_run_record()
 		run_mode.power_tier = _power_tier()
 		run_mode.power_on = _power_on
-		run_mode.build(assembly.graph)
+		run_mode.build(assembly.graph, CampaignField.sample_payloads(_level, true))
 		_port_indicators.set_run_mode(run_mode)
 		wire_visuals.set_run_mode(run_mode)
 		_colorize(run_mode)
@@ -1394,6 +1394,7 @@ func _on_mode_toggled(run: bool) -> void:
 		_port_indicators.set_run_mode(null)
 		wire_visuals.set_run_mode(null)
 		run_mode.teardown()
+		CampaignField.sample_payloads(_level, false)
 		assembly.visible = true
 		assembly.process_mode = Node.PROCESS_MODE_INHERIT
 		_set_status("Drag a part onto a hole to attach it")
@@ -1409,6 +1410,10 @@ func _on_run_pressed() -> void:
 	if runtime.is_running() or motion_lab.visible or tutorial.visible or pickup_lab.visible:
 		return
 	if blocks.has_draft() and not blocks._apply():
+		return
+	if _mission_trial > 0 and not _mission_trials.is_empty() and _mission_trials[0].get("workspace_key", "") != _workspace_key():
+		_reset_attempt()
+		stage_hud.show_problem("Use the same build and program in both layouts. Start the trial pair again.")
 		return
 	var validation: Dictionary = runtime.validate(code_edit.text, false)
 	if not validation.is_empty():
@@ -1998,6 +2003,7 @@ func _enter_stage(level: Dictionary) -> void:
 	if level.get("challenge", "") in ["wheel", "gear"]:
 		run_mode.anchored_part_ids.append(&"kit_mount_rover")
 		if level.challenge == "gear":
+			run_mode.anchored_part_ids.append(&"kit_gear_2")
 			run_mode.anchored_part_ids.append(&"kit_gear_3")
 	if level.get("challenge", "") == "reflect":
 		run_mode.anchored_part_ids.append(&"kit_mount_dash")
@@ -2041,7 +2047,7 @@ func _enter_stage(level: Dictionary) -> void:
 	stage_hud.retry_requested.connect(_reset_attempt)
 	stage_hud.next_requested.connect(func() -> void:
 		var next: Dictionary = StageLevels.next_after(level.id)
-		if not next.is_empty() and (not level.get("campaign", false) or CampaignMissions.unlocked(next, StageProgress.load_cleared())) and _save_stage_workspace():
+		if not next.is_empty() and (not level.get("campaign", false) or CampaignMissions.unlocked(next, StageProgress.load_cleared(), StageProgress.load_opened())) and _save_stage_workspace():
 			next_stage_requested.emit(next.id))
 	stage_hud.list_requested.connect(_request_exit)
 	stage_hud.exit_pressed.connect(_request_exit)
@@ -2135,7 +2141,10 @@ func _on_stage_outcome(message: String) -> void:
 	if stage_hud == null:
 		return
 	if stages.evaluator.success and session.level.get("campaign", false):
-		_mission_trials.append(stages.evaluator.result())
+		var observed: Dictionary = stages.evaluator.result()
+		if CampaignMissions.trial_count(session.level) > 1:
+			observed.workspace_key = _run_key
+		_mission_trials.append(observed)
 		if _mission_trial + 1 < CampaignMissions.trial_count(session.level):
 			_advance_mission_trial.call_deferred(stages.evaluator.execution_id)
 			return

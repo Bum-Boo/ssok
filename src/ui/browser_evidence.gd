@@ -78,13 +78,21 @@ func _publish_mission() -> void:
 		return
 	var graph: ConnectionGraph = _app.assembly.graph
 	var camera: Camera3D = _app.get_node("Camera3D")
+	var program: TabContainer = _app.program_tabs
+	var tabs: TabBar = program.get_tab_bar()
+	var code_tab: Array = []
+	for index: int in program.get_tab_count():
+		if program.get_tab_control(index).name == "Code" and tabs.is_visible_in_tree() and not program.is_tab_hidden(index):
+			var center: Vector2 = tabs.global_position + tabs.get_tab_rect(index).get_center()
+			code_tab = [center.x, center.y]
+			break
 	var controls: Dictionary = {
 		"exit": point(hud.goal_card.find_child("ExitButton", true, false)),
 		"run": point(hud.run_action), "next": point(hud.next_button), "retry": point(hud.retry_button),
 		"menu": point(hud.find_child("SolutionMenu", true, false)),
 		"confirm": point(_app._stage_replace_dialog.confirm_button) if is_instance_valid(_app._stage_replace_dialog) else [],
 		"assembly": point(hud.chips[0]), "wiring": point(hud.chips[1]), "code": point(hud.chips[2]),
-		"search": point(_app.part_search),
+		"code_tab": code_tab, "editor": point(_app.code_edit), "search": point(_app.part_search),
 	}
 	var parts: Dictionary = {}
 	for button: Button in _app.part_buttons:
@@ -113,6 +121,7 @@ func _publish_mission() -> void:
 		"feedback": {"title": feedback._title.text, "detail": feedback._detail.text, "visible": feedback._card.visible} if is_instance_valid(feedback) else {},
 		"held": _app.assembly.placement_active, "link_count": graph.links.size(), "part_count": graph.parts.size(),
 		"physics_parts": physics_parts, "floor": [floor.x, floor.y],
+		"source": _app.code_edit.text, "cleared": StageProgress.is_cleared(_app.session.get("level", {}).get("id", "")),
 	}
 	JavaScriptBridge.eval("window.__ssokCampaign = " + JSON.stringify(audit) + ";", true)
 

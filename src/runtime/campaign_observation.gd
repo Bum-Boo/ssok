@@ -17,6 +17,11 @@ var _safe: bool = true
 var _dark_total: float = 0.0
 var _last_position: Vector3
 var _max_spawn_radius: float = 0.0
+var _early_light_hold: float = 0.0
+var _false_light: bool = false
+var _entered_approach: bool = false
+var _peak_approach: float = 0.0
+var _milestones: Array[Dictionary] = []
 
 
 func reset() -> void:
@@ -34,6 +39,11 @@ func reset() -> void:
 	_dark_total = 0.0
 	_last_position = Vector3.ZERO
 	_max_spawn_radius = 0.0
+	_early_light_hold = 0.0
+	_false_light = false
+	_entered_approach = false
+	_peak_approach = 0.0
+	_milestones.clear()
 
 
 func start_valid(graph: ConnectionGraph) -> bool:
@@ -49,6 +59,10 @@ func start_valid(graph: ConnectionGraph) -> bool:
 			var box: AABB = part.transform * part.part_def.mesh.get_aabb()
 			if part.part_def.id == &"kit_gripper_base" and box.end.y >= field.lift_limit:
 				return false
+	if field.has("reverse_entry"):
+		var chassis: int = _chassis(graph)
+		if chassis < 0 or graph.parts[chassis].transform.origin.x < float(field.reverse_entry):
+			return false
 	return true
 
 
@@ -90,20 +104,35 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 				return {"error": "mission_environment_missing"}
 			var delta: float = judge.elapsed - _duration
 			_duration = judge.elapsed
+			if field.get("button_light_only", false):
+				var button: Dictionary = observe("button_contact", mode, judge)
+				var light: Dictionary = observe("wired_light", mode, judge)
+				if button.has("error"):
+					return button
+				if light.has("error"):
+					return light
+				# Keep a small window for the polling program and contact debounce.
+				_early_light_hold = _early_light_hold + delta if light.value > 0.05 and button.value == 0.0 else 0.0
+				_false_light = _false_light or _early_light_hold > 0.10
+				if _false_light:
+					return {"value": float(_step), "state": "valid", "failure": "light_before_contact", "details": {"phases": _milestones.duplicate(true)}}
 			if _step < steps.size():
 				var step: Dictionary = steps[_step]
 				var met: bool = true
+				var values: Dictionary = {}
 				for condition: Array in step.checks:
 					var sample: Dictionary = _condition(condition, mode, judge)
 					if sample.has("error"):
 						return sample
 					var value: Variant = sample.get("value")
+					values[condition[0]] = value
 					met = met and value != null and value >= condition[1] and value <= condition[2]
 				_step_hold = _step_hold + delta if met else 0.0
 				if met and _step_hold + 0.000001 >= step.seconds:
+					_milestones.append({"phase": _step + 1, "seconds": judge.elapsed, "observed": values})
 					_step += 1
 					_step_hold = 0.0
-			return _value(float(_step))
+			return {"value": float(_step), "state": "valid", "details": {"phases": _milestones.duplicate(true)}}
 		"wheel_turn", "wheel_speed":
 			var wheel: int = _attached_to(mode._graph, "tt_motor", "shaft_left")
 			if wheel < 0:
@@ -119,7 +148,7 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 			if reading.has("error"):
 				return reading
 			if metric == "matching_light":
-				var brightness: Dictionary = judge.measurement("led_lit", -1, mode)
+				var brightness: Dictionary = observe("wired_light", mode, judge)
 				if brightness.has("error"):
 					return brightness
 				if not reading.valid:
@@ -135,12 +164,25 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 			if _checked < strips.size() and reading.valid and reading.dark and (strips[_checked] as Rect2).has_point(point):
 				_checked += 1
 			return _value(float(_checked))
-		"turn_yaw", "spawn_radius", "spawn_distance", "chassis_height":
+		"turn_yaw", "spawn_radius", "spawn_distance", "chassis_height", "bay_yaw", "rear_distance":
 			var index: int = _chassis(mode._graph)
 			if index < 0:
 				return {"error": "target_missing"}
 			var initial: Transform3D = mode._graph.parts[index].transform
 			var current: Transform3D = mode.part_global_transform(index)
+			if metric == "rear_distance":
+				for sensor_index: int in mode._graph.parts.size():
+					if mode._graph.parts[sensor_index].part_def.id != &"hc_sr04":
+						continue
+					var sensor_pose: Transform3D = mode.part_global_transform(sensor_index)
+					if sensor_pose.basis.z.dot(-current.basis.x) < 0.85 or not mode.part_powered(sensor_index):
+						continue
+					var sensor: SonarSensor = mode.sonar_for_part(sensor_index)
+					if sensor != null:
+						var distance: float = sensor.measure_cm()
+						if sensor.last_valid:
+							return _value(distance)
+				return {"value": null, "state": "out_of_range"}
 			if metric == "chassis_height":
 				return _value(current.origin.y)
 			if metric in ["spawn_radius", "spawn_distance"]:
@@ -151,6 +193,8 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 				return _value(_max_spawn_radius)
 			var start := Vector2(initial.basis.x.x, initial.basis.x.z).normalized()
 			var direction := Vector2(current.basis.x.x, current.basis.x.z).normalized()
+			if metric == "bay_yaw":
+				return _value(absf(rad_to_deg(Vector2.RIGHT.angle_to(direction))))
 			return _value(absf(rad_to_deg(start.angle_to(direction))))
 		"tool_zone":
 			var index: int = BeginnerBuilds._first(mode._graph, &"kit_gripper_base")
@@ -158,36 +202,89 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 				return {"error": "target_missing"}
 			var position: Vector3 = StageEvaluator.part_bounds(mode, index).get_center()
 			return _value(float(int(position.distance_to(field.tool_zone) <= 0.025)))
-		"object_lift":
+		"object_lift", "sample_in_cup":
+			if field.has("sample_rig"):
+				var rig: RunMode = mode.get_node_or_null(NodePath(field.sample_rig)) as RunMode
+				if rig == null or not rig.is_built():
+					return {"error": "mission_environment_missing"}
+				var ball: RigidBody3D = rig.bodies[0]
+				if metric == "sample_in_cup":
+					for gripper: ContactGripper in mode._grippers:
+						if gripper.is_holding():
+							return _value(0.0)
+					return _value(float(rig.cup_object_count()))
+				return _value(ball.global_position.y - (field.sample_origin as Vector3).y)
 			var object: int = BeginnerBuilds._first(mode._graph, &"kit_env_ball")
 			if object < 0:
 				return {"error": "target_missing"}
 			return _value(mode.part_global_transform(object).origin.y - mode._graph.parts[object].transform.origin.y)
 		"safe_approach":
 			var gap: Dictionary = judge.measurement("wall_distance", -1, mode)
-			var speed: Dictionary = judge.measurement("robot_speed", -1, mode)
 			if gap.has("error"):
 				return gap
-			if speed.has("error"):
-				return speed
-			_safe = _safe and not (gap.value <= 0.15 and speed.value > 0.12)
-			return _value(float(int(_safe)))
+			var index: int = _chassis(mode._graph)
+			if index < 0:
+				return {"error": "target_missing"}
+			_entered_approach = _entered_approach or gap.value <= 0.15
+			if _entered_approach:
+				_peak_approach = maxf(_peak_approach, mode.bodies[index].linear_velocity.length())
+				_safe = _safe and _peak_approach <= 0.12
+			return {"value": float(int(_safe and _entered_approach)), "state": "valid",
+				"details": {"gap_m": gap.value, "max_chassis_speed_m_s": _peak_approach}}
 		"button_contact":
 			for pin: int in Wiring.pin_map(mode._graph):
 				var part: int = mode.single_signal_part(pin, "Button")
-				if mode.buttons.has(part) and mode.buttons[part].is_pressed():
-					return _value(1.0)
+				if mode.buttons.has(part):
+					var button: ContactButton = mode.buttons[part]
+					var pressed: bool = button.pressed_against(field.button_target) if field.has("button_target") else button.is_pressed()
+					if pressed:
+						return _value(1.0)
 			return _value(0.0)
+		"wired_light":
+			var board: int = PowerNet.board_part(mode._graph)
+			if board < 0 or not mode.part_powered(board):
+				return {"error": "target_missing"}
+			var brightest: float = -1.0
+			for pin: int in Wiring.pin_map(mode._graph):
+				var part: int = mode.single_signal_part(pin, "LED")
+				if mode.leds.has(part) and mode.part_powered(part):
+					brightest = maxf(brightest, (mode.leds[part] as LEDDevice).brightness)
+			return _value(brightest) if brightest >= 0.0 else {"error": "target_missing"}
+		"platform_wheels":
+			var chassis: int = _chassis(mode._graph)
+			if chassis < 0:
+				return {"error": "target_missing"}
+			var zone: Rect2 = field.parking
+			var center: Vector3 = mode.part_global_transform(chassis).origin
+			if center.y < 0.165 or not zone.has_point(Vector2(center.x, center.z)):
+				return _value(0.0)
+			var drivetrain: Array[RID] = mode.robot_rids(chassis)
+			var wheels: int = 0
+			for index: int in mode._graph.parts.size():
+				if mode._graph.parts[index].part_def.wheel_radius <= 0.0 or mode.bodies[index].get_rid() not in drivetrain:
+					continue
+				var wheel: Vector3 = mode.part_global_transform(index).origin
+				if wheel.y >= 0.155 and zone.has_point(Vector2(wheel.x, wheel.z)):
+					wheels += 1
+			return _value(float(int(wheels >= 4)))
 		"gear_ratio":
 			for index: int in mode.gears:
 				var gear: GearConstraint = mode.gears[index]
 				if not is_instance_valid(gear.input) or not is_instance_valid(gear.output):
 					continue
-				var axis: Vector3 = mode.bodies[index].global_basis.z
+				var shaft_driven: bool = false
+				for motor: DriveMotor in mode.motors.values():
+					if motor.wheel == gear.input and motor.supply_ok and not is_zero_approx(motor.duty):
+						shaft_driven = true
+						break
+				if not shaft_driven:
+					continue
+				var axis: Vector3 = mode.part_global_transform(index).basis.z
 				var input_speed: float = (gear.input.angular_velocity - gear.housing.angular_velocity).dot(axis)
 				var output_speed: float = (gear.output.angular_velocity - gear.housing.angular_velocity).dot(axis)
 				if absf(input_speed) >= 1.0 and input_speed * output_speed < 0.0:
-					return _value(-input_speed / output_speed)
+					return {"value": -input_speed / output_speed, "state": "valid",
+						"details": {"input_rad_s": input_speed, "output_rad_s": output_speed}}
 			return _value(0.0)
 		"checkpoints", "parked":
 			var bounds := AABB()
