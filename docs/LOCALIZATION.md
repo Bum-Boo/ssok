@@ -29,6 +29,7 @@ UI나 문구가 바뀌지 않은 업데이트는 번역 수정이 불필요했�
 작업 서랍, 코치 개요와 피드백, 공용 파일 모달의 문구는 `tools/localization/uiux_wave2_m2_messages.json`과 세 PO에서 함께 관리해요.
 
 학교급별 지도, 공개된 미션의 목표/힌트, 실행 관측과 복수 시험 문구는 `tools/localization/campaign_messages.json`과 세 PO에서 검사해요. 준비 중인 미션은 이름과 준비 상태만 표시해요.
+현장 미션 3-4~3-7의 신규 목표·조립/배선 힌트·관측 단위·실패 이유는 `tools/localization/field_mission_messages.json`으로 같은 검사를 받아요.
 
 상단 작업 표시줄 오른쪽에서 **한국어 / 简体中文 / 日本語 / English**를 선택한다.
 톱니바퀴의 [설정 창](INTERFACE_PREFERENCES.md)에서도 선택하며 언어 전환 후 선택기에 포커스를 유지한다. 이미 만들어진 블록 제목과 raw 코드 블록 안내도 갱신하고 미적용 초안을 보존한다.

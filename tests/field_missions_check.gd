@@ -16,6 +16,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if "locale-preview" in OS.get_cmdline_user_args():
+		await _capture_locales()
+		return
 	var placement_only: bool = "placement" in OS.get_cmdline_user_args()
 	StageProgress.path = "user://field-check-%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(StageProgress.path)
@@ -92,6 +95,31 @@ func _run() -> void:
 		await process_frame
 	DirAccess.remove_absolute(StageProgress.path)
 	print("Field mission checks: %d, failures: %d" % [_checks, _failures])
+	quit(int(_failures > 0))
+
+
+func _capture_locales() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("Locale previews require a renderer.")
+		quit(1)
+		return
+	var output: String = "user://field-locale-previews"
+	DirAccess.make_dir_recursive_absolute(output)
+	for locale: String in SsokLocale.LOCALES:
+		SsokLocale.select_locale(locale, false)
+		for id: String in FieldMissionRecipes.IDS:
+			var main: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+			main.session = {"mode": "stage", "level": StageLevels.find(id)}
+			root.add_child(main)
+			for frame: int in 4:
+				await process_frame
+			await RenderingServer.frame_post_draw
+			var image: Image = root.get_texture().get_image()
+			var path: String = "%s/%s-%s.png" % [output, locale, id]
+			_check(image != null and image.save_png(path) == OK, "capture %s %s" % [locale, id])
+			main.queue_free()
+			await process_frame
+	print(ProjectSettings.globalize_path(output))
 	quit(int(_failures > 0))
 
 

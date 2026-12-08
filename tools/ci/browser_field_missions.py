@@ -32,7 +32,6 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=950)
     parser.add_argument("--executable")
     parser.add_argument("--manual-sonar", action="store_true")
-    parser.add_argument("--locale-matrix", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(args.directory.resolve())))
@@ -179,30 +178,6 @@ def main() -> None:
                 route("3-7")
                 enter("3-7")
                 assert page.evaluate("window.__ssokLearning.scene.source") == source, "Reopened mission must retain source"
-                if args.locale_matrix:
-                    for index, locale in enumerate(["ko", "zh_CN", "ja", "en"]):
-                        page.reload(timeout=120000)
-                        wait("() => window.__ssokRoute?.screen === 'title'")
-                        if page.evaluate("window.__ssokRoute.locale") != locale:
-                            route("language")
-                            page.keyboard.press("Home")
-                            for _ in range(index):
-                                page.keyboard.press("ArrowDown")
-                            page.keyboard.press("Enter")
-                            wait("locale => window.__ssokRoute?.locale === locale", locale)
-                        route("play")
-                        route("world_2")
-                        shot(locale + "-map")
-                        for id in NEAR_MISSES:
-                            route(id)
-                            enter(id)
-                            page.set_viewport_size({"width": 1152, "height": 648})
-                            page.wait_for_timeout(350)
-                            shot(f"{locale}-{id}-compact")
-                            page.set_viewport_size({"width": args.width, "height": args.height})
-                            page.wait_for_timeout(350)
-                            click("controls", "exit")
-                        print(locale, "localized map and compact stages captured", flush=True)
             except Exception as error:
                 result["failure"] = str(error)
                 shot("unexpected")
