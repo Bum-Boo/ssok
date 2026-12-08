@@ -220,6 +220,8 @@ sequenceDiagram
 
 초급 과정([ADR 0044](adr/0044-beginner-course-progressive-unlocks.md), [ADR 0048](adr/0048-guided-beginner-stages.md)): `StageLevels.all()`이 다섯 레벨과 누적 `parts`를 만들어요. 저장본이 없고 `start == "partial"`이면 `_enter_stage`가 `practice_graph()`와 `starter_code`를 불러요. 연습 그래프는 전원선과 각 단계의 조립 연습 부품을 빼요. 힌트·정답 불러오기·답지 보기는 `starting_graph()`의 완성 조립을 사용해요. 탭은 `level.tabs`, 성공 시 `StageHud.show_success`가 다음 레벨의 `unlock_text`를 보여요.
 
+캠페인([ADR 0054](adr/0054-mission-worlds-and-local-progress.md)): 지도는 학교급별 12개 ID와 준비 상태를 표시해요. `CampaignMissions`가 지급 그래프/코드와 힌트를, `CampaignField`가 고정 지형·표식을 결정해요. `StageEvaluator`가 물리 프레임을 읽고 `CampaignObservation`은 빛의 전이, 목표 구역, 위치·회전, 순서 등을 실행 단위로 누적해요. 두 배치가 있는 미션은 첫 통과 후 같은 작업본으로 런타임과 지형을 재생성하며 두 번째까지 통과해야 진행 기록을 남겨요. 처음 지급받은 버전으로만 되돌리는 확인과 현재 조립을 그대로 두는 재시도는 구별해요.
+
 1~3단계의 [StageCoach](../src/ui/stage_coach.gd)는 3D 왼쪽 아래에서 동작과 원리를 안내해요. 위쪽 목표 카드에는 번호 스테퍼가 있고, 오른쪽 작업 서랍은 부품·배선·코드 중 하나를 보여 줘요.
 [StageTutorials](../src/core/stage_tutorials.gd)는 기계 링크, 배선, 적용한 코드와 관측 결과를 읽어요.
 [GuideHighlight](../src/ui/guide_highlight.gd)는 다음 컨트롤과 조립 포트 또는 배선할 포트 두 개를 투영해요.

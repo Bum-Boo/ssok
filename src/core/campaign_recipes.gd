@@ -82,7 +82,7 @@ static func definition(level: Dictionary) -> Dictionary:
 				rules.append(_rule("led_lit", 0.5, 1, 0.5))
 				rules.append(_rule("eye_strips", 3, 3))
 			elif level.challenge == "filter":
-				code = DRIVE + SENSOR + "n = 0\nleft.forward(18)\nright.forward(18)\nwhile n < 3:\n    if eye.is_dark():\n        n = n + 1\n    else:\n        n = 0\n    sleep(30)\nstop()\nsleep(800)\n"
+				code = DRIVE + SENSOR + "n = 0\nleft.forward(18)\nright.forward(18)\nwhile n < 3:\n    if eye.is_dark():\n        n = n + 1\n    else:\n        n = 0\n    sleep(60)\nstop()\nsleep(800)\n"
 			else:
 				code = DRIVE + SENSOR + "while not eye.is_dark():\n    left.forward(18)\n    right.forward(18)\n    sleep(25)\nstop()\nsleep(800)\n"
 			starter_code = DRIVE + SENSOR
@@ -93,7 +93,7 @@ static func definition(level: Dictionary) -> Dictionary:
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), CampaignMissions.DASH_RIG)
 			for pin: int in [12, 16]:
 				StageTutorials.remove_wire(starter, {"a": ["motor_driver", "input_%d" % pin], "b": ["microbit", "pin_%d" % pin]})
-			code = DRIVE + "left.forward(20)\nright.backward(20)\nsleep(1770)\nstop()\nsleep(900)\n"
+			code = DRIVE + "left.forward(20)\nright.backward(20)\nsleep(1440)\nstop()\nsleep(900)\n"
 			starter_code = DRIVE
 			rules.assign([_rule("turn_yaw", 75, 105, 0.4), _rule("spawn_radius", 0, 0.10, 0.4), _rule(STOPPED, 0, 0.015, 0.4)])
 		"reach":
@@ -102,6 +102,28 @@ static func definition(level: Dictionary) -> Dictionary:
 			code = ArmPreset.BEGINNER_CODE
 			starter_code = ArmPreset.STARTER_CODE
 			rules.assign([_rule("tool_zone", 1, 1, 0.6), _rule("wall_contact", 0, 0)])
+		"ramp":
+			answer = RoverPreset.build()
+			BeginnerBuilds.without(answer, [&"hc_sr04"])
+			starter = BeginnerBuilds.without(CampaignMissions._copy_graph(answer), [&"kit_wheel_grouser_90"])
+			StageTutorials.remove_wire(starter, CampaignMissions.DRIVER_POWER)
+			code = _timed_drive(45, 1700)
+			starter_code = DRIVE
+			rules.assign([_rule("parked", 1, 1, 0.5), _rule("chassis_height", 0.165, 0.22, 0.5), _rule(STOPPED, 0, 0.015, 0.5)])
+		"ticket", "doorbell":
+			answer = DashPreset.build(false)
+			BeginnerBuilds.without(answer, [&"kit_line_sensor_low"])
+			var beam: int = PresetBuild.attach(answer, 0, "left_sensor_front", "kit_beam_100", "h0_back", Basis(Vector3.BACK, Vector3.RIGHT, Vector3.UP))
+			var button: int = PresetBuild.attach(answer, beam, "h4_front", "kit_contact_button", "mount_0_back", RoverPreset.FORWARD_MOUNT)
+			PresetBuild.link(answer, PowerNet.board_part(answer), "pin_1", button, "signal_pin")
+			var led: int = PresetBuild.attach(answer, 0, "right_sensor_front", "kit_led", "mount_0_back")
+			PresetBuild.link(answer, PowerNet.board_part(answer), "pin_13", led, "signal_pin")
+			starter = BeginnerBuilds.without(CampaignMissions._copy_graph(answer), [&"kit_contact_button", &"kit_led", &"kit_beam_100"])
+			if level.challenge == "ticket":
+				BeginnerBuilds.without(starter, [&"tt_motor", &"wheel_65", &"motor_driver", &"ball_caster"])
+			code = DRIVE + LED + "switch = Button(pin1)\nled.off()\nwhile not switch.is_pressed():\n    left.forward(18)\n    right.forward(18)\n    sleep(20)\nled.on()\nsleep(600)\nleft.backward(18)\nright.backward(18)\nwhile switch.is_pressed():\n    sleep(20)\nled.off()\nsleep(%d)\nstop()\nsleep(1000)\n" % (1500 if level.challenge == "ticket" else 450)
+			starter_code = ""
+			rules.assign([_rule("sequence", 3, 3)])
 		"reflect":
 			answer = DashPreset.build(false)
 			_remove_dash_right_eye(answer)
@@ -138,7 +160,7 @@ static func definition(level: Dictionary) -> Dictionary:
 			answer = DashPreset.build(false)
 			BeginnerBuilds.without(answer, [&"kit_line_sensor_low"])
 			starter = BeginnerBuilds.detach(CampaignMissions._copy_graph(answer), CampaignMissions.DASH_RIG)
-			code = DRIVE + "left.backward(22)\nright.backward(22)\nsleep(1450)\nstop()\nsleep(900)\n"
+			code = DRIVE + "left.backward(22)\nright.backward(22)\nsleep(2220)\nstop()\nsleep(900)\n"
 			starter_code = DRIVE
 			rules.assign([_rule("parked", 1, 1, 0.5), _rule("turn_yaw", 0, 12, 0.5), _rule(STOPPED, 0, 0.015, 0.5), _rule("wall_contact", 0, 0)])
 		_:

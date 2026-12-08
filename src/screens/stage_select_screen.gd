@@ -27,10 +27,14 @@ func build() -> void:
 	for index: int in CampaignMissions.WORLDS.size():
 		var world: Button = SsokTheme.button(CampaignMissions.WORLDS[index], "play")
 		world.name = "World%d" % (index + 1)
+		world.clip_text = false
+		world.custom_minimum_size.x = 132.0 * SsokTheme.ui_scale
 		world.pressed.connect(_show_world.bind(index))
 		world_buttons.append(world)
 		_world_nav.add_child(world)
 	var classic_button: Button = SsokTheme.button("Classic course", "box")
+	classic_button.clip_text = false
+	classic_button.custom_minimum_size.x = 132.0 * SsokTheme.ui_scale
 	classic_button.pressed.connect(_show_world.bind(-1))
 	_world_nav.add_child(classic_button)
 	var grid := HFlowContainer.new()

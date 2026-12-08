@@ -135,14 +135,19 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 			if _checked < strips.size() and reading.valid and reading.dark and (strips[_checked] as Rect2).has_point(point):
 				_checked += 1
 			return _value(float(_checked))
-		"turn_yaw", "spawn_radius":
+		"turn_yaw", "spawn_radius", "spawn_distance", "chassis_height":
 			var index: int = _chassis(mode._graph)
 			if index < 0:
 				return {"error": "target_missing"}
 			var initial: Transform3D = mode._graph.parts[index].transform
 			var current: Transform3D = mode.part_global_transform(index)
-			if metric == "spawn_radius":
-				_max_spawn_radius = maxf(_max_spawn_radius, Vector2(initial.origin.x, initial.origin.z).distance_to(Vector2(current.origin.x, current.origin.z)))
+			if metric == "chassis_height":
+				return _value(current.origin.y)
+			if metric in ["spawn_radius", "spawn_distance"]:
+				var distance: float = Vector2(initial.origin.x, initial.origin.z).distance_to(Vector2(current.origin.x, current.origin.z))
+				_max_spawn_radius = maxf(_max_spawn_radius, distance)
+				if metric == "spawn_distance":
+					return _value(distance)
 				return _value(_max_spawn_radius)
 			var start := Vector2(initial.basis.x.x, initial.basis.x.z).normalized()
 			var direction := Vector2(current.basis.x.x, current.basis.x.z).normalized()
@@ -167,6 +172,12 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 				return speed
 			_safe = _safe and not (gap.value <= 0.15 and speed.value > 0.12)
 			return _value(float(int(_safe)))
+		"button_contact":
+			for pin: int in Wiring.pin_map(mode._graph):
+				var part: int = mode.single_signal_part(pin, "Button")
+				if mode.buttons.has(part) and mode.buttons[part].is_pressed():
+					return _value(1.0)
+			return _value(0.0)
 		"gear_ratio":
 			for index: int in mode.gears:
 				var gear: GearConstraint = mode.gears[index]

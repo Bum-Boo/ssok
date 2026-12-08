@@ -14,10 +14,10 @@ ssok/
   src/
     assembly/  (6 GDScript files)
     blocks/  (1 GDScript files)
-    core/  (14 GDScript files)
+    core/  (18 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
-    runtime/  (31 GDScript files)
+    runtime/  (32 GDScript files)
     screens/  (5 GDScript files)
     ui/  (51 GDScript files)
   presets/
@@ -105,6 +105,10 @@ ssok/
 | [src/blocks/servo_program.gd](../../src/blocks/servo_program.gd) | ServoProgram |
 | [src/core/app_controller.gd](../../src/core/app_controller.gd) | AppController |
 | [src/core/board_profile.gd](../../src/core/board_profile.gd) | BoardProfile |
+| [src/core/campaign_course.gd](../../src/core/campaign_course.gd) | CampaignCourse |
+| [src/core/campaign_field.gd](../../src/core/campaign_field.gd) | CampaignField |
+| [src/core/campaign_missions.gd](../../src/core/campaign_missions.gd) | CampaignMissions |
+| [src/core/campaign_recipes.gd](../../src/core/campaign_recipes.gd) | CampaignRecipes |
 | [src/core/connection_graph.gd](../../src/core/connection_graph.gd) | ConnectionGraph |
 | [src/core/part_def.gd](../../src/core/part_def.gd) | PartDef |
 | [src/core/part_names.gd](../../src/core/part_names.gd) | PartNames |
@@ -129,6 +133,7 @@ ssok/
 | [src/runtime/agent_desktop_bridge.gd](../../src/runtime/agent_desktop_bridge.gd) | AgentDesktopBridge |
 | [src/runtime/agent_goal_inbox.gd](../../src/runtime/agent_goal_inbox.gd) | AgentGoalInbox |
 | [src/runtime/bundled_biped_motion.gd](../../src/runtime/bundled_biped_motion.gd) | BundledBipedMotion |
+| [src/runtime/campaign_observation.gd](../../src/runtime/campaign_observation.gd) | CampaignObservation |
 | [src/runtime/contact_button.gd](../../src/runtime/contact_button.gd) | ContactButton |
 | [src/runtime/contact_gripper.gd](../../src/runtime/contact_gripper.gd) | ContactGripper |
 | [src/runtime/drive_motor.gd](../../src/runtime/drive_motor.gd) | DriveMotor |

@@ -761,7 +761,7 @@ func _build_help_hud() -> void:
 	_placement_toolbar = PlacementToolbar.new(assembly, _camera_pad)
 	_placement_toolbar.area_provider = _viewport_hud_area
 	_ui_root.add_child(_placement_toolbar)
-	_attachment_feedback = AttachmentFeedback.new(assembly, _viewport_hud_area)
+	_attachment_feedback = AttachmentFeedback.new(assembly, _attachment_hud_area)
 	_ui_root.add_child(_attachment_feedback)
 	var help := SsokTheme.button("", "gamepad-2")
 	help.custom_minimum_size.x = 36
@@ -1149,6 +1149,14 @@ func _update_placement_ray() -> void:
 
 func _viewport_hud_area() -> Rect2:
 	return Rect2() if _cinema else _camera_framing_rect()
+
+
+func _attachment_hud_area() -> Rect2:
+	var area: Rect2 = _viewport_hud_area()
+	if is_instance_valid(coach) and coach.is_visible_in_tree():
+		var guide_top: float = coach.get_global_rect().position.y
+		area.size.y = maxf(0.0, minf(area.end.y, guide_top - SsokTokens.S2) - area.position.y)
+	return area
 
 
 func _finish_palette_drag(position: Vector2) -> void:

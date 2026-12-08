@@ -22,7 +22,13 @@ func _run() -> void:
 	_check(ids.size() == 36, "12 mission IDs for each of three worlds")
 	var targets: PackedStringArray = PackedStringArray(["1-1", "1-2", "1-3", "1-4"])
 	if not OS.get_cmdline_user_args().is_empty():
-		targets = OS.get_cmdline_user_args()[0].split(",")
+		var selection: String = OS.get_cmdline_user_args()[0]
+		targets = selection.split(",")
+		if selection == "enabled":
+			targets.clear()
+			for level: Dictionary in CampaignMissions.all():
+				if level.available:
+					targets.append(level.id)
 	for id: String in targets:
 		var level: Dictionary = StageLevels.find(id)
 		var stage: Dictionary = StageLevels.stage_definition(level)
@@ -49,6 +55,17 @@ func _run() -> void:
 				await _attempt(main)
 				_check(not main.stages.evaluator.success, id + " rejects too-short, too-long and never-lit pulses")
 				main._reset_attempt()
+			main._load_preset(ProjectStore.graph_from(stage.author_solution),
+				"led = LED(pin0)\nled.on()\nsleep(450)\nsleep(450)\nled.off()\nsleep(550)\n", "")
+			await _attempt(main)
+			_check(main.stages.evaluator.success, "1-4 alternative timing with two waits clears by observation")
+			main._reset_attempt()
+		if id == "1-3":
+			main._load_preset(ProjectStore.graph_from(stage.author_solution),
+				RoverPreset.DRIVE_PREFIX + "sleep(1020)\nstop()\n", "")
+			await _attempt(main)
+			_check(not main.stages.evaluator.success, "1-3 powered short trip does not clear")
+			main._reset_attempt()
 		if id != "1-1":
 			main._load_preset(ProjectStore.graph_from(stage.author_solution), stage.author_solution.source, "")
 		await _attempt(main)

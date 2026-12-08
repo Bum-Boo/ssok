@@ -144,6 +144,8 @@ B-2의 `gear_ratio`는 하우징과 두 회전자 사이의 수동 구속을 선
 
 StageProgress는 user://progress.json의 ssok-progress v2에 cleared, solutions, workspaces를 저장해요. v1 cleared를 유지하며 workspaces의 stage:<id> 값은 project(검증한 ProjectStore 문서)와 used_solution(bool)이에요. Back/list/next 전에 블록 초안을 반영하고 임시 파일→rename으로 저장해요. 실패나 코드/블록 충돌이면 화면을 떠나지 않아요. 복원은 편집 그래프/코드만 불러오고 실행하지 않아요. 실행 물리 자세·개인 선호·AI 인증은 저장하지 않아요. 스테이지별 마지막 조립 하나를 보존하며 이전 조립 이력/크래시 복구는 제공하지 않아요. 답지로 통과한 기록은 카드에 표시하고, 이후 독립 통과가 있으면 독립 기록을 유지해요.
 
+캠페인 `1-1`~`3-12`는 같은 v2 저장 형식을 쓰되 `stage:1-1`처럼 별개의 키를 써요. 기존 코스의 이름, 기록, 저장본을 고쳐 쓰거나 새 미션 성공으로 해석하지 않아요. 지급 조립은 캠페인 내장 레시피에서만 제공하고 사용자가 고친 그래프와 코드는 기존 프로젝트 문서로 저장해요. [ADR 0054](adr/0054-mission-worlds-and-local-progress.md)
+
 판정은 `StageEvaluator`가 실제 물리를 관측해요. 성공 증거는 과제 전체, 그래프/소스, 엔진·런타임·모델, 보드 API/시간 단위, 물리 설정, 센서 조건의 fingerprint에 묶여요. 파일에 신뢰할 인증서를 담지 않으며 가져온 과제는 다시 성공해야 해요. [Stage 계약](STAGE_CONTRACTS.md)과 [ADR 0025](adr/0025-stage-targets-proofs-and-outcomes.md)를 따라요.
 
 보드 profile은 현재 그래프에서 파생하며 저장 문서에 별도 중복 필드를 넣지 않아요. 미적용 블록은 독립 초안으로 보존하고 과제 출제·내보내기에서 적용을 요구해요. 외관 색·데칼과 클라우드 진행 기록은 이 스키마에 없어요.

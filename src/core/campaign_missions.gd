@@ -12,8 +12,8 @@ const LEFT_CONTROL: Dictionary = {"a": ["motor_driver", "input_8"], "b": ["micro
 const ARM_SIGNAL: Dictionary = {"a": ["kit_servo_desk", "signal"], "b": ["microbit", "pin_0"]}
 const BOARD_LED: Dictionary = {"a": ["kit_led", "signal_pin"], "b": ["microbit", "pin_13"]}
 const DASH_RIG: Array[Dictionary] = [{"part": "tt_motor", "parent": "kit_mount_dash", "ports": ["motor_right_back"]}]
-const READY: Array[String] = ["wheel", "barrier", "park", "flashes", "brake", "mat", "beacon_stop", "turn", "reach", "reflect", "strips", "expose", "correct", "gear", "sample", "filter", "dock", "reverse"]
-const CALIBRATION: Array[String] = ["reach", "reflect", "gear", "filter", "dock", "reverse"]
+const READY: Array[String] = ["wheel", "barrier", "park", "flashes", "brake", "mat", "beacon_stop", "ticket", "turn", "reach", "reflect", "ramp", "strips", "doorbell", "expose", "correct", "gear", "sample", "filter", "dock", "reverse"]
+const CALIBRATION: Array[String] = ["reflect", "gear", "dock", "reverse", "sample", "ticket", "ramp", "doorbell"]
 static var _definitions: Dictionary = {}
 
 

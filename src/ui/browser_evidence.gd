@@ -92,21 +92,27 @@ func _publish_mission() -> void:
 			parts[String(button.get_meta("part_definition").id)] = point(button)
 	var holes: Dictionary = {}
 	var world_parts: Dictionary = {}
+	var physics_parts: Dictionary = {}
 	for index: int in graph.parts.size():
 		var item: Dictionary = graph.parts[index]
 		var id: String = String(item.part_def.id)
 		var at: Vector2 = camera.unproject_position(item.transform.origin)
 		world_parts[id] = [at.x, at.y]
+		if _app.run_mode.is_built() and id.begins_with("kit_env_"):
+			var live: Vector3 = _app.run_mode.part_global_transform(index).origin
+			physics_parts[id] = [live.x, live.y, live.z]
 		for port: Port in item.part_def.ports:
 			if port.kind == Port.Kind.MECH:
 				var p: Vector2 = camera.unproject_position(item.transform * port.local_position)
 				holes[id + "/" + String(port.id)] = [p.x, p.y]
 	var feedback: AttachmentFeedback = _app._attachment_feedback
+	var floor: Vector2 = camera.unproject_position(Vector3(-0.1, 0.05, 0.13))
 	var audit: Dictionary = {
 		"id": _app.session.get("level", {}).get("id", ""), "controls": controls, "tray": parts, "holes": holes, "parts": world_parts,
 		"result": _app.stages.evaluator.result(), "trials": _app._mission_trials,
 		"feedback": {"title": feedback._title.text, "detail": feedback._detail.text, "visible": feedback._card.visible} if is_instance_valid(feedback) else {},
 		"held": _app.assembly.placement_active, "link_count": graph.links.size(), "part_count": graph.parts.size(),
+		"physics_parts": physics_parts, "floor": [floor.x, floor.y],
 	}
 	JavaScriptBridge.eval("window.__ssokCampaign = " + JSON.stringify(audit) + ";", true)
 

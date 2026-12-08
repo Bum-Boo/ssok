@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("build/browser-campaign"))
     parser.add_argument("--executable")
     parser.add_argument("--middle", default="2-1")
-    parser.add_argument("--high", default="3-2")
+    parser.add_argument("--high", default="3-3")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(args.directory.resolve())))
@@ -61,9 +61,10 @@ def main() -> None:
 
             def play(id):
                 click("controls", "run")
-                wait("() => window.__ssokCampaign?.result?.status === 'success' "
-                     "&& window.__ssokCampaign.controls.run.length === 0")
+                wait("() => ['success', 'not_met', 'indeterminate'].includes(window.__ssokCampaign?.result?.status) "
+                     "&& window.__ssokCampaign.controls.retry.length === 2")
                 attempts[id] = audit()
+                assert attempts[id]["result"]["status"] == "success", f"{id} observed {attempts[id]['result']}"
                 shot(id + "-clear")
 
             def load_solution(id):
@@ -86,6 +87,18 @@ def main() -> None:
                 click("controls", "assembly")
                 click("tray", "kit_gripper_base")
                 hole = coords("holes", "kit_servo_link_100/tip_b_front")
+                wrong = coords("holes", "kit_servo_link_100/horn_a")
+                page.mouse.move(*wrong)
+                try:
+                    wait("() => window.__ssokCampaign?.feedback?.title === 'Not attached'", timeout=2500)
+                    blocked = audit()
+                    page.mouse.click(*wrong)
+                    wait("() => window.__ssokCampaign?.held", timeout=2500)
+                    assert audit()["link_count"] == blocked["link_count"]
+                    attempts["stage_rejected"] = audit()
+                    shot("1-2-snap-rejected")
+                except Exception as error:
+                    attempts["stage_rejection_unobserved"] = str(error)
                 page.mouse.move(*hole)
                 wait("() => window.__ssokCampaign?.feedback?.title === 'Attachment preview'", timeout=9000)
                 preview = audit()
@@ -121,6 +134,47 @@ def main() -> None:
                 except Exception as error:
                     attempts[f"{id}_ui_error"] = str(error)
                     shot(f"{id}-failure")
+            try:
+                page.reload(timeout=100000)
+                wait("() => window.__ssokRoute?.screen === 'title'")
+                route("lab")
+                wait("() => window.__ssokRoute?.screen === 'lab' && window.__ssokCampaign")
+                click("controls", "assembly")
+
+                def tray_search(query):
+                    click("controls", "search")
+                    page.keyboard.press("Control+a")
+                    page.keyboard.type(query)
+                    page.wait_for_timeout(350)
+
+                tray_search("plate 120")
+                click("tray", "kit_plate_120_80")
+                floor = audit()["floor"]
+                page.mouse.move(*floor)
+                wait("() => window.__ssokCampaign?.feedback?.title === 'Floor placement preview'", timeout=6000)
+                shot("lab-floor-preview")
+                page.mouse.click(*floor)
+                wait("() => window.__ssokCampaign?.part_count === 1 && !window.__ssokCampaign?.held", timeout=6000)
+                assert audit()["link_count"] == 0
+                attempts["lab_loose"] = audit()
+                shot("lab-loose")
+                tray_search("beam 60")
+                tray = coords("tray", "kit_beam_60")
+                hole = coords("holes", "kit_plate_120_80/h2_front")
+                page.mouse.move(*tray)
+                page.mouse.down()
+                page.mouse.move(*hole, steps=20)
+                wait("() => window.__ssokCampaign?.feedback?.title === 'Attachment preview'", timeout=6000)
+                shot("lab-snap-preview")
+                page.mouse.up()
+                wait("() => window.__ssokCampaign?.feedback?.title === 'Attached'", timeout=6000)
+                assert audit()["link_count"] >= 1
+                attempts["lab_attached"] = audit()
+                shot("lab-snap-confirmed")
+            except Exception as error:
+                attempts["lab_ui_error"] = str(error)
+                page.mouse.up()
+                shot("lab-failure")
             browser.close()
     finally:
         server.shutdown()

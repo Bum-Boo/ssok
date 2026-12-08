@@ -13,8 +13,12 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 	if old_markers != null:
 		stage.remove_child(old_markers)
 		old_markers.queue_free()
+	var old_props: Node = stage.get_node_or_null("Props")
+	if old_props != null:
+		stage.remove_child(old_props)
+		old_props.queue_free()
 	for child: Node in stage.get_children():
-		if child is StaticBody3D and child.name.begins_with("stage_wall"):
+		if child is StaticBody3D and (child.name.begins_with("stage_wall") or child.name.begins_with("reflective_surface")):
 			stage.remove_child(child)
 			child.queue_free()
 	var root := Node3D.new()
@@ -26,6 +30,7 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 	match level.challenge:
 		"beacon":
 			_box(root, Vector3(0.035, FLOOR + 0.001, 0), Vector3(0.30, 0.002, 0.29), Color("#1e3359"))
+			_box(root, Vector3(-0.06, FLOOR + 0.038, -0.14), Vector3(0.095, 0.076, 0.07), Color("#344866"))
 			for p: Vector2 in [Vector2(-0.08, -0.12), Vector2(0.13, -0.10), Vector2(0.15, 0.11)]:
 				_box(root, Vector3(p.x, FLOOR + 0.007, p.y), Vector3(0.014, 0.014, 0.014), GOLD)
 			reward = _sign(root, Vector3(0.12, FLOOR + 0.075, -0.145), "Observatory", INK)
@@ -70,7 +75,7 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 					field.sequence = [_phase(0.15, [["max_height", 0.155, 1.0, "kit_gripper_base"]]), _phase(0.8, [["max_height", 0, 0.13, "kit_gripper_base"]]), _phase(0.5, [["max_height", 0.155, 1.0, "kit_gripper_base"]])]
 					_box(root, Vector3(0.10, FLOOR + 0.022, -0.10), Vector3(0.13, 0.04, 0.046), GOLD)
 				"reach":
-					field.tool_zone = Vector3(0.17, 0.174, 0)
+					field.tool_zone = Vector3(0.0378, 0.1727, 0.0316)
 					_sphere(root, field.tool_zone, 0.025)
 					_obstacle(stage, Vector3(0.20, 0.115, -0.10), Vector3(0.015, 0.13, 0.10), INK)
 				"expose":
@@ -127,6 +132,35 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 			_box(root, Vector3(0, FLOOR + 0.03, -0.18), Vector3(0.26, 0.06, 0.028), GOLD)
 			reward = _sign(root, Vector3(0, FLOOR + 0.09, -0.16), level.title, INK)
 			anchor = Vector3(0, FLOOR + 0.08, -0.10)
+		"ramp":
+			var ramp: PartDef = load("res://assets/construction_kit/parts/kit_env_ramp_10.tres")
+			var body := StaticBody3D.new()
+			body.name = "stage_wall_ramp"
+			stage.add_child(body)
+			body.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(0.39, FLOOR, 0))
+			var ramp_mesh := MeshInstance3D.new()
+			ramp_mesh.mesh = ramp.mesh
+			body.add_child(ramp_mesh)
+			var shape := ConvexPolygonShape3D.new()
+			shape.points = ramp.collision_points
+			var collider := CollisionShape3D.new()
+			collider.shape = shape
+			body.add_child(collider)
+			_obstacle(stage, Vector3(0.79, FLOOR + 0.035, 0), Vector3(0.40, 0.070, 0.35), Color("#496469"))
+			field.parking = Rect2(0.59, -0.17, 0.39, 0.34)
+			anchor = Vector3(0.79, 0.19, 0)
+			reward = _sign(root, anchor + Vector3(0, 0, -0.16), level.title, INK)
+		"ticket", "doorbell":
+			_lane(root, 0.4)
+			_obstacle(stage, Vector3(0.415, FLOOR + 0.055, 0), Vector3(0.025, 0.11, 0.32), Color("#bd6b4a"))
+			anchor = Vector3(0.40, 0.16, 0)
+			reward = _sign(root, anchor, level.title, INK)
+			field.spawn_limit = 0.26
+			var end_checks: Array = [["button_contact", 0, 0], ["led_lit", 0, 0.05]]
+			if level.challenge == "ticket":
+				end_checks.append_array([["spawn_distance", 0, 0.08], ["robot_speed", 0, 0.015]])
+			field.sequence = [_phase(0.1, [["button_contact", 0, 0], ["led_lit", 0, 0.05]]),
+				_phase(0.4, [["button_contact", 1, 1], ["led_lit", 0.5, 1]]), _phase(0.5 if level.challenge == "ticket" else 0.3, end_checks)]
 	stage.mission_anchor = anchor
 	stage.mission_sign = reward
 	stage.mission_field = field
@@ -180,10 +214,10 @@ static func _sphere(parent: Node3D, center: Vector3, radius: float) -> void:
 
 
 static func _sign(parent: Node3D, center: Vector3, title: String, color: Color) -> MeshInstance3D:
-	var sign: MeshInstance3D = _box(parent, center, Vector3(0.15, 0.032, 0.005), color)
+	var sign: MeshInstance3D = _box(parent, center, Vector3(0.17, 0.036, 0.005), color)
 	var caption := Label3D.new()
 	caption.text = parent.tr(title)
-	caption.pixel_size = 0.00014
+	caption.pixel_size = 0.00024
 	caption.font_size = 36
 	caption.outline_size = 8
 	caption.position.z = 0.003
