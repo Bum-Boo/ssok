@@ -226,6 +226,8 @@ sequenceDiagram
 
 이동 과학관의 2-5·2-6·2-10·2-12는 `GalleryMissions`(지급품·참고 답안·배선 안내), `GalleryField`(반사면·천장·독립 물리 소품), `GalleryObservation`(순서·거리·접촉·유지 시간)으로 나뉘어요. 리본을 이탈하거나 천장에 닿거나 반대 통로로 가면 해당 실행에서 바로 미달이에요. 달 모형은 실행 때만 풀려나고 재시도하면 받침으로 돌아와요. 매표소 시험은 같은 그래프·코드 키를 두 실행에서 확인하고, 초안이 달라지면 두 시험을 다시 시작해요. [물리·Web 검증](evidence/gallery_missions_2026-12-08/README.md)
 
+고등 마지막 실측 미션(3-9, 3-11, 3-12)은 `FinalMissionBuilds`, `FinalMissionField`, `FinalMissionObservation`에 각각 조립/배선/코드, 지형, 순서 판정을 분리해요. 3-12의 자유 공은 스테이지가 소유하며 Run에서만 굴러가고 편집으로 돌아오면 출발 자세를 복원해요. 지정한 포켓에 공 전체가 머물고, 도킹 버튼을 떼고, 몸통과 연결 부품 전체가 하역 구역 밖에서 정지해야 통과해요. 프로그램은 물리 프레임에서 새 반사면이 동기화된 뒤에 시작하며 그 사이 Stop은 대기 중인 실행을 취소해요. 판정은 기존 캠페인 `sequence`와 시도 ID를 사용하고 저장 형식이나 Classic 키는 바꾸지 않아요.
+
 1~3단계의 [StageCoach](../src/ui/stage_coach.gd)는 3D 왼쪽 아래에서 동작과 원리를 안내해요. 위쪽 목표 카드에는 번호 스테퍼가 있고, 오른쪽 작업 서랍은 부품·배선·코드 중 하나를 보여 줘요.
 [StageTutorials](../src/core/stage_tutorials.gd)는 기계 링크, 배선, 적용한 코드와 관측 결과를 읽어요.
 [GuideHighlight](../src/ui/guide_highlight.gd)는 다음 컨트롤과 조립 포트 또는 배선할 포트 두 개를 투영해요.

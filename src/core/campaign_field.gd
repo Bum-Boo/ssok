@@ -31,6 +31,10 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 		stage.mission_sign = gallery.sign
 		stage.mission_field = field
 		return field
+	if level.id in FinalMissionBuilds.IDS:
+		FinalMissionField.install(level, stage, root, field)
+		stage.mission_field = field
+		return field
 	var anchor: Vector3
 	var reward: MeshInstance3D
 	match level.challenge:

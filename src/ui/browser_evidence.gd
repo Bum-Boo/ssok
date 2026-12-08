@@ -78,6 +78,7 @@ func _publish_mission() -> void:
 		return
 	var graph: ConnectionGraph = _app.assembly.graph
 	var camera: Camera3D = _app.get_node("Camera3D")
+	var bar: TabBar = _app.program_tabs.get_tab_bar()
 	var controls: Dictionary = {
 		"exit": point(hud.goal_card.find_child("ExitButton", true, false)),
 		"run": point(hud.run_action), "next": point(hud.next_button), "retry": point(hud.retry_button),

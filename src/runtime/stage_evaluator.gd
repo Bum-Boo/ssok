@@ -137,6 +137,9 @@ func observe(run_mode: RunMode, graph: ConnectionGraph, delta: float) -> void:
 		if sample.has("error"):
 			finish("indeterminate", sample.error)
 			return
+		if sample.has("failure"):
+			finish("not_met", sample.failure)
+			return
 		var value: Variant = sample.get("value")
 		var met: bool = value != null and value >= rule.min and value <= rule.max
 		held[index] = held[index] + delta if met else 0.0
@@ -189,8 +192,12 @@ func measurement(metric: String, part: int, run_mode: RunMode, selector: String 
 
 
 func result() -> Dictionary:
-	return {"status": status, "reason": reason, "execution_id": execution_id, "success": success,
+	var report: Dictionary = {"status": status, "reason": reason, "execution_id": execution_id, "success": success,
 		"expired": expired, "elapsed_seconds": elapsed, "measurements": measurements.duplicate(true), "wall_contact": had_wall_contact}
+	if mission.field.has("final_id"):
+		report.events = mission.final_mission.events.duplicate(true)
+		report.observed = mission.final_mission.telemetry.duplicate(true)
+	return report
 
 
 ## Environment graph props remain supported for imported v2 tasks. They never count as robot.

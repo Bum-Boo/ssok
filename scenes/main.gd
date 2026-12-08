@@ -1376,6 +1376,8 @@ func _on_mode_toggled(run: bool) -> void:
 		run_mode.power_tier = _power_tier()
 		run_mode.power_on = _power_on
 		run_mode.build(assembly.graph, CampaignField.sample_payloads(_level, true))
+		if is_instance_valid(_level) and _level.mission_field.has("final_id"):
+			FinalMissionField.set_running(_level.mission_field, true)
 		_port_indicators.set_run_mode(run_mode)
 		wire_visuals.set_run_mode(run_mode)
 		_colorize(run_mode)
@@ -1395,6 +1397,8 @@ func _on_mode_toggled(run: bool) -> void:
 		wire_visuals.set_run_mode(null)
 		run_mode.teardown()
 		CampaignField.sample_payloads(_level, false)
+		if is_instance_valid(_level) and _level.mission_field.has("final_id"):
+			FinalMissionField.set_running(_level.mission_field, false)
 		assembly.visible = true
 		assembly.process_mode = Node.PROCESS_MODE_INHERIT
 		_set_status("Drag a part onto a hole to attach it")
@@ -1437,6 +1441,14 @@ func _on_run_pressed() -> void:
 		runtime.stop()
 		_refresh_control_ui()
 		return
+	if is_instance_valid(_level) and _level.mission_field.has("final_id"):
+		# The next trial replaces ray targets. Let Godot synchronize them before a
+		# program reads the new starting mark, even on an immediate retry.
+		var execution: int = stages.evaluator.execution_id
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		if not mode_button.button_pressed or stages.evaluator.execution_id != execution or stages.evaluator.status != "running":
+			return
 	# Each program start is its own run, also when re-running without leaving physics mode.
 	_begin_run_record()
 	if coach != null:
@@ -2117,6 +2129,8 @@ func _reset_attempt(reset_trials: bool = true) -> void:
 		_install_mission_trial(0)
 	elif stages.evaluator.mission.field.has("field_id"):
 		stages.evaluator.mission.reset()
+	elif reset_trials and is_instance_valid(_level) and _level.mission_field.has("final_id"):
+		stages.evaluator.reset()
 	if is_instance_valid(_level):
 		GalleryField.reset_moon(_level)
 		_level.show_mission_result(false)

@@ -5,6 +5,7 @@ extends RefCounted
 var field: Dictionary = {}
 var _gallery := GalleryObservation.new()
 var _field_observation := FieldMissionObservation.new()
+var final_mission := FinalMissionObservation.new()
 var _phase: int = 0
 var _lit: float = 0.0
 var _dark: float = 0.0
@@ -29,6 +30,8 @@ var _milestones: Array[Dictionary] = []
 func reset() -> void:
 	_gallery = GalleryObservation.new()
 	_field_observation.reset(field)
+	if field.has("final_id"):
+		final_mission = FinalMissionObservation.new()
 	_phase = 0
 	_lit = 0.0
 	_dark = 0.0
@@ -55,6 +58,13 @@ func start_valid(graph: ConnectionGraph) -> bool:
 		return GalleryObservation.start_valid(field.gallery_id, graph)
 	if field.has("field_id"):
 		return FieldMissionObservation.start_valid(graph, field)
+	if field.has("final_id"):
+		var chassis: int = BeginnerBuilds._first(graph, StringName(field.chassis))
+		if chassis < 0:
+			return false
+		var spawn: Transform3D = graph.parts[chassis].transform
+		if absf(spawn.origin.x) > 0.04 or absf(spawn.origin.z) > 0.035 or spawn.basis.x.dot(Vector3.RIGHT) < 0.95:
+			return false
 	if field.has("spawn_limit"):
 		var front: float = -INF
 		for part: Dictionary in graph.parts:
@@ -113,6 +123,8 @@ func observe(metric: String, mode: RunMode, judge: StageEvaluator) -> Dictionary
 		"light_dark":
 			return _value(_dark_total)
 		"sequence":
+			if field.has("final_id"):
+				return final_mission.sample(field, mode, judge)
 			var steps: Array = field.get("sequence", [])
 			if steps.is_empty():
 				return {"error": "mission_environment_missing"}

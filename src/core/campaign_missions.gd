@@ -42,6 +42,8 @@ static func all() -> Array[Dictionary]:
 			var assembly_hint: String = GalleryMissions.hint(level.id)
 			level.hint = assembly_hint
 			level.steps = [assembly_hint, assembly_hint, GalleryMissions.code_hint(level.id), RUN_ACTION]
+		if level.id in FinalMissionBuilds.IDS:
+			FinalMissionBuilds.configure(level)
 		levels.append(level)
 	return levels
 
@@ -90,6 +92,8 @@ static func unlocked(level: Dictionary, cleared: Dictionary, opened: Dictionary 
 
 
 static func trial_count(level: Dictionary) -> int:
+	if level.get("id", "") in FinalMissionBuilds.IDS:
+		return 2
 	return 2 if level.get("id", "") == "2-12" or level.get("challenge", "") in ["reflect", "correct", "filter", "dock", "pointer"] else 1
 
 
@@ -104,6 +108,8 @@ static func _make_definition(level: Dictionary) -> Dictionary:
 		return GalleryMissions.definition(level)
 	if level.id in FieldMissionRecipes.IDS:
 		return FieldMissionRecipes.definition(level)
+	if level.id in FinalMissionBuilds.IDS:
+		return FinalMissionBuilds.definition(level)
 	var answer: ConnectionGraph
 	var starter: ConnectionGraph
 	var code: String

@@ -217,12 +217,25 @@ func on_program_error() -> void:
 
 func _show_result() -> void:
 	var message: String = "This attempt could not be judged. Return to edit mode and try again."
-	match evaluator.reason:
+	var reason: String = evaluator.reason
+	if reason in ["program_finished", "time_limit"] and evaluator.mission.field.has("final_id"):
+		reason = evaluator.mission.final_mission.hint_reason(evaluator.mission.field.final_id)
+	match reason:
 		"target_ambiguous": message = "Several parts match this goal. Choose one target when creating the challenge."
 		"target_missing", "target_changed": message = "The target part changed or was removed. Choose it again and recreate the challenge."
 		"part_limit": message = "This build exceeds the challenge part limit. Remove parts and try again."
 		"mission_start": message = "Start behind the line or below the target, then move there during the run."
 		"light_before_contact": message = "The light stayed on without the button touching the plate."
+		"recover_boundary": message = "The robot left the corridor or drove backward. Check the search direction."
+		"recover_lost_again": message = "The robot found the line, then lost it again."
+		"recover_incomplete": message = "Find the line after the gap and follow it for 30 cm."
+		"relay_contact": message = "The robot touched the gate. Fold the antenna earlier."
+		"relay_incomplete": message = "Clear the gate, then stop and raise the antenna at the second strip."
+		"deliver_wrong_pocket": message = "The sample reached the wrong pocket. Check the starting mark."
+		"deliver_sample_lost": message = "The sample did not stay in the pocket."
+		"deliver_no_contact": message = "The button did not reach the marked dock. Check the branch and approach."
+		"deliver_early_retreat": message = "Wait for the sample to settle before backing away."
+		"deliver_short_retreat": message = "The sample is in place. Back the whole robot out of the 12 cm unloading zone."
 		"time_limit": message = "Time is up. Change your build or code and try again."
 		"program_error": message = "The program stopped with an error. Fix the highlighted code and try again."
 		"sensor_missing", "sensor_unavailable": message = "The target sensor is unavailable. Check its wiring and try again."
