@@ -69,7 +69,7 @@ godot --headless --path . --language en --script tests/localization_check.gd
 godot --headless --path . --export-release Web build/campaign-36-release/index.html
 python tools/ci/browser_campaign.py --directory build/campaign-36-release --output build/browser-representative-localized --high 3-1
 python tools/ci/browser_gallery.py --directory build/campaign-36-release --output build/browser-gallery-localized --progress build/campaign-verified-progress.json
-python tools/ci/browser_field_missions.py --directory build/campaign-36-release --output build/browser-field-localized --progress build/campaign-verified-progress.json --manual-sonar
+python tools/ci/browser_field_missions.py --directory build/campaign-36-release --output build/browser-field-localized-replay --progress build/campaign-verified-progress.json --manual-sonar
 python tools/ci/browser_final_missions.py --directory build/campaign-36-release --output build/browser-final-localized --progress build/campaign-verified-progress.json
 python tools/ci/browser_campaign_calibration.py --directory build/campaign-36-release --output build/browser-ramp-localized --progress build/campaign-verified-progress.json --ids 2-4
 python tools/ci/stage_identity.py --check
@@ -121,6 +121,26 @@ neither the fixture nor the evidence query.
   and links. The separate Lab proof rejected an incompatible wheel on the plate,
   accepted the proper beam on retry, saved a real project snapshot and confirmed
   the attached selection after a browser reload.
+- On the ZIP revision `73fca99`, the complete 3-8 through 3-12 Chromium path
+  passed again. The final two-layout run measured 79.0 and 58.9 cm of full-body
+  clearance, both above 12 cm. The hardcoded branch recorded exactly one trial and
+  no mission clear, then retry and corrected source cleared both and reopened.
+  The ramp and full Lab attachment/snapshot tests also passed on this revision.
+  The Korean, Simplified Chinese and Japanese middle-school maps were inspected
+  on this export to confirm that the broken text now renders as words.
+- The ZIP revision also passed all 473 native campaign assertions again. Its actual
+  Chromium representative routes, Classic LED, and the complete Gallery and Field
+  gates passed on the same export. These include direct 2-5 and 3-5 assembly/wiring,
+  same-build two-layout checks on 2-12 and 3-7, and failure without a saved clear
+  when only the first layout succeeded. The earlier native dedicated lane and
+  Classic receipts remain identified by gameplay revision above rather than
+  presented as new runs.
+
+The selected screenshots, complete browser observations for those cases, and
+per-suite source identities are in `build/delivery/ssok-campaign-36-evidence-73fca99.zip`.
+All six browser suites in that archive target `73fca99`. The test listeners were
+checked closed after the runs. The evidence ZIP SHA-256 is
+`07930a60e145639e5913aa8caffefde74b878b5ceb00b74bea3edf8cb888c67f`.
 
 This verification is for keyboard and pointer Chromium on Windows and native Godot.
 It is not independent learner testing, real hardware testing, a manual assembly of
