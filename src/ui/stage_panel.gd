@@ -190,6 +190,8 @@ func on_run() -> bool:
 	for index: int in current.rules.size():
 		if current.rules[index].metric == "sonar_distance":
 			run_mode.sonar_for_part(evaluator.resolve_target(index, assembly.graph).index)
+	if evaluator.mission.field.get("field_id") in ["3-4", "3-5"]:
+		run_mode.sonar_on_pins(1, 2)
 	_run_context = _context()
 	_run_fingerprint = StageDefinition.fingerprint(current, assembly.graph, source.call(), _run_context)
 	_observing = true
@@ -231,6 +233,9 @@ func _show_result() -> void:
 		gallery_message = GalleryMissions.moon_retry_message(int(evaluator.measurements[0].value))
 	if not gallery_message.is_empty():
 		message = gallery_message
+	var field_message: String = FieldMissionObservation.failure_text(evaluator.reason)
+	if not field_message.is_empty():
+		message = field_message
 	SsokLocale.bind(_status, message)
 	outcome_changed.emit(message)
 

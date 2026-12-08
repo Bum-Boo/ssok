@@ -4204,3 +4204,68 @@ msgstr "杯中的样本"
 
 msgid "Button contact"
 msgstr "按钮接触"
+msgid "Pass the short gap, then stop and light up before the safety line."
+msgstr "驶过短缺口，在安全线前停下并亮灯。"
+
+msgid "Mount the sonar sideways. Wire P1, P2, power and the LED at P13. A reading of 401 cm means no echo."
+msgstr "将超声波传感器朝侧面安装，接上 P1、P2 和电源，LED 接 P13。401 cm 表示没有回波。"
+
+msgid "Open for the near box, hold through the wobble, and close when it leaves."
+msgstr "箱子靠近时开窗，来回晃动时保持，远离时关窗。"
+
+msgid "Mount and wire the sonar at P1 and P2 with power. Open below 18 cm and close above 24 cm."
+msgstr "安装超声波传感器并接上 P1、P2 和电源。低于 18 cm 时打开，高于 24 cm 时关闭。"
+
+msgid "Bring the sample to the drying rack without dropping it."
+msgstr "将样品运到晾干架，不要让它掉下来。"
+
+msgid "Add the missing side rail and wire P8 and P16. Ramp up and down in smaller speed steps."
+msgstr "装上缺失的侧挡条，接好 P8 和 P16。分小步加速和减速。"
+
+msgid "Visit each card's shelf and return to centre with the same program."
+msgstr "用同一程序指向每张卡片对应的展架，再回到中央。"
+
+msgid "Attach the needle. Wire the servo to 2 and the reflectance sensor to 3. Read the card before turning."
+msgstr "装上指针，舵机接 2 号，反射传感器接 3 号。转动前先读取卡片。"
+
+msgid "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+msgstr "回波还没有持续消失，车灯就亮了。数连续丢失的次数，收到回波时清零。"
+
+msgid "The rover crossed the pier boundary. Brake before the safety line."
+msgstr "车辆越过了码头边界。请在安全线前制动。"
+
+msgid "The vent did not open at the near stop. Check the sonar and open threshold."
+msgstr "箱子在近处停留时窗没有打开。检查超声波传感器和开窗设定距离。"
+
+msgid "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+msgstr "箱子仍在两个设定距离之间，窗已经落下。处于这个区间时应保留上一次的位置。"
+
+msgid "The sonar lost the test target. Check the sensor direction."
+msgstr "超声波传感器丢失了测试目标。检查传感器朝向。"
+
+msgid "The sample left the tray. Check the side supports and ease into acceleration or braking."
+msgstr "样品离开了托盘。检查侧挡条，并更平缓地加速或制动。"
+
+msgid "The carrier overshot the drying rack. Begin braking earlier."
+msgstr "小车驶过了晾干架。请更早开始制动。"
+
+msgid "The needle reached the opposite shelf. Check the card reading and the rotation sign."
+msgstr "指针到了对面的展架。检查卡片读数和旋转角度的正负。"
+
+msgid "No echo"
+msgstr "无回波"
+
+msgid "Echo %s · End gap %.2f s"
+msgstr "回波 %s · 末端无回波 %.2f 秒"
+
+msgid "Echo %.0f cm · Vent %.1f cm"
+msgstr "回波 %.0f cm · 窗高 %.1f cm"
+
+msgid "Drying rack %.1f cm away"
+msgstr "距晾干架 %.1f cm"
+
+msgid "Shelf %.1f cm · Centre %.1f cm"
+msgstr "距展架 %.1f cm · 距中央 %.1f cm"
+
+msgid "Sonar standoff"
+msgstr "超声波传感器支座"

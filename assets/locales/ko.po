@@ -4205,3 +4205,68 @@ msgstr "컵 안의 표본"
 
 msgid "Button contact"
 msgstr "버튼 접촉"
+msgid "Pass the short gap, then stop and light up before the safety line."
+msgstr "짧은 틈을 지나 안전선 앞에 멈추고 불을 켜세요."
+
+msgid "Mount the sonar sideways. Wire P1, P2, power and the LED at P13. A reading of 401 cm means no echo."
+msgstr "초음파 센서를 옆으로 달고 P1·P2와 전원을 연결하세요. LED는 P13에 연결하세요. 401 cm는 반향이 없다는 뜻이에요."
+
+msgid "Open for the near box, hold through the wobble, and close when it leaves."
+msgstr "상자가 가까우면 창을 열고, 흔들리는 동안 유지한 뒤 멀어지면 닫으세요."
+
+msgid "Mount and wire the sonar at P1 and P2 with power. Open below 18 cm and close above 24 cm."
+msgstr "초음파 센서를 달고 P1·P2와 전원을 연결하세요. 18 cm 미만에서 열고 24 cm 초과에서 닫으세요."
+
+msgid "Bring the sample to the drying rack without dropping it."
+msgstr "시편을 떨어뜨리지 않고 건조대까지 옮기세요."
+
+msgid "Add the missing side rail and wire P8 and P16. Ramp up and down in smaller speed steps."
+msgstr "빠진 옆 난간을 달고 P8과 P16을 배선하세요. 속도를 작은 단계로 높이고 낮추세요."
+
+msgid "Visit each card's shelf and return to centre with the same program."
+msgstr "같은 코드로 두 카드가 가리키는 진열대에 각각 다녀와 원점으로 돌아오세요."
+
+msgid "Attach the needle. Wire the servo to 2 and the reflectance sensor to 3. Read the card before turning."
+msgstr "바늘을 달고 서보를 2번, 반사 센서를 3번에 배선하세요. 돌기 전에 카드를 읽으세요."
+
+msgid "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+msgstr "반향이 충분히 오래 끊기기 전에 불이 켜졌어요. 연속으로 놓친 횟수를 세고, 반향이 돌아오면 0으로 돌리세요."
+
+msgid "The rover crossed the pier boundary. Brake before the safety line."
+msgstr "로버가 부두 경계를 넘었어요. 안전선 전에 제동하세요."
+
+msgid "The vent did not open at the near stop. Check the sonar and open threshold."
+msgstr "가까운 위치에서 창이 열리지 않았어요. 초음파 센서와 열림 기준을 확인하세요."
+
+msgid "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+msgstr "두 기준 사이에서 창이 내려갔어요. 이 범위에선 직전 위치를 유지하세요."
+
+msgid "The sonar lost the test target. Check the sensor direction."
+msgstr "초음파 센서가 시험 표적을 놓쳤어요. 센서 방향을 확인하세요."
+
+msgid "The sample left the tray. Check the side supports and ease into acceleration or braking."
+msgstr "시편이 받침을 벗어났어요. 옆 지지대를 확인하고 출발하거나 제동할 때 속도를 부드럽게 바꾸세요."
+
+msgid "The carrier overshot the drying rack. Begin braking earlier."
+msgstr "운반대가 건조대를 지나쳤어요. 좀 더 일찍 제동하세요."
+
+msgid "The needle reached the opposite shelf. Check the card reading and the rotation sign."
+msgstr "바늘이 반대쪽 진열대에 닿았어요. 카드의 센서 값과 회전 부호를 확인하세요."
+
+msgid "No echo"
+msgstr "반향 없음"
+
+msgid "Echo %s · End gap %.2f s"
+msgstr "반향 %s · 끝 구간 %.2f초"
+
+msgid "Echo %.0f cm · Vent %.1f cm"
+msgstr "반향 %.0f cm · 창 높이 %.1f cm"
+
+msgid "Drying rack %.1f cm away"
+msgstr "건조대까지 %.1f cm"
+
+msgid "Shelf %.1f cm · Centre %.1f cm"
+msgstr "진열대까지 %.1f cm · 원점까지 %.1f cm"
+
+msgid "Sonar standoff"
+msgstr "초음파 센서 받침"

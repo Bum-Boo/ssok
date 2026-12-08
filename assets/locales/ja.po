@@ -4204,3 +4204,68 @@ msgstr "カップ内の標本"
 
 msgid "Button contact"
 msgstr "ボタンの接触"
+msgid "Pass the short gap, then stop and light up before the safety line."
+msgstr "短い切れ目を通り過ぎ、安全線の手前で止まって点灯しよう。"
+
+msgid "Mount the sonar sideways. Wire P1, P2, power and the LED at P13. A reading of 401 cm means no echo."
+msgstr "超音波センサーを横向きに取り付け、P1・P2と電源につなぐ。LEDはP13へ。401 cmは反響なし。"
+
+msgid "Open for the near box, hold through the wobble, and close when it leaves."
+msgstr "箱が近づいたら窓を開け、揺れている間はそのまま、遠ざかったら閉じよう。"
+
+msgid "Mount and wire the sonar at P1 and P2 with power. Open below 18 cm and close above 24 cm."
+msgstr "超音波センサーを取り付け、P1・P2と電源につなぐ。18 cm未満で開き、24 cmを超えたら閉じよう。"
+
+msgid "Bring the sample to the drying rack without dropping it."
+msgstr "試料を落とさず乾燥台まで運ぼう。"
+
+msgid "Add the missing side rail and wire P8 and P16. Ramp up and down in smaller speed steps."
+msgstr "足りない側面の柵を取り付け、P8とP16を配線する。速度は少しずつ上げ下げしよう。"
+
+msgid "Visit each card's shelf and return to centre with the same program."
+msgstr "同じプログラムで、各カードの棚を指して中央へ戻ろう。"
+
+msgid "Attach the needle. Wire the servo to 2 and the reflectance sensor to 3. Read the card before turning."
+msgstr "針を取り付け、サーボは2番、反射センサーは3番へ。回す前にカードを読もう。"
+
+msgid "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+msgstr "反響が途切れ続ける前にランプが点いたよ。連続で反響がない回数を数え、反響が戻れば0に戻そう。"
+
+msgid "The rover crossed the pier boundary. Brake before the safety line."
+msgstr "ローバーが桟橋の境界を越えたよ。安全線の手前で止めよう。"
+
+msgid "The vent did not open at the near stop. Check the sonar and open threshold."
+msgstr "箱が近くに来ても窓が開かなかったよ。超音波センサーと開く距離を確認しよう。"
+
+msgid "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+msgstr "箱が二つのしきい値の間にあるのに窓が下がったよ。この範囲では直前の位置を保とう。"
+
+msgid "The sonar lost the test target. Check the sensor direction."
+msgstr "超音波センサーが試験の箱を見失ったよ。センサーの向きを確認しよう。"
+
+msgid "The sample left the tray. Check the side supports and ease into acceleration or braking."
+msgstr "試料がトレーから外れたよ。側面の支えを確認し、加速やブレーキを緩やかにしよう。"
+
+msgid "The carrier overshot the drying rack. Begin braking earlier."
+msgstr "台車が乾燥台を通り過ぎたよ。もう少し早く減速しよう。"
+
+msgid "The needle reached the opposite shelf. Check the card reading and the rotation sign."
+msgstr "針が反対の棚に着いたよ。カードの読み取りと回転角度の正負を確認しよう。"
+
+msgid "No echo"
+msgstr "反響なし"
+
+msgid "Echo %s · End gap %.2f s"
+msgstr "反響 %s · 末端の反響なし %.2f秒"
+
+msgid "Echo %.0f cm · Vent %.1f cm"
+msgstr "反響 %.0f cm · 窓の高さ %.1f cm"
+
+msgid "Drying rack %.1f cm away"
+msgstr "乾燥台まで %.1f cm"
+
+msgid "Shelf %.1f cm · Centre %.1f cm"
+msgstr "棚まで %.1f cm · 中央まで %.1f cm"
+
+msgid "Sonar standoff"
+msgstr "超音波センサー台座"

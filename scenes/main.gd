@@ -2115,6 +2115,8 @@ func _reset_attempt(reset_trials: bool = true) -> void:
 	if reset_trials and not _mission_trials.is_empty():
 		_mission_trials.clear()
 		_install_mission_trial(0)
+	elif stages.evaluator.mission.field.has("field_id"):
+		stages.evaluator.mission.reset()
 	if is_instance_valid(_level):
 		GalleryField.reset_moon(_level)
 		_level.show_mission_result(false)
@@ -2145,6 +2147,8 @@ func _on_stage_outcome(message: String) -> void:
 		var observed: Dictionary = stages.evaluator.result()
 		if CampaignMissions.trial_count(session.level) > 1:
 			observed.workspace_key = _run_key
+		if session.level.id in FieldMissionRecipes.IDS:
+			observed.workspace_hash = _run_key
 		_mission_trials.append(observed)
 		if _mission_trial + 1 < CampaignMissions.trial_count(session.level):
 			_advance_mission_trial.call_deferred(stages.evaluator.execution_id)

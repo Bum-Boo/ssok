@@ -8,6 +8,7 @@ const CAMPAIGN_METRICS: Array[String] = [
 	"object_lift", "safe_approach", "gear_ratio", "chassis_height", "button_contact", "spawn_distance", "platform_wheels", "wired_light",
 	"bay_yaw", "rear_distance", "sample_in_cup",
 	GalleryMissions.METRIC,
+	"field_progress",
 ]
 const MAX_BYTES: int = 1048576
 

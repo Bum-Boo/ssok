@@ -31,8 +31,9 @@ static func all() -> Array[Dictionary]:
 	for row: Array in CampaignCourse.ROWS:
 		var art: String = "lab" if row[4] in ["flashes", "reflect", "expose", "gear", "pointer"] else "raise-flag" if row[4] in ["barrier", "reach", "sample", "hysteresis"] else "wall-brake" if row[4] in ["brake", "dock", "correct", "beacon_stop", "doorbell"] else "finish-line"
 		var level: Dictionary = _mission(row[0], row[1], row[2], row[3], art, row[4])
-		level.available = row[4] in READY and row[4] not in CALIBRATION
-		level.parts = []
+		level.available = (row[4] in READY and row[4] not in CALIBRATION) or row[0] in FieldMissionRecipes.IDS
+		level.parts = FieldMissionRecipes.parts(row[0])
+		level.assemble = FieldMissionRecipes.assembly(row[0])
 		level.answer_hint = level.available
 		if String(level.id) in GalleryMissions.IDS:
 			level.available = true
@@ -89,7 +90,7 @@ static func unlocked(level: Dictionary, cleared: Dictionary, opened: Dictionary 
 
 
 static func trial_count(level: Dictionary) -> int:
-	return 2 if level.get("id", "") == "2-12" or level.get("challenge", "") in ["reflect", "correct", "filter", "dock"] else 1
+	return 2 if level.get("id", "") == "2-12" or level.get("challenge", "") in ["reflect", "correct", "filter", "dock", "pointer"] else 1
 
 
 static func definition(level: Dictionary) -> Dictionary:
@@ -101,6 +102,8 @@ static func definition(level: Dictionary) -> Dictionary:
 static func _make_definition(level: Dictionary) -> Dictionary:
 	if String(level.id) in GalleryMissions.IDS:
 		return GalleryMissions.definition(level)
+	if level.id in FieldMissionRecipes.IDS:
+		return FieldMissionRecipes.definition(level)
 	var answer: ConnectionGraph
 	var starter: ConnectionGraph
 	var code: String
@@ -153,6 +156,16 @@ static func guide(level: Dictionary) -> Array[Dictionary]:
 	var steps: Array[Dictionary] = []
 	if String(level.id) in GalleryMissions.IDS:
 		steps = GalleryMissions.guide(level)
+	if level.id in FieldMissionRecipes.IDS:
+		steps.append({"id": level.id + "/attach", "phase": 0, "done": {"kind": "attached"},
+			"action": level.hint, "why": level.goal,
+			"targets": ["panel:tray", "tray:" + level.assemble[0].part, "world:0"], "assemble": 0})
+		for wire: Dictionary in FieldMissionRecipes.wires(level.id):
+			steps.append({"id": level.id + "/" + wire.a[1], "phase": 1, "done": {"kind": "wired"},
+				"action": StageTutorials.WIRE_ACTION, "why": level.goal,
+				"targets": ["panel:wiring", "wiring:source", "wiring:pin", "wiring:connect"], "wire": wire})
+		steps.append({"id": level.id + "/code", "phase": 2, "done": {"kind": "tab_seen"},
+			"action": level.hint, "why": level.goal, "tab": "Code", "targets": ["panel:code"]})
 	match level.id:
 		"1-2":
 			steps.append({"id": "1-2/attach", "phase": 0, "done": {"kind": "attached"},

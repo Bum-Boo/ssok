@@ -105,6 +105,11 @@ func _refresh() -> void:
 	for index: int in rules.size():
 		var rule: Dictionary = rules[index]
 		var sample: Dictionary = samples[index] if index < samples.size() else {}
+		if rule.metric == "field_progress":
+			var field_line: String = _field_line(sample.get("evidence", {}))
+			_summary = field_line
+			lines.append(field_line)
+			continue
 		var value: Variant = sample.get("value", null)
 		var scale: float = 0.01 if rule.metric == "sonar_distance" else (100.0 if rule.metric == "led_lit" else 1.0)
 		var unit: String = "%" if rule.metric == "led_lit" else "m" if rule.metric in ["height", "x", "sonar_distance", "min_x", "max_height", "wall_distance"] else ("m/s" if rule.metric in ["speed", "robot_speed"] else "")
@@ -140,6 +145,19 @@ func _refresh() -> void:
 			if rule.metric != GalleryMissions.METRIC:
 				lines.append(tr("Hold: %.1f / %.1f s") % [float(sample.get("held_seconds", 0.0)), float(rule.hold_seconds)])
 	label.text = "\n".join(lines)
+
+
+func _field_line(observed: Dictionary) -> String:
+	if observed.has("brief_gap_s"):
+		var echo: String = "%.0f cm" % observed.echo_cm if observed.echo_valid else tr("No echo")
+		return tr("Echo %s · End gap %.2f s") % [echo, observed.end_gap_s]
+	if observed.has("target_cm"):
+		return tr("Echo %.0f cm · Vent %.1f cm") % [observed.echo_cm, observed.tip_height_m * 100.0]
+	if observed.has("rack_x"):
+		return tr("Drying rack %.1f cm away") % (absf(observed.rack_x - observed.tray_x) * 100.0)
+	if observed.has("shelf_error_m"):
+		return tr("Shelf %.1f cm · Centre %.1f cm") % [observed.shelf_error_m * 100.0, observed.home_error_m * 100.0]
+	return tr("Press “Run” to try it.")
 
 
 func _notification(what: int) -> void:

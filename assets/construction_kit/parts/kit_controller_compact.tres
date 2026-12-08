@@ -84,7 +84,7 @@ kind = 1
 local_position = Vector3(-0.0168, -0.0082, -0.004)
 local_normal = Vector3(0, 0, -1)
 tag = &"board_digital_pwm"
-accepts = Array[StringName]([&"pwm_signal"])
+accepts = Array[StringName]([&"pwm_signal", &"digital_io"])
 
 [sub_resource type="Resource" id="Resource_mu8g8"]
 script = ExtResource("2_4n4n5")

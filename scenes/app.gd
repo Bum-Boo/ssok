@@ -38,6 +38,7 @@ func _process(_delta: float) -> void:
 	if current is TitleScreen:
 		points.play = BrowserEvidence.point(current.play_button)
 		points.lab = BrowserEvidence.point(current.lab_button)
+		points.language = BrowserEvidence.point(current.language_picker)
 	elif current is StageSelectScreen:
 		for index: int in current.world_buttons.size():
 			points["world_%d" % index] = BrowserEvidence.point(current.world_buttons[index])
@@ -45,7 +46,8 @@ func _process(_delta: float) -> void:
 			var button: Button = current.play_buttons[id]
 			if button.is_visible_in_tree() and not button.disabled:
 				points[id] = BrowserEvidence.point(button)
-	JavaScriptBridge.eval("window.__ssokRoute = " + JSON.stringify({"screen": current_name, "points": points}) + ";", true)
+	JavaScriptBridge.eval("window.__ssokRoute = " + JSON.stringify({
+		"screen": current_name, "points": points, "locale": SsokLocale.normalize(TranslationServer.get_locale())}) + ";", true)
 
 
 ## Evidence-only URLs historically opened the standalone workshop. An explicit

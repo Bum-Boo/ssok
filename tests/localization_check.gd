@@ -60,6 +60,7 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_wave2_m2_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/attachment_feedback_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/campaign_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/field_mission_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()
 	for locale: String in SsokLocale.LOCALES:

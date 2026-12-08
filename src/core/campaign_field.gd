@@ -182,6 +182,11 @@ static func install(level: Dictionary, stage: StageLevel, trial: int = 0) -> Dic
 			field.sequence = [_phase(0.1, [["button_contact", 0, 0], ["wired_light", 0, 0.05]]),
 				_phase(0.3 if level.challenge == "ticket" else 0.4, [["button_contact", 1, 1], ["wired_light", 0.5, 1]]),
 				_phase(0.5 if level.challenge == "ticket" else 0.3, end_checks)]
+		"pier", "hysteresis", "carry", "pointer":
+			var scenery: Dictionary = FieldMissionScenery.install(level.id, level.title, root, trial)
+			field = scenery.field
+			anchor = scenery.anchor
+			reward = scenery.sign
 	stage.mission_anchor = anchor
 	stage.mission_sign = reward
 	stage.mission_field = field

@@ -83,6 +83,7 @@ func _publish_mission() -> void:
 		"run": point(hud.run_action), "next": point(hud.next_button), "retry": point(hud.retry_button),
 		"menu": point(hud.find_child("SolutionMenu", true, false)),
 		"confirm": point(_app._stage_replace_dialog.confirm_button) if is_instance_valid(_app._stage_replace_dialog) else [],
+		"reset_confirm": point(_app._stage_reset_dialog.confirm_button) if is_instance_valid(_app._stage_reset_dialog) else [],
 		"confirm_reset": point(_app._stage_reset_dialog.confirm_button) if is_instance_valid(_app._stage_reset_dialog) else [],
 		"assembly": point(hud.chips[0]), "wiring": point(hud.chips[1]), "code": point(hud.chips[2]),
 		"search": point(_app.part_search), "editor": point(_app.code_edit),
@@ -119,8 +120,22 @@ func _publish_mission() -> void:
 				var p: Vector2 = camera.unproject_position(item.transform * port.local_position)
 				holes[id + "/" + String(port.id)] = [p.x, p.y]
 	var feedback: AttachmentFeedback = _app._attachment_feedback
-	var placement: Dictionary = _app.assembly.placement_state()
 	var floor: Vector2 = camera.unproject_position(Vector3(-0.1, 0.05, 0.13))
+	var wiring: Dictionary = {}
+	var placement: Dictionary = _app.assembly.placement_state()
+	var preview: Dictionary = {}
+	if placement.active:
+		var pose: Transform3D = placement.transform
+		preview = {"blocked": placement.blocked, "anchor": placement.anchor_port, "target": placement.target_port,
+			"up": pose.basis.y.y, "forward_x": pose.basis.z.x}
+	if _app.wiring_panel.is_visible_in_tree():
+		for row: Control in _app.wiring_panel.checklist.get_children():
+			if not row.has_meta("endpoints"):
+				continue
+			var pair: Array[Dictionary] = row.get_meta("endpoints")
+			var endpoint: Dictionary = pair[0]
+			var button: Button = _app.wiring_panel.recommended_button({"a": pair[0], "b": pair[1]})
+			wiring[String(graph.parts[endpoint.part].part_def.id) + "/" + String(endpoint.port)] = point(button)
 	var audit: Dictionary = {
 		"id": _app.session.get("level", {}).get("id", ""), "controls": controls, "tray": parts, "holes": holes, "parts": world_parts, "wire_buttons": wire_buttons,
 		"result": _app.stages.evaluator.result(), "trials": _app._mission_trials,
@@ -129,6 +144,7 @@ func _publish_mission() -> void:
 		"attachment_preview": {"anchor": String(placement.get("anchor_port", "")), "target": String(placement.get("target_port", ""))},
 		"physics_parts": physics_parts, "floor": [floor.x, floor.y],
 		"source": _app.code_edit.text, "cleared": StageProgress.is_cleared(_app.session.get("level", {}).get("id", "")),
+		"wiring": wiring, "preview": preview, "result_detail": hud._result_detail.text if hud.result.visible else "",
 	}
 	JavaScriptBridge.eval("window.__ssokCampaign = " + JSON.stringify(audit) + ";", true)
 
