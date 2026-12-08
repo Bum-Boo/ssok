@@ -23,6 +23,10 @@ func _run() -> void:
 		_check(level.available and StageDefinition.valid(def), id + " available, valid contract")
 		if def.is_empty():
 			continue
+		var mount_issues: Array[String] = _mount_clearances(def)
+		_check(mount_issues.is_empty(), id + " added parts fit the editor preview: " + str(mount_issues))
+		if "--fit" in args:
+			continue
 		var main: Node3D = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 		main.session = {"mode": "stage", "level": level}
 		root.add_child(main)
@@ -105,6 +109,51 @@ func _rebuild_sensors(main: Node3D, solution: ConnectionGraph) -> void:
 	# Isolate this real-build proof from the following retry cases.
 	main._reset_attempt()
 	DirAccess.remove_absolute(StageProgress.path)
+
+
+func _mount_clearances(definition: Dictionary) -> Array[String]:
+	var solution: ConnectionGraph = ProjectStore.graph_from(definition.author_solution)
+	var starter: ConnectionGraph = ProjectStore.graph_from(definition.scene)
+	var already: Array[int] = []
+	var issues: Array[String] = []
+	for index: int in solution.parts.size():
+		var part: Dictionary = solution.parts[index]
+		if starter.parts.any(func(other: Dictionary) -> bool:
+			return other.part_def.id == part.part_def.id and other.transform.is_equal_approx(part.transform)):
+			already.append(index)
+	for index: int in solution.parts.size():
+		if index in already:
+			continue
+		var part: Dictionary = solution.parts[index]
+		var mounted: Dictionary = {}
+		for link: Dictionary in solution.links:
+			if link.b_part != index or link.a_part not in already:
+				continue
+			var own: Port = RunMode._port(part.part_def, link.b_port)
+			if own.kind != Port.Kind.MECH:
+				continue
+			var neighbor: Dictionary = solution.parts[link.a_part]
+			var socket: Port = RunMode._port(neighbor.part_def, link.a_port)
+			var aligned: Transform3D = AssemblyMode.align_port_transform(part.transform, own,
+				neighbor.transform * socket.local_position, neighbor.transform.basis * socket.local_normal)
+			if not aligned.is_equal_approx(part.transform):
+				issues.append("%s port alignment" % part.part_def.id)
+			mounted[link.a_part] = socket
+		if mounted.is_empty():
+			issues.append("%s missing mount" % part.part_def.id)
+		for previous: int in already:
+			var neighbor: Dictionary = solution.parts[previous]
+			var socket: Port = mounted.get(previous)
+			for box: AABB in AssemblyMode._definition_boxes(part.part_def):
+				var size: Vector3 = (box.size - Vector3.ONE * 0.004).max(Vector3.ONE * 0.000001)
+				var inset := AABB(box.get_center() - size * 0.5, size)
+				for obstacle: AABB in AssemblyMode._definition_boxes(neighbor.part_def):
+					if socket != null and socket.snap_mount_face:
+						obstacle = AssemblyMode._behind_mounting_face(obstacle, socket)
+					if obstacle.has_volume() and AssemblyMode._boxes_overlap(part.transform, inset, neighbor.transform, obstacle):
+						issues.append("%s overlaps %s" % [part.part_def.id, neighbor.part_def.id])
+		already.append(index)
+	return issues
 
 
 func _attempt(main: Node3D, diagnostics: bool = false) -> void:

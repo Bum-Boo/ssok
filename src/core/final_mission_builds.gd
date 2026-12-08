@@ -62,32 +62,39 @@ if phase == 2 and eye.is_dark():
     antenna.write_relative(90)
     sleep(1550)
 """
-const DELIVER: String = """dark = eye.is_dark()
+const DELIVER: String = """sleep(150)
+dark = eye.is_dark()
 if dark:
     left.backward(32)
     right.forward(32)
 else:
     left.forward(32)
     right.backward(32)
-sleep(250)
+sleep(225)
+docked = False
 for step in range(250):
     if switch.is_pressed():
+        docked = True
         break
     left.forward(43)
     right.forward(43)
     sleep(25)
-stop()
-if switch.is_pressed():
-    sleep(1900)
-    left.backward(18)
-    right.backward(18)
+if docked:
+    left.forward(14)
+    right.forward(14)
+    sleep(2200)
+    left.backward(36)
+    right.backward(36)
     for step in range(100):
         if not switch.is_pressed():
             break
         sleep(25)
+    sleep(160)
+    left.backward(20)
+    right.backward(20)
     sleep(1850)
 stop()
-sleep(1000)
+sleep(1300)
 """
 
 
@@ -98,9 +105,9 @@ static func configure(level: Dictionary) -> void:
 		"3-9":
 			level.parts = ["kit_line_sensor_low"]
 		"3-11":
-			level.parts = ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_led", "kit_line_sensor_low", "kit_angle_bracket"]
+			level.parts = ["kit_servo_desk", "kit_servo_link_80", "kit_servo_link_100", "kit_led", "kit_line_sensor_low", "kit_angle_bracket", "kit_spacer_20"]
 		"3-12":
-			level.parts = ["tt_motor", "wheel_65", "motor_driver", "kit_spacer_20", "ball_caster", "kit_u_bracket_small", "kit_beam_60", "kit_contact_button", "kit_line_sensor_low"]
+			level.parts = ["tt_motor", "wheel_65", "motor_driver", "kit_spacer_20", "ball_caster", "kit_u_bracket_small", "kit_beam_100", "kit_contact_button", "kit_line_sensor_low"]
 
 
 static func definition(level: Dictionary) -> Dictionary:
@@ -118,13 +125,13 @@ static func definition(level: Dictionary) -> Dictionary:
 			steps = 4
 		"3-11":
 			graph = _relay()
-			remove = [&"kit_servo_desk", &"kit_servo_link_100", &"kit_led", &"kit_line_sensor_low", &"kit_angle_bracket"]
+			remove = [&"kit_servo_desk", &"kit_servo_link_100", &"kit_led", &"kit_line_sensor_low", &"kit_angle_bracket", &"kit_spacer_20"]
 			setup = RELAY_SETUP
 			source = RELAY
 			steps = 5
 		"3-12":
 			graph = _deliver()
-			remove = [&"tt_motor", &"wheel_65", &"motor_driver", &"kit_spacer_20", &"ball_caster", &"kit_u_bracket_small", &"kit_beam_60", &"kit_contact_button", &"kit_line_sensor_low"]
+			remove = [&"tt_motor", &"wheel_65", &"motor_driver", &"kit_spacer_20", &"ball_caster", &"kit_u_bracket_small", &"kit_beam_100", &"kit_contact_button", &"kit_line_sensor_low"]
 			setup = DELIVER_SETUP
 			source = DELIVER
 			steps = 5
@@ -141,9 +148,11 @@ static func _relay() -> ConnectionGraph:
 	var board: int = PowerNet.board_part(graph)
 	var shoulder: int = PresetBuild.attach(graph, 0, "mast_front", "kit_servo_desk", "base_0_back")
 	var arm: int = PresetBuild.attach(graph, shoulder, "output", "kit_servo_link_100", "horn_a", ArmPreset.LINK_FORWARD)
-	PresetBuild.attach(graph, arm, "tip_b_front", "kit_led", "mount_0_back", ArmPreset.LINK_FORWARD)
+	var carrier_mount: int = PresetBuild.attach(graph, arm, "tip_b_front", "kit_spacer_20", "bore_back", ArmPreset.LINK_FORWARD)
+	PresetBuild.attach(graph, carrier_mount, "bore_front", "kit_led", "mount_0_back", ArmPreset.LINK_FORWARD)
 	var bracket: int = PresetBuild.attach(graph, 0, "mast_back", "kit_angle_bracket", "base_2_back", Basis(Vector3.BACK, PI))
-	var eye: int = PresetBuild.attach(graph, bracket, "upright_3_front", "kit_line_sensor_low", "mount_1_back")
+	var eye_mount: int = PresetBuild.attach(graph, bracket, "upright_3_front", "kit_spacer_20", "bore_back")
+	var eye: int = PresetBuild.attach(graph, eye_mount, "bore_front", "kit_line_sensor_low", "mount_1_back")
 	PresetBuild.link(graph, board, "pin_1", shoulder, "signal")
 	PresetBuild.link(graph, board, "pin_2", eye, "signal_pin")
 	BeginnerBuilds.strip_power(graph)
@@ -155,13 +164,17 @@ static func _deliver() -> ConnectionGraph:
 	var board: int = PowerNet.board_part(graph)
 	BeginnerBuilds.without(graph, [&"kit_line_sensor_low"])
 	var eye: int = PresetBuild.attach(graph, 0, "right_sensor_front", "kit_line_sensor_low", "mount_1_back", RoverPreset.FORWARD_MOUNT)
-	var riser: int = PresetBuild.attach(graph, 0, "left_sensor_front", "kit_beam_60", "h0_back", RoverPreset.FORWARD_MOUNT)
-	var fork: int = PresetBuild.attach(graph, riser, "h1_front", "kit_u_bracket_small", "base_4_back",
+	var reach: int = PresetBuild.attach(graph, 0, "left_sensor_front", "kit_spacer_20", "bore_back", RoverPreset.FORWARD_MOUNT)
+	reach = PresetBuild.attach(graph, reach, "bore_front", "kit_spacer_20", "bore_back", RoverPreset.FORWARD_MOUNT)
+	var riser: int = PresetBuild.attach(graph, reach, "bore_front", "kit_beam_100", "h0_back", RoverPreset.FORWARD_MOUNT)
+	PresetBuild.attach(graph, riser, "h1_front", "kit_u_bracket_small", "base_4_back",
 		Basis(Vector3.FORWARD, Vector3.RIGHT, Vector3.DOWN))
-	var beam: int = PresetBuild.attach(graph, fork, "base_2_front", "kit_beam_60", "h0_back", Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT))
-	var lead: int = PresetBuild.attach(graph, beam, "h2_front", "kit_spacer_20", "bore_back", RoverPreset.FORWARD_MOUNT)
-	lead = PresetBuild.attach(graph, lead, "bore_front", "kit_spacer_20", "bore_back", RoverPreset.FORWARD_MOUNT)
+	var beam: int = PresetBuild.attach(graph, riser, "h3_front", "kit_beam_100", "h0_back", Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT))
+	var lead: int = PresetBuild.attach(graph, beam, "h4_front", "kit_spacer_20", "bore_back", RoverPreset.FORWARD_MOUNT)
 	var button: int = PresetBuild.attach(graph, lead, "bore_front", "kit_contact_button", "mount_1_back", RoverPreset.FORWARD_MOUNT)
+	# Leave the fork and ball at the workshop start while the longer mount clears the fairing.
+	for part: Dictionary in graph.parts:
+		part.transform.origin.x -= 0.038
 	PresetBuild.link(graph, board, "pin_1", eye, "signal_pin")
 	PresetBuild.link(graph, board, "pin_2", button, "signal_pin")
 	BeginnerBuilds.strip_power(graph)

@@ -5,6 +5,7 @@ var phase: int = 0
 var held: float = 0.0
 var farthest_x: float = -INF
 var recovery_x: float = 0.0
+var dock_front: float = 0.0
 var last_elapsed: float = 0.0
 var unseen: float = 0.0
 var events: Array[Dictionary] = []
@@ -29,7 +30,8 @@ func sample(field: Dictionary, mode: RunMode, judge: StageEvaluator) -> Dictiona
 			return {"error": "nonfinite_physics"}
 		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
 		speed = maxf(speed, body.linear_velocity.length())
-	telemetry = {"x": position.x, "z": position.z, "speed": speed, "front": bounds.end.x}
+	telemetry = {"x": position.x, "z": position.z, "speed": speed, "front": bounds.end.x,
+		"chassis_speed": mode.bodies[chassis].linear_velocity.length()}
 	var dt: float = judge.elapsed - last_elapsed
 	last_elapsed = judge.elapsed
 	var failure: String
@@ -85,7 +87,7 @@ func _relay(field: Dictionary, mode: RunMode, robot: Array[RID], position: Vecto
 		return "target_missing"
 	var y: float = StageEvaluator.part_bounds(mode, carrier).end.y
 	telemetry.merge({"antenna_height": y, "eye": eye, "rear": bounds.position.x})
-	var door: float = field.door
+	var gate: Rect2 = field.gate
 	for part: int in mode.bodies.size():
 		var body: RigidBody3D = mode.bodies[part]
 		if body.get_rid() not in robot:
@@ -94,13 +96,17 @@ func _relay(field: Dictionary, mode: RunMode, robot: Array[RID], position: Vecto
 			if contact.name.begins_with("stage_wall"):
 				judge.had_wall_contact = true
 				return "relay_contact"
+	# Passing the gate's X coordinate from beside the posts is not a crossing.
+	if bounds.end.x >= gate.position.x and bounds.position.x <= gate.end.x:
+		if bounds.position.z < gate.position.y or bounds.end.z > gate.end.y:
+			return "relay_incomplete"
 	if phase == 0 and y >= 0.155 and position.x < (field.first as Rect2).position.x:
 		_advance(judge.elapsed)
 	elif phase == 1 and _sees(eye, field.first):
 		_advance(judge.elapsed)
-	elif phase == 2 and bounds.end.x >= door - 0.035 and y < float(field.ceiling):
+	elif phase == 2 and bounds.end.x >= gate.position.x and y < float(field.ceiling):
 		_advance(judge.elapsed)
-	elif phase == 3 and bounds.position.x > door + 0.035:
+	elif phase == 3 and bounds.position.x > gate.end.x:
 		_advance(judge.elapsed)
 	elif phase == 4:
 		var receiver: Rect2 = field.receiver
@@ -134,17 +140,21 @@ func _deliver(field: Dictionary, mode: RunMode, robot: Array[RID], bounds: AABB,
 		if field.plates[1 - expected] in mode.bodies[part].get_colliding_bodies():
 			return "deliver_wrong_pocket"
 		if field.plates[expected] in mode.bodies[part].get_colliding_bodies():
+			dock_front = bounds.end.x
 			_advance(elapsed)
 	elif phase == 2:
-		if not button.is_pressed():
+		# The plunger can momentarily lose contact after an impact. Judge a
+		# retreat from the physical envelope, not switch chatter.
+		if bounds.end.x < dock_front - 0.025:
 			return "deliver_early_retreat"
 		if _hold(inside and ball.linear_velocity.length() <= 0.035, dt):
 			_advance(elapsed)
-	elif phase == 3 and not button.is_pressed():
+	elif phase == 3 and not button.is_pressed() and bounds.end.x < dock_front - 0.025:
 		_advance(elapsed)
 	elif phase == 4:
 		telemetry.clearance = cup.position.x - bounds.end.x
-		if _hold(inside and telemetry.clearance >= 0.12 and speed <= 0.015, dt):
+		# The free caster can jitter against the floor after the chassis stops.
+		if _hold(inside and telemetry.clearance >= 0.12 and telemetry.chassis_speed <= 0.012 and speed <= 0.030, dt):
 			_advance(elapsed)
 	if phase >= 3 and not inside:
 		return "deliver_sample_lost"

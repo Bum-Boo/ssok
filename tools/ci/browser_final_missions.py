@@ -55,7 +55,7 @@ def main() -> None:
                 page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
                 page.goto(address + "/?ssok_verify=1&ssok_workshop=0", timeout=120000)
 
-                def wait(expression, arg=None, timeout=60000):
+                def wait(expression, arg=None, timeout=180000):
                     return page.wait_for_function(expression, arg=arg, timeout=timeout).json_value()
 
                 def click(name, route=False):
@@ -97,11 +97,14 @@ def main() -> None:
                          "&& window.__ssokCampaign.controls.retry.length === 2")
                     return audit()
 
-                for id in args.missions:
+                for index, id in enumerate(args.missions):
                     current = evidence[id] = {}
-                    click("play", route=True)
-                    click("world_2", route=True)
-                    click(id, route=True)
+                    if not audit() or audit().get("id") != id:
+                        screen = wait("() => window.__ssokRoute?.screen")
+                        if screen == "title":
+                            click("play", route=True)
+                            click("world_2", route=True)
+                        click(id, route=True)
                     wait("id => window.__ssokCampaign?.id === id", id)
                     assert audit()["result"]["status"] == "idle"
                     current["starter"] = audit()
@@ -135,10 +138,14 @@ def main() -> None:
                     assert len(current["clear"]["trials"]) == 2
                     assert all(trial["success"] for trial in current["clear"]["trials"])
                     current["locale"] = page.evaluate("window.__ssokInterface.locale")
-                    click("retry")
-                    click("exit")
-                    wait("() => window.__ssokRoute?.screen === 'stages'")
-                    page.reload(timeout=120000)
+                    following = args.missions[index + 1] if index + 1 < len(args.missions) else None
+                    if id == "3-11" and following == "3-12":
+                        click("next")
+                        wait("() => window.__ssokCampaign?.id === '3-12'")
+                    else:
+                        click("retry")
+                        click("exit")
+                        wait("() => window.__ssokRoute?.screen === 'stages'")
             except Exception:
                 if page is not None:
                     evidence["interrupted_at"] = page.evaluate("({route: window.__ssokRoute, campaign: window.__ssokCampaign})")

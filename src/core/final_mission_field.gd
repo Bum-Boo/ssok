@@ -55,30 +55,30 @@ static func _relay(stage: StageLevel, root: Node3D, field: Dictionary) -> void:
 	field.first = first
 	field.second = second
 	field.receiver = receiver
-	field.door = door
+	field.gate = Rect2(door - 0.035, -0.198, 0.070, 0.396)
 	field.ceiling = ceiling
 	stage.mission_anchor = Vector3(second.get_center().x, 0.155, -0.18)
 
 
 static func _deliver(stage: StageLevel, root: Node3D, field: Dictionary) -> void:
-	stage.play_area = AABB(Vector3(-0.23, FLOOR, -0.41), Vector3(1.18, 0.15, 0.82))
-	_pad(root, Rect2(-0.23, -0.40, 1.18, 0.80), ICE)
-	_reflect(stage, Rect2(-0.16, -0.11, 0.31, 0.22), field.trial == 0)
+	stage.play_area = AABB(Vector3(-0.23, FLOOR, -0.42), Vector3(1.18, 0.15, 0.84))
+	_pad(root, Rect2(-0.23, -0.41, 1.18, 0.82), ICE)
+	_reflect(stage, Rect2(-0.16, -0.11, 0.31, 0.22), field.trial == 0, 0.0012)
 	var pockets: Array[AABB] = []
 	var plates: Array[StaticBody3D] = []
 	for sign: float in [-1.0, 1.0]:
 		var z: float = sign * 0.215
 		var color: Color = Color("#268584") if sign < 0.0 else Color("#446b9f")
-		var cup := AABB(Vector3(0.57, FLOOR - 0.002, z - 0.094), Vector3(0.152, 0.060, 0.188))
+		var cup := AABB(Vector3(0.57, FLOOR - 0.002, sign * 0.24 - 0.138), Vector3(0.152, 0.060, 0.276))
 		pockets.append(cup)
 		_pad(root, Rect2(cup.position.x - 0.12, cup.position.z, cup.size.x + 0.12, cup.size.z), color.lightened(0.25))
 		CampaignField._box(root, Vector3(cup.end.x + 0.045, FLOOR + 0.003, z), Vector3(0.045, 0.004, 0.045),
 			BLACK if sign < 0.0 else Color("#f1f3e7"))
-		CampaignField._obstacle(stage, Vector3(cup.end.x + 0.007, FLOOR + 0.026, z), Vector3(0.014, 0.052, 0.20), color)
+		CampaignField._obstacle(stage, Vector3(cup.end.x + 0.007, FLOOR + 0.026, cup.get_center().z), Vector3(0.014, 0.052, cup.size.z + 0.012), color)
 		for edge: float in [cup.position.z, cup.end.z]:
-			CampaignField._obstacle(stage, Vector3(0.686, FLOOR + 0.023, edge), Vector3(0.072, 0.046, 0.010), color)
-		var shoulder: float = 0.018 if sign < 0.0 else 0.074
-		plates.append(CampaignField._obstacle(stage, Vector3(0.641, 0.099, z + shoulder), Vector3(0.020, 0.014, 0.072), CampaignField.GOLD))
+			CampaignField._obstacle(stage, Vector3(0.646, FLOOR + 0.008, edge), Vector3(0.152, 0.016, 0.010), color)
+		var shoulder: float = 0.018 if sign < 0.0 else 0.055
+		plates.append(CampaignField._obstacle(stage, Vector3(0.641, 0.141, z + shoulder), Vector3(0.020, 0.014, 0.186), CampaignField.GOLD))
 	field.pockets = pockets
 	field.plates = plates
 	field.ball = _ball(root, Vector3(0.103, FLOOR + SAMPLE_RADIUS, -0.011))
@@ -126,9 +126,9 @@ static func _ball(parent: Node3D, origin: Vector3) -> RigidBody3D:
 	return body
 
 
-static func _reflect(stage: StageLevel, area: Rect2, dark: bool) -> void:
+static func _reflect(stage: StageLevel, area: Rect2, dark: bool, elevation: float = 0.0025) -> void:
 	var mid: Vector2 = area.get_center()
-	var tile: StaticBody3D = CampaignField._obstacle(stage, Vector3(mid.x, FLOOR + 0.0025, mid.y),
+	var tile: StaticBody3D = CampaignField._obstacle(stage, Vector3(mid.x, FLOOR + elevation, mid.y),
 		Vector3(area.size.x, 0.001, area.size.y), BLACK if dark else Color("#f1f3e7"), false)
 	tile.set_meta(&"stage_reflectivity", 0.02 if dark else 0.95)
 
