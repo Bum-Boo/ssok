@@ -1,0 +1,473 @@
+{
+  "base": "9267eed",
+  "app_source": "76827f5",
+  "web_pck_sha256": "69f6d4d6640927f296f8324494f940f6caa6249dfcc7efb3537248dbfcb00307",
+  "chromium": "147.0.7727.15",
+  "observations": {
+    "2-5": {
+      "near": {
+        "elapsed_seconds": 3.64999999999999,
+        "execution_id": 7,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "dark_readings_seen": [
+                true,
+                false
+              ],
+              "light_readings_seen": [
+                true,
+                true
+              ],
+              "max_deviation_m": 0.120425298810005,
+              "position_m": [
+                0.529291749000549,
+                0.001493911142461
+              ]
+            },
+            "held_seconds": 0,
+            "met": false,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 1
+          }
+        ],
+        "reason": "gallery_off_ribbon",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "near_trials": [],
+      "clear": {
+        "elapsed_seconds": 5.93333333333332,
+        "execution_id": 8,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "dark_readings_seen": [
+                true,
+                true
+              ],
+              "light_readings_seen": [
+                true,
+                true
+              ],
+              "max_deviation_m": 0.0374510288238525,
+              "position_m": [
+                0.848653793334961,
+                -0.237451031804085
+              ]
+            },
+            "held_seconds": 0.0166666666666667,
+            "met": true,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 3
+          }
+        ],
+        "reason": "",
+        "status": "success",
+        "success": true,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 5.93333333333332,
+          "execution_id": 8,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "dark_readings_seen": [
+                  true,
+                  true
+                ],
+                "light_readings_seen": [
+                  true,
+                  true
+                ],
+                "max_deviation_m": 0.0374510288238525,
+                "position_m": [
+                  0.848653793334961,
+                  -0.237451031804085
+                ]
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 3
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "2-6": {
+      "near": {
+        "elapsed_seconds": 4.64999999999999,
+        "execution_id": 5,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "ball_m": [
+                0.524000704288483,
+                0.0690254718065262,
+                0.0239583682268858
+              ],
+              "contained_seconds": 0,
+              "cup_count": 1,
+              "withdrawal_m": 0.000889599323272705
+            },
+            "held_seconds": 0,
+            "met": false,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 1
+          }
+        ],
+        "reason": "program_finished",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "near_trials": [],
+      "clear": {
+        "elapsed_seconds": 3.63333333333333,
+        "execution_id": 6,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "ball_m": [
+                0.523999035358429,
+                0.069035179913044,
+                0.0327790230512619
+              ],
+              "contained_seconds": 0.599999999999998,
+              "cup_count": 1,
+              "withdrawal_m": 0.0808890759944916
+            },
+            "held_seconds": 0.0166666666666667,
+            "met": true,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 2
+          }
+        ],
+        "reason": "",
+        "status": "success",
+        "success": true,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 3.63333333333333,
+          "execution_id": 6,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "ball_m": [
+                  0.523999035358429,
+                  0.069035179913044,
+                  0.0327790230512619
+                ],
+                "contained_seconds": 0.599999999999998,
+                "cup_count": 1,
+                "withdrawal_m": 0.0808890759944916
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 2
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "2-10": {
+      "near": {
+        "elapsed_seconds": 2.11666666666666,
+        "execution_id": 5,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "contact": true,
+              "folded_tip_height_m": 0.156417742371559,
+              "front_m": 0.54567939043045,
+              "raised_seconds": 0,
+              "rear_m": 0.166913643479347,
+              "tip_height_m": 0.147708296775818
+            },
+            "held_seconds": 0,
+            "met": false,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 2
+          }
+        ],
+        "reason": "gallery_tunnel_contact",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": true
+      },
+      "near_trials": [],
+      "clear": {
+        "elapsed_seconds": 4.63333333333332,
+        "execution_id": 6,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "contact": false,
+              "folded_tip_height_m": 0.156426161527634,
+              "front_m": 0.852456986904144,
+              "raised_seconds": 0.399999999999999,
+              "rear_m": 0.556299209594727,
+              "tip_height_m": 0.216914772987366
+            },
+            "held_seconds": 0.0166666666666667,
+            "met": true,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 4
+          }
+        ],
+        "reason": "",
+        "status": "success",
+        "success": true,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 4.63333333333332,
+          "execution_id": 6,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "contact": false,
+                "folded_tip_height_m": 0.156426161527634,
+                "front_m": 0.852456986904144,
+                "raised_seconds": 0.399999999999999,
+                "rear_m": 0.556299209594727,
+                "tip_height_m": 0.216914772987366
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 4
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "2-12": {
+      "near": {
+        "elapsed_seconds": 2.06666666666666,
+        "execution_id": 7,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "brightness": 0,
+              "position_m": [
+                0.152518600225449,
+                -0.110396221280098
+              ],
+              "speed_m_per_s": 0.157884404063225,
+              "start_reflectance": 972,
+              "stopped_lit_seconds": 0,
+              "target_error_m": 0.339567065238953,
+              "ticket": "light"
+            },
+            "held_seconds": 0,
+            "met": false,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 1
+          }
+        ],
+        "reason": "gallery_wrong_lane",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "near_trials": [
+        {
+          "elapsed_seconds": 3.49999999999999,
+          "execution_id": 5,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "brightness": 1,
+                "position_m": [
+                  0.238432809710503,
+                  -0.166606292128563
+                ],
+                "speed_m_per_s": 0.000948182365391403,
+                "start_reflectance": 26,
+                "stopped_lit_seconds": 0.499999999999998,
+                "target_error_m": 0.050880528986454,
+                "ticket": "dark"
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 2
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false,
+          "workspace_key": "b664149e1d8c11e8e8804e82143b3ada08799f7debc9e104e1ae7ccda648c851"
+        }
+      ],
+      "clear": {
+        "elapsed_seconds": 3.49999999999999,
+        "execution_id": 11,
+        "expired": false,
+        "measurements": [
+          {
+            "details": {
+              "brightness": 1,
+              "position_m": [
+                0.247153103351593,
+                0.149883702397346
+              ],
+              "speed_m_per_s": 0.000950969581026584,
+              "start_reflectance": 972,
+              "stopped_lit_seconds": 0.499999999999998,
+              "target_error_m": 0.0627094879746437,
+              "ticket": "light"
+            },
+            "held_seconds": 0.0166666666666667,
+            "met": true,
+            "metric": "gallery_steps",
+            "part_index": -1,
+            "state": "valid",
+            "value": 2
+          }
+        ],
+        "reason": "",
+        "status": "success",
+        "success": true,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 3.49999999999999,
+          "execution_id": 9,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "brightness": 1,
+                "position_m": [
+                  0.238647893071175,
+                  -0.166887819766998
+                ],
+                "speed_m_per_s": 0.0009573950082995,
+                "start_reflectance": 26,
+                "stopped_lit_seconds": 0.499999999999998,
+                "target_error_m": 0.050528135150671,
+                "ticket": "dark"
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 2
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false,
+          "workspace_key": "2698cb6d94542a6d273d7d3e4db6775fe8cca552be9b7fbc6eb748211aa15bd5"
+        },
+        {
+          "elapsed_seconds": 3.49999999999999,
+          "execution_id": 11,
+          "expired": false,
+          "measurements": [
+            {
+              "details": {
+                "brightness": 1,
+                "position_m": [
+                  0.247153103351593,
+                  0.149883702397346
+                ],
+                "speed_m_per_s": 0.000950969581026584,
+                "start_reflectance": 972,
+                "stopped_lit_seconds": 0.499999999999998,
+                "target_error_m": 0.0627094879746437,
+                "ticket": "light"
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "gallery_steps",
+              "part_index": -1,
+              "state": "valid",
+              "value": 2
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false,
+          "workspace_key": "2698cb6d94542a6d273d7d3e4db6775fe8cca552be9b7fbc6eb748211aa15bd5"
+        }
+      ]
+    }
+  },
+  "port_closed": [
+    58045,
+    56605,
+    63907,
+    63758,
+    55245
+  ],
+  "profiles_removed": true,
+  "browser_errors": [],
+  "locale_startup": [
+    "en",
+    "ko",
+    "zh_CN",
+    "ja"
+  ],
+  "early_runner_limit": "2-5 and 2-6 finished; the first runner stopped when its 2-9 click was below the map viewport. The corrected late runner scrolled and passed 2-9, 2-10, 2-11 and 2-12 on the same PCK."
+}

@@ -34,6 +34,7 @@ def main() -> None:
     parser.add_argument("--executable")
     parser.add_argument("--locale", default="en-US")
     parser.add_argument("--screens-only", action="store_true", help="Capture the middle school map and ribbon starter")
+    parser.add_argument("--late-only", action="store_true", help="Test 2-10 and 2-12 and their existing prerequisites")
     parser.add_argument("--skip-manual-build", action="store_true", help="Only exercise the visible reference-build route")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -85,7 +86,18 @@ def main() -> None:
                 page.wait_for_timeout(420)
 
             def route(key):
-                click("points", key, "__ssokRoute")
+                height = page.viewport_size["height"]
+                for _ in range(4):
+                    x, y = coords("points", key, "__ssokRoute")
+                    if 20 <= y <= height - 20:
+                        page.mouse.click(x, y)
+                        page.wait_for_timeout(420)
+                        return
+                    # The Godot map scrolls on the canvas rather than the HTML page.
+                    page.mouse.move(x, height * 0.60)
+                    page.mouse.wheel(0, y - height * 0.65)
+                    page.wait_for_timeout(450)
+                raise AssertionError(f"Could not scroll {key} into the map viewport")
 
             def shot(name):
                 capture_view(page, args.output / f"{name}.png")
@@ -170,7 +182,12 @@ def main() -> None:
                 route("play")
                 route("world_1")
                 shot("middle-map")
-                stages = ("2-5",) if args.screens_only else ("2-5", "2-6", "2-9", "2-10", "2-11", "2-12")
+                if args.screens_only:
+                    stages = ("2-5",)
+                elif args.late_only:
+                    stages = ("2-9", "2-10", "2-11", "2-12")
+                else:
+                    stages = ("2-5", "2-6", "2-9", "2-10", "2-11", "2-12")
                 for stage in stages:
                     print("Gallery Web stage", stage, flush=True)
                     enter(stage)
