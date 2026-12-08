@@ -14,10 +14,10 @@ ssok/
   src/
     assembly/  (6 GDScript files)
     blocks/  (1 GDScript files)
-    core/  (22 GDScript files)
+    core/  (24 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
-    runtime/  (34 GDScript files)
+    runtime/  (35 GDScript files)
     screens/  (5 GDScript files)
     ui/  (51 GDScript files)
   presets/
@@ -112,6 +112,8 @@ ssok/
 | [src/core/connection_graph.gd](../../src/core/connection_graph.gd) | ConnectionGraph |
 | [src/core/field_mission_recipes.gd](../../src/core/field_mission_recipes.gd) | FieldMissionRecipes |
 | [src/core/field_mission_scenery.gd](../../src/core/field_mission_scenery.gd) | FieldMissionScenery |
+| [src/core/final_mission_builds.gd](../../src/core/final_mission_builds.gd) | FinalMissionBuilds |
+| [src/core/final_mission_field.gd](../../src/core/final_mission_field.gd) | FinalMissionField |
 | [src/core/gallery_field.gd](../../src/core/gallery_field.gd) | GalleryField |
 | [src/core/gallery_missions.gd](../../src/core/gallery_missions.gd) | GalleryMissions |
 | [src/core/part_def.gd](../../src/core/part_def.gd) | PartDef |
@@ -142,6 +144,7 @@ ssok/
 | [src/runtime/contact_gripper.gd](../../src/runtime/contact_gripper.gd) | ContactGripper |
 | [src/runtime/drive_motor.gd](../../src/runtime/drive_motor.gd) | DriveMotor |
 | [src/runtime/field_mission_observation.gd](../../src/runtime/field_mission_observation.gd) | FieldMissionObservation |
+| [src/runtime/final_mission_observation.gd](../../src/runtime/final_mission_observation.gd) | FinalMissionObservation |
 | [src/runtime/gallery_observation.gd](../../src/runtime/gallery_observation.gd) | GalleryObservation |
 | [src/runtime/gear_constraint.gd](../../src/runtime/gear_constraint.gd) | GearConstraint |
 | [src/runtime/kit_humanoid_motion.gd](../../src/runtime/kit_humanoid_motion.gd) | KitHumanoidMotion |

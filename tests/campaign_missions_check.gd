@@ -28,9 +28,11 @@ func _run() -> void:
 		_trace = "trace" in OS.get_cmdline_user_args()
 		var selection: String = OS.get_cmdline_user_args()[0]
 		targets = selection.split(",")
-		if selection == "enabled":
+		if selection in ["enabled", "all"]:
 			targets.clear()
 			for level: Dictionary in CampaignMissions.all():
+				if selection == "all":
+					_check(level.available, level.id + " available in the full candidate")
 				if level.available:
 					targets.append(level.id)
 		elif selection == "routes":
@@ -137,6 +139,9 @@ func _check_campaign_route() -> void:
 			_check(not CampaignMissions.unlocked(level, StageProgress.load_cleared()), level.id + " disabled ID cannot open")
 			continue
 		enabled += 1
+		var previous: Dictionary = CampaignMissions.find("%s-%d" % [level.id.get_slice("-", 0), int(level.id.get_slice("-", 1)) - 1])
+		var entry: bool = not previous.get("available", false) or level.id in ["2-7", "2-11"]
+		_check(CampaignMissions.unlocked(level, {}) == entry, level.id + " clean profile follows prerequisite")
 		_check(CampaignMissions.unlocked(level, StageProgress.load_cleared()), level.id + " opens in course order")
 		var stage: Dictionary = StageLevels.stage_definition(level)
 		var project: Dictionary = stage.scene
