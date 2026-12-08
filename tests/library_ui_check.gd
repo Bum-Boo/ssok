@@ -50,7 +50,7 @@ func _workshop() -> Node3D:
 
 
 func _check_embedded_confirmation() -> void:
-	var screen := LibraryScreen.new()
+	var screen: Control = load("res://src/screens/library_screen.gd").new()
 	root.add_child(screen)
 	await process_frame
 	var dialog: KitConfirm = screen.projects._confirmation

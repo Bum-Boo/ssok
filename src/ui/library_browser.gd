@@ -133,6 +133,7 @@ func _build_browse() -> void:
 	filters.add_child(search_edit)
 	sort_picker = KitSelect.create()
 	sort_picker.name = "LibrarySort"
+	sort_picker.fit_to_longest_item = true
 	sort_picker.add_item("Newest", 0)
 	sort_picker.add_item("Popular", 1)
 	sort_picker.tooltip_text = "Sort"
@@ -140,6 +141,7 @@ func _build_browse() -> void:
 	filters.add_child(sort_picker)
 	tag_picker = KitSelect.create()
 	tag_picker.name = "LibraryTag"
+	tag_picker.fit_to_longest_item = true
 	tag_picker.add_item("All tags")
 	tag_picker.set_item_metadata(0, "")
 	for tag: String in RobotTags.USER + RobotTags.AUTO:

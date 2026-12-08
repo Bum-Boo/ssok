@@ -142,6 +142,7 @@ func _ready() -> void:
 	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(message)
 	var close_button: Button = _full_label(Kit.button("Close"))
+	close_button.visible = embedded_in == null
 	close_button.pressed.connect(close_panel)
 	footer.add_child(close_button)
 	_confirmation = KitConfirm.create_confirmation("Confirm project action", "")
