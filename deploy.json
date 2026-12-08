@@ -1,13 +1,37 @@
 {
-  "version": "0.3.5-uiux",
-  "source_commit": "de173416211f5173e35be205be5707e504180e4b",
-  "source_tag": "v0.3.5-uiux",
-  "ci_run": "https://github.com/Bum-Boo/ssok/actions/runs/47991616021",
-  "previous_pages_commit": "ebfb83bf4a11ccbafacdb3a8c20ea98ffd7c94b8",
+  "version": "campaign-36-web-73fca99",
+  "app_version": "0.3.1",
+  "channel": "official-web",
+  "source_commit": "73fca9963c8f82ee854d7496329733204cbac537",
+  "source_tag": null,
+  "evidence_commit": "9381422eee7a130987bc969c8a905f12c75e2807",
+  "artifact": {
+    "name": "ssok-campaign-36-web-73fca99.zip",
+    "bytes": 23011718,
+    "sha256": "1793793e48a707191abd6acae0970274b8d24f859ae095de829556f4719e380b"
+  },
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "threaded": false,
+  "previous_pages_commit": "ac00d90226e1cec4f41bdf17d2eb5c717267c6c6",
+  "ci_run": null,
+  "verification_basis": "Owner-approved, locally verified Web export; no application rebuild or new CI artifact used.",
+  "release_scope": "Web runtime only. The previous Pages documentation, previews, share and ancillary files are retained from the base.",
+  "retained_ancillary_source_commit": "de173416211f5173e35be205be5707e504180e4b",
   "post_export_edits": [
-    "index.html: preserved previous Open Graph and Twitter tags",
-    "og.jpg: preserved previous link preview image"
+    "index.html: restore the previous Open Graph and Twitter metadata verbatim.",
+    "og.jpg: preserve the existing link preview image without modification."
   ],
+  "artifact_web_files": {
+    "index.apple-touch-icon.png": "f32e02cf2bf20e001b6abffad467e88e04e2f87caca74be6e9814446f380a544",
+    "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+    "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+    "index.html": "a647e45dfa145464c3e7f8d3c04c1a5688e4e53195b710346cfb65805e62f0eb",
+    "index.icon.png": "d88050ff76a991b8e660bf45025673066072b1b44c1ae654df384953539f7ef3",
+    "index.js": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
+    "index.pck": "1364ab1f616127c9ef45dff2ef7ddc4221ca90f10e406c41bd8fc7bb65976cf0",
+    "index.png": "62858d1babe52b264efa3651c01f7ca1ad9796503bc2cb15f46864cd72ef505d",
+    "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+  },
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "AGENTS.md": "7ba808ee54ba9f3c718f61a4cecf777da9d7c3375d0461e7d4fef8d3aa64e07b",
@@ -191,10 +215,10 @@
     "index.apple-touch-icon.png": "f32e02cf2bf20e001b6abffad467e88e04e2f87caca74be6e9814446f380a544",
     "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
     "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
-    "index.html": "3ae61f49d0d3386c1f7ee18d3eb9fea4d67e6c3a832f5423d2c0f72df6a2d279",
+    "index.html": "cf1b85c2fd021edf8e76e82f832794017f1a9a0831b44388e1a3622553777595",
     "index.icon.png": "d88050ff76a991b8e660bf45025673066072b1b44c1ae654df384953539f7ef3",
     "index.js": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
-    "index.pck": "6fb17aaccae17bb552ef340b6684323cf0ec9fa11c7a20a04165e4f74f4efc92",
+    "index.pck": "1364ab1f616127c9ef45dff2ef7ddc4221ca90f10e406c41bd8fc7bb65976cf0",
     "index.png": "62858d1babe52b264efa3651c01f7ca1ad9796503bc2cb15f46864cd72ef505d",
     "index.wasm": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
     "licenses/Beehave-LICENSE.txt": "b7b01f5f34016e8be5ba15ec3cbf88d64de580727647e6789986f11686e7a299",
