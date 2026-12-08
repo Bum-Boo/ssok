@@ -59,7 +59,12 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_wave2_m1_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_wave2_m2_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/attachment_feedback_messages.json")))
-	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/campaign_messages.json")))
+	var campaign_messages: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/campaign_messages.json"))
+	var unicode_letter: RegEx = RegEx.create_from_string("\\p{L}")
+	for message: Dictionary in campaign_messages:
+		for locale: String in ["ko", "zh_CN", "ja"]:
+			_check(unicode_letter.search(message[locale]) != null, "campaign text contains letters: %s %s" % [locale, message.en])
+	pickup_messages.append_array(campaign_messages)
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/field_mission_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()

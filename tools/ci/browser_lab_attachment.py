@@ -93,14 +93,18 @@ def main() -> None:
                 first_links = audit()["link_count"]
                 assert first_links > 0
 
-                click(target("tray", "kit_beam_60"))
-                first = target("holes", "kit_plate_120_80/h2_front")
-                page.mouse.move(*first)
-                feedback("Not attached")
-                click(first)
-                assert audit()["held"] and audit()["link_count"] == first_links and audit()["part_count"] == 2
-                note("occupied-rejection")
+                search("wheel 65")
+                click(target("tray", "wheel_65"))
                 second = target("holes", "kit_plate_120_80/h23_front")
+                page.mouse.move(*second)
+                feedback("Not attached")
+                click(second)
+                assert audit()["held"] and audit()["link_count"] == first_links and audit()["part_count"] == 2
+                note("incompatible-rejection")
+                page.keyboard.press("Escape")
+                wait("() => !window.__ssokCampaign.held")
+                search("beam 60")
+                click(target("tray", "kit_beam_60"))
                 page.mouse.move(*second)
                 feedback("Attachment preview")
                 click(second)
@@ -148,7 +152,7 @@ def main() -> None:
         (args.output / "result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     if result["errors"] or not result["listener_closed"] or not result["browser_closed"]:
         raise SystemExit(result["errors"])
-    print("Lab occupied hole, retry, project save, reload and restored attachment verified.")
+    print("Lab incompatible part, retry, project save, reload and restored attachment verified.")
 
 
 if __name__ == "__main__":
