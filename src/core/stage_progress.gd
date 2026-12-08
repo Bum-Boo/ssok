@@ -9,8 +9,8 @@ static var path: String = PATH
 static func _load() -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
 	if not data is Dictionary or data.get("format") != "ssok-progress" or not data.get("cleared") is Dictionary:
-		return {"format": "ssok-progress", "version": 2, "cleared": {}, "solutions": {}, "workspaces": {}}
-	for key: String in ["solutions", "workspaces"]:
+		return {"format": "ssok-progress", "version": 2, "cleared": {}, "solutions": {}, "workspaces": {}, "visits": {}}
+	for key: String in ["solutions", "workspaces", "visits"]:
 		if not data.get(key) is Dictionary:
 			data[key] = {}
 	return data
@@ -44,6 +44,14 @@ static func load_cleared() -> Dictionary:
 
 static func is_cleared(id: String) -> bool:
 	return load_cleared().has(id)
+
+
+static func record_first_visit(id: String) -> bool:
+	var data: Dictionary = _load()
+	if data.cleared.has(id) or data.visits.has(id):
+		return false
+	data.visits[id] = true
+	return _save(data) == OK
 
 
 static func mark_cleared(id: String, used_solution: bool = false) -> Error:

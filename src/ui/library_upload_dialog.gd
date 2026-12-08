@@ -1,5 +1,5 @@
 class_name LibraryUploadDialog
-extends Window
+extends KitModal
 
 ## Share one robot to the public library (ADR 0046). Only a robot that ran without errors
 ## in this session reaches this dialog; its picture comes from that run and can be retaken.
@@ -27,37 +27,23 @@ var _busy: bool = false
 
 
 func _ready() -> void:
-	title = "Share to the library"
-	visible = false
-	exclusive = true
-	transient = true
-	unresizable = true
-	close_requested.connect(close_dialog)
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 16)
-	add_child(margin)
-	var layout := VBoxContainer.new()
-	margin.add_child(layout)
+	setup("Share to the library")
+	closed.connect(func() -> void: dialog_closed.emit())
+	var layout: VBoxContainer = body
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	layout.add_child(scroll)
-	var body := VBoxContainer.new()
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
-	scroll.add_child(body)
+	var form_content := VBoxContainer.new()
+	form_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.spacing(form_content, SsokTokens.S2)
+	scroll.add_child(form_content)
 	form = VBoxContainer.new()
-	form.add_theme_constant_override("separation", 8)
-	body.add_child(form)
+	Kit.spacing(form, SsokTokens.S2)
+	form_content.add_child(form)
 	var top := HFlowContainer.new()
-	top.add_theme_constant_override("h_separation", 12)
-	top.add_theme_constant_override("v_separation", 8)
+	Kit.spacing(top, SsokTokens.S3, SsokTokens.S2)
 	form.add_child(top)
 	var picture_box := VBoxContainer.new()
 	top.add_child(picture_box)
@@ -93,13 +79,13 @@ func _ready() -> void:
 	var privacy := Label.new()
 	privacy.text = "Do not use your real name, school, phone number or e-mail in the title or nickname."
 	privacy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	privacy.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	privacy.theme_type_variation = &"TypeCaption"
 	fields.add_child(privacy)
 	var tag_label := Label.new()
 	tag_label.text = "Pick 1-3 tags"
 	form.add_child(tag_label)
 	var tags := HFlowContainer.new()
-	tags.add_theme_constant_override("h_separation", 8)
+	Kit.spacing(tags, SsokTokens.S2, SsokTokens.S2)
 	form.add_child(tags)
 	for tag: String in RobotTags.USER:
 		var box := CheckBox.new()
@@ -109,7 +95,7 @@ func _ready() -> void:
 		tag_boxes[tag] = box
 	_auto_label = Label.new()
 	_auto_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_auto_label.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	_auto_label.theme_type_variation = &"TypeCaption"
 	form.add_child(_auto_label)
 	_remix_label = Label.new()
 	_remix_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -122,15 +108,15 @@ func _ready() -> void:
 	var device_note := Label.new()
 	device_note.text = "No account is needed. An anonymous library ID is kept on this device or browser; if it is cleared, you can no longer delete what you shared."
 	device_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	device_note.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	device_note.theme_type_variation = &"TypeCaption"
 	form.add_child(device_note)
 	result_box = VBoxContainer.new()
 	result_box.visible = false
-	result_box.add_theme_constant_override("separation", 10)
-	body.add_child(result_box)
+	Kit.spacing(result_box, SsokTokens.S3)
+	form_content.add_child(result_box)
 	var done_title := Label.new()
 	done_title.text = "Shared! Others can now find your robot."
-	done_title.label_settings = SsokTheme.title_settings()
+	done_title.theme_type_variation = &"TypeSection"
 	done_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_box.add_child(done_title)
 	_code_label = Label.new()
@@ -146,7 +132,7 @@ func _ready() -> void:
 			_status("Copied %s and its link.", [code]))
 	result_box.add_child(copy)
 	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 8)
+	Kit.spacing(footer, SsokTokens.S2)
 	layout.add_child(footer)
 	message = Label.new()
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -192,8 +178,8 @@ func open_dialog(state: Dictionary) -> void:
 		SsokLocale.bind(_remix_label, "This is a remix of “%s” by %s. The library links back to it.", [str(_parent.get("title", "")), str(_parent.get("nickname", ""))])
 	set_image(state.get("image"))
 	_status("")
-	var area := Vector2i(get_tree().root.get_visible_rect().size) - Vector2i(32, 2 * SsokTheme.font_size(36) + 16)
-	popup_centered(Vector2i(mini(roundi(620 * SsokTheme.ui_scale), area.x), mini(roundi(600 * SsokTheme.ui_scale), area.y)))
+	var area := Vector2i(get_tree().root.get_visible_rect().size) - Vector2i(32, 2 * SsokType.size(SsokType.TITLE, SsokTheme.ui_scale) + 16)
+	present(Vector2i(mini(roundi(620 * SsokTheme.ui_scale), area.x), mini(roundi(600 * SsokTheme.ui_scale), area.y)))
 	title_edit.grab_focus()
 
 
@@ -255,19 +241,12 @@ func share() -> void:
 
 
 func close_dialog() -> void:
-	hide()
-	dialog_closed.emit()
-
-
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		close_dialog()
+	close()
 
 
 func _status(source: String, arguments: Array = [], error: bool = false) -> void:
 	SsokLocale.bind(message, source, arguments)
-	message.modulate = Color("ff9292") if error else Color.WHITE
+	message.theme_type_variation = &"WarningLabel" if error else &"TypeBody"
 
 
 func _full(button: Button) -> Button:

@@ -2,11 +2,11 @@ class_name StageTutorials
 extends RefCounted
 
 ## Read-only beginner coach data and predicates over the current workshop.
-const WIRE_ACTION: String = "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
+const WIRE_ACTION: String = "Connect “%s” to “%s” using the Wiring checklist."
 const WRONG_HOLE: String = "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 const WRONG_PIN: String = "The code uses pin 0. Disconnect this wire and use Pin 0."
 const BLOCKED_POSE: String = "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
-const ORBIT_ROVER: String = "Middle-drag to turn the view and reach the shaft on the other side."
+const ORBIT_ROVER: String = "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
 const SWITCH_OFF: String = "The battery switch is off. Turn it on in the Wiring tab."
 const LED_RETRY: String = "Not yet? Press “Try again” and check the red ports in Wiring."
 
@@ -15,7 +15,7 @@ const LIGHT: Array[Dictionary] = [
 		"action": "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast.",
 		"why": "An LED on the mast becomes the Rover's eye.",
 		"targets": ["panel:tray", "tray:kit_led", "world:0"],
-		"assemble": 0, "tip": "Orbit: middle-drag · Zoom: wheel · Turn part: R"},
+		"assemble": 0, "tip": ORBIT_ROVER},
 	{"id": "light-on/wire-led", "phase": 1, "done": {"kind": "wired"},
 		"action": WIRE_ACTION,
 		"why": "The board sends an “on” signal through Pin 0. The code also uses pin0.",
@@ -62,9 +62,9 @@ const FINISH: Array[Dictionary] = [
 		"why": "While the code waits, the driver turns the wheels with battery power.",
 		"targets": ["run"]},
 	{"id": "finish-line/extend-drive", "phase": 2, "done": {"kind": "outcome"},
-		"action": "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”.",
+		"action": "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”.",
 		"why": "Motors keep turning while the program waits. A longer wait drives farther.",
-		"targets": ["result:retry", "panel:blocks", "blocks:arg:sleep:seconds", "blocks:apply", "run"],
+		"targets": ["result:retry", "panel:blocks", "blocks:arg:sleep:seconds", "run"],
 		"arg": {"op": "sleep", "name": "seconds", "from": RoverPreset.STARTER_WAIT_MS}},
 ]
 
@@ -80,18 +80,18 @@ const GRIPPER: Array[Dictionary] = [
 		"targets": ["panel:wiring", "wiring:source", "wiring:pin", "wiring:connect", "wiring:switch"],
 		"power_progress": true},
 	{"id": "raise-flag/edit-angle", "phase": 2, "done": {"kind": "code_arg_changed"},
-		"action": "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”.",
+		"action": "In Blocks, change 0 in “Set relative angle” to a bigger angle.",
 		"why": "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher.",
-		"targets": ["panel:blocks", "blocks:arg:write_relative:angle", "blocks:apply"],
+		"targets": ["panel:blocks", "blocks:arg:write_relative:angle"],
 		"arg": {"op": "write_relative", "name": "angle", "from": 0}},
 	{"id": "raise-flag/start", "phase": 3, "done": {"kind": "run_started"},
 		"action": "Press “Run” and hold the gripper at the green line for 1 second.",
 		"why": "The board sends a pulse on pin 0, and the pulse length sets the servo angle.",
 		"targets": ["run"]},
 	{"id": "raise-flag/tune-angle", "phase": 2, "done": {"kind": "outcome"},
-		"action": "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”.",
+		"action": "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”.",
 		"why": "Change one number at a time and compare the measured height.",
-		"targets": ["result:retry", "panel:blocks", "blocks:arg:write_relative:angle", "blocks:apply", "run"],
+		"targets": ["result:retry", "panel:blocks", "blocks:arg:write_relative:angle", "run"],
 		"arg": {"op": "write_relative", "name": "angle", "from": 0}},
 ]
 

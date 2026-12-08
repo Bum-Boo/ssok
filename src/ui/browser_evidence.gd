@@ -51,7 +51,7 @@ func _physics_process(_delta: float) -> void:
 			"settings_open": _app.settings.visible, "source_hash": _app.code_edit.text.sha256_text(),
 			"graph_hash": MotionSnapshot.fingerprint(_app._motion_snapshot()),
 			"draft_hash": JSON.stringify(_app.blocks.instructions).sha256_text(),
-			"code_font_size": _app.code_edit.get_theme_font_size("font_size"),
+			"code_font_size": SsokType.resolved_size(_app.code_edit),
 			"ui_font_size": _app._ui_root.theme.default_font_size,
 			"program_panel_right": _app._side_panel.get_global_rect().end.x,
 			"viewport_width": _app.get_viewport().get_visible_rect().size.x,
