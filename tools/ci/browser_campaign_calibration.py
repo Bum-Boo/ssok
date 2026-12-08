@@ -8,6 +8,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -42,6 +43,17 @@ engine.startGame = async (options) => {
 };
 """ % body
     return html.replace(marker, marker + loader)
+
+
+def install_prerequisites(page, directory: Path, progress: Path, allowed: set[str]) -> list[str]:
+    """Replay only explicitly required prior native clears into this test's fresh profile."""
+    loaded = candidate_fixture(progress, [])
+    loaded["cleared"] = {key: value for key, value in loaded["cleared"].items() if key in allowed}
+    assert set(loaded["cleared"]) == allowed, ("Native prerequisite clear is missing", allowed - loaded["cleared"].keys())
+    html = patched_html(directory / "index.html", loaded)
+    page.route(re.compile(r"/(?:index\.html)?\?ssok_verify=1(?:&|$)"),
+               lambda route: route.fulfill(content_type="text/html", body=html))
+    return sorted(loaded["cleared"])
 
 
 def main() -> None:

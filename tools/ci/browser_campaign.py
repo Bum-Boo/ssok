@@ -27,6 +27,7 @@ def main() -> None:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     console, attempts = [], {}
+    browser_closed = False
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True, executable_path=args.executable,
@@ -62,9 +63,9 @@ def main() -> None:
             def play(id):
                 click("controls", "run")
                 wait("() => ['success', 'not_met', 'indeterminate'].includes(window.__ssokCampaign?.result?.status) "
-                     "&& window.__ssokCampaign.controls.retry.length === 2")
+                     "&& window.__ssokCampaign.controls.retry.length === 2", timeout=110000)
                 attempts[id] = audit()
-                assert attempts[id]["result"]["status"] == "success", f"{id} observed {attempts[id]['result']}"
+                assert attempts[id]["result"]["status"] == "success" and attempts[id]["cleared"], f"{id} observed {attempts[id]['result']}"
                 shot(id + "-clear")
 
             def load_solution(id):
@@ -89,16 +90,13 @@ def main() -> None:
                 hole = coords("holes", "kit_servo_link_100/tip_b_front")
                 wrong = coords("holes", "kit_servo_link_100/horn_a")
                 page.mouse.move(*wrong)
-                try:
-                    wait("() => window.__ssokCampaign?.feedback?.title === 'Not attached'", timeout=2500)
-                    blocked = audit()
-                    page.mouse.click(*wrong)
-                    wait("() => window.__ssokCampaign?.held", timeout=2500)
-                    assert audit()["link_count"] == blocked["link_count"]
-                    attempts["stage_rejected"] = audit()
-                    shot("1-2-snap-rejected")
-                except Exception as error:
-                    attempts["stage_rejection_unobserved"] = str(error)
+                wait("() => window.__ssokCampaign?.feedback?.title === 'Not attached'", timeout=9000)
+                blocked = audit()
+                page.mouse.click(*wrong)
+                wait("() => window.__ssokCampaign?.held", timeout=2500)
+                assert audit()["link_count"] == blocked["link_count"]
+                attempts["stage_rejected"] = audit()
+                shot("1-2-snap-rejected")
                 page.mouse.move(*hole)
                 wait("() => window.__ssokCampaign?.feedback?.title === 'Attachment preview'", timeout=9000)
                 preview = audit()
@@ -134,6 +132,19 @@ def main() -> None:
                 except Exception as error:
                     attempts[f"{id}_ui_error"] = str(error)
                     shot(f"{id}-failure")
+            try:
+                page.reload(timeout=100000)
+                wait("() => window.__ssokRoute?.screen === 'title'")
+                route("play")
+                shot("classic-map")
+                route("light-on")
+                stage("light-on")
+                assert not audit()["cleared"], "An observatory clear must not clear the Classic LED stage"
+                load_solution("light-on")
+                play("light-on")
+            except Exception as error:
+                attempts["classic_ui_error"] = str(error)
+                shot("classic-failure")
             try:
                 page.reload(timeout=100000)
                 wait("() => window.__ssokRoute?.screen === 'title'")
@@ -176,13 +187,17 @@ def main() -> None:
                 page.mouse.up()
                 shot("lab-failure")
             browser.close()
+            browser_closed = not browser.is_connected()
     finally:
         server.shutdown()
         thread.join(timeout=5)
         server.server_close()
         errors = [entry for entry in console if entry["type"] in {"error", "pageerror"} or
                   entry["text"].startswith(("ERROR:", "SCRIPT ERROR:"))]
-        (args.output / "result.json").write_text(json.dumps({"attempts": attempts, "errors": errors}, indent=2), encoding="utf-8")
+        receipt = {"attempts": attempts, "errors": errors, "port": server.server_port,
+                   "listener_closed": server.socket.fileno() == -1 and not thread.is_alive(),
+                   "browser_closed": browser_closed}
+        (args.output / "result.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         print(json.dumps({"observed": list(attempts), "console_errors": errors}, ensure_ascii=False))
     if errors or any(key.endswith("_ui_error") for key in attempts):
         raise SystemExit(1)

@@ -13,6 +13,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 from browser_smoke import Handler, capture_view
+from browser_campaign_calibration import install_prerequisites
 
 
 NEAR_MISSES = {
@@ -32,6 +33,7 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=950)
     parser.add_argument("--executable")
     parser.add_argument("--manual-sonar", action="store_true")
+    parser.add_argument("--progress", type=Path, help="Native prerequisite clear when running on the combined campaign")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(args.directory.resolve())))
@@ -53,6 +55,8 @@ def main() -> None:
                 clip.goto(base + "__field_clipboard__")
                 page.on("pageerror", lambda error: result["errors"].append(str(error)))
                 page.on("console", lambda msg: result["errors"].append(msg.text) if msg.type == "error" or msg.text.startswith(("SCRIPT ERROR:", "ERROR:")) else None)
+                if args.progress:
+                    result["seeded_native_clears"] = install_prerequisites(page, args.directory, args.progress, {"3-2"})
                 page.goto(base + "?ssok_verify=1&ssok_workshop=0", timeout=120000)
                 page.bring_to_front()
 
@@ -103,7 +107,7 @@ def main() -> None:
                     wait("() => ['success','not_met','indeterminate'].includes(window.__ssokCampaign?.result?.status) "
                          "&& window.__ssokCampaign.controls.retry.length === 2", timeout=65000)
                     sample = inspect()
-                    return {"result": sample["result"], "trials": sample["trials"], "detail": sample["result_detail"]}
+                    return {"result": sample["result"], "trials": sample["trials"], "detail": sample["result_detail"], "cleared": sample["cleared"]}
 
                 route("play")
                 route("world_2")
@@ -156,6 +160,7 @@ def main() -> None:
                     failure = run()
                     result["attempts"][id] = {"near_miss": failure}
                     assert failure["result"]["status"] == "not_met" and failure["result"]["reason"] == expected, (id, failure)
+                    assert not failure["cleared"], "A near miss cannot save a clear"
                     if id == "3-7":
                         assert len(failure["trials"]) == 1 and failure["trials"][0]["measurements"][0]["evidence"]["card_dark"], failure
                     shot(id + "-near-miss")
@@ -164,6 +169,7 @@ def main() -> None:
                     success = run()
                     result["attempts"][id]["retry"] = success
                     assert success["result"]["status"] == "success", (id, success)
+                    assert success["cleared"], "A complete attempt must save a clear"
                     if id == "3-7":
                         black, white = success["trials"]
                         assert black["workspace_hash"] == white["workspace_hash"] and black["workspace_hash"]

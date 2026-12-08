@@ -14,6 +14,7 @@ import threading
 from playwright.sync_api import TimeoutError as BrowserTimeout, sync_playwright
 
 from browser_smoke import Handler, capture_view
+from browser_campaign_calibration import install_prerequisites
 
 
 def near_miss(stage: str, source: str) -> str:
@@ -36,6 +37,7 @@ def main() -> None:
     parser.add_argument("--screens-only", action="store_true", help="Capture the middle school map and ribbon starter")
     parser.add_argument("--late-only", action="store_true", help="Test 2-10 and 2-12 and their existing prerequisites")
     parser.add_argument("--skip-manual-build", action="store_true", help="Only exercise the visible reference-build route")
+    parser.add_argument("--progress", type=Path, help="Native prerequisite clears when running on the combined campaign")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(args.directory.resolve())))
@@ -178,6 +180,8 @@ def main() -> None:
                 page.goto(address, timeout=120000)
                 wait("() => !!document.querySelector('canvas') && !document.querySelector('#status')", timeout=120000)
                 shot("default-title")
+                if args.progress:
+                    result["seeded_native_clears"] = install_prerequisites(page, args.directory, args.progress, {"2-4", "2-8"})
                 page.goto(address + "?ssok_verify=1&ssok_workshop=0", timeout=120000)
                 route("play")
                 route("world_1")
@@ -211,6 +215,7 @@ def main() -> None:
                     assert audit()["result"]["status"] == "idle", "Loading or assembling never starts a run"
                     edit(near_miss(stage, solution))
                     failed = run("not_met")
+                    assert not failed["cleared"], "A near miss cannot save a clear"
                     result["missions"][stage] = {"near": failed["result"], "near_trials": failed["trials"]}
                     shot(stage + "-near")
                     click("controls", "retry")
@@ -218,6 +223,7 @@ def main() -> None:
                     assert audit()["link_count"] == failed["link_count"] and source().strip() == near_miss(stage, solution).strip()
                     edit(solution)
                     passed = run("success")
+                    assert passed["cleared"], "A complete attempt must save a clear"
                     result["missions"][stage].update(clear=passed["result"], trials=passed["trials"])
                     shot(stage + "-clear")
                     if stage == "2-12":

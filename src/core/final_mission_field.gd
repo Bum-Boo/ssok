@@ -78,7 +78,13 @@ static func _deliver(stage: StageLevel, root: Node3D, field: Dictionary) -> void
 		for edge: float in [cup.position.z, cup.end.z]:
 			CampaignField._obstacle(stage, Vector3(0.646, FLOOR + 0.008, edge), Vector3(0.152, 0.016, 0.010), color)
 		var shoulder: float = 0.018 if sign < 0.0 else 0.055
-		plates.append(CampaignField._obstacle(stage, Vector3(0.641, 0.141, z + shoulder), Vector3(0.020, 0.014, 0.186), CampaignField.GOLD))
+		var plate: StaticBody3D = CampaignField._obstacle(stage, Vector3(0.641, 0.141, z + shoulder),
+			Vector3(0.020, 0.014, 0.186), CampaignField.GOLD)
+		# A smooth contact plate shouldn't grip the fork as the offset robot reverses.
+		var contact_surface := PhysicsMaterial.new()
+		contact_surface.friction = 0.12
+		plate.physics_material_override = contact_surface
+		plates.append(plate)
 	field.pockets = pockets
 	field.plates = plates
 	field.ball = _ball(root, Vector3(0.103, FLOOR + SAMPLE_RADIUS, -0.011))

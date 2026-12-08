@@ -105,6 +105,8 @@ func _run() -> void:
 			print("TRACE START %s %s" % [id, main.stages.evaluator.mission.field])
 		await _attempt(main)
 		_check(main.stages.evaluator.success and StageProgress.is_cleared(id), id + " measured clear " + str(main.stages.evaluator.result()))
+		if id == "2-4" and main.stages.evaluator.success:
+			_check_ramp_connections(main, stage)
 		if not main.stages.evaluator.success:
 			print("Details %s runtime=%s HUD=%s" % [id, main.runtime.last_failure, main.stage_hud._result_detail.text])
 			for index: int in main.run_mode.bodies.size():
@@ -127,6 +129,29 @@ func _run() -> void:
 	DirAccess.remove_absolute(StageProgress.path)
 	print("Campaign checks: %d, failures: %d" % [_checks, _failures])
 	quit(int(_failures > 0))
+
+
+func _check_ramp_connections(main: Node3D, stage: Dictionary) -> void:
+	var judge: StageEvaluator = main.stages.evaluator
+	var parked: RunMode = main.run_mode
+	_check(judge.mission.observe("platform_wheels", parked, judge).get("value") == 1.0,
+		"2-4 all four connected wheels are on the deck after the real run")
+	var loose_graph: ConnectionGraph = ProjectStore.graph_from(stage.author_solution)
+	var loose_wheel: int = BeginnerBuilds._first(loose_graph, &"kit_wheel_grouser_90")
+	_check(loose_wheel >= 0, "2-4 detached-wheel control uses a reference wheel")
+	if loose_wheel < 0:
+		return
+	for index: int in loose_graph.parts.size():
+		loose_graph.parts[index].transform = parked.part_global_transform(index)
+	loose_graph.links = loose_graph.links.filter(func(link: Dictionary) -> bool:
+		return link.a_part != loose_wheel and link.b_part != loose_wheel)
+	var loose_mode := RunMode.new()
+	root.add_child(loose_mode)
+	loose_mode.build(loose_graph)
+	# Read the same actual parked poses before another physics tick moves the detached wheel.
+	_check(judge.mission.observe("platform_wheels", loose_mode, judge).get("value") == 0.0,
+		"2-4 identical parked poses fail with a disconnected wheel")
+	loose_mode.free()
 
 
 func _check_campaign_route() -> void:

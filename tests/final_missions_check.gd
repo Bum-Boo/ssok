@@ -4,6 +4,7 @@ const IDS: Array[String] = ["3-9", "3-11", "3-12"]
 var failures: int = 0
 var checks: int = 0
 var trace: bool = false
+var diagnose_docking: bool = false
 
 
 func _initialize() -> void:
@@ -13,6 +14,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	trace = "--trace" in args
+	diagnose_docking = "--diagnose-docking" in args
 	StageProgress.path = "user://final-missions-%d.json" % OS.get_process_id()
 	var ids: Array[String] = IDS.duplicate()
 	if not args.is_empty() and args[0] in IDS:
@@ -164,6 +166,19 @@ func _attempt(main: Node3D, diagnostics: bool = false) -> void:
 		if diagnostics and tick % 20 == 0:
 			print("TRACE ", main.session.level.id, " ", main._mission_trial, " ", tick, " ",
 				evaluator.mission.final_mission.phase, " ", JSON.stringify(evaluator.mission.final_mission.telemetry))
+		if diagnose_docking and main.session.level.id == "3-12" and evaluator.mission.final_mission.phase >= 3 \
+				and main.run_mode.is_built() and tick % 30 == 0:
+			var drive: Array = []
+			for motor: DriveMotor in main.run_mode.motors.values():
+				drive.append([motor.duty, motor.measured_rad_s, motor.supply_ok])
+			var contacts: Dictionary = {}
+			for part: int in main.run_mode.bodies.size():
+				var body: RigidBody3D = main.run_mode.bodies[part]
+				for other: Node3D in body.get_colliding_bodies():
+					if other is StaticBody3D:
+						contacts[main.run_mode._graph.parts[part].part_def.id] = [body.name, other.name]
+			print("DOCK ", main._mission_trial, " ", tick, " ", evaluator.mission.final_mission.phase, " ", drive,
+				" ", contacts, " ", JSON.stringify(evaluator.mission.final_mission.telemetry))
 		if evaluator.status == "success" and not main.stage_hud.result.visible:
 			continue
 		if tick > 2 and evaluator.status == "idle" and not main.runtime.is_running():

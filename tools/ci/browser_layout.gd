@@ -305,6 +305,7 @@ func _native_routes() -> void:
 	_point("lab_run", lab.stage_hud.run_action)
 	_point("lab_stop", lab.stage_hud.run_action)
 	_point("lab_help", lab.stage_hud.help_action)
+	_point("lab_projects", lab.stage_hud.library_action)
 	lab._on_learned_biped_pressed()
 	lab._reveal_tab("Controls")
 	await _settle()
@@ -345,6 +346,25 @@ func _native_routes() -> void:
 	_point("lab_save", lab.projects.save_button)
 	_point("lab_export", lab.projects.find_child("ProjectFiles", true, false))
 	_point("lab_close_projects", _button(lab.projects, "Close"))
+	_rect("lab_projects_mine_tab", lab.projects.catalog_tabs, lab.projects.catalog_tabs.get_tab_rect(2))
+	if lab.projects.library.item_count != 0:
+		_fail("Lab layout capture requires isolated user data and no saved project")
+		return
+	lab.projects.title_edit.text = "Browser attachment snapshot"
+	lab.projects.save_current()
+	await _settle()
+	if lab.projects.library.item_count != 1:
+		_fail("Lab layout could not create its one disposable project")
+		return
+	_point("lab_saved_first", lab.projects.library.get_child(0).find_children("*", "Button", true, false)[0])
+	lab.projects.library.select(0)
+	lab.projects._refresh_actions()
+	_point("lab_open", lab.projects.open_button)
+	lab.projects.request_open()
+	await _confirmation_point("lab_project_confirm", lab.projects._confirmation)
+	lab.projects._confirmation.close()
+	# Leave this isolated layout workspace empty for the legacy authoring capture below.
+	ProjectStore.remove(lab.projects._records[0].id)
 	lab.projects.close_panel()
 	router.free()
 	await _settle()
