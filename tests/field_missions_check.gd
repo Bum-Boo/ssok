@@ -34,6 +34,9 @@ func _run() -> void:
 		await process_frame
 		await physics_frame
 		_check(main.stages.evaluator.status == "idle" and not StageProgress.is_cleared(id), id + " does not clear on entry")
+		var guide: Dictionary = CampaignMissions.guide(level)[0]
+		_check(StageTutorials.attachment_issue(guide, main.assembly.graph, level.assemble, {}).is_empty(),
+			id + " supplied attachments do not show a wrong-hole warning")
 		_check(_assemble(main, level, answer), id + " exercise can snap through real editor placement")
 		for spec: Dictionary in FieldMissionRecipes.wires(id):
 			var pair: Dictionary = StageTutorials.live_wire(spec, main.assembly.graph, answer)

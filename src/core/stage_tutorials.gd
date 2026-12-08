@@ -261,6 +261,10 @@ static func attachment_issue(step: Dictionary, graph: ConnectionGraph, required:
 			for spec: Dictionary in required:
 				if placement.target_part == parent_index(graph, spec) and String(placement.target_port) in spec.ports:
 					return BLOCKED_POSE
+		if step.has("starter_part_count"):
+			var count: int = graph.parts.filter(func(part: Dictionary) -> bool: return String(part.part_def.id) == id).size()
+			if count <= step.starter_part_count or required.all(func(spec: Dictionary) -> bool: return attached(graph, spec)):
+				return "" # A supplied rail or stand is not a learner's mistaken placement.
 		for link: Dictionary in graph.links:
 			for flip: bool in [false, true]:
 				var child: int = link.b_part if flip else link.a_part

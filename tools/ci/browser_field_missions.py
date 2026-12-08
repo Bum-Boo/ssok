@@ -174,6 +174,7 @@ def main() -> None:
                     print(id, "near miss and retry verified", flush=True)
                     if id != "3-7":
                         click("controls", "next")
+                click("controls", "retry")
                 click("controls", "exit")
                 route("3-7")
                 enter("3-7")
@@ -209,6 +210,7 @@ def main() -> None:
             finally:
                 context.close()
                 browser.close()
+                result["browser_closed"] = not browser.is_connected()
     finally:
         server.shutdown()
         thread.join(timeout=5)

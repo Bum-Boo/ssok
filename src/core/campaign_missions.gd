@@ -157,9 +157,12 @@ static func guide(level: Dictionary) -> Array[Dictionary]:
 	if String(level.id) in GalleryMissions.IDS:
 		steps = GalleryMissions.guide(level)
 	if level.id in FieldMissionRecipes.IDS:
+		var build_part: String = level.assemble[0].part
+		var starter_parts: Array = definition(level).scene.graph.parts
+		var preinstalled: int = starter_parts.filter(func(part: Dictionary) -> bool: return part.id == build_part).size()
 		steps.append({"id": level.id + "/attach", "phase": 0, "done": {"kind": "attached"},
 			"action": level.hint, "why": level.goal,
-			"targets": ["panel:tray", "tray:" + level.assemble[0].part, "world:0"], "assemble": 0})
+			"targets": ["panel:tray", "tray:" + build_part, "world:0"], "assemble": 0, "starter_part_count": preinstalled})
 		for wire: Dictionary in FieldMissionRecipes.wires(level.id):
 			steps.append({"id": level.id + "/" + wire.a[1], "phase": 1, "done": {"kind": "wired"},
 				"action": StageTutorials.WIRE_ACTION, "why": level.goal,
