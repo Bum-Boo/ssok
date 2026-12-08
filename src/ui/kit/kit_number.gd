@@ -2,6 +2,7 @@ class_name KitNumber
 extends HBoxContainer
 
 signal value_changed(value: float)
+signal committed(value: float)
 
 var field: LineEdit
 var decrease: KitButton
@@ -47,6 +48,7 @@ func commit() -> void:
 		value = entered.to_float()
 	else:
 		_update_field()
+	committed.emit(_value)
 
 
 func _set_value(next: float) -> void:

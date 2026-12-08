@@ -33,6 +33,7 @@ func _run() -> void:
 	_project = ProjectStore.document("Line racer", RoverPreset.build(), "# shared code\
 ")
 	await _check_offline()
+	await _check_embedded_confirmation()
 	await _check_online()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_session_path))
 	print("library_ui_check: %d checks, %d failures" % [_checks, _failures])
@@ -46,6 +47,20 @@ func _workshop() -> Node3D:
 	await process_frame
 	await process_frame
 	return main
+
+
+func _check_embedded_confirmation() -> void:
+	var screen := LibraryScreen.new()
+	root.add_child(screen)
+	await process_frame
+	var dialog: KitConfirm = screen.projects._confirmation
+	dialog.ask()
+	await process_frame
+	await process_frame
+	_check(dialog.get_parent() == screen and dialog.get_global_rect().encloses(screen.get_global_rect()), "embedded project confirmations cover the library screen instead of a row")
+	_check(dialog.confirm_button.is_visible_in_tree() and screen.get_global_rect().encloses(dialog.confirm_button.get_global_rect()), "embedded confirmation action can receive focus on screen")
+	dialog.close()
+	screen.free()
 
 
 func _check_offline() -> void:

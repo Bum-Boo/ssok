@@ -77,8 +77,9 @@ func build() -> void:
 	planned.theme_type_variation = &"TypeCaption"
 	content.add_child(planned)
 	_refresh_planned()
-	var focus_target: Button = first_open if first_open != null else play_buttons.values()[0]
-	focus_target.grab_focus.call_deferred()
+	# Keep the stage map heading and card art in view on entry. Tab moves from Back to Play.
+	var back: Button = content.find_child("BackButton", true, false) as Button
+	back.grab_focus.call_deferred()
 
 
 ## A card whose picture runs edge to edge above its padded text.

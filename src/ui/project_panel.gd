@@ -97,9 +97,9 @@ func _ready() -> void:
 		layout = body
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	var space := Control.new()
-	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(space)
+	var heading: Control = Kit.label("Robot library", SsokType.TITLE) if embedded_in != null else Control.new()
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(heading)
 	var share_area := VBoxContainer.new()
 	header.add_child(share_area)
 	share_button = Kit.button("Upload my robot", "upload")
@@ -146,7 +146,7 @@ func _ready() -> void:
 	footer.add_child(close_button)
 	_confirmation = KitConfirm.create_confirmation("Confirm project action", "")
 	_confirmation.confirmed.connect(_confirm_action)
-	var dialog_parent: Node = embedded_in if embedded_in != null else self
+	var dialog_parent: Node = embedded_overlay if embedded_overlay != null else self
 	dialog_parent.add_child(_confirmation)
 	copy_confirmation = KitModal.create("Open a copy?", "Close")
 	_copy_message = Kit.label("")
@@ -159,7 +159,7 @@ func _ready() -> void:
 		copy_confirmation.close()
 		_confirm_action())
 	copy_confirmation.actions.add_child(proceed)
-	(embedded_overlay if embedded_overlay != null else self).add_child(copy_confirmation)
+	dialog_parent.add_child(copy_confirmation)
 	upload_dialog = LibraryUploadDialog.new()
 	upload_dialog.theme = theme
 	dialog_parent.add_child(upload_dialog)

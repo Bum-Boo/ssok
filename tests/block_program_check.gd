@@ -52,6 +52,12 @@ func _run() -> void:
 	_check(main.blocks.has_draft() and is_equal_approx(main.blocks.instructions[4].args.seconds, 0.125), "decimal block editing preserves precision and marks a draft")
 	await create_timer(0.45).timeout
 	_check(main.code_edit.text.contains("sleep(0.125)") and not main.blocks.has_draft(), "visible Blocks changes reach Code within 0.5 seconds")
+	duration_field.focus_exited.emit()
+	duration_field.text = "-"
+	duration_field.text_changed.emit(duration_field.text)
+	_check(main.blocks.instructions[4].args.seconds == "-", "incomplete numeric text remains a draft while editing")
+	duration_field.focus_exited.emit()
+	_check(duration_field.text == "0.125" and main.blocks.instructions[4].args.seconds is float and main.blocks.instructions[4].args.seconds == 0.125, "leaving an incomplete field restores both the display and the block value")
 	main.blocks._selected = 2
 	main.blocks._add_block("sleep")
 	_check(main.blocks.instructions[3].op == "sleep", "palette inserts after the selected block")

@@ -381,10 +381,14 @@ func _rebuild() -> void:
 				number.field.name = "Argument_" + parameter.name
 				number.field.accessibility_name = name_label.text
 				number.field.custom_minimum_size.x = 64
-				number.value_changed.connect(func(value: float) -> void:
-					item.args[parameter.name] = value
-					item.erase("raw")
-					_changed())
+				var sync_value: Callable = func(value: float) -> void:
+					var previous: Variant = item.args[parameter.name]
+					if not (previous is float or previous is int) or float(previous) != value:
+						item.args[parameter.name] = value
+						item.erase("raw")
+						_changed()
+				number.value_changed.connect(sync_value)
+				number.committed.connect(sync_value)
 				number.field.text_changed.connect(func(value: String) -> void:
 					item.args[parameter.name] = value.to_float() if value.is_valid_float() else value
 					item.erase("raw")
