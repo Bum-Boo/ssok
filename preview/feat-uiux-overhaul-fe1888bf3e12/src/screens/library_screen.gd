@@ -32,7 +32,6 @@ func build() -> void:
 	projects.can_copy_directly = func() -> bool: return true
 	projects.configure(func() -> Dictionary: return ProjectStore.document(tr("My robot"), ConnectionGraph.new(), ""))
 	projects.configure_library(library_client)
-	projects.panel_closed.connect(func() -> void: back_requested.emit())
 	add_child(projects)
 	projects.library_copy_opened.connect(func(record: Dictionary, origin: Dictionary) -> void:
 		robot_opened.emit(record, origin))
