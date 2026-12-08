@@ -208,6 +208,15 @@ static func has_wire(graph: ConnectionGraph, a: Dictionary, b: Dictionary) -> bo
 	return false
 
 
+static func remove_wire(graph: ConnectionGraph, spec: Dictionary) -> void:
+	var pair: Dictionary = live_wire(spec, graph, graph)
+	for index: int in range(graph.links.size() - 1, -1, -1):
+		var link: Dictionary = graph.links[index]
+		if _end_matches(pair.a, link.a_part, link.a_port) and _end_matches(pair.b, link.b_part, link.b_port) or \
+				_end_matches(pair.b, link.a_part, link.a_port) and _end_matches(pair.a, link.b_part, link.b_port):
+			graph.links.remove_at(index)
+
+
 static func _end_matches(endpoint: Dictionary, part: int, port: StringName) -> bool:
 	return endpoint.part == part and endpoint.port == port
 

@@ -172,6 +172,8 @@ var _guide_source: String = ""
 var _help_menu: MenuButton
 var exit_button: Button
 var _level: StageLevel
+var _mission_trial: int = 0
+var _mission_trials: Array[Dictionary] = []
 var _exit_dialog: KitConfirm
 var _starter_section: Array[Control] = []
 var app_controller: AppController
@@ -1263,7 +1265,7 @@ func _load_preset(graph: ConnectionGraph, code: String, message: String) -> void
 	blocks.reset_source(code)
 	stages.clear_goal()
 	if _scene_ui and session.get("mode", "") == "stage":
-		stages.load_goal(StageLevels.stage_definition(session.level))
+		stages.load_goal(StageLevels.stage_definition(session.level), _level.mission_field if is_instance_valid(_level) else {})
 	_clean_workspace = _workspace_key()
 	if session.get("mode", "") in ["stage", "lab"]:
 		_auto_frame = true
@@ -1978,9 +1980,17 @@ func _enter_stage(level: Dictionary) -> void:
 	library.visible = true
 	_filter_parts()
 	var kind: String = level.get("kind", level.id)
+	var mission_field: Dictionary = CampaignField.install(level, _level) if level.get("campaign", false) else {}
+	if level.get("challenge", "") in ["wheel", "gear"]:
+		run_mode.anchored_part_ids.append(&"kit_mount_rover")
+		if level.challenge == "gear":
+			run_mode.anchored_part_ids.append(&"kit_gear_3")
+	if level.get("challenge", "") == "reflect":
+		run_mode.anchored_part_ids.append(&"kit_mount_dash")
+	var starter: String = stage.scene.source if level.get("campaign", false) else level.get("starter_code", "")
 	if kind == "wall-brake":
 		_level.install_wall(0.8)
-		stages.evaluator.environment_walls = _level.wall_bounds()
+	stages.evaluator.environment_walls = _level.wall_bounds()
 	if kind == "light-on" and _level.has_node("Markers"):
 		(_level.get_node("Markers") as Node3D).visible = false
 	var saved: Dictionary = StageProgress.load_workspace(level.id)
@@ -1989,10 +1999,10 @@ func _enter_stage(level: Dictionary) -> void:
 		_load_preset(ProjectStore.graph_from(saved.project), saved.project.source, "Look at the environment, choose parts and build a robot to solve the challenge.")
 	elif level.get("start", "empty") == "partial":
 		var instruction: String = "Look at the environment, choose parts and build a robot to solve the challenge." if level.has("assemble") else "The robot is almost ready. Connect the power in the Wiring tab."
-		_load_preset(StageLevels.practice_graph(level, stage), level.get("starter_code", ""), instruction)
+		_load_preset(StageLevels.practice_graph(level, stage), starter, level.hint if level.get("campaign", false) else instruction)
 	else:
 		_load_preset(ConnectionGraph.new(), level.get("starter_code", ""), "Look at the environment, choose parts and build a robot to solve the challenge.")
-	stages.load_goal(stage)
+	stages.load_goal(stage, mission_field)
 	var tabs: Array = level.get("tabs", ["Blocks", "Code", "Wiring", "Controls"])
 	_set_tabs(tabs)
 	if not StageLevels.has_code(level):
@@ -2003,7 +2013,7 @@ func _enter_stage(level: Dictionary) -> void:
 	stage_hud.configure(level, not StageLevels.next_after(level.id).is_empty())
 	stage_hud.live_graph = func() -> ConnectionGraph: return assembly.graph
 	_ui_root.add_child(stage_hud)
-	_coach_steps = StageTutorials.steps(level.id)
+	_coach_steps = CampaignMissions.guide(level) if level.get("campaign", false) else StageTutorials.steps(level.id)
 	if not _coach_steps.is_empty():
 		_coach_answer = StageLevels.starting_graph(level, stage)
 		_coach_required = level.assemble
@@ -2017,7 +2027,7 @@ func _enter_stage(level: Dictionary) -> void:
 	stage_hud.retry_requested.connect(_reset_attempt)
 	stage_hud.next_requested.connect(func() -> void:
 		var next: Dictionary = StageLevels.next_after(level.id)
-		if not next.is_empty() and _save_stage_workspace():
+		if not next.is_empty() and (not level.get("campaign", false) or CampaignMissions.unlocked(next, StageProgress.load_cleared())) and _save_stage_workspace():
 			next_stage_requested.emit(next.id))
 	stage_hud.list_requested.connect(_request_exit)
 	stage_hud.exit_pressed.connect(_request_exit)
@@ -2076,12 +2086,17 @@ func _on_run_button_pressed() -> void:
 	_on_run_pressed()
 
 
-func _reset_attempt() -> void:
+func _reset_attempt(reset_trials: bool = true) -> void:
 	_auto_frame = true
 	_framing_dirty = true
 	runtime.stop()
 	stages.on_stop()
 	_ensure_assembly_mode()
+	if reset_trials and not _mission_trials.is_empty():
+		_mission_trials.clear()
+		_install_mission_trial(0)
+	if is_instance_valid(_level):
+		_level.show_mission_result(false)
 	if stage_hud != null:
 		stage_hud.result.close()
 		stage_hud.run_action.visible = true
@@ -2105,12 +2120,18 @@ func _schedule_program_end_check() -> void:
 func _on_stage_outcome(message: String) -> void:
 	if stage_hud == null:
 		return
+	if stages.evaluator.success and session.level.get("campaign", false):
+		_mission_trials.append(stages.evaluator.result())
+		if _mission_trial + 1 < CampaignMissions.trial_count(session.level):
+			_advance_mission_trial.call_deferred(stages.evaluator.execution_id)
+			return
 	if stages.evaluator.success and not _run_failed:
 		# The goal was met by a run without errors, which is enough to share it.
 		_clean_run_key = _run_key
 		_capture_thumbnail()
 	stage_hud.share_available = _share_state().eligible
 	if stages.evaluator.success:
+		_level.show_mission_result(true)
 		var level_id: String = session.get("level", {}).get("id", "")
 		if StageProgress.mark_cleared(level_id, _used_solution) != OK:
 			_set_status("Stage cleared, but progress could not be saved.", true)
@@ -2120,7 +2141,27 @@ func _on_stage_outcome(message: String) -> void:
 		else:
 			stage_hud.show_success("The goal was met in the physics run.", [], next.get("unlock_text", ""))
 	elif stages.evaluator.status in ["not_met", "indeterminate"]:
-		stage_hud.show_failure(message)
+		var trial_count: int = CampaignMissions.trial_count(session.level)
+		stage_hud.show_failure(tr("Trial %d of %d did not pass. %s") % [_mission_trial + 1, trial_count, tr(message)] if trial_count > 1 else message)
+
+
+func _install_mission_trial(index: int) -> void:
+	_mission_trial = index
+	var field: Dictionary = CampaignField.install(session.level, _level, index)
+	stages.evaluator.environment_walls = _level.wall_bounds()
+	stages.load_goal(StageLevels.stage_definition(session.level), field)
+	goal_display.anchor = _level.mission_anchor
+	goal_display.show_samples([], "idle")
+	_framing_dirty = true
+
+
+func _advance_mission_trial(execution: int) -> void:
+	if stages.evaluator.execution_id != execution or not stages.evaluator.success or not mode_button.button_pressed:
+		return
+	_reset_attempt(false)
+	_install_mission_trial(_mission_trial + 1)
+	_on_run_pressed()
+	stage_hud.show_problem(tr("Trial %d of %d") % [_mission_trial + 1, CampaignMissions.trial_count(session.level)])
 
 
 func _setup_scene_ui() -> void:
@@ -2225,7 +2266,7 @@ func _setup_scene_ui() -> void:
 	_ui_root.add_child(_cinema_button)
 	if coach != null:
 		_setup_coach(popup)
-		if StageProgress.record_first_visit(session.level.id):
+		if not session.level.get("campaign", false) and StageProgress.record_first_visit(session.level.id):
 			_overview = KitStageOverview.create_overview(session.level.title, session.level.goal)
 			_ui_root.add_child(_overview)
 			stage_hud.run_action.hide()
@@ -2835,8 +2876,9 @@ func _build_stage_actions() -> void:
 	_stage_replace_dialog.dialog_text = "Replace your assembly and code with the author solution?"
 	_stage_replace_dialog.confirmed.connect(_load_stage_solution)
 	_ui_root.add_child(_stage_replace_dialog)
-	_stage_reset_dialog = KitConfirm.create_confirmation("Build from scratch")
-	_stage_reset_dialog.dialog_text = "Clear this stage's assembly and code and start from an empty workbench?"
+	var mission: bool = session.level.get("campaign", false)
+	_stage_reset_dialog = KitConfirm.create_confirmation("Reset mission build" if mission else "Build from scratch")
+	_stage_reset_dialog.dialog_text = "Restore the mission's supplied build and starter code?" if mission else "Clear this stage's assembly and code and start from an empty workbench?"
 	_stage_reset_dialog.confirmed.connect(_clear_stage_build)
 	_ui_root.add_child(_stage_reset_dialog)
 	stage_hud.solution_requested.connect(func() -> void: _stage_replace_dialog.ask())
@@ -2859,7 +2901,11 @@ func _load_stage_solution() -> void:
 func _clear_stage_build() -> void:
 	_used_solution = false
 	_reset_attempt()
-	_load_preset(ConnectionGraph.new(), "", "Look at the environment, choose parts and build a robot to solve the challenge.")
+	if session.level.get("campaign", false):
+		var stage: Dictionary = StageLevels.stage_definition(session.level)
+		_load_preset(StageLevels.practice_graph(session.level, stage), stage.scene.source, session.level.hint)
+	else:
+		_load_preset(ConnectionGraph.new(), "", "Look at the environment, choose parts and build a robot to solve the challenge.")
 	_save_stage_workspace()
 
 

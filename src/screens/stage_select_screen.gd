@@ -1,8 +1,7 @@
 class_name StageSelectScreen
 extends MenuScreen
 
-## Stage map. Order is a recommendation; nothing is locked (product policy: no forced path).
-## Each card leads with a picture of the challenge (assets/stages/art, see its README).
+## Classic cards keep their IDs and unrestricted access. Each world has its own mission map.
 
 signal stage_chosen(level_id: String)
 signal lab_requested
@@ -12,13 +11,30 @@ const CARD_WIDTH: float = 228.0
 const PICTURE_HEIGHT: float = 128.0
 
 var play_buttons: Dictionary = {}
-var _planned: Label
+var selected_world: int = -1
+var world_buttons: Array[Button] = []
+var _classic: HFlowContainer
+var _missions: HFlowContainer
+var _world_nav: HFlowContainer
 
 
 func build() -> void:
 	header("Stages", "Pick a stage. Build your own robot to reach its goal.")
 	var cleared: Dictionary = StageProgress.load_cleared()
+	_world_nav = HFlowContainer.new()
+	Kit.spacing(_world_nav, SsokTokens.S2, SsokTokens.S2)
+	content.add_child(_world_nav)
+	for index: int in CampaignMissions.WORLDS.size():
+		var world: Button = SsokTheme.button(CampaignMissions.WORLDS[index], "play")
+		world.name = "World%d" % (index + 1)
+		world.pressed.connect(_show_world.bind(index))
+		world_buttons.append(world)
+		_world_nav.add_child(world)
+	var classic_button: Button = SsokTheme.button("Classic course", "box")
+	classic_button.pressed.connect(_show_world.bind(-1))
+	_world_nav.add_child(classic_button)
 	var grid := HFlowContainer.new()
+	_classic = grid
 	Kit.spacing(grid, SsokTokens.S4, SsokTokens.S4)
 	content.add_child(grid)
 	var first_open: Button = null
@@ -64,22 +80,53 @@ func build() -> void:
 	lab.custom_minimum_size.y = 44
 	lab.pressed.connect(func() -> void: lab_requested.emit())
 	lab_card[1].add_child(lab)
-	var soon := Label.new()
-	soon.text = "Coming soon"
-	soon.theme_type_variation = &"SectionLabel"
-	content.add_child(soon)
-	# Stages that are not playable yet are named in one quiet line, not as locked buttons.
-	var planned := Label.new()
-	_planned = planned
-	planned.name = "Planned"
-	planned.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	planned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	planned.theme_type_variation = &"TypeCaption"
-	content.add_child(planned)
-	_refresh_planned()
+	_missions = HFlowContainer.new()
+	Kit.spacing(_missions, SsokTokens.S4, SsokTokens.S4)
+	content.add_child(_missions)
+	_show_world(selected_world)
 	# Keep the stage map heading and card art in view on entry. Tab moves from Back to Play.
 	var back: Button = content.find_child("BackButton", true, false) as Button
 	back.grab_focus.call_deferred()
+
+
+func _show_world(index: int) -> void:
+	selected_world = index
+	_classic.visible = index < 0
+	_missions.visible = index >= 0
+	for child: Node in _missions.get_children():
+		_missions.remove_child(child)
+		child.queue_free()
+	for id: String in play_buttons.keys():
+		if id.contains("-") and id.get_slice("-", 0).is_valid_int():
+			play_buttons.erase(id)
+	if index < 0:
+		return
+	var cleared: Dictionary = StageProgress.load_cleared()
+	for level: Dictionary in CampaignMissions.all():
+		if level.world != index:
+			continue
+		var contents: Array = _picture_card(level.art)
+		var panel: PanelContainer = contents[0]
+		var card: VBoxContainer = contents[1]
+		panel.name = "Stage_" + level.id
+		_missions.add_child(panel)
+		var top: Label = text(card, "", 13, true)
+		SsokLocale.bind(top, "STAGE %s", [level.number])
+		text(card, level.title, 20)
+		var goal: Label = text(card, level.goal, 15)
+		goal.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var done: bool = cleared.has(level.id)
+		if done:
+			text(card, "Cleared with solution" if StageProgress.cleared_with_solution(level.id) else "Cleared", 13, true)
+		var open: bool = CampaignMissions.unlocked(level, cleared)
+		var label: String = ("Play again" if done else "Play") if open else "Clear the previous mission" if level.available else "Coming soon"
+		var play: Button = SsokTheme.button(label, "play")
+		play.name = "Play"
+		play.custom_minimum_size.y = 44
+		play.disabled = not open
+		play.pressed.connect(func() -> void: stage_chosen.emit(level.id))
+		card.add_child(play)
+		play_buttons[level.id] = play
 
 
 ## A card whose picture runs edge to edge above its padded text.
@@ -110,13 +157,3 @@ func _picture_card(art_id: String) -> Array:
 	return [panel, box]
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and _planned != null:
-		_refresh_planned()
-
-
-func _refresh_planned() -> void:
-	var titles: PackedStringArray = []
-	for title: String in StageLevels.PLANNED:
-		titles.append(tr(title))
-	_planned.text = ", ".join(titles)

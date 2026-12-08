@@ -108,6 +108,9 @@ static func answer_hint_links(graph: ConnectionGraph) -> Dictionary:
 
 
 static func find(id: String) -> Dictionary:
+	var mission: Dictionary = CampaignMissions.find(id)
+	if not mission.is_empty():
+		return mission
 	for level: Dictionary in all():
 		if level.id == id:
 			return level
@@ -115,6 +118,8 @@ static func find(id: String) -> Dictionary:
 
 
 static func next_after(id: String) -> Dictionary:
+	if not CampaignMissions.find(id).is_empty():
+		return CampaignMissions.next_after(id)
 	var levels: Array[Dictionary] = all()
 	for index: int in levels.size() - 1:
 		if levels[index].id == id:
@@ -124,6 +129,8 @@ static func next_after(id: String) -> Dictionary:
 
 ## Answer and starter share a pose. The starter leaves the power circuit open.
 static func starting_graph(level: Dictionary, stage: Dictionary, wired: bool = true) -> ConnectionGraph:
+	if level.get("campaign", false):
+		return ProjectStore.graph_from(stage.author_solution if wired else stage.scene)
 	var graph: ConnectionGraph = ProjectStore.graph_from(stage.author_solution)
 	var removed: Array[StringName] = []
 	for id: String in level.get("remove", []):
@@ -140,6 +147,8 @@ static func starting_graph(level: Dictionary, stage: Dictionary, wired: bool = t
 
 ## Practice with the power cables and assembly exercise parts removed.
 static func practice_graph(level: Dictionary, stage: Dictionary) -> ConnectionGraph:
+	if level.get("campaign", false):
+		return ProjectStore.graph_from(stage.scene)
 	return BeginnerBuilds.detach(starting_graph(level, stage, false), level.get("assemble", []))
 
 
@@ -156,6 +165,8 @@ static func live_index(answer: ConnectionGraph, answer_index: int, live: Connect
 
 
 static func stage_definition(level: Dictionary) -> Dictionary:
+	if level.get("campaign", false):
+		return CampaignMissions.definition(level)
 	for stage: Dictionary in StageCatalog.builtins():
 		if stage.id == level.stage_id:
 			return stage

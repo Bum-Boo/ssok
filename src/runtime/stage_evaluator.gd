@@ -13,6 +13,7 @@ var measurements: Array[Dictionary] = []
 var had_wall_contact: bool = false
 var _target_tokens: Dictionary = {}
 var environment_walls: Array[AABB] = []
+var mission := CampaignObservation.new()
 var _bound_graph: ConnectionGraph
 
 
@@ -40,6 +41,7 @@ func reset() -> void:
 	status = "idle"
 	reason = ""
 	had_wall_contact = false
+	mission.reset()
 	held.clear()
 	measurements.clear()
 	for rule: Dictionary in stage.get("rules", []):
@@ -49,6 +51,9 @@ func reset() -> void:
 func start(graph: ConnectionGraph) -> bool:
 	reset()
 	if stage.is_empty():
+		return false
+	if not mission.start_valid(graph):
+		finish("not_met", "mission_start")
 		return false
 	for index: int in stage.rules.size():
 		var target: Dictionary = resolve_target(index, graph)
@@ -128,7 +133,7 @@ func observe(run_mode: RunMode, graph: ConnectionGraph, delta: float) -> void:
 		if target.has("error"):
 			finish("indeterminate", target.error)
 			return
-		var sample: Dictionary = measurement(rule.metric, target.index, run_mode, rule.part_id)
+		var sample: Dictionary = mission.observe(rule.metric, run_mode, self) if rule.metric in StageDefinition.CAMPAIGN_METRICS else measurement(rule.metric, target.index, run_mode, rule.part_id)
 		if sample.has("error"):
 			finish("indeterminate", sample.error)
 			return

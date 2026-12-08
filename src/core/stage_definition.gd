@@ -2,6 +2,11 @@ class_name StageDefinition
 extends RefCounted
 
 const METRICS: Array[String] = ["height", "x", "sonar_distance", "speed", "upright", "wall_contact", "min_x", "max_height", "robot_speed", "wall_distance", "cup_count", "led_lit"]
+const CAMPAIGN_METRICS: Array[String] = [
+	"light_signal", "light_dark", "checkpoints", "parked", "wheel_turn", "wheel_speed",
+	"sequence", "eye_zone", "eye_strips", "turn_yaw", "spawn_radius", "tool_zone", "matching_light",
+	"object_lift", "safe_approach", "gear_ratio",
+]
 const MAX_BYTES: int = 1048576
 
 
@@ -26,9 +31,11 @@ static func valid(value: Variant) -> bool:
 			keys.append("target_index")
 		if not rule is Dictionary or not MotionSnapshot._exact_keys(rule, keys):
 			return false
-		if rule.metric not in METRICS or not rule.part_id is String or (rule.part_id != "*" and not MotionSnapshot._catalog().has(rule.part_id)):
+		if rule.metric not in METRICS and rule.metric not in CAMPAIGN_METRICS or not rule.part_id is String or (rule.part_id != "*" and not MotionSnapshot._catalog().has(rule.part_id)):
 			return false
-		if rule.part_id == "*" and (value.version != 2 or rule.target_index != -1 or rule.metric not in ["min_x", "max_height", "robot_speed", "wall_distance", "wall_contact", "cup_count", "led_lit"]):
+		if rule.part_id == "*" and (value.version != 2 or rule.target_index != -1 or rule.metric not in ["min_x", "max_height", "robot_speed", "wall_distance", "wall_contact", "cup_count", "led_lit"] and rule.metric not in CAMPAIGN_METRICS):
+			return false
+		if rule.metric in CAMPAIGN_METRICS and rule.part_id != "*":
 			return false
 		if rule.metric in ["min_x", "max_height", "robot_speed", "wall_distance", "cup_count", "led_lit"] and (value.version != 2 or rule.target_index != -1):
 			return false

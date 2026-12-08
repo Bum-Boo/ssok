@@ -678,6 +678,8 @@ func line_on_pin(pin: int) -> LineSensor:
 ## Brightness comes from the hit part's material, with white as the unmarked-floor default.
 func surface_brightness(hit: Dictionary) -> float:
 	var collider: Node = hit.collider
+	if collider.has_meta(&"stage_reflectivity"):
+		return float(collider.get_meta(&"stage_reflectivity"))
 	var nearest: float = INF
 	var brightness: float = 1.0
 	for index: int in bodies.size():

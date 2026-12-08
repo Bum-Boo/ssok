@@ -145,8 +145,9 @@ func _refresh_targets() -> void:
 	_proof_fingerprint = ""
 
 
-func load_goal(stage: Dictionary) -> void:
+func load_goal(stage: Dictionary, mission_field: Dictionary = {}) -> void:
 	current = stage.duplicate(true)
+	evaluator.mission.field = mission_field.duplicate(true)
 	for index: int in _catalog.size():
 		if _catalog[index].id == current.id:
 			_picker.select(index)
@@ -160,6 +161,7 @@ func load_goal(stage: Dictionary) -> void:
 
 func clear_goal() -> void:
 	current.clear()
+	evaluator.mission.field.clear()
 	evaluator.configure({})
 	_observing = false
 	_proof_fingerprint = ""
@@ -171,6 +173,8 @@ func _context() -> Dictionary:
 	_resource_identity = context.resources
 	if not run_mode.is_built() and not _run_context.is_empty():
 		context.sensor_conditions = _run_context.sensor_conditions.duplicate(true)
+	if not evaluator.mission.field.is_empty():
+		context.mission_field = evaluator.mission.field
 	return context
 
 
@@ -215,6 +219,7 @@ func _show_result() -> void:
 		"target_ambiguous": message = "Several parts match this goal. Choose one target when creating the challenge."
 		"target_missing", "target_changed": message = "The target part changed or was removed. Choose it again and recreate the challenge."
 		"part_limit": message = "This build exceeds the challenge part limit. Remove parts and try again."
+		"mission_start": message = "Start behind the line or below the target, then move there during the run."
 		"time_limit": message = "Time is up. Change your build or code and try again."
 		"program_error": message = "The program stopped with an error. Fix the highlighted code and try again."
 		"sensor_missing", "sensor_unavailable": message = "The target sensor is unavailable. Check its wiring and try again."
@@ -263,6 +268,9 @@ func _author() -> void:
 
 
 func _export() -> bool:
+	if not evaluator.mission.field.is_empty():
+		SsokLocale.bind(_status, "Campaign terrain is not included in portable challenges.")
+		return false
 	if current.is_empty() or _proof_fingerprint.is_empty() or (pending_blocks.is_valid() and pending_blocks.call()) or _proof_fingerprint != StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()):
 		SsokLocale.bind(_status, "Run and clear this exact build and code before exporting.")
 		return false

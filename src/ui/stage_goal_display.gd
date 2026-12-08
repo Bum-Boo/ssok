@@ -110,6 +110,8 @@ func _refresh() -> void:
 		var unit: String = "%" if rule.metric == "led_lit" else "m" if rule.metric in ["height", "x", "sonar_distance", "min_x", "max_height", "wall_distance"] else ("m/s" if rule.metric in ["speed", "robot_speed"] else "")
 		var metric: String = tr({"min_x": "Distance driven", "max_height": "Flag height" if rule.part_id == "flag" else "Height (m)", "robot_speed": "Speed", "wall_distance": "Distance to wall", "height": "Flag height", "x": "Distance driven", "sonar_distance": "Distance to wall", "speed": "Speed", "upright": "Upright", "wall_contact": "Wall contact", "led_lit": "LED brightness"}.get(rule.metric, rule.metric))
 		var current: String = "%.3f %s" % [float(value) * scale, unit] if value != null else tr("Measurement unavailable")
+		if rule.metric in StageDefinition.CAMPAIGN_METRICS:
+			metric = tr({"light_signal": "Completed light signals", "checkpoints": "Checkpoints passed", "parked": "Inside parking zone"}.get(rule.metric, rule.metric))
 		var target: String = "≥ %.3f %s" % [float(rule.min) * scale, unit] if rule.max >= 50.0 else "%.3f–%.3f %s" % [float(rule.min) * scale, float(rule.max) * scale, unit]
 		var observed: String = tr("%s: %s / Target: %s") % [metric, current, target]
 		if index == 0:

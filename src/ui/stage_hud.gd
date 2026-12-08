@@ -160,7 +160,7 @@ func _build_goal_card() -> void:
 		answer.tooltip_text = "Show solution"
 		answer.set_meta("tool_label", "Show solution")
 		answer.get_popup().add_item("Show solution", 0)
-		answer.get_popup().add_item("Build from scratch", 1)
+		answer.get_popup().add_item("Reset mission build" if level.get("campaign", false) else "Build from scratch", 1)
 		answer.get_popup().id_pressed.connect(func(id: int) -> void:
 			if id == 0:
 				solution_requested.emit()

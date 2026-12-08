@@ -13,6 +13,7 @@ const SCREENS: Dictionary = {
 
 var current: Node
 var current_name: String = ""
+var _last_world: int = -1
 
 
 func _ready() -> void:
@@ -69,6 +70,7 @@ func show_title() -> void:
 
 func show_stages() -> void:
 	var screen: StageSelectScreen = _screen("stages") as StageSelectScreen
+	screen.selected_world = _last_world
 	screen.back_requested.connect(show_title)
 	screen.stage_chosen.connect(start_stage)
 	screen.lab_requested.connect(start_workshop.bind({"mode": "lab"}))
@@ -77,9 +79,10 @@ func show_stages() -> void:
 
 func start_stage(level_id: String) -> void:
 	var level: Dictionary = StageLevels.find(level_id)
-	if level.is_empty():
+	if level.is_empty() or level.get("campaign", false) and not CampaignMissions.unlocked(level, StageProgress.load_cleared()):
 		show_stages()
 		return
+	_last_world = level.get("world", -1)
 	start_workshop({"mode": "stage", "level": level})
 
 

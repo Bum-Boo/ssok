@@ -9,6 +9,25 @@ extends Node3D
 ## Starting camera direction; yaw 0 looks from +Z toward -Z.
 @export var view_yaw_degrees: float = 30.0
 @export var view_pitch_degrees: float = 25.0
+var mission_anchor: Vector3
+var mission_sign: MeshInstance3D
+var mission_field: Dictionary = {}
+
+
+func show_mission_result(cleared: bool) -> void:
+	if is_instance_valid(mission_sign):
+		var material: StandardMaterial3D = mission_sign.mesh.material
+		material.albedo_color = CampaignField.TEAL.darkened(0.55) if cleared else CampaignField.INK
+		material.emission_enabled = cleared
+		material.emission = CampaignField.TEAL
+		material.emission_energy_multiplier = 0.25
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_instance_valid(mission_sign):
+		for child: Node in mission_sign.get_children():
+			if child is Label3D and child.has_meta(&"mission_caption"):
+				child.text = tr(child.get_meta(&"mission_caption"))
 
 
 ## Physical environment props stay outside the editable learner graph.

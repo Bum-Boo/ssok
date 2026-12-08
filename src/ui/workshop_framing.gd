@@ -6,6 +6,7 @@ const INTERESTS: Dictionary = {
 	"raise-flag": ["Markers"],
 	"finish-line": ["Markers"],
 	"wall-brake": ["Markers"],
+	"campaign": ["Markers"],
 }
 
 
@@ -27,6 +28,8 @@ static func interest_bounds(graph: ConnectionGraph, level: Node3D, level_id: Str
 
 
 static func goal_anchor(level: Node3D, level_id: String) -> Vector3:
+	if level_id == "campaign":
+		return (level as StageLevel).mission_anchor
 	var names: Dictionary = {"raise-flag": "GoalLine", "finish-line": "ArchPostRight", "wall-brake": "StopZone"}
 	if not names.has(level_id):
 		# Levels without a ground marker (light-on) anchor the goal above the workbench.
