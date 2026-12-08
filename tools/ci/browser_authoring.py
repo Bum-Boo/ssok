@@ -166,6 +166,9 @@ def main() -> None:
                 ready()
                 click("starter")
                 page.keyboard.press("ArrowDown")
+                # In a slow software-rendered startup the menu can consume both keys in one
+                # frame, before the first item is focused. Let Godot process the selection.
+                page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
                 click("projects")
