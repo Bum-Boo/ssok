@@ -78,7 +78,6 @@ func _publish_mission() -> void:
 		return
 	var graph: ConnectionGraph = _app.assembly.graph
 	var camera: Camera3D = _app.get_node("Camera3D")
-	var bar: TabBar = _app.program_tabs.get_tab_bar()
 	var controls: Dictionary = {
 		"exit": point(hud.goal_card.find_child("ExitButton", true, false)),
 		"run": point(hud.run_action), "next": point(hud.next_button), "retry": point(hud.retry_button),
@@ -87,7 +86,7 @@ func _publish_mission() -> void:
 		"reset_confirm": point(_app._stage_reset_dialog.confirm_button) if is_instance_valid(_app._stage_reset_dialog) else [],
 		"confirm_reset": point(_app._stage_reset_dialog.confirm_button) if is_instance_valid(_app._stage_reset_dialog) else [],
 		"assembly": point(hud.chips[0]), "wiring": point(hud.chips[1]), "code": point(hud.chips[2]),
-		"search": point(_app.part_search), "editor": point(_app.code_edit),
+		"search": point(_app.part_search), "editor": point(_app.code_edit), "code_tab": [],
 	}
 	var tabs: TabContainer = _app.program_tabs
 	var bar: TabBar = tabs.get_tab_bar()
