@@ -17,8 +17,7 @@ func _run() -> void:
 	var drawer: KitDrawer = main.work_drawer
 	_check(drawer.visible and drawer.tabs.current_tab == 0, "stage offers Parts once on entry")
 	_check(is_instance_valid(main._overview) and main._overview.visible, "first visit shows the stage overview")
-	var overview_timer: Timer = main._overview.find_children("*", "Timer", true, false)[0]
-	_check(is_equal_approx(overview_timer.wait_time, 3.0), "overview lasts three seconds")
+	_check(KitStageOverview.LIFETIME_MSEC == 3000 and main._overview._expires_at_msec > Time.get_ticks_msec(), "overview uses a three-second wall-clock deadline")
 	_check(drawer.panel.size.x == 360 and main._camera_framing_rect().size.x >= 850, "1280 layout preserves at least 850 pixels of the viewport")
 	print("1280 work area width: ", main._camera_framing_rect().size.x)
 	_key(KEY_F9)
@@ -49,6 +48,8 @@ func _run() -> void:
 	main._show_guide_progress(progress)
 	main._show_guide_progress(progress)
 	_check(toasts.size() == 1 and is_equal_approx(main._phase_toast._timer.wait_time, 2.5), "one completion toast lasts 2.5 seconds")
+	await _settle()
+	_check(toasts.front() == tr("Assembly done! Let’s connect the wires.") and not main._phase_toast._card.get_global_rect().intersects(main.stage_hud.goal_card.get_global_rect()), "localized completion toast stays below the goal")
 	main._coach_browse = 0
 	main._show_guide_progress({"completed": [true, true, false, false]})
 	_check(toasts.size() == 1, "browsing does not play completion feedback")
@@ -66,6 +67,12 @@ func _run() -> void:
 	await _settle()
 	_check(revisit._overview == null, "revisiting does not show the overview again")
 	revisit.free()
+	var timed: Node3D = _workshop("finish-line")
+	await _settle()
+	timed._overview._expires_at_msec = Time.get_ticks_msec()
+	await _settle()
+	_check(timed._overview == null and timed.coach.is_visible_in_tree(), "wall-clock expiry hands the view to the coach")
+	timed.free()
 	var lab: Node3D = _workshop("")
 	await _settle()
 	_check(not lab.work_drawer.visible, "Lab waits for manual drawer selection")

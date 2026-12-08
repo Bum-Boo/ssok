@@ -4,6 +4,7 @@ extends Control
 signal announced(message: String)
 
 var _card: PanelContainer
+var _center: CenterContainer
 var _label: Label
 var _timer: Timer
 var _fade: Tween
@@ -18,6 +19,7 @@ static func create() -> KitToast:
 	center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	center.offset_top = SsokTokens.S4
 	toast.add_child(center)
+	toast._center = center
 	toast._card = PanelContainer.new()
 	toast._card.theme_type_variation = &"ToastPanel"
 	toast._card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,6 +40,10 @@ static func create() -> KitToast:
 	toast._timer.timeout.connect(toast._card.hide)
 	toast.add_child(toast._timer)
 	return toast
+
+
+func set_top_inset(pixels: float) -> void:
+	_center.offset_top = pixels
 
 
 func show_message(message: String, status_line: Label = null) -> void:

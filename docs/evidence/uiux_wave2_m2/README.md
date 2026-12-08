@@ -37,7 +37,7 @@
 | Godot 무창 가져오기와 시작 장면 | 오류 0건 |
 | `font_coverage_check.gd` | 글꼴 raw 3,718,196 B. 현대 한글 11,172자와 네 언어 검사 통과 |
 | `ui_kit_boundary_check.gd -- --strict` | 키트 밖 테마 override 0건, `StyleBoxFlat` 직접 생성 0건 |
-| `rg 'variation_embolden\|font_size\(' src scenes` | `src/ui/kit/`의 토큰과 테마 API 구현을 제외하면 0건 |
+| 합성 굵기 및 직접 글꼴 크기 호출 검사 | `src/ui/kit/`의 토큰과 테마 API 구현을 제외하면 0건 |
 | `localization_check.gd` | 76,084개 단언 통과. 코드 쪽 사용자 부품 레이블에서 `#숫자` 표기를 제거했어요 |
 | `workshop_drawer_modal_check.gd` | 1280×720에서 서랍 360px, 가려지지 않는 3D 폭 884px. 1152px 스테퍼 번호 4개, 개요·포커스 가둠·Esc·토스트 검증 |
 | 무창 Web 레이아웃 검사 | 좌표 122개 검사 및 수집 |
