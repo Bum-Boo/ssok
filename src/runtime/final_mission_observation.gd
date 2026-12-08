@@ -6,6 +6,8 @@ var held: float = 0.0
 var farthest_x: float = -INF
 var recovery_x: float = 0.0
 var dock_front: float = 0.0
+var rest_at: Vector3 = Vector3.ZERO
+var rest_heading: Vector3 = Vector3.RIGHT
 var last_elapsed: float = 0.0
 var unseen: float = 0.0
 var events: Array[Dictionary] = []
@@ -38,7 +40,7 @@ func sample(field: Dictionary, mode: RunMode, judge: StageEvaluator) -> Dictiona
 	match field.final_id:
 		"3-9": failure = _recover(field, mode, robot, position, bounds, dt, judge.elapsed)
 		"3-11": failure = _relay(field, mode, robot, position, bounds, speed, dt, judge)
-		"3-12": failure = _deliver(field, mode, robot, bounds, speed, dt, judge.elapsed)
+		"3-12": failure = _deliver(field, mode, robot, bounds, mode.part_global_transform(chassis), dt, judge.elapsed)
 	if not failure.is_empty():
 		return {"failure": failure, "value": phase, "state": "valid"}
 	return {"value": phase, "state": "valid"}
@@ -116,7 +118,7 @@ func _relay(field: Dictionary, mode: RunMode, robot: Array[RID], position: Vecto
 	return ""
 
 
-func _deliver(field: Dictionary, mode: RunMode, robot: Array[RID], bounds: AABB, speed: float, dt: float, elapsed: float) -> String:
+func _deliver(field: Dictionary, mode: RunMode, robot: Array[RID], bounds: AABB, pose: Transform3D, dt: float, elapsed: float) -> String:
 	var ball: RigidBody3D = field.ball
 	var eye: Dictionary = _read_eye(mode, robot, 1)
 	var part: int = mode.single_signal_part(2, "Button")
@@ -153,8 +155,12 @@ func _deliver(field: Dictionary, mode: RunMode, robot: Array[RID], bounds: AABB,
 		_advance(elapsed)
 	elif phase == 4:
 		telemetry.clearance = cup.position.x - bounds.end.x
-		# The free caster can jitter against the floor after the chassis stops.
-		if _hold(inside and telemetry.clearance >= 0.12 and telemetry.chassis_speed <= 0.012 and speed <= 0.030, dt):
+		# Assess the parked pose across the hold, not momentary caster solver jitter.
+		if held == 0.0:
+			rest_at = pose.origin
+			rest_heading = pose.basis.x
+		if _hold(inside and telemetry.clearance >= 0.12 and pose.origin.distance_to(rest_at) <= 0.003
+				and pose.basis.x.dot(rest_heading) >= cos(deg_to_rad(2.0)), dt):
 			_advance(elapsed)
 	if phase >= 3 and not inside:
 		return "deliver_sample_lost"
