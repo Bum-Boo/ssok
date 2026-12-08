@@ -26,6 +26,7 @@ var _hold: SpinBox
 var _authoring: bool = false
 var _observing: bool = false
 var _run_fingerprint: String = ""
+var _mission_input: String = ""
 var _proof_fingerprint: String = ""
 var _run_context: Dictionary = {}
 var _resource_identity: Dictionary = {}
@@ -194,6 +195,7 @@ func on_run() -> bool:
 		run_mode.sonar_on_pins(1, 2)
 	_run_context = _context()
 	_run_fingerprint = StageDefinition.fingerprint(current, assembly.graph, source.call(), _run_context)
+	_mission_input = _mission_input_key() if evaluator.mission.field.has("final_id") else ""
 	_observing = true
 	SsokLocale.bind(_status, "Challenge running. Watching the real robot.")
 	return true
@@ -257,7 +259,14 @@ func _physics_process(delta: float) -> void:
 	if not _observing:
 		return
 	# Check the execution contract before observing; a changed goal cannot certify old results.
-	if StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()) != _run_fingerprint:
+	# These authored trial fields are replaced only by load_goal(), which stops
+	# observation. During play, guard learner inputs without rehashing all resources.
+	var changed: bool
+	if not _mission_input.is_empty():
+		changed = _mission_input_key() != _mission_input
+	else:
+		changed = StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()) != _run_fingerprint
+	if changed:
 		evaluator.finish("indeterminate", "execution_changed")
 	else:
 		evaluator.observe(run_mode, assembly.graph, delta)
@@ -271,6 +280,10 @@ func _physics_process(delta: float) -> void:
 		_proof_fingerprint = ""
 		_show_result()
 		attempt_terminated.emit()
+
+
+func _mission_input_key() -> String:
+	return MotionSnapshot.fingerprint(MotionSnapshot.encode(assembly.graph)) + String(source.call()).sha256_text()
 
 
 func _author() -> void:
