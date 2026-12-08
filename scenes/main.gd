@@ -2406,7 +2406,15 @@ func _update_selection_tools() -> void:
 	var area: Rect2 = _camera_framing_rect()
 	var point: Vector2 = camera.unproject_position(selected.global_position)
 	_selection_tools.visible = area.has_point(point) and not camera.is_position_behind(selected.global_position)
-	_selection_tools.position = (point + Vector2(18, 18)).clamp(area.position, (area.end - _selection_tools.size).max(area.position))
+	var extent: Vector2 = _selection_tools.get_combined_minimum_size()
+	var limit: Vector2 = (area.end - extent).max(area.position)
+	var candidate: Vector2 = (point + Vector2(18, 18)).clamp(area.position, limit)
+	if _camera_pad.visible:
+		var pad: Rect2 = _camera_pad.get_global_rect().grow(8.0)
+		if pad.intersects(Rect2(candidate, extent)):
+			candidate.y = maxf(area.position.y, pad.position.y - extent.y)
+			_selection_tools.visible = _selection_tools.visible and not pad.intersects(Rect2(candidate, extent))
+	_selection_tools.position = candidate
 
 
 func _activate_drawer_tab(index: int) -> void:
