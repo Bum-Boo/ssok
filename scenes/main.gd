@@ -2353,7 +2353,8 @@ func _update_selection_tools() -> void:
 		return
 	var selected: PartNode = assembly.selected_part
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	_selection_tools.visible = is_instance_valid(selected) and camera != null and not _cinema and not mode_button.button_pressed and not assembly.placement_active and not assembly.transform_active
+	var wiring_active: bool = work_drawer != null and work_drawer.visible and work_drawer.tabs.current_tab == 1
+	_selection_tools.visible = is_instance_valid(selected) and camera != null and not wiring_active and not _cinema and not mode_button.button_pressed and not assembly.placement_active and not assembly.transform_active
 	if not _selection_tools.visible:
 		return
 	var area: Rect2 = _camera_framing_rect()
