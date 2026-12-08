@@ -1,0 +1,2539 @@
+{
+  "3-9": {
+    "native": {
+      "source": "c9dab65",
+      "near": {
+        "elapsed_seconds": 4.63333333333332,
+        "events": [
+          {
+            "elapsed": 1.06666666666667,
+            "observed": {
+              "chassis_speed": 0.162899494171143,
+              "front": 0.231067463755608,
+              "left": {
+                "dark": true,
+                "index": 10,
+                "valid": true,
+                "x": 0.202275425195694,
+                "z": -0.0215216912329197
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.202443167567253,
+                "z": 0.0204779766499996
+              },
+              "speed": 0.162944659590721,
+              "x": 0.141235411167145,
+              "z": -0.000279619300272316
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 1.48333333333333,
+            "observed": {
+              "chassis_speed": 0.150817975401878,
+              "front": 0.296575546264648,
+              "left": {
+                "dark": false,
+                "index": 10,
+                "valid": true,
+                "x": 0.265714108943939,
+                "z": -0.0258087813854218
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.267189860343933,
+                "z": 0.0161652825772762
+              },
+              "speed": 0.156292900443077,
+              "x": 0.20536433160305,
+              "z": -0.00266876420937479
+            },
+            "step": 2
+          },
+          {
+            "elapsed": 2.03333333333333,
+            "observed": {
+              "chassis_speed": 0.140443220734596,
+              "front": 0.377632260322571,
+              "left": {
+                "dark": true,
+                "index": 10,
+                "valid": true,
+                "x": 0.342070549726486,
+                "z": -0.0383866392076015
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.34658882021904,
+                "z": 0.00336956325918436
+              },
+              "speed": 0.149162724614143,
+              "x": 0.283586353063583,
+              "z": -0.0108942529186606
+            },
+            "step": 3
+          }
+        ],
+        "execution_id": 15,
+        "expired": false,
+        "measurements": [
+          {
+            "held_seconds": 0.0,
+            "met": false,
+            "metric": "sequence",
+            "part_index": -1,
+            "state": "valid",
+            "value": 3
+          }
+        ],
+        "observed": {
+          "chassis_speed": 0.000260026601608843,
+          "front": 0.589043617248535,
+          "left": {
+            "dark": true,
+            "index": 10,
+            "valid": true,
+            "x": 0.550991952419281,
+            "z": -0.0724047869443893
+          },
+          "recovered_distance": 0.210105210542679,
+          "right": {
+            "dark": true,
+            "index": 11,
+            "valid": true,
+            "x": 0.557167410850525,
+            "z": -0.0308612622320652
+          },
+          "speed": 0.000891087343916297,
+          "x": 0.493691563606262,
+          "z": -0.0426528379321098
+        },
+        "reason": "program_finished",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 3.94999999999999,
+          "events": [
+            {
+              "elapsed": 1.06666666666667,
+              "observed": {
+                "chassis_speed": 0.162899494171143,
+                "front": 0.231067463755608,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.202275425195694,
+                  "z": -0.0215216912329197
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.202443167567253,
+                  "z": 0.0204779766499996
+                },
+                "speed": 0.162944659590721,
+                "x": 0.141235411167145,
+                "z": -0.000279619300272316
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.48333333333333,
+              "observed": {
+                "chassis_speed": 0.150817975401878,
+                "front": 0.296575546264648,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.265714108943939,
+                  "z": -0.0258087813854218
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.267189860343933,
+                  "z": 0.0161652825772762
+                },
+                "speed": 0.156292900443077,
+                "x": 0.20536433160305,
+                "z": -0.00266876420937479
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.03333333333333,
+              "observed": {
+                "chassis_speed": 0.140443220734596,
+                "front": 0.377632260322571,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.342070549726486,
+                  "z": -0.0383866392076015
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.34658882021904,
+                  "z": 0.00336956325918436
+                },
+                "speed": 0.149162724614143,
+                "x": 0.283586353063583,
+                "z": -0.0108942529186606
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.94999999999999,
+              "observed": {
+                "chassis_speed": 0.162503585219383,
+                "front": 0.679953396320343,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.641697466373444,
+                  "z": -0.0864786952733994
+                },
+                "recovered_distance": 0.300831466913223,
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.648000240325928,
+                  "z": -0.0449543073773384
+                },
+                "speed": 0.162548050284386,
+                "x": 0.584417819976807,
+                "z": -0.0565429329872131
+              },
+              "step": 4
+            }
+          ],
+          "execution_id": 19,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 4
+            }
+          ],
+          "observed": {
+            "chassis_speed": 0.162503585219383,
+            "front": 0.679953396320343,
+            "left": {
+              "dark": true,
+              "index": 10,
+              "valid": true,
+              "x": 0.641697466373444,
+              "z": -0.0864786952733994
+            },
+            "recovered_distance": 0.300831466913223,
+            "right": {
+              "dark": true,
+              "index": 11,
+              "valid": true,
+              "x": 0.648000240325928,
+              "z": -0.0449543073773384
+            },
+            "speed": 0.162548050284386,
+            "x": 0.584417819976807,
+            "z": -0.0565429329872131
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 3.93333333333332,
+          "events": [
+            {
+              "elapsed": 1.05,
+              "observed": {
+                "chassis_speed": 0.161897093057632,
+                "front": 0.230126589536667,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.20157989859581,
+                  "z": -0.0210060011595488
+                },
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.20159375667572,
+                  "z": 0.0209939982742071
+                },
+                "speed": 0.161968767642975,
+                "x": 0.140462979674339,
+                "z": 1.41057917062426e-05
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.46666666666667,
+              "observed": {
+                "chassis_speed": 0.150930717587471,
+                "front": 0.29554083943367,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.266271531581879,
+                  "z": -0.016945093870163
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.264998942613602,
+                  "z": 0.0250356234610081
+                },
+                "speed": 0.156226217746735,
+                "x": 0.204537868499756,
+                "z": 0.00218972493894398
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.01666666666666,
+              "observed": {
+                "chassis_speed": 0.140155434608459,
+                "front": 0.376680195331573,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.34575629234314,
+                  "z": -0.00450981315225363
+                },
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.341470211744308,
+                  "z": 0.0372708924114704
+                },
+                "speed": 0.148942708969116,
+                "x": 0.282823532819748,
+                "z": 0.0101150581613183
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.93333333333332,
+              "observed": {
+                "chassis_speed": 0.162493422627449,
+                "front": 0.679105222225189,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.647355318069458,
+                  "z": 0.0414538308978081
+                },
+                "recovered_distance": 0.301066309213638,
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.641462743282318,
+                  "z": 0.0830384194850922
+                },
+                "speed": 0.162544265389442,
+                "x": 0.583889842033386,
+                "z": 0.0536707378923893
+              },
+              "step": 4
+            }
+          ],
+          "execution_id": 21,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 4
+            }
+          ],
+          "observed": {
+            "chassis_speed": 0.162493422627449,
+            "front": 0.679105222225189,
+            "left": {
+              "dark": true,
+              "index": 10,
+              "valid": true,
+              "x": 0.647355318069458,
+              "z": 0.0414538308978081
+            },
+            "recovered_distance": 0.301066309213638,
+            "right": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": 0.641462743282318,
+              "z": 0.0830384194850922
+            },
+            "speed": 0.162544265389442,
+            "x": 0.583889842033386,
+            "z": 0.0536707378923893
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "web": {
+      "source": "c9dab65",
+      "near": {
+        "elapsed_seconds": 4.61666666666666,
+        "events": [
+          {
+            "elapsed": 1.05,
+            "observed": {
+              "chassis_speed": 0.162377431988716,
+              "front": 0.230691984295845,
+              "left": {
+                "dark": true,
+                "index": 10,
+                "valid": true,
+                "x": 0.20201700925827,
+                "z": -0.0214461162686348
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.20211136341095,
+                "z": 0.0205537788569927
+              },
+              "speed": 0.162393197417259,
+              "x": 0.140940740704536,
+              "z": -0.000309314724290743
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 1.46666666666667,
+            "observed": {
+              "chassis_speed": 0.150810346007347,
+              "front": 0.296148896217346,
+              "left": {
+                "dark": false,
+                "index": 10,
+                "valid": true,
+                "x": 0.265403121709824,
+                "z": -0.0256167519837618
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.266805320978165,
+                "z": 0.0163598340004683
+              },
+              "speed": 0.156329333782196,
+              "x": 0.205012932419777,
+              "z": -0.00258249836042523
+            },
+            "step": 2
+          },
+          {
+            "elapsed": 2.01666666666666,
+            "observed": {
+              "chassis_speed": 0.140442326664925,
+              "front": 0.377234041690826,
+              "left": {
+                "dark": true,
+                "index": 10,
+                "valid": true,
+                "x": 0.341782987117767,
+                "z": -0.0380627922713757
+              },
+              "right": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.34622859954834,
+                "z": 0.00370120909065008
+              },
+              "speed": 0.149173095822334,
+              "x": 0.283251017332077,
+              "z": -0.0106723569333553
+            },
+            "step": 3
+          }
+        ],
+        "execution_id": 6,
+        "expired": false,
+        "measurements": [
+          {
+            "held_seconds": 0,
+            "met": false,
+            "metric": "sequence",
+            "part_index": -1,
+            "state": "valid",
+            "value": 3
+          }
+        ],
+        "observed": {
+          "chassis_speed": 0.000260808243183419,
+          "front": 0.588703215122223,
+          "left": {
+            "dark": true,
+            "index": 10,
+            "valid": true,
+            "x": 0.55075865983963,
+            "z": -0.0717167481780052
+          },
+          "recovered_distance": 0.21015602350235,
+          "right": {
+            "dark": true,
+            "index": 11,
+            "valid": true,
+            "x": 0.556862413883209,
+            "z": -0.0301626343280077
+          },
+          "speed": 0.000890891125891358,
+          "x": 0.493407040834427,
+          "z": -0.0420636236667633
+        },
+        "reason": "program_finished",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 3.93333333333332,
+          "events": [
+            {
+              "elapsed": 1.05,
+              "observed": {
+                "chassis_speed": 0.162377431988716,
+                "front": 0.230691984295845,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.20201700925827,
+                  "z": -0.0214461162686348
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.20211136341095,
+                  "z": 0.0205537788569927
+                },
+                "speed": 0.162393197417259,
+                "x": 0.140940740704536,
+                "z": -0.000309314724290743
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.46666666666667,
+              "observed": {
+                "chassis_speed": 0.150810346007347,
+                "front": 0.296148896217346,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.265403121709824,
+                  "z": -0.0256167519837618
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.266805320978165,
+                  "z": 0.0163598340004683
+                },
+                "speed": 0.156329333782196,
+                "x": 0.205012932419777,
+                "z": -0.00258249836042523
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.01666666666666,
+              "observed": {
+                "chassis_speed": 0.140442326664925,
+                "front": 0.377234041690826,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.341782987117767,
+                  "z": -0.0380627922713757
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.34622859954834,
+                  "z": 0.00370120909065008
+                },
+                "speed": 0.149173095822334,
+                "x": 0.283251017332077,
+                "z": -0.0106723569333553
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.93333333333332,
+              "observed": {
+                "chassis_speed": 0.162562802433968,
+                "front": 0.679641783237457,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.641493916511536,
+                  "z": -0.0856342688202858
+                },
+                "recovered_distance": 0.300910383462906,
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.647724211215973,
+                  "z": -0.0440989434719086
+                },
+                "speed": 0.162633985280991,
+                "x": 0.584161400794983,
+                "z": -0.0557995922863483
+              },
+              "step": 4
+            }
+          ],
+          "execution_id": 8,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 4
+            }
+          ],
+          "observed": {
+            "chassis_speed": 0.162562802433968,
+            "front": 0.679641783237457,
+            "left": {
+              "dark": true,
+              "index": 10,
+              "valid": true,
+              "x": 0.641493916511536,
+              "z": -0.0856342688202858
+            },
+            "recovered_distance": 0.300910383462906,
+            "right": {
+              "dark": true,
+              "index": 11,
+              "valid": true,
+              "x": 0.647724211215973,
+              "z": -0.0440989434719086
+            },
+            "speed": 0.162633985280991,
+            "x": 0.584161400794983,
+            "z": -0.0557995922863483
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 3.93333333333332,
+          "events": [
+            {
+              "elapsed": 1.05,
+              "observed": {
+                "chassis_speed": 0.162078201770782,
+                "front": 0.230269610881805,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.201693207025528,
+                  "z": -0.0210654567927122
+                },
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.201725691556931,
+                  "z": 0.0209345314651728
+                },
+                "speed": 0.162086755037308,
+                "x": 0.140585631132126,
+                "z": -1.7975793525693e-05
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.46666666666667,
+              "observed": {
+                "chassis_speed": 0.150924503803253,
+                "front": 0.295666694641113,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.266407161951065,
+                  "z": -0.0170169733464718
+                },
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.265151530504227,
+                  "z": 0.0249642543494701
+                },
+                "speed": 0.156353309750557,
+                "x": 0.204681202769279,
+                "z": 0.00214283168315887
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.01666666666666,
+              "observed": {
+                "chassis_speed": 0.140178844332695,
+                "front": 0.376818090677261,
+                "left": {
+                  "dark": false,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.345901429653168,
+                  "z": -0.00459955912083387
+                },
+                "right": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.341629058122635,
+                  "z": 0.0371825434267521
+                },
+                "speed": 0.148967638611794,
+                "x": 0.282973945140839,
+                "z": 0.0100455656647682
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.93333333333332,
+              "observed": {
+                "chassis_speed": 0.162567064166069,
+                "front": 0.679278314113617,
+                "left": {
+                  "dark": true,
+                  "index": 10,
+                  "valid": true,
+                  "x": 0.647533476352692,
+                  "z": 0.0412843525409698
+                },
+                "recovered_distance": 0.301096737384796,
+                "right": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.641651153564453,
+                  "z": 0.0828703939914703
+                },
+                "speed": 0.162605255842209,
+                "x": 0.584070682525635,
+                "z": 0.0535156950354576
+              },
+              "step": 4
+            }
+          ],
+          "execution_id": 10,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 4
+            }
+          ],
+          "observed": {
+            "chassis_speed": 0.162567064166069,
+            "front": 0.679278314113617,
+            "left": {
+              "dark": true,
+              "index": 10,
+              "valid": true,
+              "x": 0.647533476352692,
+              "z": 0.0412843525409698
+            },
+            "recovered_distance": 0.301096737384796,
+            "right": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": 0.641651153564453,
+              "z": 0.0828703939914703
+            },
+            "speed": 0.162605255842209,
+            "x": 0.584070682525635,
+            "z": 0.0535156950354576
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ],
+      "server_port": 58743,
+      "server_closed": true,
+      "profile_removed": true
+    }
+  },
+  "3-11": {
+    "native": {
+      "source": "c9dab65",
+      "near": {
+        "elapsed_seconds": 1.86666666666666,
+        "events": [
+          {
+            "elapsed": 0.116666666666667,
+            "observed": {
+              "antenna_height": 0.160271778702736,
+              "chassis_speed": 0.0423968508839607,
+              "eye": {
+                "dark": false,
+                "index": 19,
+                "valid": true,
+                "x": 0.0946552455425262,
+                "z": 0.0159714762121439
+              },
+              "front": 0.225108563899994,
+              "rear": -0.154479503631592,
+              "speed": 0.298838943243027,
+              "x": 0.00164774665609002,
+              "z": 0.000184040545718744
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 0.700000000000001,
+            "observed": {
+              "antenna_height": 0.230950176715851,
+              "chassis_speed": 0.189978644251823,
+              "eye": {
+                "dark": true,
+                "index": 19,
+                "valid": true,
+                "x": 0.181861311197281,
+                "z": 0.015731742605567
+              },
+              "front": 0.228967234492302,
+              "rear": -0.0672388225793839,
+              "speed": 0.190193355083466,
+              "x": 0.0888637453317642,
+              "z": -0.000112555055238772
+            },
+            "step": 2
+          }
+        ],
+        "execution_id": 7,
+        "expired": false,
+        "measurements": [],
+        "observed": {
+          "antenna_height": 0.231166243553162,
+          "chassis_speed": 0.0786543637514114,
+          "eye": {
+            "dark": false,
+            "index": 19,
+            "valid": true,
+            "x": 0.428317785263062,
+            "z": 0.0155420862138271
+          },
+          "front": 0.475406050682068,
+          "rear": 0.179316759109497,
+          "speed": 0.0941608920693398,
+          "x": 0.335352838039398,
+          "z": -0.000521887326613069
+        },
+        "reason": "relay_contact",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": true
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 5.09999999999999,
+          "events": [
+            {
+              "elapsed": 0.116666666666667,
+              "observed": {
+                "antenna_height": 0.160271778702736,
+                "chassis_speed": 0.0423968508839607,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.0946552455425262,
+                  "z": 0.0159714762121439
+                },
+                "front": 0.225108563899994,
+                "rear": -0.154479503631592,
+                "speed": 0.298838943243027,
+                "x": 0.00164774665609002,
+                "z": 0.000184040545718744
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 0.700000000000001,
+              "observed": {
+                "antenna_height": 0.230950176715851,
+                "chassis_speed": 0.189978644251823,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.181861311197281,
+                  "z": 0.015731742605567
+                },
+                "front": 0.228967234492302,
+                "rear": -0.0672388225793839,
+                "speed": 0.190193355083466,
+                "x": 0.0888637453317642,
+                "z": -0.000112555055238772
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 1.4,
+              "observed": {
+                "antenna_height": 0.142008602619171,
+                "chassis_speed": 0.216235056519508,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.324881136417389,
+                  "z": 0.0156703628599644
+                },
+                "front": 0.455041259527206,
+                "rear": 0.0758758708834648,
+                "speed": 0.216242656111717,
+                "x": 0.231919899582863,
+                "z": -0.000267274619545788
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.48333333333333,
+              "observed": {
+                "antenna_height": 0.141313835978508,
+                "chassis_speed": 0.216002121567726,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.774894177913666,
+                  "z": 0.015550009906292
+                },
+                "front": 0.905197143554688,
+                "rear": 0.525991916656494,
+                "speed": 0.216040164232254,
+                "x": 0.681999802589417,
+                "z": -0.000449604820460081
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 5.09999999999999,
+              "observed": {
+                "antenna_height": 0.230751231312752,
+                "chassis_speed": 0.00138750008773059,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.932567000389099,
+                  "z": 0.0156810879707336
+                },
+                "front": 0.979942619800568,
+                "rear": 0.683654367923737,
+                "speed": 0.00143920257687569,
+                "x": 0.839701116085052,
+                "z": -0.000371730624465272
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 11,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "antenna_height": 0.230751231312752,
+            "chassis_speed": 0.00138750008773059,
+            "eye": {
+              "dark": true,
+              "index": 19,
+              "valid": true,
+              "x": 0.932567000389099,
+              "z": 0.0156810879707336
+            },
+            "front": 0.979942619800568,
+            "rear": 0.683654367923737,
+            "speed": 0.00143920257687569,
+            "x": 0.839701116085052,
+            "z": -0.000371730624465272
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 6.01666666666665,
+          "events": [
+            {
+              "elapsed": 0.1,
+              "observed": {
+                "antenna_height": 0.160472199320793,
+                "chassis_speed": 0.0413718037307262,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.094545379281044,
+                  "z": 0.0159945152699947
+                },
+                "front": 0.224881991744041,
+                "rear": -0.154453590512276,
+                "speed": 0.29830414056778,
+                "x": 0.00155097607057542,
+                "z": -1.21001021398115e-05
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.68333333333333,
+              "observed": {
+                "antenna_height": 0.230943843722343,
+                "chassis_speed": 0.224333167076111,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.393351197242737,
+                  "z": 0.0158079508692026
+                },
+                "front": 0.440432637929916,
+                "rear": 0.144327133893967,
+                "speed": 0.224592298269272,
+                "x": 0.300366342067719,
+                "z": -0.000134883375721984
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.33333333333333,
+              "observed": {
+                "antenna_height": 0.142481580376625,
+                "chassis_speed": 0.222356721758842,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.535840094089508,
+                  "z": 0.0158265847712755
+                },
+                "front": 0.666020750999451,
+                "rear": 0.286876529455185,
+                "speed": 0.222450360655785,
+                "x": 0.44288358092308,
+                "z": -0.000178407761268318
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 4.39999999999999,
+              "observed": {
+                "antenna_height": 0.141353845596313,
+                "chassis_speed": 0.216018661856651,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.984235942363739,
+                  "z": 0.0160498730838299
+                },
+                "front": 1.11450815200806,
+                "rear": 0.735293626785278,
+                "speed": 0.216061323881149,
+                "x": 0.891346395015717,
+                "z": -2.0038924049004e-05
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 6.01666666666665,
+              "observed": {
+                "antenna_height": 0.230766430497169,
+                "chassis_speed": 0.00139005167875439,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 1.14192473888397,
+                  "z": 0.0162986982613802
+                },
+                "front": 1.18929255008698,
+                "rear": 0.892972350120544,
+                "speed": 0.00143515050876886,
+                "x": 1.04906296730042,
+                "z": 0.000177584021002986
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 13,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "antenna_height": 0.230766430497169,
+            "chassis_speed": 0.00139005167875439,
+            "eye": {
+              "dark": true,
+              "index": 19,
+              "valid": true,
+              "x": 1.14192473888397,
+              "z": 0.0162986982613802
+            },
+            "front": 1.18929255008698,
+            "rear": 0.892972350120544,
+            "speed": 0.00143515050876886,
+            "x": 1.04906296730042,
+            "z": 0.000177584021002986
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "web": {
+      "source": "ff728c5",
+      "near": {
+        "elapsed_seconds": 1.83333333333333,
+        "events": [
+          {
+            "elapsed": 0.0833333333333333,
+            "observed": {
+              "antenna_height": 0.159541979432106,
+              "chassis_speed": 0.0386455841362476,
+              "eye": {
+                "dark": false,
+                "index": 19,
+                "valid": true,
+                "x": 0.0940229296684265,
+                "z": 0.0159998629242182
+              },
+              "front": 0.224334120750427,
+              "rear": -0.154981851577759,
+              "speed": 0.308515071868896,
+              "x": 0.00102519162464887,
+              "z": 9.62933881965e-06
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 0.683333333333334,
+            "observed": {
+              "antenna_height": 0.230994328856468,
+              "chassis_speed": 0.192004546523094,
+              "eye": {
+                "dark": true,
+                "index": 19,
+                "valid": true,
+                "x": 0.182738155126572,
+                "z": 0.015930300578475
+              },
+              "front": 0.229766741394997,
+              "rear": -0.066267266869545,
+              "speed": 0.192107051610947,
+              "x": 0.0897504091262817,
+              "z": -9.69028187682852e-05
+            },
+            "step": 2
+          }
+        ],
+        "execution_id": 6,
+        "expired": false,
+        "measurements": [],
+        "observed": {
+          "antenna_height": 0.231075316667557,
+          "chassis_speed": 0.0784879624843597,
+          "eye": {
+            "dark": false,
+            "index": 19,
+            "valid": true,
+            "x": 0.425339192152023,
+            "z": 0.0161820705980062
+          },
+          "front": 0.47239676117897,
+          "rear": 0.176226258277893,
+          "speed": 0.094291627407074,
+          "x": 0.332383245229721,
+          "z": -7.21635151421651e-05
+        },
+        "reason": "relay_contact",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": true
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 5.08333333333332,
+          "events": [
+            {
+              "elapsed": 0.0833333333333333,
+              "observed": {
+                "antenna_height": 0.159541979432106,
+                "chassis_speed": 0.0386455841362476,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.0940229296684265,
+                  "z": 0.0159998629242182
+                },
+                "front": 0.224334120750427,
+                "rear": -0.154981851577759,
+                "speed": 0.308515071868896,
+                "x": 0.00102519162464887,
+                "z": 9.62933881965e-06
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 0.683333333333334,
+              "observed": {
+                "antenna_height": 0.230994328856468,
+                "chassis_speed": 0.192004546523094,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.182738155126572,
+                  "z": 0.015930300578475
+                },
+                "front": 0.229766741394997,
+                "rear": -0.066267266869545,
+                "speed": 0.192107051610947,
+                "x": 0.0897504091262817,
+                "z": -9.69028187682852e-05
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 1.38333333333333,
+              "observed": {
+                "antenna_height": 0.142157569527626,
+                "chassis_speed": 0.21639958024025,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.326439499855042,
+                  "z": 0.0160744320601225
+                },
+                "front": 0.456528067588806,
+                "rear": 0.0774216577410698,
+                "speed": 0.216421961784363,
+                "x": 0.233481749892235,
+                "z": -1.49416009662673e-05
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 3.46666666666666,
+              "observed": {
+                "antenna_height": 0.141436815261841,
+                "chassis_speed": 0.216004967689514,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.776512026786804,
+                  "z": 0.0166278332471848
+                },
+                "front": 0.906733274459839,
+                "rear": 0.527523636817932,
+                "speed": 0.216046258807182,
+                "x": 0.68361896276474,
+                "z": 0.000490805425215513
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 5.08333333333332,
+              "observed": {
+                "antenna_height": 0.230797186493874,
+                "chassis_speed": 0.00138878345023841,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.93435674905777,
+                  "z": 0.0169779658317566
+                },
+                "front": 0.98169356584549,
+                "rear": 0.68536251783371,
+                "speed": 0.00144069374073297,
+                "x": 0.841490149497986,
+                "z": 0.000798080756794661
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 8,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "antenna_height": 0.230797186493874,
+            "chassis_speed": 0.00138878345023841,
+            "eye": {
+              "dark": true,
+              "index": 19,
+              "valid": true,
+              "x": 0.93435674905777,
+              "z": 0.0169779658317566
+            },
+            "front": 0.98169356584549,
+            "rear": 0.68536251783371,
+            "speed": 0.00144069374073297,
+            "x": 0.841490149497986,
+            "z": 0.000798080756794661
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 6.01666666666665,
+          "events": [
+            {
+              "elapsed": 0.1,
+              "observed": {
+                "antenna_height": 0.160472199320793,
+                "chassis_speed": 0.0413718037307262,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.094545379281044,
+                  "z": 0.0159945152699947
+                },
+                "front": 0.224881991744041,
+                "rear": -0.154453590512276,
+                "speed": 0.29830414056778,
+                "x": 0.00155097607057542,
+                "z": -1.21001021398115e-05
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 1.68333333333333,
+              "observed": {
+                "antenna_height": 0.230945095419884,
+                "chassis_speed": 0.224107757210732,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.393188178539276,
+                  "z": 0.0158201958984137
+                },
+                "front": 0.440267115831375,
+                "rear": 0.144166707992554,
+                "speed": 0.224383980035782,
+                "x": 0.300203323364258,
+                "z": -0.000126523678773083
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 2.33333333333333,
+              "observed": {
+                "antenna_height": 0.142485916614532,
+                "chassis_speed": 0.22254478931427,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.53586333990097,
+                  "z": 0.0158174261450768
+                },
+                "front": 0.666044890880585,
+                "rear": 0.286900073289871,
+                "speed": 0.222666159272194,
+                "x": 0.442904949188232,
+                "z": -0.000180094066308811
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 4.39999999999999,
+              "observed": {
+                "antenna_height": 0.141353473067284,
+                "chassis_speed": 0.216020166873932,
+                "eye": {
+                  "dark": false,
+                  "index": 19,
+                  "valid": true,
+                  "x": 0.984322011470795,
+                  "z": 0.0159165523946285
+                },
+                "front": 1.11459827423096,
+                "rear": 0.735394954681396,
+                "speed": 0.216042891144753,
+                "x": 0.891426801681519,
+                "z": -0.000120833719847724
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 6.01666666666665,
+              "observed": {
+                "antenna_height": 0.230767101049423,
+                "chassis_speed": 0.00138882163446397,
+                "eye": {
+                  "dark": true,
+                  "index": 19,
+                  "valid": true,
+                  "x": 1.14197969436646,
+                  "z": 0.0161261428147554
+                },
+                "front": 1.18934202194214,
+                "rear": 0.893039703369141,
+                "speed": 0.00144821195863187,
+                "x": 1.0491133928299,
+                "z": 3.1247236620402e-05
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 10,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "antenna_height": 0.230767101049423,
+            "chassis_speed": 0.00138882163446397,
+            "eye": {
+              "dark": true,
+              "index": 19,
+              "valid": true,
+              "x": 1.14197969436646,
+              "z": 0.0161261428147554
+            },
+            "front": 1.18934202194214,
+            "rear": 0.893039703369141,
+            "speed": 0.00144821195863187,
+            "x": 1.0491133928299,
+            "z": 3.1247236620402e-05
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ],
+      "server_port": 62981,
+      "server_closed": true,
+      "profile_removed": true
+    }
+  },
+  "3-12": {
+    "native": {
+      "source": "ff728c5",
+      "near": {
+        "elapsed_seconds": 7.71666666666664,
+        "events": [
+          {
+            "elapsed": 0.0333333333333333,
+            "observed": {
+              "button": false,
+              "chassis_speed": 0.163333281874657,
+              "eye": {
+                "dark": true,
+                "index": 11,
+                "valid": true,
+                "x": 0.0229999981820583,
+                "z": 0.0209999997168779
+              },
+              "front": 0.112999975681305,
+              "inside": false,
+              "sample": [
+                0.103000000119209,
+                0.0672777742147446,
+                -0.0109999999403954
+              ],
+              "sample_speed": 0.163333341479301,
+              "speed": 0.163333833217621,
+              "x": -0.0379999987781048,
+              "z": -2.72461442296645e-10
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 2.33333333333333,
+            "observed": {
+              "button": true,
+              "chassis_speed": 0.33504319190979,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.543173611164093,
+                "z": -0.21086585521698
+              },
+              "front": 0.644746422767639,
+              "inside": true,
+              "sample": [
+                0.593494594097137,
+                0.068969339132309,
+                -0.263779819011688
+              ],
+              "sample_speed": 0.334218084812164,
+              "speed": 0.33504319190979,
+              "x": 0.479119092226028,
+              "z": -0.208648517727852
+            },
+            "step": 2
+          },
+          {
+            "elapsed": 4.11666666666666,
+            "observed": {
+              "button": true,
+              "chassis_speed": 0.00405572401359677,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.544433116912842,
+                "z": -0.21366859972477
+              },
+              "front": 0.645507633686066,
+              "inside": true,
+              "sample": [
+                0.700785994529724,
+                0.0691954791545868,
+                -0.353496581315994
+              ],
+              "sample_speed": 0.00363494362682104,
+              "speed": 0.0189952701330185,
+              "x": 0.480428218841553,
+              "z": -0.213432356715202
+            },
+            "step": 3
+          },
+          {
+            "elapsed": 4.79999999999999,
+            "observed": {
+              "button": false,
+              "chassis_speed": 0.213156700134277,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.516915619373322,
+                "z": -0.204316809773445
+              },
+              "front": 0.617837369441986,
+              "inside": true,
+              "sample": [
+                0.698793768882751,
+                0.069196529686451,
+                -0.353451699018478
+              ],
+              "sample_speed": 0.00233673676848412,
+              "speed": 0.215542957186699,
+              "x": 0.452993601560593,
+              "z": -0.205084919929504
+            },
+            "step": 4
+          }
+        ],
+        "execution_id": 12,
+        "expired": false,
+        "measurements": [
+          {
+            "held_seconds": 0.0,
+            "met": false,
+            "metric": "sequence",
+            "part_index": -1,
+            "state": "valid",
+            "value": 4
+          }
+        ],
+        "observed": {
+          "button": false,
+          "chassis_speed": 0.00367575907148421,
+          "clearance": 0.0422847867012024,
+          "eye": {
+            "dark": false,
+            "index": 11,
+            "valid": true,
+            "x": 0.426262348890305,
+            "z": -0.175642028450966
+          },
+          "front": 0.52771520614624,
+          "inside": true,
+          "sample": [
+            0.695549309253693,
+            0.0692010372877121,
+            -0.353381901979446
+          ],
+          "sample_speed": 0.000500267720781267,
+          "speed": 0.0216400474309921,
+          "x": 0.362252473831177,
+          "z": -0.174141630530357
+        },
+        "reason": "program_finished",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 8.66666666666668,
+          "events": [
+            {
+              "elapsed": 0.0166666666666667,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.0,
+                "eye": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.0229999981820583,
+                  "z": 0.0209999997168779
+                },
+                "front": 0.112999975681305,
+                "inside": false,
+                "sample": [
+                  0.103000000119209,
+                  0.0700000002980232,
+                  -0.0109999999403954
+                ],
+                "sample_speed": 0.0,
+                "speed": 0.0,
+                "x": -0.0379999987781048,
+                "z": 0.0
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 2.31666666666666,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.334979742765427,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.542799353599548,
+                  "z": -0.184826985001564
+                },
+                "front": 0.643608033657074,
+                "inside": true,
+                "sample": [
+                  0.595772504806519,
+                  0.0689696222543716,
+                  -0.233122795820236
+                ],
+                "sample_speed": 0.334336370229721,
+                "speed": 0.334979742765427,
+                "x": 0.478765785694122,
+                "z": -0.185073763132095
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 4.14999999999999,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.00379085796885192,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.545054852962494,
+                  "z": -0.187896609306335
+                },
+                "front": 0.645195603370667,
+                "inside": true,
+                "sample": [
+                  0.70291393995285,
+                  0.0690000355243683,
+                  -0.329859405755997
+                ],
+                "sample_speed": 0.0254586208611727,
+                "speed": 0.0211623273789883,
+                "x": 0.481151252985001,
+                "z": -0.190217420458794
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 4.76666666666666,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.205244988203049,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.519034147262573,
+                  "z": -0.178925886750221
+                },
+                "front": 0.618314206600189,
+                "inside": true,
+                "sample": [
+                  0.702895045280457,
+                  0.0690000355243683,
+                  -0.342710554599762
+                ],
+                "sample_speed": 0.0170142482966185,
+                "speed": 0.210116311907768,
+                "x": 0.455133646726608,
+                "z": -0.182730600237846
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 8.66666666666668,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.00110093189869076,
+                "clearance": 0.798942387104034,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": -0.327534735202789,
+                  "z": 0.0506905876100063
+                },
+                "front": -0.228942394256592,
+                "inside": true,
+                "sample": [
+                  0.701767385005951,
+                  0.0690441504120827,
+                  -0.353250652551651
+                ],
+                "sample_speed": 0.000551289296709001,
+                "speed": 0.0215463638305664,
+                "x": -0.391364365816116,
+                "z": 0.0457527600228786
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 16,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "button": false,
+            "chassis_speed": 0.00110093189869076,
+            "clearance": 0.798942387104034,
+            "eye": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": -0.327534735202789,
+              "z": 0.0506905876100063
+            },
+            "front": -0.228942394256592,
+            "inside": true,
+            "sample": [
+              0.701767385005951,
+              0.0690441504120827,
+              -0.353250652551651
+            ],
+            "sample_speed": 0.000551289296709001,
+            "speed": 0.0215463638305664,
+            "x": -0.391364365816116,
+            "z": 0.0457527600228786
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 8.28333333333332,
+          "events": [
+            {
+              "elapsed": 0.0166666666666667,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.163333371281624,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.0229999981820583,
+                  "z": 0.0209999997168779
+                },
+                "front": 0.112999975681305,
+                "inside": false,
+                "sample": [
+                  0.103000000119209,
+                  0.0672777742147446,
+                  -0.0109999999403954
+                ],
+                "sample_speed": 0.163333341479301,
+                "speed": 0.163334026932716,
+                "x": -0.0379999987781048,
+                "z": 3.40845462964978e-10
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 2.45,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.316359251737595,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.568644821643829,
+                  "z": 0.268181204795837
+                },
+                "front": 0.675837814807892,
+                "inside": true,
+                "sample": [
+                  0.63950103521347,
+                  0.0689968317747116,
+                  0.269000321626663
+                ],
+                "sample_speed": 0.337542414665222,
+                "speed": 0.333084225654602,
+                "x": 0.519721508026123,
+                "z": 0.22688439488411
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 4.11666666666666,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.00151796697173268,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.567982971668243,
+                  "z": 0.271134316921234
+                },
+                "front": 0.674998641014099,
+                "inside": true,
+                "sample": [
+                  0.700268626213074,
+                  0.0692224577069283,
+                  0.353878259658813
+                ],
+                "sample_speed": 0.00401780148968101,
+                "speed": 0.0350231640040874,
+                "x": 0.518044114112854,
+                "z": 0.231731727719307
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 6.14999999999998,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.197618693113327,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.54093861579895,
+                  "z": 0.261639595031738
+                },
+                "front": 0.648091733455658,
+                "inside": true,
+                "sample": [
+                  0.695773422718048,
+                  0.0692226812243462,
+                  0.353838860988617
+                ],
+                "sample_speed": 0.00106570299249142,
+                "speed": 0.202024862170219,
+                "x": 0.491785764694214,
+                "z": 0.220560297369957
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 8.28333333333332,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.000697806244716048,
+                "clearance": 0.281507879495621,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.180536538362503,
+                  "z": 0.126527279615402
+                },
+                "front": 0.288492113351822,
+                "inside": true,
+                "sample": [
+                  0.695231199264526,
+                  0.0692236423492432,
+                  0.35383415222168
+                ],
+                "sample_speed": 0.000545012764632702,
+                "speed": 0.0212633516639471,
+                "x": 0.132706955075264,
+                "z": 0.0838339477777481
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 18,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "button": false,
+            "chassis_speed": 0.000697806244716048,
+            "clearance": 0.281507879495621,
+            "eye": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": 0.180536538362503,
+              "z": 0.126527279615402
+            },
+            "front": 0.288492113351822,
+            "inside": true,
+            "sample": [
+              0.695231199264526,
+              0.0692236423492432,
+              0.35383415222168
+            ],
+            "sample_speed": 0.000545012764632702,
+            "speed": 0.0212633516639471,
+            "x": 0.132706955075264,
+            "z": 0.0838339477777481
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ]
+    },
+    "web": {
+      "source": "ff728c5",
+      "near": {
+        "elapsed_seconds": 7.66666666666664,
+        "events": [
+          {
+            "elapsed": 0.0166666666666667,
+            "observed": {
+              "button": false,
+              "chassis_speed": 0,
+              "eye": {
+                "dark": true,
+                "index": 11,
+                "valid": true,
+                "x": 0.0229999981820583,
+                "z": 0.0209999997168779
+              },
+              "front": 0.112999975681305,
+              "inside": false,
+              "sample": [
+                0.103000000119209,
+                0.0700000002980232,
+                -0.0109999999403954
+              ],
+              "sample_speed": 0,
+              "speed": 0,
+              "x": -0.0379999987781048,
+              "z": 0
+            },
+            "step": 1
+          },
+          {
+            "elapsed": 2.3,
+            "observed": {
+              "button": true,
+              "chassis_speed": 0.335029125213623,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.542414128780365,
+                "z": -0.189744293689728
+              },
+              "front": 0.643608748912811,
+              "inside": true,
+              "sample": [
+                0.591955840587616,
+                0.0689703747630119,
+                -0.247585192322731
+              ],
+              "sample_speed": 0.334301471710205,
+              "speed": 0.335029125213623,
+              "x": 0.47843474149704,
+              "z": -0.189496412873268
+            },
+            "step": 2
+          },
+          {
+            "elapsed": 3.89999999999999,
+            "observed": {
+              "button": true,
+              "chassis_speed": 0.00852096639573574,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.544786691665649,
+                "z": -0.192118242383003
+              },
+              "front": 0.645399510860443,
+              "inside": true,
+              "sample": [
+                0.702938377857208,
+                0.0690048784017563,
+                -0.327471911907196
+              ],
+              "sample_speed": 0.0252163838595152,
+              "speed": 0.0263462662696838,
+              "x": 0.480871319770813,
+              "z": -0.193599924445152
+            },
+            "step": 3
+          },
+          {
+            "elapsed": 4.74999999999999,
+            "observed": {
+              "button": false,
+              "chassis_speed": 0.199297577142715,
+              "eye": {
+                "dark": false,
+                "index": 11,
+                "valid": true,
+                "x": 0.518882751464844,
+                "z": -0.184749782085419
+              },
+              "front": 0.618548929691315,
+              "inside": true,
+              "sample": [
+                0.702914297580719,
+                0.0690034255385399,
+                -0.343840390443802
+              ],
+              "sample_speed": 0.0144795291125774,
+              "speed": 0.203379034996033,
+              "x": 0.454746901988983,
+              "z": -0.186621233820915
+            },
+            "step": 4
+          }
+        ],
+        "execution_id": 6,
+        "expired": false,
+        "measurements": [
+          {
+            "held_seconds": 0,
+            "met": false,
+            "metric": "sequence",
+            "part_index": -1,
+            "state": "valid",
+            "value": 4
+          }
+        ],
+        "observed": {
+          "button": false,
+          "chassis_speed": 0.000532314530573785,
+          "clearance": 0.0455304980278015,
+          "eye": {
+            "dark": false,
+            "index": 11,
+            "valid": true,
+            "x": 0.425196796655655,
+            "z": -0.154574409127235
+          },
+          "front": 0.524469494819641,
+          "inside": true,
+          "sample": [
+            0.702308475971222,
+            0.0690096244215965,
+            -0.353234082460403
+          ],
+          "sample_speed": 0.00081892911111936,
+          "speed": 0.020912878215313,
+          "x": 0.361032277345657,
+          "z": -0.156911641359329
+        },
+        "reason": "program_finished",
+        "status": "not_met",
+        "success": false,
+        "wall_contact": false
+      },
+      "trials": [
+        {
+          "elapsed_seconds": 8.29999999999999,
+          "events": [
+            {
+              "elapsed": 0.0166666666666667,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0,
+                "eye": {
+                  "dark": true,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.0229999981820583,
+                  "z": 0.0209999997168779
+                },
+                "front": 0.112999975681305,
+                "inside": false,
+                "sample": [
+                  0.103000000119209,
+                  0.0700000002980232,
+                  -0.0109999999403954
+                ],
+                "sample_speed": 0,
+                "speed": 0,
+                "x": -0.0379999987781048,
+                "z": 0
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 2.3,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.335043698549271,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.542408883571625,
+                  "z": -0.189743548631668
+                },
+                "front": 0.643604040145874,
+                "inside": true,
+                "sample": [
+                  0.592046678066254,
+                  0.0689693614840508,
+                  -0.247620284557343
+                ],
+                "sample_speed": 0.334322452545166,
+                "speed": 0.335043698549271,
+                "x": 0.478429615497589,
+                "z": -0.18949493765831
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 3.19999999999999,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.0132626686245203,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.546241164207458,
+                  "z": -0.186050653457642
+                },
+                "front": 0.644994795322418,
+                "inside": true,
+                "sample": [
+                  0.702969074249268,
+                  0.0690011233091354,
+                  -0.274753421545029
+                ],
+                "sample_speed": 0.0193640273064375,
+                "speed": 0.029515603557229,
+                "x": 0.482432931661606,
+                "z": -0.190754011273384
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 4.76666666666666,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.207130044698715,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.518324851989746,
+                  "z": -0.181034877896309
+                },
+                "front": 0.616406202316284,
+                "inside": true,
+                "sample": [
+                  0.70290333032608,
+                  0.0689984783530235,
+                  -0.29364150762558
+                ],
+                "sample_speed": 0.00695780012756586,
+                "speed": 0.209957093000412,
+                "x": 0.454650580883026,
+                "z": -0.187081351876259
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 8.29999999999999,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.000474144733743742,
+                "clearance": 0.828173518180847,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": -0.355314075946808,
+                  "z": 0.0188126266002655
+                },
+                "front": -0.258173525333405,
+                "inside": true,
+                "sample": [
+                  0.702876210212708,
+                  0.0690014064311981,
+                  -0.301625311374664
+                ],
+                "sample_speed": 0.00142707070335746,
+                "speed": 0.0216064844280481,
+                "x": -0.418879687786102,
+                "z": 0.0112740118056536
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 8,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "button": false,
+            "chassis_speed": 0.000474144733743742,
+            "clearance": 0.828173518180847,
+            "eye": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": -0.355314075946808,
+              "z": 0.0188126266002655
+            },
+            "front": -0.258173525333405,
+            "inside": true,
+            "sample": [
+              0.702876210212708,
+              0.0690014064311981,
+              -0.301625311374664
+            ],
+            "sample_speed": 0.00142707070335746,
+            "speed": 0.0216064844280481,
+            "x": -0.418879687786102,
+            "z": 0.0112740118056536
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        {
+          "elapsed_seconds": 8.28333333333332,
+          "events": [
+            {
+              "elapsed": 0.0166666666666667,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.163333371281624,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.0229999981820583,
+                  "z": 0.0209999997168779
+                },
+                "front": 0.112999975681305,
+                "inside": false,
+                "sample": [
+                  0.103000000119209,
+                  0.0672777742147446,
+                  -0.0109999999403954
+                ],
+                "sample_speed": 0.163333341479301,
+                "speed": 0.163334026932716,
+                "x": -0.0379999987781048,
+                "z": 3.40845462964978e-10
+              },
+              "step": 1
+            },
+            {
+              "elapsed": 2.45,
+              "observed": {
+                "button": true,
+                "chassis_speed": 0.316357761621475,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.568644940853119,
+                  "z": 0.268181085586548
+                },
+                "front": 0.675837874412537,
+                "inside": true,
+                "sample": [
+                  0.639501512050629,
+                  0.0689967647194862,
+                  0.268999099731445
+                ],
+                "sample_speed": 0.337517619132996,
+                "speed": 0.333083838224411,
+                "x": 0.519721627235413,
+                "z": 0.226884290575981
+              },
+              "step": 2
+            },
+            {
+              "elapsed": 4.11666666666666,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.00151807174552232,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.567983090877533,
+                  "z": 0.2711341381073
+                },
+                "front": 0.674998819828033,
+                "inside": true,
+                "sample": [
+                  0.700269877910614,
+                  0.0692224428057671,
+                  0.353876799345016
+                ],
+                "sample_speed": 0.00401777727529407,
+                "speed": 0.0350234992802143,
+                "x": 0.518044233322144,
+                "z": 0.231731608510017
+              },
+              "step": 3
+            },
+            {
+              "elapsed": 6.14999999999998,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.197618633508682,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.54093861579895,
+                  "z": 0.261639565229416
+                },
+                "front": 0.648091793060303,
+                "inside": true,
+                "sample": [
+                  0.695774734020233,
+                  0.069222666323185,
+                  0.35383740067482
+                ],
+                "sample_speed": 0.00106569658964872,
+                "speed": 0.202024787664413,
+                "x": 0.491785824298859,
+                "z": 0.220560222864151
+              },
+              "step": 4
+            },
+            {
+              "elapsed": 8.28333333333332,
+              "observed": {
+                "button": false,
+                "chassis_speed": 0.000697804905939847,
+                "clearance": 0.281507790088654,
+                "eye": {
+                  "dark": false,
+                  "index": 11,
+                  "valid": true,
+                  "x": 0.180536583065987,
+                  "z": 0.126527234911919
+                },
+                "front": 0.288492202758789,
+                "inside": true,
+                "sample": [
+                  0.695232510566711,
+                  0.069223627448082,
+                  0.353832691907883
+                ],
+                "sample_speed": 0.000545015791431069,
+                "speed": 0.0212630964815617,
+                "x": 0.132707044482231,
+                "z": 0.0838338583707809
+              },
+              "step": 5
+            }
+          ],
+          "execution_id": 10,
+          "expired": false,
+          "measurements": [
+            {
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "sequence",
+              "part_index": -1,
+              "state": "valid",
+              "value": 5
+            }
+          ],
+          "observed": {
+            "button": false,
+            "chassis_speed": 0.000697804905939847,
+            "clearance": 0.281507790088654,
+            "eye": {
+              "dark": false,
+              "index": 11,
+              "valid": true,
+              "x": 0.180536583065987,
+              "z": 0.126527234911919
+            },
+            "front": 0.288492202758789,
+            "inside": true,
+            "sample": [
+              0.695232510566711,
+              0.069223627448082,
+              0.353832691907883
+            ],
+            "sample_speed": 0.000545015791431069,
+            "speed": 0.0212630964815617,
+            "x": 0.132707044482231,
+            "z": 0.0838338583707809
+          },
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        }
+      ],
+      "server_port": 62981,
+      "server_closed": true,
+      "profile_removed": true
+    }
+  }
+}
