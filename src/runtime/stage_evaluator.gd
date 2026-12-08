@@ -137,9 +137,6 @@ func observe(run_mode: RunMode, graph: ConnectionGraph, delta: float) -> void:
 		if sample.has("error"):
 			finish("indeterminate", sample.error)
 			return
-		if sample.has("failure"):
-			finish("not_met", sample.failure)
-			return
 		var value: Variant = sample.get("value")
 		var met: bool = value != null and value >= rule.min and value <= rule.max
 		held[index] = held[index] + delta if met else 0.0
