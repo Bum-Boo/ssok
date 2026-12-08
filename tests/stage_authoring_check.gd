@@ -55,7 +55,7 @@ func _run() -> void:
 	_check(main.assembly.commit_place() == 0, "palette board commits on the floor without links")
 	_check(main.blocks.profile.id == "microbit" and main.runtime.sleep_scale == 0.001, "Lab palette board selects its actual profile and sleep unit")
 	_check(main.runtime.validate("sleep(500)", false).is_empty(), "Lab micro:bit preflight accepts milliseconds")
-	main.blocks._add_block()
+	(main.blocks.find_child("BlockChip_sleep", true, false) as Button).pressed.emit()
 	var draft: Array = main.blocks.instructions.duplicate(true)
 	main.assembly.remove_part(main.assembly._part_nodes[0])
 	_check(main.blocks.has_draft() and main.blocks.instructions == draft and main.blocks.profile.id == "generic-servo", "board deletion preserves unapplied blocks and updates the palette")

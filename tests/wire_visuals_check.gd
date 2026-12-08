@@ -128,6 +128,8 @@ func _check_app() -> void:
 	var board_source: int = panel.sources.find(board_port)
 	_check(board_source >= 0 and board_port in visuals.problems, "the unpowered board gets a 3D problem marker in Wiring")
 	if board_source >= 0:
+		var alternate: Button = panel.find_child("AlternateWiring", true, false) as Button
+		alternate.button_pressed = true
 		panel.source_choice.select(board_source)
 		panel.source_choice.item_selected.emit(board_source)
 		_check(board_port in visuals.focus, "choosing the board port updates the 3D focus while the frame is see-through")
@@ -141,13 +143,13 @@ func _check_app() -> void:
 	_check(panel.focus.size() == 2 and visuals.highlighted_wire_count() == 1, "hovering a wire highlights it in 3D")
 	_check(assembly.xray_part_count() >= frame.size() and board_port in visuals.problems and visuals.marker_count() == problem_count + 2, "hover, problem markers and the see-through frame coexist")
 	row.mouse_exited.emit()
-	main._on_phase_chip(1)
+	main._show_drawer(1, false, true)
 	await process_frame
 	_check(assembly.xray_part_count() == 0 and visuals.marker_count() == 0, "closing the Wiring drawer restores the frame and clears highlights")
 	main._on_phase_chip(1)
 	await process_frame
 	_check(assembly.xray_part_count() >= frame.size() and board_port in visuals.problems, "reopening the same tab restores X-ray and problem markers")
-	main.program_tabs.current_tab = 2
+	main._show_drawer(2)
 	await process_frame
 	_check(assembly.xray_part_count() == 0 and visuals.marker_count() == 0, "leaving the tab restores the frame and clears highlights")
 	main.free()

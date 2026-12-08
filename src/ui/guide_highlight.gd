@@ -1,24 +1,26 @@
 class_name GuideHighlight
 extends Control
 
-## Input-transparent projection of one UI target and an optional assembly port.
+## Input-transparent projection of a UI target and optional world annotations.
 var target: Variant
 var world_point: Variant
+## A wiring pair overrides the legacy single assembly point while present.
+var world_points: Array[Dictionary] = []
 var camera: Camera3D
 var badge_text: String = ""
 var suspended: bool = false
 var world_area: Callable
 var _target_rect: Rect2
 var _clip_top: float
-var _ring_at: Variant
+var _world_labels: Array[Dictionary] = []
+var _world_rect: Rect2
 var _accent: Color
 var _background: Color
 var _last_badge: String = ""
-var _here: String = ""
 var _text_scale: float = 0.0
 var _pulse: Tween
-var _border := StyleBoxFlat.new()
-var _badge := StyleBoxFlat.new()
+var _border := SsokThemeBuilder.box(Color.TRANSPARENT)
+var _badge := SsokThemeBuilder.box(Color.TRANSPARENT)
 
 
 func _ready() -> void:
@@ -26,15 +28,15 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_border.bg_color = Color.TRANSPARENT
-	_border.set_corner_radius_all(8)
+	_border.set_corner_radius_all(SsokTokens.RADIUS)
 	_border.set_expand_margin_all(3)
-	_badge.set_corner_radius_all(7)
+	_badge.set_corner_radius_all(SsokTokens.RADIUS)
 	hide()
 	set_process(false)
 
 
 func refresh() -> void:
-	var active: bool = not suspended and (target != null or world_point != null)
+	var active: bool = not suspended and (target != null or world_point != null or not world_points.is_empty())
 	set_process(active)
 	if active:
 		_process(0.0)
@@ -42,6 +44,7 @@ func refresh() -> void:
 		if _pulse != null:
 			_pulse.kill()
 		modulate.a = 1.0
+		_world_labels.clear()
 		hide()
 
 
@@ -70,20 +73,26 @@ func _process(_delta: float) -> void:
 				rect = rect.intersection(clip.grow(-3)) if clip.size.x > 6.0 and clip.size.y > 6.0 else Rect2()
 				clip_top = maxf(clip_top, clip.position.y)
 			ancestor = ancestor.get_parent()
-	var ring: Variant
-	if world_point is Vector3 and is_instance_valid(camera) and not camera.is_position_behind(world_point):
-		var position_on_screen: Vector2 = camera.unproject_position(world_point)
-		if not world_area.is_valid() or world_area.call().has_point(position_on_screen):
-			ring = position_on_screen
-	visible = rect.has_area() or ring != null
-	var here: String = tr("Here")
-	if rect == _target_rect and clip_top == _clip_top and ring == _ring_at and _last_badge == badge_text and _here == here and _accent == SsokTheme.ACCENT and _text_scale == SsokTheme.ui_scale:
+	var area: Rect2 = world_area.call() if world_area.is_valid() else get_viewport_rect()
+	var labels: Array[Dictionary] = []
+	if is_instance_valid(camera):
+		var points: Array[Dictionary] = world_points
+		if points.is_empty() and world_point is Vector3:
+			points = [{"point": world_point, "label": "Here"}]
+		for item: Dictionary in points:
+			if item.point is Vector3 and not camera.is_position_behind(item.point):
+				var projected: Vector2 = camera.unproject_position(item.point)
+				if area.has_point(projected):
+					labels.append({"position": projected, "text": tr(item.label)})
+	visible = rect.has_area() or not labels.is_empty()
+	if rect == _target_rect and clip_top == _clip_top and labels == _world_labels and area == _world_rect \
+			and _last_badge == badge_text and _accent == SsokTheme.ACCENT and _text_scale == SsokTheme.ui_scale:
 		return
 	_target_rect = rect
 	_clip_top = clip_top
-	_ring_at = ring
+	_world_labels = labels
+	_world_rect = area
 	_last_badge = badge_text
-	_here = here
 	_accent = SsokTheme.ACCENT
 	_background = SsokTheme.BG_SUNKEN
 	_text_scale = SsokTheme.ui_scale
@@ -93,18 +102,50 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+func projected_world_labels() -> Array[Dictionary]:
+	return _world_labels.duplicate(true)
+
+
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
-	var font_px: int = SsokTheme.font_size(14)
+	var font_px: int = SsokType.size(SsokType.CAPTION, SsokTheme.ui_scale)
 	if _target_rect.has_area():
 		draw_style_box(_border, _target_rect)
 		var width: float = font.get_string_size(_last_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + 12
 		var badge_rect := Rect2(_target_rect.end.x - width, maxf(_clip_top, _target_rect.position.y - font_px - 2), width, font_px + 8)
 		draw_style_box(_badge, badge_rect)
 		draw_string(font, badge_rect.position + Vector2(6, font_px), _last_badge, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, _background)
-	if _ring_at is Vector2:
-		draw_arc(_ring_at, 14, 0, TAU, 36, _accent, 3, true)
-		draw_arc(_ring_at, 22, 0, TAU, 36, Color(_accent, 0.65), 2, true)
-		var label_at: Vector2 = _ring_at + Vector2(25, font_px * 0.35)
-		draw_string_outline(font, label_at, _here, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, 6, _background)
-		draw_string(font, label_at, _here, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, _accent)
+	var previous: Rect2
+	for item: Dictionary in _world_labels:
+		var point: Vector2 = item.position
+		draw_arc(point, 14, 0, TAU, 36, _accent, 3, true)
+		draw_arc(point, 22, 0, TAU, 36, Color(_accent, 0.65), 2, true)
+		var label_text: String = item.text
+		var circle_number: String = ""
+		if label_text.begins_with("① ") or label_text.begins_with("② "):
+			if not font.has_char(label_text.unicode_at(0)):
+				circle_number = "1" if label_text.begins_with("①") else "2"
+				label_text = label_text.substr(2)
+		var prefix_width: float = font_px + 4.0 if not circle_number.is_empty() else 0.0
+		var width: float = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + prefix_width
+		var left: float = point.x + 25.0 if point.x + 29.0 + width < _world_rect.end.x else point.x - width - 25.0
+		left = maxf(left, _world_rect.position.x + 4.0)
+		var baseline: float = clampf(point.y + font_px * 0.35, _world_rect.position.y + font_px, _world_rect.end.y - 4.0)
+		var label_rect := Rect2(left, baseline - font_px, width, font_px + 4.0)
+		if label_rect.intersects(previous):
+			var below: float = previous.end.y + font_px + 4.0
+			baseline = below if below < _world_rect.end.y - 4.0 else previous.position.y - 4.0
+			label_rect.position.y = baseline - font_px
+		previous = label_rect
+		var label_at := Vector2(left, baseline)
+		if prefix_width > 0.0:
+			var center := Vector2(left + font_px * 0.5, baseline - font_px * 0.36)
+			draw_circle(center, font_px * 0.48, _background, true, -1.0, true)
+			draw_arc(center, font_px * 0.48, 0, TAU, 24, _accent, 1.5, true)
+			var digit_px: int = maxi(1, int(font_px * 0.68))
+			var digit_width: float = font.get_string_size(circle_number, HORIZONTAL_ALIGNMENT_LEFT, -1, digit_px).x
+			draw_string(font, center + Vector2(-digit_width * 0.5, digit_px * 0.36), circle_number,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, digit_px, _accent)
+			label_at.x += prefix_width
+		draw_string_outline(font, label_at, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, 6, _background)
+		draw_string(font, label_at, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px, _accent)

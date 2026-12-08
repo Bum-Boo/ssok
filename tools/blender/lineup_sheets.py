@@ -24,7 +24,7 @@ OLD = [
 PAPER = "#f5f3ec"
 INK = "#182b2c"
 ACCENT = "#116762"
-FONT = ROOT / "assets/fonts/SsokSans-Regular.otf"
+FONT = ROOT / "assets/fonts/Pretendard-Regular.otf"
 
 
 def text(d, xy, label, size, color=INK):

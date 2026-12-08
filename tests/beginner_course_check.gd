@@ -57,8 +57,9 @@ func _load_hint_answer(main: Node3D, level: Dictionary, stage: Dictionary, expec
 		_check(label.text.contains(" → ") and not label.text.contains(String(wire.source_port)), level.id + " lists a learner-facing wire direction")
 		var source: int = StageLevels.live_index(answer, wire.source_part, main.assembly.graph)
 		var target: int = StageLevels.live_index(answer, wire.target_part, main.assembly.graph)
-		_check(label.text.begins_with("#%d " % (source + 1)) if source >= 0 else label.text.contains("(attach first)"), level.id + " shows the live source number")
-		_check(label.text.contains(" → #%d " % (target + 1)) if target >= 0 else label.text.contains("(attach first)"), level.id + " shows the live target number")
+		_check(label.text.begins_with(WiringPanel.port_label(source, main.assembly.graph.parts[source].part_def.display_name, wire.source_port, main.assembly.graph)) if source >= 0 else label.text.contains("(attach first)"), level.id + " shows a readable source name")
+		_check(label.text.ends_with(WiringPanel.port_label(target, main.assembly.graph.parts[target].part_def.display_name, wire.target_port, main.assembly.graph)) if target >= 0 else label.text.contains("(attach first)"), level.id + " shows a readable target name")
+		_check(RegEx.create_from_string("#[0-9]+").search(label.text) == null, level.id + " hint omits internal part numbers")
 	_check(power_wires == expected_power_wires, level.id + " lists exactly the power wires for this answer")
 	var code: Label = hud.hint_panel.find_child("AnswerCode", true, false)
 	if level.id == "raise-flag":
@@ -134,7 +135,7 @@ func _run() -> void:
 		_check(shown == offered, level.id + " tray shows every level part (%d/%d)" % [shown, offered])
 		_check(_tab_visible(main, "Wiring"), level.id + " wiring tab")
 		_check(_tab_visible(main, "Code") == (index >= 2) and _tab_visible(main, "Blocks"), level.id + " code/blocks tabs follow the level")
-		_check(main.stage_hud.chips[2].visible == StageLevels.has_code(level), level.id + " code step chip follows the level")
+		_check(main.stage_hud.chips[2].visible and (StageLevels.has_code(level) or main.program_tabs.is_tab_hidden(0)), level.id + " retains the Code number while locking text code to the level")
 		_check(main.stage_hud.hint_action.is_visible_in_tree() == (index < 3), level.id + " the HUD Hint action is limited to stages 1–3")
 		if level.start == "partial":
 			_check(not main.assembly.graph.parts.is_empty() and main.code_edit.text == level.starter_code, level.id + " starts semi-assembled with its program")

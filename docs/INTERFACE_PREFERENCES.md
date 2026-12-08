@@ -24,11 +24,12 @@
 
 - `src/ui/interface_preferences.gd`: Preferences autoload. 저장값은 허용 키·타입·범위를 확인하고 손상된 항목은 기본값으로 복구해요.
 - `src/ui/settings_panel.gd`: 스크롤 가능한 설정 창, 즉시 적용/저장 결과, 언어 선택과 포커스 복원.
-- `src/ui/ssok_theme.gd`: 의미별 팔레트, 글꼴 배율, 구문 색상과 공유 Theme. 밝은 테마는 별도 팔레트예요. 새 Theme를 만든 뒤 기존 리소스에 한 번 병합해 모든 창이 함께 갱신돼요.
+- `src/ui/ssok_theme.gd`: 의미별 팔레트, 글꼴 배율, 구문 색상과 공유 Theme. 루트의 Theme를 새로 만들어 붙이면 서랍과 모달이 함께 갱신돼요.
+- [UI 키트](../src/ui/kit/README.md)는 `SsokThemeBuilder.apply(root, dark, text_scale, code_scale)`로 새 Theme를 루트에 붙여요. 새 컨트롤은 `SsokType` 역할과 테마 변형을 상속해요. [ADR 0049](adr/0049-pretendard-type-system.md)를 따릅니다.
 - `scenes/main.gd`: 설정 입구, 모달 입력 경계, 반응형 상단과 임무/시작 카드 위치. 좁거나 낮은 창에서는 중복 시작 카드를 숨기고 임무의 시작 행동을 유지해요.
 - `src/ui/flag_mission.gd`: 기존 선택/연결/성공 효과음의 음량과 즉시 음소거. 물리 성공 판정과 시각 피드백은 소리와 독립적이에요.
 
-UI 글자 크기 override는 `SsokTheme.font_size(base)`로 만들어요. 기존 override의 원본 배율과 팔레트 역할은 `remember`/`adapt`로 보존해 반복 전환 때 확대가 누적되지 않아요. 긴 블록 선택지는 닫힌 상태에서 생략하고 메뉴에서 전체 항목을 보여요. 오른쪽 패널의 최소 폭이 늘면 왼쪽으로 확장해 창 오른쪽 밖으로 밀려나지 않아요. 코드 글자 크기는 UI 배율을 곱하지 않아요. [ADR 0031](adr/0031-workshop-presentation-corrections.md)에 따라 장식용 배경 그라데이션·매트·격자·안개 색도 즉시 바꿔요. 학습자 부품 재질과 물리는 유지해요.
+UI 글자는 `SsokType` 역할을 상속해 반복 전환에도 배율이 누적되지 않아요. 긴 입력과 목록은 서랍 안에서 스크롤해요. 서랍 폭은 화면의 34% 이내예요. 코드 글자 배율은 독립적으로 적용해요. [ADR 0031](adr/0031-workshop-presentation-corrections.md)에 따라 배경·매트·격자·안개 색도 즉시 바꿔요. 학습자 부품 재질과 물리는 유지해요.
 
 언어를 바꿀 때 블록 카드를 다시 생성하지 않아요. 일반 블록 제목은 번역 원문을 유지하고 raw 코드 블록 안내는 원문·인수를 바인딩해 입력/선택/초안을 보존해요. 학습자 변수와 코드 문자열은 번역하지 않아요. 문자열 변경은 `tools/localization/settings_messages.json`과 세 PO를 같은 변경에 갱신해요.
 

@@ -3314,7 +3314,7 @@ msgid "Skip this step"
 msgstr "跳过此步"
 
 msgid "Back to the current step"
-msgstr "回到当前步骤"
+msgstr "返回当前步骤"
 
 msgid "Collapse guide"
 msgstr "收起指南"
@@ -3328,8 +3328,8 @@ msgstr "这里"
 msgid "Every step is done!"
 msgstr "所有步骤都完成了！"
 
-msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
-msgstr "在接线页依次选“%s”→“%s”，再点“连接导线”。"
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "在 3D 视图中依次点击“%s”和“%s”，也可以在接线面板中连接。"
 
 msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 msgstr "装到别的孔上了。按 Ctrl+Z 撤销，再装到绿色孔上。"
@@ -3349,8 +3349,6 @@ msgstr "需要添加的信号线"
 msgid "(attach first)"
 msgstr "（先安装）"
 
-msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
-msgstr "旋转视角：中键拖动 · 缩放：滚轮 · 旋转零件：R"
 
 msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
 msgstr "把零件库里的“指示 LED”卡片拖到桅杆前方的绿色孔上。"
@@ -3448,5 +3446,275 @@ msgstr "舵机臂和代码标签页"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "这个姿势会卡住。按 F 翻面或按 R 旋转，再试着装到绿色孔上。"
 
-msgid "Middle-drag to turn the view and reach the shaft on the other side."
-msgstr "按住鼠标中键拖动，转到能看到另一侧电机轴的角度。"
+msgid "Front"
+msgstr "前"
+
+msgid "Side"
+msgstr "侧"
+
+msgid "Top"
+msgstr "顶"
+
+msgid "Orbit left 45°"
+msgstr "向左旋转 45°"
+
+msgid "Orbit right 45°"
+msgstr "向右旋转 45°"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "Front view (1)"
+msgstr "正视图 (1)"
+
+msgid "Side view (3)"
+msgstr "侧视图 (3)"
+
+msgid "Top view (7)"
+msgstr "俯视图 (7)"
+
+msgid "Rotate R"
+msgstr "旋转 R"
+
+msgid "Flip F"
+msgstr "翻转 F"
+
+msgid "Change hole Tab"
+msgstr "更换孔位 Tab"
+
+msgid "Cancel Esc"
+msgstr "取消 Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "完成编辑后再接线。"
+
+msgid "Choose an electrical port."
+msgstr "请选择电气端口。"
+
+msgid "Choose a port on another part."
+msgstr "请选择另一个零件上的端口。"
+
+msgid "This port already has a wire."
+msgstr "这个端口已经接线了。"
+
+msgid "Power and signal ports connect separately."
+msgstr "电源端口和信号端口要分别连接。"
+
+msgid "These ports do not match."
+msgstr "请选择相匹配的端口。"
+
+msgid "This project has reached its wire limit."
+msgstr "此项目的连接数量已达上限。"
+
+msgid "① Click here"
+msgstr "① 点这里"
+
+msgid "② Connect here"
+msgstr "② 接到这里"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "按住鼠标右键拖动，或按右下角的向右旋转按钮来转动视角。"
+
+msgid "Browse community robots"
+msgstr "逛逛社区机器人"
+
+msgid "Robot library"
+msgstr "机器人库"
+
+msgid "Community robots · %d"
+msgstr "大家的机器人 · %d"
+
+msgid "Featured robots 5"
+msgstr "推荐机器人 5"
+
+msgid "Open and play"
+msgstr "打开试玩"
+
+msgid "Open in Free building"
+msgstr "在自由搭建中打开"
+
+msgid "Upload my robot"
+msgstr "上传我的机器人"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "无错误运行一次后就能上传。"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "会打开一个副本。点击“运行”才会执行代码。"
+
+msgid "No robots have been uploaded yet"
+msgstr "还没有人上传机器人"
+
+msgid "Be the first to upload a robot!"
+msgstr "来上传第一台机器人吧！"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "目前无法连接在线机器人库。推荐机器人仍可打开。"
+
+msgid "Open a copy?"
+msgstr "打开副本吗？"
+
+msgid "Open copy"
+msgstr "打开副本"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "要打开 %s 的副本吗？若要保留当前作品，请先保存。"
+
+msgid "Project files"
+msgstr "项目文件"
+
+msgid "Export to file"
+msgstr "导出到文件"
+
+msgid "Import from file"
+msgstr "从文件导入"
+
+msgid "Project file exported."
+msgstr "已导出项目文件。"
+
+msgid "Could not write the project file."
+msgstr "无法写入项目文件。"
+
+msgid "%d/%d"
+msgstr "%d月%d日"
+
+msgid "Just now · %s"
+msgstr "刚刚 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d 分钟前 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d 小时前 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d 天前 · %s"
+
+msgid "Connect somewhere else"
+msgstr "连接到其他位置"
+
+msgid "No compatible port available"
+msgstr "没有可连接的端口"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Power on"
+msgstr "电源已开"
+
+msgid "Power off"
+msgstr "电源已关"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "在接线列表中连接“%s”和“%s”。"
+
+msgid "Block options"
+msgstr "积木选项"
+
+msgid "You edited the code directly."
+msgstr "你在代码页直接修改了内容。"
+
+msgid "Replace code with blocks"
+msgstr "用积木覆盖代码"
+
+msgid "Keep code"
+msgstr "保留代码"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "编辑积木时会同步更新代码。点击“运行”启动机器人。"
+
+msgid "Flow"
+msgstr "流程"
+
+msgid "Trigger pin"
+msgstr "触发引脚"
+
+msgid "Echo pin"
+msgstr "回波引脚"
+
+msgid "Angle (°)"
+msgstr "角度（°）"
+
+msgid "Wait (ms)"
+msgstr "等待（ms）"
+
+msgid "Wait (s)"
+msgstr "等待（秒）"
+
+msgid "Decrease value"
+msgstr "减小数值"
+
+msgid "Increase value"
+msgstr "增大数值"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "还没越过终点线吗？点击“重试”，在积木中延长“等待”，再点击“运行”。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "在积木中，把“设定相对角度”的 0 改成更大的角度。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "高度不够吗？点击“重试”，增大积木中的角度，再点击“运行”。"
+
+msgid "No saved projects yet."
+msgstr "还没有已保存的机器人。"
+
+msgid "Workshop tools"
+msgstr "制作工具"
+
+msgid "Pin drawer"
+msgstr "固定抽屉"
+
+msgid "Why does this work?"
+msgstr "为什么会这样？"
+
+msgid "About 3 minutes"
+msgstr "约 3 分钟"
+
+msgid "Start assembling"
+msgstr "先试试组装"
+
+msgid "Assembly done! Let’s connect the wires."
+msgstr "组装完成啦！接着连线吧。"
+
+msgid "Wiring done! Let’s try the blocks."
+msgstr "连线完成啦！接着试试积木。"
+
+msgid "Code ready! Press Run to see what happens."
+msgstr "代码准备好啦！点运行看看吧。"
+
+msgid "Run complete!"
+msgstr "运行完成啦！"
+
+msgid "Move selected part"
+msgstr "移动所选部件"
+
+msgid "Rotate selected part"
+msgstr "旋转所选部件"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "%s %s"
+msgstr "%s %s"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Up one folder"
+msgstr "返回上一级文件夹"
+
+msgid "Project file name"
+msgstr "项目文件名"
+
+msgid "Replace this project file?"
+msgstr "要替换这个项目文件吗？"
+
+msgid "Saving here will replace the existing file."
+msgstr "保存会覆盖现有文件。"

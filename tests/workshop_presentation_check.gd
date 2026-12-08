@@ -73,13 +73,10 @@ func _run() -> void:
 				root.size = dimensions
 				await _settle()
 				var strip: Rect2 = main.stage_hud.goal_card.get_global_rect()
-				var header_height: float = strip.size.y
 				if main.coach != null:
 					var coaching: Rect2 = main.coach.get_global_rect()
-					var rows: VBoxContainer = main.stage_hud.goal_card.get_child(0)
-					header_height -= coaching.size.y + rows.get_theme_constant("separation")
-					_check(strip.encloses(coaching) and coaching.size.y <= 100, "coach fits in its own row " + locale + str(dimensions))
-				_check(header_height <= 100, "goal and progress rows stay compact " + locale + str(dimensions))
+					_check(not strip.intersects(coaching) and Rect2(Vector2.ZERO, root.size).encloses(coaching), "coach stays below the goal strip " + locale + str(dimensions))
+				_check(strip.size.y <= 112, "goal and progress rows stay compact " + locale + str(dimensions))
 				_check(main._camera_framing_rect().encloses(main.goal_display.card.get_global_rect()), "screen label fits " + locale + str(dimensions))
 				for chip: Button in main.stage_hud.chips:
 					_check(chip.get_global_rect().position.y == main.stage_hud.chips[0].get_global_rect().position.y, "four chips share a row")
@@ -87,7 +84,7 @@ func _run() -> void:
 				var goal: Label = main.stage_hud.find_child("GoalSentence", true, false)
 				_check(goal.get_theme_font_size("font_size") == 28 and goal.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and tr(goal.tooltip_text) == tr(level.goal), "goal keeps title size and full tooltip " + locale)
 				var hint: Label = main.stage_hud.hint_label
-				_check(hint.get_theme_font("font").get_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint.get_theme_font_size("font_size")).x <= hint.size.x, "current hint fits without trimming " + locale)
+				_check(not hint.visible or hint.get_theme_font("font").get_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, hint.get_theme_font_size("font_size")).x <= hint.size.x, "current hint fits without trimming " + locale)
 		root.size = Vector2i(1440, 900)
 		await _settle()
 		var display: StageGoalDisplay = main.goal_display

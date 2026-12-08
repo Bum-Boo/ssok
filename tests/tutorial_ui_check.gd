@@ -30,7 +30,7 @@ func _run() -> void:
 	_main._begin_toolbar_transform(&"translate")
 	_check(_main.assembly.transform_active, "start pending edit")
 	await _click_tutorial_icon()
-	_check(panel.visible and panel.exclusive, "icon opens modal tutorial")
+	_check(panel.visible and panel.is_ancestor_of(root.gui_get_focus_owner()), "icon opens modal tutorial with focus inside")
 	_check(not _main.assembly.transform_active, "opening cancels pending transform")
 	_check(_main.assembly.process_mode == Node.PROCESS_MODE_DISABLED and not _main.navigation.navigation_enabled, "background editing and camera blocked")
 	_check(panel.previous_button.disabled and panel.restart_button.disabled, "first step bounds")
@@ -58,14 +58,14 @@ func _run() -> void:
 			_check(panel.body_label.text == String(TranslationServer.translate(TutorialPanel.STEPS[step_index].body)), locale + " translated body")
 			_check(panel.step_label.text == String(TranslationServer.translate("Step %d of %d")) % [step_index + 1, TutorialPanel.STEPS.size()], locale + " progress")
 			for control: Control in [panel.next_button, panel.previous_button, panel.restart_button, panel.close_button]:
-				_check(Rect2(Vector2.ZERO, panel.size).encloses(control.get_global_rect()), locale + " navigation fits compact window")
-			_check(panel.body_label.size.x <= panel.size.x - 48, locale + " body wraps within window")
-			await _capture(locale + "-step-" + str(step_index), panel)
+				_check(panel.frame.get_global_rect().encloses(control.get_global_rect()), locale + " navigation fits compact window")
+			_check(panel.body_label.size.x <= panel.frame.size.x - 32, locale + " body wraps within window")
+			await _capture(locale + "-step-" + str(step_index), root)
 			panel._scroll.scroll_vertical = int(panel._scroll.get_v_scroll_bar().max_value)
 			await process_frame
 			_check(panel._scroll.get_global_rect().encloses(panel.hint_label.get_global_rect()), locale + " final hint is reachable by scrolling")
 			if step_index == TutorialPanel.STEPS.size() - 1:
-				await _capture(locale + "-last-hint", panel)
+				await _capture(locale + "-last-hint", root)
 		_check(panel.next_button.text == "Finish tutorial", "last step offers finish")
 		panel.next_button.pressed.emit()
 		_check(not panel.visible, "finish closes tutorial")
@@ -105,15 +105,15 @@ func _run() -> void:
 	key.keycode = KEY_W
 	key.physical_keycode = KEY_W
 	key.pressed = true
-	panel.push_input(key, true)
+	root.push_input(key, true)
 	await process_frame
 	_check(_main.manual_controller.get_move_input().is_zero_approx(), "tutorial keyboard input does not drive")
 	key.pressed = false
-	panel.push_input(key, true)
+	root.push_input(key, true)
 	key.keycode = KEY_ESCAPE
 	key.physical_keycode = KEY_ESCAPE
 	key.pressed = true
-	panel.push_input(key, true)
+	root.push_input(key, true)
 	await process_frame
 	_check(not panel.visible, "Escape closes tutorial")
 	_check(not _main.manual_controller.is_enabled() and _main.assembly.process_mode == Node.PROCESS_MODE_DISABLED, "closing during physics does not resume movement or editing")
@@ -125,7 +125,7 @@ func _run() -> void:
 	_check(not _main.runtime.is_running(), "opening stops sleeping code")
 	await create_timer(0.2).timeout
 	_check(drive.target_deg == 10.0, "cancelled code cannot resume behind tutorial")
-	panel.close_requested.emit()
+	panel.close()
 	_check(not panel.visible and not _main.runtime.is_running(), "window close keeps code stopped")
 	_main.mode_button.button_pressed = false
 	_main.free()

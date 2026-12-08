@@ -1,5 +1,5 @@
 class_name TutorialPanel
-extends Window
+extends KitModal
 
 signal panel_closed
 
@@ -87,44 +87,19 @@ var _scroll: ScrollContainer
 
 
 func _ready() -> void:
-	visible = false
-	title = "Tutorial"
-	size = Vector2i(700, 620)
-	min_size = Vector2i(480, 440)
-	transient = true
-	exclusive = true
-	close_requested.connect(close_panel)
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 24)
-	add_child(margin)
-	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
-	margin.add_child(layout)
+	setup("Tutorial")
+	closed.connect(func() -> void: panel_closed.emit())
+	var layout: VBoxContainer = body
 	var header := HBoxContainer.new()
 	layout.add_child(header)
-	var title_label := Label.new()
-	title_label.text = "Tutorial"
-	title_label.label_settings = SsokTheme.title_settings()
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title_label)
 	step_label = Label.new()
-	step_label.add_theme_color_override("font_color", SsokTheme.ACCENT)
+	step_label.theme_type_variation = &"AccentCaption"
 	header.add_child(step_label)
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
 	_progress.max_value = STEPS.size()
 	_progress.custom_minimum_size.y = 4
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = SsokTheme.ACCENT
-	_progress.add_theme_stylebox_override("fill", fill)
-	var track := StyleBoxFlat.new()
-	track.bg_color = SsokTheme.BORDER
-	_progress.add_theme_stylebox_override("background", track)
+
 	layout.add_child(_progress)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -132,7 +107,7 @@ func _ready() -> void:
 	layout.add_child(_scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 20)
+	Kit.spacing(content, SsokTokens.S5)
 	_scroll.add_child(content)
 	_step_icon = TextureRect.new()
 	_step_icon.custom_minimum_size = Vector2(40, 40)
@@ -142,12 +117,12 @@ func _ready() -> void:
 	_step_icon.modulate = SsokTheme.ACCENT
 	content.add_child(_step_icon)
 	heading = _label(content, 16)
-	heading.label_settings = SsokTheme.title_settings()
+	heading.theme_type_variation = &"TypeSection"
 	body_label = _label(content, 16)
 	var hint_card := PanelContainer.new()
 	content.add_child(hint_card)
 	hint_label = _label(hint_card, 14)
-	hint_label.add_theme_color_override("font_color", SsokTheme.ACCENT)
+	hint_label.theme_type_variation = &"AccentCaption"
 	layout.add_child(HSeparator.new())
 	var actions := HBoxContainer.new()
 	layout.add_child(actions)
@@ -159,7 +134,6 @@ func _ready() -> void:
 	previous_button = _button(actions, "Previous", func() -> void: show_step(current_step - 1))
 	next_button = _button(actions, "Next", _next)
 	next_button.theme_type_variation = &"PrimaryButton"
-	next_button.add_theme_color_override("font_focus_color", SsokTheme.BG_SUNKEN)
 	close_button = _button(layout, "Close and try it", close_panel)
 	close_button.theme_type_variation = &"QuietButton"
 	show_step(current_step)
@@ -167,15 +141,12 @@ func _ready() -> void:
 
 func open_panel() -> void:
 	var available: Vector2i = get_tree().root.size - Vector2i(48, 48)
-	popup_centered(Vector2i(mini(700, available.x), mini(620, available.y)))
+	present(Vector2i(mini(700, available.x), mini(620, available.y)))
 	next_button.grab_focus()
 
 
 func close_panel() -> void:
-	if not visible:
-		return
-	hide()
-	panel_closed.emit()
+	close()
 
 
 func show_step(index: int) -> void:
@@ -205,16 +176,10 @@ func _next() -> void:
 		show_step(current_step + 1)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		close_panel()
-
-
 static func _label(parent: Control, font_size: int) -> Label:
 	var label := Label.new()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", SsokTheme.font_size(font_size))
+	label.theme_type_variation = &"TypeSection" if font_size >= 18 else &"TypeBody"
 	parent.add_child(label)
 	return label
 

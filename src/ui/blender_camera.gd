@@ -10,13 +10,17 @@ extends Node
 @export var max_distance: float = 20.0
 
 signal user_navigated
+signal short_secondary_click
+
+const DRAG_THRESHOLD := 4.0
+const SHORT_CLICK_MSEC := 200
 
 var navigation_enabled: bool = true:
 	set(value):
 		navigation_enabled = value
 		if not value:
 			_stop_navigation()
-var placement_active_provider: Callable
+var edit_active_provider: Callable
 var bounds_provider: Callable
 var scene_bounds_provider: Callable
 var framing_rect_provider: Callable
@@ -27,6 +31,11 @@ var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _distance: float = 0.3
 var _navigating: bool = false
+var _drag_button: MouseButton = MOUSE_BUTTON_NONE
+var _drag_start := Vector2.ZERO
+var _drag_started_at: int
+var _cancel_edit_on_release: bool
+var _empty_click: Callable
 var _axis_view: bool = false
 var _framed_bounds: AABB
 var _has_framed_bounds: bool = false
@@ -145,11 +154,23 @@ func _resize_view() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Releases must reach us even when a panel consumes the end of a viewport drag.
-	if event is InputEventMouseButton:
-		var button: InputEventMouseButton = event as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_MIDDLE and not button.pressed:
-			_stop_navigation()
+	if _drag_button == MOUSE_BUTTON_NONE:
+		return
+	# Once started in the viewport, the drag owns motion and release even over a panel.
+	if event is InputEventMouseMotion:
+		_drag_motion(event)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index == _drag_button and not event.pressed:
+		var is_click: bool = not _navigating and event.position.distance_to(_drag_start) <= DRAG_THRESHOLD
+		var empty_click: Callable = _empty_click
+		var cancel_edit: bool = is_click and _cancel_edit_on_release and _edit_active() \
+			and Time.get_ticks_msec() - _drag_started_at <= SHORT_CLICK_MSEC
+		_stop_navigation()
+		if cancel_edit:
+			short_secondary_click.emit()
+		elif is_click and empty_click.is_valid():
+			empty_click.call()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -158,47 +179,82 @@ func _unhandled_input(event: InputEvent) -> void:
 	var handled: bool = false
 	if event is InputEventMouseButton:
 		var button: InputEventMouseButton = event as InputEventMouseButton
-		match button.button_index:
-			MOUSE_BUTTON_MIDDLE:
-				_navigating = button.pressed
-				if button.pressed:
-					get_viewport().gui_release_focus()
-				handled = true
-			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-				if button.pressed and get_viewport().gui_get_hovered_control() == null and not _placement_active():
-					var direction: float = -1.0 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
-					_zoom(direction * zoom_step * maxf(button.factor, 1.0))
-					handled = true
-	elif event is InputEventMouseMotion and _navigating:
-		var motion: InputEventMouseMotion = event as InputEventMouseMotion
-		if motion.shift_pressed:
-			_pan(motion.relative)
-		elif motion.ctrl_pressed:
-			_zoom(motion.relative.y * zoom_sensitivity)
+		if not button.pressed or get_viewport().gui_get_hovered_control() != null:
+			return
+		if button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var direction: float = -1.0 if button.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+			_zoom(direction * zoom_step * (button.factor if button.factor > 0.0 else 1.0))
+			handled = true
+		elif _drag_button == MOUSE_BUTTON_NONE and (button.button_index in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT] \
+				or (button.button_index == MOUSE_BUTTON_LEFT and button.alt_pressed)):
+			_start_drag(button.button_index, button.position)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventPanGesture and get_viewport().gui_get_hovered_control() == null:
+		if event.shift_pressed:
+			_pan(event.delta * 24.0)
 		else:
-			_orbit(motion.relative)
+			_orbit(event.delta * 24.0)
 		handled = true
+	elif event is InputEventMagnifyGesture and get_viewport().gui_get_hovered_control() == null:
+		if event.factor > 0.0:
+			_zoom(-log(event.factor))
+			handled = true
 	elif event is InputEventKey:
 		var key: InputEventKey = event as InputEventKey
-		if key.pressed and not key.echo and get_viewport().gui_get_focus_owner() == null:
+		var focus: Control = get_viewport().gui_get_focus_owner()
+		if key.pressed and not key.echo and not (focus is LineEdit or focus is TextEdit):
 			handled = _handle_key(key)
 	if handled:
 		user_navigated.emit()
 		get_viewport().set_input_as_handled()
 
 
+func begin_empty_drag(screen_position: Vector2, short_click: Callable) -> bool:
+	if not navigation_enabled or _drag_button != MOUSE_BUTTON_NONE:
+		return false
+	_start_drag(MOUSE_BUTTON_LEFT, screen_position)
+	_empty_click = short_click
+	return true
+
+
+func _start_drag(button: MouseButton, screen_position: Vector2) -> void:
+	_drag_button = button
+	_drag_start = screen_position
+	_drag_started_at = Time.get_ticks_msec()
+	_cancel_edit_on_release = button == MOUSE_BUTTON_RIGHT and _edit_active()
+	_navigating = button == MOUSE_BUTTON_MIDDLE
+	get_viewport().gui_release_focus()
+
+
+func _drag_motion(event: InputEventMouseMotion) -> void:
+	var relative: Vector2 = event.relative
+	if not _navigating:
+		relative = event.position - _drag_start
+		if relative.length() <= DRAG_THRESHOLD:
+			return
+		_navigating = true
+	if event.shift_pressed and _drag_button != MOUSE_BUTTON_LEFT:
+		_pan(relative)
+	elif event.ctrl_pressed and _drag_button == MOUSE_BUTTON_MIDDLE:
+		_zoom(relative.y * zoom_sensitivity)
+	else:
+		_orbit(relative)
+	if not relative.is_zero_approx():
+		user_navigated.emit()
+
+
 func _handle_key(event: InputEventKey) -> bool:
-	if _placement_active():
+	if _edit_active():
 		return false
 	if event.alt_pressed or event.meta_pressed or event.shift_pressed:
 		return false
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
 	match key:
-		KEY_KP_1:
+		KEY_KP_1, KEY_1:
 			_set_axis_view(PI if event.ctrl_pressed else 0.0, 0.0)
-		KEY_KP_3:
+		KEY_KP_3, KEY_3:
 			_set_axis_view(-PI * 0.5 if event.ctrl_pressed else PI * 0.5, 0.0)
-		KEY_KP_7:
+		KEY_KP_7, KEY_7:
 			_set_axis_view(0.0, -PI * 0.5 if event.ctrl_pressed else PI * 0.5)
 		KEY_KP_5:
 			if event.ctrl_pressed:
@@ -320,7 +376,34 @@ func _viewport_aspect() -> float:
 
 func _stop_navigation() -> void:
 	_navigating = false
+	_drag_button = MOUSE_BUTTON_NONE
+	_empty_click = Callable()
+	_cancel_edit_on_release = false
 
 
-func _placement_active() -> bool:
-	return placement_active_provider.is_valid() and bool(placement_active_provider.call())
+func _edit_active() -> bool:
+	return edit_active_provider.is_valid() and bool(edit_active_provider.call())
+
+
+func orbit_step(direction: int) -> void:
+	if navigation_enabled:
+		_orbit(Vector2(-direction * PI * 0.25 / orbit_sensitivity, 0.0))
+		user_navigated.emit()
+
+
+func zoom_by_step(direction: int) -> void:
+	if navigation_enabled:
+		_zoom(direction * zoom_step)
+		user_navigated.emit()
+
+
+func show_axis(yaw: float, pitch: float) -> void:
+	if navigation_enabled:
+		_set_axis_view(yaw, pitch)
+		user_navigated.emit()
+
+
+func frame_robot() -> void:
+	if navigation_enabled:
+		_frame_from_provider(scene_bounds_provider if scene_bounds_provider.is_valid() else bounds_provider)
+		user_navigated.emit()

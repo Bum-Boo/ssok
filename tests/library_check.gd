@@ -118,6 +118,12 @@ func _check_config() -> void:
 
 
 func _check_client() -> void:
+	for robot: Dictionary in RobotLineup.ROBOTS:
+		var record: Dictionary = RobotLineup.project(robot)
+		var restored: Dictionary = ProjectStore.parse(ProjectStore.serialize(record))
+		_check(not restored.is_empty() and restored.title == record.title and restored.source == record.source
+			and MotionSnapshot.encode(ProjectStore.graph_from(restored)) == MotionSnapshot.encode(ProjectStore.graph_from(record)),
+			"featured robot has a valid local copy: " + robot.title)
 	var session: LibrarySession = LibrarySession.load_from(_session_path)
 	var client := SupabaseLibrary.new(LibraryConfig.create(URL, KEY), session)
 	client.transport = _mock

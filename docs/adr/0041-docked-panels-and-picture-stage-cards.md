@@ -1,6 +1,7 @@
 # 0041 — Dock the workshop panels, let the learner move them, and lead stage cards with pictures
 
 - Status: accepted
+- Dual panels and phase opening are superseded by [0051](0051-workshop-drawer-and-coach.md).
 - Date: 2026-11-12
 - Implements: owner feedback of 2026-11-11 and 2026-11-12: the panels "still look complicated", they should be "a simple game, or at most Blender-like" panels that can be minimized to just watch, parts do not seem to stay where they are put, and the stage screen should drop its diagrams for generated pictures.
 - Partially supersedes: [0032](0032-compact-workshop-presentation.md), only the cap of editing panels at 60% of the window height and the rule that one overlay closes the other on wide windows.

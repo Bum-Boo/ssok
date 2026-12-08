@@ -36,7 +36,7 @@ func _run() -> void:
 	key.unicode = 119
 	_panel.workflow_tabs.current_tab = 1
 	_panel.goal_edit.grab_focus()
-	_panel.push_input(key, true)
+	root.push_input(key, true)
 	await process_frame
 	_check(_main.manual_controller.get_move_input().is_zero_approx(), "typing a goal cannot leave WASD movement active")
 	_panel._on_response("status", {"provider": "mock", "model": "gpt-5.6-luna"})

@@ -53,7 +53,7 @@ func _run() -> void:
 			_check(main.assembly.graph.parts.is_empty() and main.code_edit.text.is_empty(), level.id + " starts with empty graph and code")
 		var offered: int = level.parts.filter(func(id: String) -> bool: return id in PartTray.ids()).size()
 		var shown: int = main.part_buttons.filter(func(button: Button) -> bool: return button.visible).size()
-		_check((main._ui_root.get_node("PartsLibrary").visible or level.get("start", "empty") == "partial") and shown == offered, level.id + " tray limited to the level's parts")
+		_check((main._parts_panel.visible or level.get("start", "empty") == "partial") and shown == offered, level.id + " tray limited to the level's parts")
 		_check(main._ui_root.get_node("ViewportTools").visible, level.id + " edit tools available")
 		for tab: String in ["Code", "Blocks", "Wiring", "Controls"]:
 			var found: bool = false
@@ -74,12 +74,12 @@ func _run() -> void:
 		var before: String = main._workspace_key()
 		main.stage_hud.solution_requested.emit()
 		_check(main._stage_replace_dialog.visible and main._workspace_key() == before and not main._used_solution, "answer waits for confirmation")
-		main._stage_replace_dialog.hide()
+		main._stage_replace_dialog.close()
 		main._clear_stage_build()
 		_check(main.assembly.graph.parts.is_empty() and main.code_edit.text.is_empty() and not main._used_solution, "clear returns to empty editor")
 		main.stage_hud.solution_requested.emit()
 		main._stage_replace_dialog.confirmed.emit()
-		main._stage_replace_dialog.hide()
+		main._stage_replace_dialog.close()
 		_check(main._used_solution and not main.assembly.graph.parts.is_empty() and main.code_edit.text == stage.author_solution.source, "confirmed answer replaces graph and code")
 		_check(StageProgress.load_workspace(level.id).used_solution, "answer use survives workspace save")
 		var key: String = main._workspace_key()
@@ -203,12 +203,12 @@ func _run() -> void:
 					else:
 						main.stage_hud.solution_requested.emit()
 					await _settle()
-					var dialog: ConfirmationDialog = main._stage_reset_dialog if reset else main._stage_replace_dialog
-					_check(dialog.size.x <= root.size.x and dialog.size.y <= root.size.y, locale + appearance + str(scale) + " confirmation fits viewport")
-					_check(tr(dialog.get_label().text) == tr("Clear this stage's assembly and code and start from an empty workbench?" if reset else "Replace your assembly and code with the author solution?"), locale + " confirmation translated")
-					dialog.get_cancel_button().grab_focus()
-					_check(dialog.get_cancel_button().has_focus(), locale + " confirmation cancel keyboard focus")
-					dialog.hide()
+					var dialog: KitConfirm = main._stage_reset_dialog if reset else main._stage_replace_dialog
+					_check(Rect2(Vector2.ZERO, root.size).encloses(dialog.frame.get_global_rect()), locale + appearance + str(scale) + " confirmation fits viewport")
+					_check(tr(dialog.dialog_text) == tr("Clear this stage's assembly and code and start from an empty workbench?" if reset else "Replace your assembly and code with the author solution?"), locale + " confirmation translated")
+					dialog.cancel_button.grab_focus()
+					_check(dialog.cancel_button.has_focus(), locale + " confirmation cancel keyboard focus")
+					dialog.close()
 	preferences.values.text_scale = 1.0
 	preferences.changed.emit()
 	var current_path: String = StageProgress.path

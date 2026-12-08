@@ -50,7 +50,7 @@ func _run() -> void:
 		_main.tutorial_button.pressed.emit()
 		_main.tutorial.show_step(TutorialPanel.STEPS.size() - 1)
 		await process_frame
-		await _capture(locale + "-tutorial", _main.tutorial)
+		await _capture(locale + "-tutorial", root)
 		_main.tutorial.close_button.pressed.emit()
 	SsokLocale.select_locale("ko", false)
 	var settle_frames: int = 180
@@ -96,7 +96,7 @@ func _run() -> void:
 	_main._on_biped_pressed()
 	if _main._replace_dialog.visible:
 		_main._replace_dialog.confirmed.emit()
-		_main._replace_dialog.hide()
+		_main._replace_dialog.close()
 	_check(_main.motion_program is BipedMotion and not _main.motion_lab_button.disabled, "original biped and AI remain available")
 	_main.free()
 	await process_frame

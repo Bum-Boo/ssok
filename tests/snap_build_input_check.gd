@@ -38,7 +38,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var tray: Vector2 = beam_button.get_global_rect().get_center()
-	var floor_point := Vector2(950, 750)
+	var floor_point := Vector2(620, 720)
 	_check(beam_button.is_visible_in_tree(), "beam is reachable in actual tray")
 	await _motion(tray)
 	await _button(MOUSE_BUTTON_LEFT, true)
@@ -81,10 +81,10 @@ func _run() -> void:
 	await _motion(floor_point)
 	var before_camera: Transform3D = main.navigation._camera.global_transform
 	await _button(MOUSE_BUTTON_WHEEL_UP, true)
-	_check(main.assembly.placement_state().twist == 1, "wheel up rotates placement")
-	_check(main.navigation._camera.global_transform.is_equal_approx(before_camera), "placement wheel never zooms camera")
+	_check(main.assembly.placement_state().twist == 0, "wheel up preserves placement rotation")
+	_check(not main.navigation._camera.global_transform.is_equal_approx(before_camera), "placement wheel zooms the camera")
 	await _button(MOUSE_BUTTON_WHEEL_DOWN, true)
-	_check(main.assembly.placement_state().twist == 0, "wheel down reverses placement rotation")
+	_check(main.assembly.placement_state().twist == 0 and main.navigation._camera.global_transform.is_equal_approx(before_camera), "wheel down reverses only the zoom")
 	await _key(KEY_R)
 	_check(main.assembly.placement_state().twist == 1, "R rotates placement")
 	await _key(KEY_R, true)
@@ -163,7 +163,23 @@ func _run() -> void:
 	anchor = main.assembly.placement_state().anchor_port
 	await _key(KEY_F)
 	_check(main.assembly.placement_state().anchor_port != anchor, "F flips anchor to opposite face")
-	await _key(KEY_ESCAPE)
+	var toolbar: PlacementToolbar = main._placement_toolbar
+	var grid: GridContainer = toolbar.get_child(0)
+	_check(toolbar.is_visible_in_tree(), "placement toolbar is visible while holding a part")
+	var target: StringName = main.assembly.placement_state().target_port
+	for index: int in [0, 1, 2]:
+		var action: Button = grid.get_child(index)
+		var prior_pose: Transform3D = main.assembly.placement_state().transform
+		await _motion(action.get_global_rect().get_center())
+		await _button(MOUSE_BUTTON_LEFT, true)
+		await _button(MOUSE_BUTTON_LEFT, false)
+		var state: Dictionary = main.assembly.placement_state()
+		_check(state.target_port == target and not state.transform.is_equal_approx(prior_pose),
+			"toolbar action %d changes placement and preserves the target hole" % index)
+	await _motion((grid.get_child(3) as Button).get_global_rect().get_center())
+	await _button(MOUSE_BUTTON_LEFT, true)
+	await _button(MOUSE_BUTTON_LEFT, false)
+	_check(not main.assembly.placement_active and not toolbar.visible, "toolbar cancel ends placement and hides the tools")
 	# Formatting metadata must survive language changes after a committed action.
 	main.assembly.begin_place(load("res://assets/construction_kit/parts/kit_beam_60.tres"))
 	main.assembly.update_place_ray(plate.get_port_global_position(&"h2_front") + Vector3.UP, Vector3.DOWN)

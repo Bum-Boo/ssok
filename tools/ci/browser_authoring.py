@@ -107,6 +107,8 @@ def main() -> None:
 
             def ready():
                 page.wait_for_function("!document.querySelector('#status')", timeout=120000)
+                page.locator("canvas").wait_for(state="visible", timeout=120000)
+                page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 stage("Workshop ready")
 
             def capture(name):
@@ -129,11 +131,18 @@ def main() -> None:
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 stage(f"Paste dispatched to {name}")
 
+            def choose_file_action(index):
+                click("export")
+                for _ in range(index + 1):
+                    page.keyboard.press("ArrowDown")
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(300)
+
             def export_document(name):
-                # Export is on the Load window's My robots tab; an import leaves Code · JSON open.
                 click("projects_mine_tab")
                 with page.expect_download(timeout=30000) as pending:
-                    click("export")
+                    choose_file_action(0)
                 download = pending.value
                 path = output / (name + ".json")
                 download.save_as(path)
@@ -157,9 +166,13 @@ def main() -> None:
                 ready()
                 click("starter")
                 page.keyboard.press("ArrowDown")
+                # In a slow software-rendered startup the menu can consume both keys in one
+                # frame, before the first item is focused. Let Godot process the selection.
+                page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 page.keyboard.press("Enter")
                 page.wait_for_timeout(400)
                 click("projects")
+                click("projects_mine_tab")
                 replace_text("project_name", "Browser saved arm")
                 click("save")
                 saved = wait_for_saved_project("Browser saved arm", "persisted-documents.json")
@@ -171,6 +184,7 @@ def main() -> None:
                 ready()
                 assert page.evaluate(READ_DOCUMENTS)[0] == saved, "Project changed or disappeared after reload"
                 click("projects")
+                click("projects_mine_tab")
                 click("saved_first")
                 click("open")
                 capture("02-replace-confirmation")
@@ -185,6 +199,7 @@ def main() -> None:
                 checks.append("Reload, open confirmation and exported JSON preserve graph and learner code")
                 capture("04-exported")
                 transferred = dict(reopened, title="Browser imported arm")
+                choose_file_action(2)
                 replace_text("transfer_text", json.dumps(transferred))
                 click("import")
                 capture("05-import-confirmation")
@@ -195,6 +210,7 @@ def main() -> None:
                 assert imported["title"] == transferred["title"], "Pasted JSON import failed to restore its distinct project title"
                 assert imported["graph"] == saved["graph"] and imported["source"] == saved["source"], "Clipboard JSON import changed graph or source"
                 checks.append("Actual clipboard paste, import confirmation and re-export preserve the shared project")
+                choose_file_action(2)
                 replace_text("transfer_text", '{"format":"ssok-project","version":999}')
                 click("import")
                 capture("06-invalid-import-rejected")
@@ -204,31 +220,24 @@ def main() -> None:
                 click("close_projects")
                 click("blocks_tab")
                 capture("07-blocks")
-                page.mouse.move(*layout["points"]["blocks_scroll"])
-                page.mouse.wheel(0, 10000)
-                page.wait_for_timeout(300)
-                capture("08-blocks-bottom")
-                click("block_operation")
-                # Mouse-opened Godot menus start without keyboard focus. Select the
-                # semantic Wait entry; added motor operations can follow it.
-                for _ in range(layout["block_wait_index"] + 1):
-                    page.keyboard.press("ArrowDown")
-                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-                capture("08a-wait-operation")
-                page.keyboard.press("Enter")
+                page.mouse.move(*layout["points"]["blocks_palette_thumb"])
+                page.mouse.down()
+                page.mouse.move(*layout["points"]["blocks_palette_target"], steps=10)
+                page.mouse.up()
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
                 click("add_block")
                 page.mouse.move(*layout["points"]["blocks_scroll"])
                 page.mouse.wheel(0, 10000)
                 page.wait_for_timeout(300)
                 replace_text("block_seconds", "0.2")
-                click("apply_blocks")
+                page.keyboard.press("Enter")
+                page.wait_for_timeout(400)
                 capture("09-blocks-applied")
                 click("projects")
                 edited = export_document("after-block-edit")
                 assert edited["graph"] == saved["graph"], "Block edit changed assembly graph"
                 assert edited["source"].startswith(saved["source"]) and edited["source"].endswith("sleep(0.2)"), "Added/edited sleep block was not applied to learner code"
-                checks.append("Actual block addition, numeric editing and Apply preserve prior source and update exported code")
+                checks.append("Actual block addition, numeric editing and automatic apply preserve prior source and update exported code")
                 click("close_projects")
                 replace_text("block_seconds", "0.3")
                 click("run_code")
@@ -243,6 +252,7 @@ def main() -> None:
                 click("wiring_tab")
                 capture("10-wiring-before")
                 click("wire_disconnect_shoulder")
+                click("wiring_alternate")
                 # Wiring retains the previously selected unwired input (the sonar).
                 # Choose the freed shoulder signal and then its new pin in the actual menus.
                 for control, steps in (("wire_source", "source_steps"), ("wire_pin", "pin_steps")):
@@ -292,6 +302,7 @@ def main() -> None:
                 page.reload(wait_until="networkidle", timeout=120000)
                 ready()
                 click("projects")
+                click("projects_mine_tab")
                 click("saved_first")
                 click("open")
                 page.keyboard.press("Enter", delay=100)

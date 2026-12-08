@@ -68,11 +68,11 @@ func _run() -> void:
 						await _settle()
 						var context: String = level.id + locale + str(scale) + appearance + str(dimensions)
 						_space(main, context + " closed")
-						for panel: Control in [main._side_panel, main._ui_root.get_node("PartsLibrary")]:
+						for panel: Control in [main._side_panel, main._parts_panel]:
 							main._toggle_overlay(panel)
 							await _settle()
 							_space(main, context + " panel " + panel.name)
-							panel.hide()
+							main.work_drawer.hide()
 							await _settle()
 							_space(main, context + " restored")
 						var width: float = display.card.size.x

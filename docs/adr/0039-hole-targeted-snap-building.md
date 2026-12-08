@@ -6,6 +6,7 @@
 - Partially supersedes: [0002](0002-connection-graph-single-source-of-truth.md), only proximity snapping as the primary assembly gesture.
 - Partially supersedes: [0036](0036-own-build-stages-and-aggregate-goals.md), only "the full Lab part catalog" in stages, answer robots built on `car_chassis`/`arm_link`, and the flag's arm-tip mount.
 - Extends: 0007, 0011 and 0003. Graph authority, run-mode physics, wiring-derived pins, board APIs and stage goals remain accepted.
+- Partially superseded by [0052](0052-viewport-gestures-and-direct-wiring.md) for viewport hole picking and the short-right-click cancellation threshold.
 
 ## Context
 

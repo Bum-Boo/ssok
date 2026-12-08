@@ -19,10 +19,12 @@ func _run() -> void:
 	var panel: WiringPanel = main.wiring_panel
 	var before: Array[Dictionary] = assembly.graph.parts.duplicate(true)
 	_check(panel.signal_sources().is_empty() and panel.pins.is_empty(), "a fully wired robot has nothing left to wire")
-	var disconnect: Button = panel.connections.get_child(0).get_child(1)
+	var disconnect: Button = panel.connections.get_child(0).find_child("DisconnectWire", true, false) as Button
 	disconnect.pressed.emit()
 	_check(panel.signal_sources().size() == 1 and panel.pins.size() == 2, "wiring choices derive from the current graph")
 	_check(assembly.graph.links.size() == 2 and Wiring.pin_map(assembly.graph).is_empty(), "disconnect changes only electrical connectivity")
+	var alternate: Button = panel.find_child("AlternateWiring", true, false) as Button
+	alternate.button_pressed = true
 	panel.pin_choice.select(1)
 	panel.pin_choice.item_selected.emit(1)
 	panel.connect_button.pressed.emit()

@@ -80,10 +80,10 @@ func _run() -> void:
 	await _settle()
 	_point("stage_export", _button(main.stages, "Export verified challenge"))
 	main.stages.get_child(0).scroll_vertical = 0
-	main._replace_dialog.popup_centered()
+	main._replace_dialog.ask()
 	await _settle()
-	_point("stage_confirm", main._replace_dialog.get_ok_button())
-	main._replace_dialog.hide()
+	_point("stage_confirm", main._replace_dialog.confirm_button)
+	main._replace_dialog.close()
 	main.program_tabs.current_tab = 0
 	await _settle()
 	tab_bar.ensure_tab_visible(0)
@@ -100,18 +100,14 @@ func _run() -> void:
 	if _failed:
 		return
 	main.program_tabs.current_tab = 0
-	main._open_projects()
-	var requested_size: Vector2i = root.size - 2 * main.projects.position
-	await _settle()
-	# Recover popup_centered's requested size when the headless backend reports its minimum.
-	main.projects.size = requested_size
+	main._open_projects(ProjectPanel.TAB_MINE)
 	await _settle()
 	_point("project_name", main.projects.title_edit)
 	_point("save", main.projects.save_button)
-	_point("export", _button(main.projects, "Export project"))
+	_point("export", main.projects.find_child("ProjectFiles", true, false))
 	# Save and Export live on the My robots tab of the Load window (ADR 0046).
-	var load_tabs: TabBar = main.projects.tabs.get_tab_bar()
-	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(ProjectPanel.TAB_MINE))
+	var load_tabs: TabBar = main.projects.catalog_tabs
+	_rect("projects_mine_tab", load_tabs, load_tabs.get_tab_rect(2))
 	_point("close_projects", _button(main.projects, "Close"))
 	main.projects.title_edit.text = "Browser saved arm"
 	main.projects.save_current()
@@ -120,29 +116,15 @@ func _run() -> void:
 		push_error("Layout capture requires isolated user data and one saved project")
 		quit(1)
 		return
-	_rect("saved_first", main.projects.library, main.projects.library.get_item_rect(0))
+	_point("saved_first", main.projects.library.get_child(0).find_children("*", "Button", true, false)[0])
 	_point("open", main.projects.open_button)
 	# Use the same bounded confirmation sizing as an actual saved-project Open.
 	main.projects.library.select(0)
 	main.projects._refresh_actions()
 	main.projects.request_open()
-	var confirmation: ConfirmationDialog = main.projects._confirmation
-	var confirmation_size: Vector2i = root.size - 2 * confirmation.position
 	await _settle()
-	# The headless backend reports 200px despite the requested width. Reflow first,
-	# then center at that width before restoring its requested rect, as above.
-	confirmation.size = confirmation_size
-	await _settle()
-	confirmation.popup_centered(Vector2i(confirmation_size.x, 0))
-	confirmation_size = root.size - 2 * confirmation.position
-	await _settle()
-	# Prevent the dummy backend's stale wrapped-content minimum from expanding it.
-	confirmation.wrap_controls = false
-	confirmation.min_size = Vector2i.ZERO
-	confirmation.size = confirmation_size
-	await _settle()
-	_point("project_confirm", confirmation.get_ok_button())
-	main.projects._confirmation.hide()
+	_point("project_confirm", main.projects._confirmation.confirm_button)
+	main.projects._confirmation.close()
 	main.projects.tabs.current_tab = ProjectPanel.TAB_TRANSFER
 	await _settle()
 	_point("transfer_text", main.projects.transfer_edit)
@@ -151,32 +133,26 @@ func _run() -> void:
 	main.program_tabs.current_tab = 2
 	await _settle()
 	_point("blocks_scroll", main.blocks.scroll)
-	main.blocks.scroll.scroll_vertical = 1000000
+	var sleep_chip: Control = main.blocks.palette.find_child("BlockChip_sleep", true, false) as Control
+	var scroll_bar: VScrollBar = main.blocks.scroll.get_v_scroll_bar()
+	main.blocks.scroll.scroll_vertical = 0
 	await _settle()
-	_point("block_operation", main.blocks.operation_picker)
-	_point("add_block", _button(main.blocks, "Add block"))
-	var wait_operation: int = -1
-	for index: int in main.blocks.profile.api.size():
-		if main.blocks.profile.api[index].id == "sleep":
-			wait_operation = index
-			break
-	if wait_operation < 0:
-		push_error("Browser authoring requires a Wait block")
-		quit(1)
-		return
-	main.blocks.operation_picker.select(wait_operation)
-	main.blocks._add_block()
+	var thumb_center: float = scroll_bar.size.y * scroll_bar.page / (2.0 * scroll_bar.max_value)
+	_rect("blocks_palette_thumb", scroll_bar, Rect2(0, thumb_center, scroll_bar.size.x, 0))
+	main.blocks.scroll.ensure_control_visible(sleep_chip)
+	await _settle()
+	var thumb_end: float = thumb_center + scroll_bar.size.y * scroll_bar.value / scroll_bar.max_value
+	_rect("blocks_palette_target", scroll_bar, Rect2(0, thumb_end, scroll_bar.size.x, 0))
+	_point("add_block", sleep_chip)
+	main.blocks._add_block("sleep")
+	await create_timer(0.35).timeout
 	await _settle()
 	main.blocks.scroll.scroll_vertical = 1000000
 	await _settle()
 	var last_card: Control = main.blocks.rows.get_child(main.blocks.rows.get_child_count() - 1)
-	_point("block_seconds", last_card.find_child("Argument_seconds", true, false))
-	_point("apply_blocks", _button(main.blocks, "Apply blocks to code"))
+	_point("block_seconds", last_card.find_child("Argument_seconds", true, false) as LineEdit)
 	_point("settings_button", main.settings_button)
 	main._open_settings()
-	var settings_requested_size: Vector2i = root.size - 2 * main.settings.position
-	await _settle()
-	main.settings.size = settings_requested_size
 	await _settle()
 	_point("settings_language", main.settings.language_picker)
 	_point("settings_appearance", main.settings.appearance_picker)
@@ -196,7 +172,7 @@ func _run() -> void:
 		_fail("Cannot write browser layout: " + args[0])
 		return
 	var layout := {"viewport": [root.size.x, root.size.y], "points": _points, "wire_choices": _wire_choices,
-		"challenge_ids": challenge_ids, "block_wait_index": wait_operation, "program_tab_count": program_tab_count,
+		"challenge_ids": challenge_ids,  "program_tab_count": program_tab_count,
 		"native_solutions": _native_solutions, "course_builds": _course_builds}
 	output.store_string(JSON.stringify(layout, "  ") + "\n")
 	print("Browser layout: %d control anchors" % _points.size())
@@ -207,11 +183,10 @@ func _arm_wiring(main: Node3D) -> void:
 	var graph: ConnectionGraph = main.assembly.graph
 	var panel: WiringPanel = main.wiring_panel
 	var motor: Dictionary = Wiring.pin_map(graph)[3]
-	var label: String = WiringPanel.port_label(motor.part, graph.parts[motor.part].part_def.display_name, motor.port)
 	var disconnect: Button
-	for row: HBoxContainer in panel.connections.get_children():
-		if label in (row.get_child(0) as Label).text.split(" → "):
-			disconnect = row.get_child(1) as Button
+	for row: Control in panel.connections.get_children():
+		if motor in row.get_meta("endpoints", []):
+			disconnect = row.find_child("DisconnectWire", true, false) as Button
 			break
 	if disconnect == null:
 		_fail("Missing Arm shoulder signal wire")
@@ -223,6 +198,10 @@ func _arm_wiring(main: Node3D) -> void:
 	if source < 0:
 		_fail("Disconnected shoulder signal is not available in Wiring")
 		return
+	var alternate: Button = panel.find_child("AlternateWiring", true, false) as Button
+	_point("wiring_alternate", alternate)
+	alternate.button_pressed = true
+	await _settle()
 	_point("wire_source", panel.source_choice)
 	_wire_choices.source_steps = source + 1
 	panel.source_choice.select(source)
@@ -264,6 +243,9 @@ func _native_routes() -> void:
 		if not await _workshop_ready(router, "stage"):
 			return
 		var workshop: Node3D = router.current
+		if is_instance_valid(workshop._overview):
+			workshop._overview.dismiss()
+			await _settle()
 		if catalog.is_empty():
 			catalog.assign(workshop._part_catalog)
 		if workshop.coach != null:
@@ -284,8 +266,7 @@ func _native_routes() -> void:
 		_point("game_solution_" + level.id, workshop.stage_hud.find_child("SolutionMenu", true, false))
 		workshop.stage_hud.solution_requested.emit()
 		await _confirmation_point("game_confirm_" + level.id, workshop._stage_replace_dialog)
-		workshop._stage_replace_dialog.confirmed.emit()
-		workshop._stage_replace_dialog.hide()
+		workshop._stage_replace_dialog.confirm_button.pressed.emit()
 		await _settle()
 		if "Blocks" in level.tabs:
 			_point("game_program_" + level.id, workshop.stage_hud.chips[2])
@@ -325,6 +306,7 @@ func _native_routes() -> void:
 	_point("lab_stop", lab.stage_hud.run_action)
 	_point("lab_help", lab.stage_hud.help_action)
 	lab._on_learned_biped_pressed()
+	lab._reveal_tab("Controls")
 	await _settle()
 	_point("lab_manual_start", lab._manual_start)
 	# Use the same Help example action to populate wiring and blocks for their anchors.
@@ -338,50 +320,39 @@ func _native_routes() -> void:
 	var bar: TabBar = lab.program_tabs.get_tab_bar()
 	_tab("lab_code_tab", bar, 0)
 	_tab("lab_blocks_tab", bar, 2)
-	_tab("lab_wiring_tab", bar, 3)
+	_tab("lab_wiring_tab", lab.work_drawer.tabs, 1)
 	_tab("lab_stages_tab", bar, 4)
-	lab.program_tabs.current_tab = 3
+	lab._show_drawer(1)
+	await _settle()
+	var alternate: Button = lab.wiring_panel.find_child("AlternateWiring", true, false) as Button
+	_point("lab_wiring_alternate", alternate)
+	alternate.button_pressed = true
 	await _settle()
 	_point("lab_wire_pin", lab.wiring_panel.pin_choice)
 	_point("lab_wire_connect", lab.wiring_panel.connect_button)
 	if lab.wiring_panel.connections.get_child_count() == 0:
 		_fail("Lab example has no wiring rows")
 		return
-	_point("lab_wire_disconnect_first", lab.wiring_panel.connections.get_child(0).get_child(1))
-	lab.program_tabs.current_tab = 4
+	_point("lab_wire_disconnect_first", lab.wiring_panel.connections.get_child(0).find_child("DisconnectWire", true, false))
+	lab._reveal_tab("Stages")
 	await _settle()
 	lab.stages.get_child(0).scroll_vertical = 1000000
 	await _settle()
 	_point("lab_stage_export", _button(lab.stages, "Export verified challenge"))
-	lab._open_projects()
-	var projects_size: Vector2i = root.size - 2 * lab.projects.position
-	await _settle()
-	lab.projects.size = projects_size
+	lab._open_projects(ProjectPanel.TAB_MINE)
 	await _settle()
 	_point("lab_project_name", lab.projects.title_edit)
 	_point("lab_save", lab.projects.save_button)
-	_point("lab_export", _button(lab.projects, "Export project"))
+	_point("lab_export", lab.projects.find_child("ProjectFiles", true, false))
 	_point("lab_close_projects", _button(lab.projects, "Close"))
 	lab.projects.close_panel()
 	router.free()
 	await _settle()
 
 
-func _confirmation_point(name: String, dialog: ConfirmationDialog) -> void:
-	# As with the legacy project confirmation, reflow at the requested width before
-	# recovering the rect that the dummy headless window backend discards.
-	var requested_size: Vector2i = root.size - 2 * dialog.position
+func _confirmation_point(name: String, dialog: KitConfirm) -> void:
 	await _settle()
-	dialog.size = requested_size
-	await _settle()
-	dialog.popup_centered(Vector2i(requested_size.x, 0))
-	requested_size = root.size - 2 * dialog.position
-	await _settle()
-	dialog.wrap_controls = false
-	dialog.min_size = Vector2i.ZERO
-	dialog.size = requested_size
-	await _settle()
-	_point(name, dialog.get_ok_button())
+	_point(name, dialog.confirm_button)
 
 
 func _workshop_ready(router: Node, mode: String) -> bool:

@@ -46,9 +46,9 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 	_check(label != null, context + " heading exists: " + source)
 	if label == null:
 		return
-	_check(_label_size(label) == SsokTheme.font_size(16), context + " middle panel heading: " + source)
-	var font: FontVariation = label.label_settings.font if label.label_settings != null else null
-	_check(font != null and font.variation_embolden > 0 and font == SsokLocale.ui_bold_font and font.variation_face_index == SsokLocale.ui_font.variation_face_index, context + " bold heading follows live locale: " + source)
+	_check(_label_size(label) == SsokType.size(SsokType.SECTION, SsokTheme.ui_scale), context + " section panel heading: " + source)
+	var font: Font = label.label_settings.font if label.label_settings != null else label.get_theme_font("font")
+	_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " bold heading follows live locale: " + source)
 	if font != null:
 		var glyphs_present: bool = true
 		for character: String in tr(source):
@@ -57,11 +57,12 @@ func _panel_heading(node: Node, source: String, context: String) -> void:
 		_check(glyphs_present, context + " bold heading has translated glyphs: " + source)
 
 
-func _no_large_labels(node: Node, context: String) -> void:
+func _no_large_labels(node: Node, context: String, allow_library_titles: bool = false) -> void:
 	if node is Label:
-		_check(_label_size(node) <= SsokTheme.font_size(16), context + " panel contains no large label: " + node.text.left(45))
+		var role: StringName = SsokType.TITLE if allow_library_titles and node.theme_type_variation == &"TypeTitle" else SsokType.SECTION
+		_check(_label_size(node) <= SsokType.size(role, SsokTheme.ui_scale), context + " panel label fits its type role: " + node.text.left(45))
 	for child: Node in node.get_children():
-		_no_large_labels(child, context)
+		_no_large_labels(child, context, allow_library_titles)
 
 
 func _run() -> void:
@@ -73,6 +74,8 @@ func _run() -> void:
 		var fixture: Dictionary = StageLevels.stage_definition(main.session.level)
 		main._load_preset(StageLevels.starting_graph(main.session.level, fixture), fixture.author_solution.source, "")
 	await _settle()
+	if is_instance_valid(main._overview):
+		main._overview.dismiss()
 	for dimensions: Vector2i in [Vector2i(1152, 648), Vector2i(1440, 900)]:
 		root.size = dimensions
 		for appearance: String in ["light", "dark"]:
@@ -94,26 +97,25 @@ func _run() -> void:
 					_check(tag.get_global_rect().end.x <= goal.get_global_rect().position.x, context + " tag precedes goal")
 					_check(_label_size(hint) == roundi(14 * scale) and hint.get_theme_color("font_color") == SsokTheme.TEXT_DIM, context + " hint stays small and dim")
 					for chip: Button in hud.chips:
-						_check(chip.get_theme_font_size("font_size") == roundi(16 * scale), context + " chip stays middle")
+						_check(chip.theme_type_variation in [&"PhaseButton", &"PhaseCurrentButton"], context + " stepper uses kit phase controls")
 					_check(goal.max_lines_visible == 1 and goal.autowrap_mode == TextServer.AUTOWRAP_OFF and goal.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, context + " goal trims on one line without shrinking")
 					_check(tr(goal.tooltip_text) == tr(goal.text), context + " goal tooltip retains complete translation")
 					_check(goal.size.x > 0 and hud.goal_card.get_global_rect().encloses(goal.get_global_rect()), context + " large goal stays inside strip")
 					_panel_heading(main._side_panel, "Robot program", context)
-					_panel_heading(main._side_panel, "Python-style servo program", context)
+					_panel_heading(main._side_panel, "Code", context)
 					_panel_heading(main._side_panel, "Build a program with blocks", context)
 					_panel_heading(main._side_panel, "Connect what still needs a wire", context)
 					_panel_heading(main._side_panel, "Move your robot", context)
 					_panel_heading(main._side_panel, "Stages and free building", context)
-					_panel_heading(main._ui_root.get_node("PartsLibrary"), "Parts library", context)
+					_panel_heading(main._parts_panel, "Parts", context)
 					_panel_heading(main.projects, "Keep building. Pick up where you left off.", context)
-					_panel_heading(main.tutorial, "Tutorial", context)
-					_check(_label_size(main.tutorial.heading) == roundi(16 * scale), context + " help step heading is middle")
-					for window: Window in [main.settings, main.projects, main.tutorial]:
-						_check(window.get_theme_font_size("title_font_size") == roundi(16 * scale), context + " window title is middle: " + window.title)
-						var font: FontVariation = window.get_theme_font("title_font") as FontVariation
-						_check(font != null and font.variation_embolden > 0, context + " window title is bold: " + window.title)
-					for panel: Node in [main._side_panel, main._ui_root.get_node("PartsLibrary"), main.projects, main.settings, main.tutorial]:
-						_no_large_labels(panel, context)
+					_check(_label_size(main.tutorial.heading) == SsokType.size(SsokType.SECTION, scale), context + " help step heading uses Section")
+					for window: KitModal in [main.settings, main.projects, main.tutorial]:
+						_check(window.title_label.get_theme_font_size("font_size") == SsokType.size(SsokType.TITLE, scale), context + " window title uses Title: " + window.title_label.text)
+						var font: Font = window.title_label.get_theme_font("font")
+						_check(font == SsokLocale.ui_bold_font and font.get_font_weight() == 700, context + " window title is bold: " + window.title_label.text)
+					for panel: Node in [main._side_panel, main._parts_panel, main.projects, main.settings, main.tutorial]:
+						_no_large_labels(panel, context, panel is KitModal)
 					main._toggle_overlay(main._side_panel)
 					main.program_tabs.current_tab = 2
 					await _settle()
@@ -133,7 +135,7 @@ func _run() -> void:
 							hud.show_success("Stage cleared!")
 						else:
 							hud.show_failure("Not yet")
-						_check(_label_size(hud._result_title) == roundi(28 * scale), context + " result heading remains large")
+						_check(_label_size(hud._result_title) == SsokType.size(SsokType.TITLE, scale), context + " result heading uses the modal title role")
 						_check(_primary_count(main._ui_root) == 1, context + " result has one filled action")
 						hud.retry_button.pressed.emit()
 					await _settle()

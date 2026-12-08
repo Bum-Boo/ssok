@@ -122,7 +122,7 @@ func _verify_tray(main: Node3D, expected: Array[String], context: String) -> voi
 	main.part_category.select(0)
 	main._filter_parts()
 	_check(_visible_ids(main) == expected, context + " all restores curated inventory")
-	var hint: Label = main._ui_root.get_node("PartsLibrary").find_child("PlacementHint", true, false)
+	var hint: Label = main._parts_panel.find_child("PlacementHint", true, false)
 	_check(hint != null and hint.text == "Drag a part onto a hole to attach it", context + " M1 tray guidance preserved")
 
 

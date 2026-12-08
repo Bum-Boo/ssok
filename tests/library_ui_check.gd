@@ -33,6 +33,7 @@ func _run() -> void:
 	_project = ProjectStore.document("Line racer", RoverPreset.build(), "# shared code\
 ")
 	await _check_offline()
+	await _check_embedded_confirmation()
 	await _check_online()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(_session_path))
 	print("library_ui_check: %d checks, %d failures" % [_checks, _failures])
@@ -48,15 +49,29 @@ func _workshop() -> Node3D:
 	return main
 
 
+func _check_embedded_confirmation() -> void:
+	var screen: Control = load("res://src/screens/library_screen.gd").new()
+	root.add_child(screen)
+	await process_frame
+	var dialog: KitConfirm = screen.projects._confirmation
+	dialog.ask()
+	await process_frame
+	await process_frame
+	_check(dialog.get_parent() == screen and dialog.get_global_rect().encloses(screen.get_global_rect()), "embedded project confirmations cover the library screen instead of a row")
+	_check(dialog.confirm_button.is_visible_in_tree() and screen.get_global_rect().encloses(dialog.confirm_button.get_global_rect()), "embedded confirmation action can receive focus on screen")
+	dialog.close()
+	screen.free()
+
+
 func _check_offline() -> void:
 	var main: Node3D = await _workshop()
 	var panel: ProjectPanel = main.projects
 	_check(not main.library.enabled(), "library stays offline under a test script")
 	main._open_projects()
 	await process_frame
-	_check(panel.visible and panel.title == "Load", "the window is called Load")
-	_check(panel.tabs.current_tab == ProjectPanel.TAB_MINE, "without a library the window opens on My robots")
-	_check(panel.gui_get_focus_owner() == panel.title_edit, "project name has focus")
+	_check(panel.visible and panel.title_label.text == "Robot library", "the window is called Robot library")
+	_check(panel.tabs.current_tab == ProjectPanel.TAB_LIBRARY and panel.catalog_tabs.current_tab == 1, "offline opens the Featured robots tab")
+	_check(panel.share_button.disabled, "upload waits for eligibility")
 	_check(not panel._shared_section.visible, "no sharing controls offline")
 	panel.tabs.current_tab = ProjectPanel.TAB_LIBRARY
 	await process_frame
@@ -71,13 +86,11 @@ func _check_offline() -> void:
 			robot.title + " opens its bundled description and thumbnail")
 		_check(not browser.like_button.visible and not browser.report_button.visible and not browser.delete_button.visible,
 			robot.title + " has only read-only actions and copy")
+		_check(browser._featured_grid.get_node("Featured_" + str(robot.id)).find_child("OpenAndPlay", true, false) != null, "featured card offers one-click copy")
 		browser.load_button.pressed.emit()
 		await process_frame
-		_check(panel._confirmation.visible and panel._pending_origin.is_empty() and not main.runtime.is_running(),
-			robot.title + " asks before loading a local copy without a server origin")
-		panel._confirmation.hide()
-		panel._confirmation.confirmed.emit()
-		await process_frame
+		_check(not panel.copy_confirmation.visible and main._library_parent.is_empty() and not main.runtime.is_running(),
+			robot.title + " opens a clean copy without confirmation or a server")
 		var preset: Dictionary = RobotLineup.build(robot.id)
 		_check(MotionSnapshot.encode(main.assembly.graph) == MotionSnapshot.encode(preset.graph)
 			and main.code_edit.text == preset.code and not main.runtime.is_running() and main._library_parent.is_empty(),
@@ -95,8 +108,6 @@ func _check_offline() -> void:
 	_check(ProjectStore.list_projects().size() == ProjectStore.MAX_FILES, "capacity fixture fills local storage")
 	browser._open_featured(RobotLineup.ROBOTS[0])
 	browser.load_button.pressed.emit()
-	panel._confirmation.hide()
-	panel._confirmation.confirmed.emit()
 	await process_frame
 	_check(panel.visible and MotionSnapshot.encode(main.assembly.graph) == workspace
 		and panel.message.text == TranslationServer.translate("Your project library is full. Export or delete a saved project first."),
@@ -107,8 +118,13 @@ func _check_offline() -> void:
 		if item.id not in previous and item.record.title in RobotLineup.ROBOTS.map(func(robot: Dictionary) -> String: return robot.title):
 			ProjectStore.remove(item.id)
 	_check(_requests.is_empty(), "no request offline")
+	panel.open_panel(ProjectPanel.TAB_MINE)
+	panel._files_menu.id_pressed.emit(2)
+	_check(panel.tabs.current_tab == ProjectPanel.TAB_TRANSFER, "the project menu opens the JSON transfer view")
+	panel.catalog_tabs.tab_clicked.emit(2)
+	_check(panel.tabs.current_tab == ProjectPanel.TAB_MINE, "clicking My robots again returns from JSON transfer")
 	var help: PopupMenu = main._help_menu.get_popup()
-	_check(help.get_item_text(help.get_item_index(main.HELP_PROJECTS)) == "Load", "Help entry renamed to Load")
+	_check(help.get_item_text(help.get_item_index(main.HELP_PROJECTS)) == "Robot library", "Help entry uses Robot library")
 	panel.close_panel()
 	main.free()
 	await process_frame
@@ -122,16 +138,18 @@ func _check_online() -> void:
 	client.transport = _mock
 	var panel: ProjectPanel = main.projects
 	panel.configure_library(client, main._share_state)
+	main.code_edit.text += "\n# unsaved learner edit"
 	var before_source: String = main.code_edit.text
 
 	main._open_projects()
 	for frame: int in 4:
 		await process_frame
 	_check(panel.tabs.current_tab == ProjectPanel.TAB_LIBRARY, "library tab opens first")
-	_check(panel.gui_get_focus_owner() == panel.browser.search_edit, "search has focus")
+	_check(root.gui_get_focus_owner() == panel.browser.search_edit, "search has focus")
 	_check(_count("/rest/v1/robots?") >= 1 and _requests[0].url.contains("hidden=is.false"), "opening the library lists robots")
 	_check(not _requested("/auth/v1/"), "browsing does not sign in")
-	_check(panel.browser.grid.get_child_count() == 2, "two cards shown")
+	_check(panel.browser.grid.get_child_count() == 2, "two community cards shown")
+	_check(not panel.browser._featured_grid.visible, "community results show only user robots")
 	var card: Control = panel.browser.grid.get_child(0)
 	_check(card.get_child(0).get_child(0) is TextureRect and (card.get_child(0).get_child(0) as TextureRect).texture != null, "card thumbnail downloaded")
 	_check((card.get_child(0).get_child(1) as Label).text == "Line racer", "card title is user text, untranslated")
@@ -141,7 +159,7 @@ func _check_online() -> void:
 	await process_frame
 	await process_frame
 	_check(panel.browser.rows.is_empty() and panel.browser._featured_grid.get_child_count() == 5
-		and panel.browser._empty.visible, "a configured library with zero shares still displays all featured cards")
+		and panel.browser._empty_state.visible, "a configured library with zero shares shows the upload prompt and all featured cards")
 	_empty_community = false
 	panel.browser.refresh()
 	await process_frame
@@ -166,10 +184,9 @@ func _check_online() -> void:
 	_check(not panel.browser.delete_button.visible and panel.browser.report_button.visible, "others' robots can be reported, not deleted")
 	panel.browser.load_button.pressed.emit()
 	await process_frame
-	_check(panel._confirmation.visible and panel._confirmation.dialog_text.contains("Line racer") and panel._confirmation.dialog_text.contains("robo"), "loading asks first and names the author")
+	_check(panel.copy_confirmation.visible and panel._copy_message.text.contains("Line racer") and panel._copy_message.text.contains("robo"), "a dirty workspace asks first and names the author")
 	_check(main.code_edit.text == before_source, "nothing replaced before confirmation")
-	panel._confirmation.hide()
-	panel._confirmation.confirmed.emit()
+	panel.copy_confirmation.actions.get_child(0).pressed.emit()
 	await process_frame
 	_check(not panel.visible, "window closes after loading")
 	_check(main.code_edit.text == _project.source and not main.runtime.is_running(), "copy loaded; its code is not running")
@@ -196,7 +213,7 @@ func _check_online() -> void:
 			panel.library.select(index)
 	panel.request_open()
 	await process_frame
-	panel._confirmation.hide()
+	panel._confirmation.close()
 	panel._confirmation.confirmed.emit()
 	await process_frame
 	_check(main._library_parent.get("robot_id") == ROBOT, "reopening that snapshot restores the remix parent")
@@ -290,7 +307,7 @@ func _check_online() -> void:
 	panel.browser.delete_button.pressed.emit()
 	await process_frame
 	_check(panel._confirmation.visible and not _requested("DELETE"), "delete asks first")
-	panel._confirmation.hide()
+	panel._confirmation.close()
 
 	# Copy puts the code and the share link on the clipboard.
 	panel.browser.copy_button.pressed.emit()
@@ -312,8 +329,8 @@ func _check_online() -> void:
 	for frame: int in 12:
 		await process_frame
 	_check(panel.browser.detail.visible and panel.browser.current.get("share_code") == "K7Q-29M", "share link opens the robot")
-	_check(panel._confirmation.visible, "share link asks before loading")
-	panel._confirmation.hide()
+	_check(panel.copy_confirmation.visible, "share link asks before loading")
+	panel.copy_confirmation.close()
 	panel.browser.show_list()
 	await process_frame
 	_check(panel.browser.grid.get_child_count() == 2, "the list loaded behind the share link is shown after going back")

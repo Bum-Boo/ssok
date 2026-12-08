@@ -27,11 +27,11 @@ func _run() -> void:
 		await process_frame
 		_check(main.projects.visible, "project panel opens in " + locale)
 		_check(main.projects.size.x <= root.size.x and main.projects.size.y <= root.size.y, "project panel fits")
-		await _capture(locale + "-projects", main.projects)
+		await _capture(locale + "-projects", root)
 		main.projects.export_current()
 		await process_frame
 		_check(ProjectStore.parse(main.projects.transfer_edit.text).source == main.code_edit.text, "export contains learner source")
-		await _capture(locale + "-share", main.projects)
+		await _capture(locale + "-share", root)
 		main.projects.close_panel()
 		root.size = Vector2i(1152, 577)
 		await process_frame

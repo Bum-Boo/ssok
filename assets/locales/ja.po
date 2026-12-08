@@ -3314,10 +3314,10 @@ msgid "Skip this step"
 msgstr "このステップを飛ばす"
 
 msgid "Back to the current step"
-msgstr "いまのステップへ"
+msgstr "現在の手順に戻る"
 
 msgid "Collapse guide"
-msgstr "ガイドをたたむ"
+msgstr "ガイドを折りたたむ"
 
 msgid "Open guide"
 msgstr "ガイドを開く"
@@ -3328,8 +3328,8 @@ msgstr "ここ"
 msgid "Every step is done!"
 msgstr "ぜんぶのステップができたよ！"
 
-msgid "In Wiring, pick “%s”, then “%s”, and press “Connect wire”."
-msgstr "配線タブで「%s」→「%s」の順に選び、「配線をつなぐ」を押そう。"
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "3D画面で「%s」、次に「%s」を押します。配線タブからもつなげます。"
 
 msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
 msgstr "別の穴に付いたよ。Ctrl+Z で戻して、緑の穴に付け直そう。"
@@ -3349,8 +3349,6 @@ msgstr "追加する信号線"
 msgid "(attach first)"
 msgstr "（先に取り付け）"
 
-msgid "Orbit: middle-drag · Zoom: wheel · Turn part: R"
-msgstr "視点回転: 中ボタンドラッグ · 拡大: ホイール · 部品を回す: R"
 
 msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
 msgstr "パーツライブラリの「表示 LED」カードを、マスト前の緑の穴へドラッグしよう。"
@@ -3448,5 +3446,275 @@ msgstr "サーボアームとコードタブ"
 msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
 msgstr "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
 
-msgid "Middle-drag to turn the view and reach the shaft on the other side."
-msgstr "中ボタンでドラッグして、反対側の軸が見える角度に回そう。"
+msgid "Front"
+msgstr "正面"
+
+msgid "Side"
+msgstr "側面"
+
+msgid "Top"
+msgstr "上面"
+
+msgid "Orbit left 45°"
+msgstr "左に45°回す"
+
+msgid "Orbit right 45°"
+msgstr "右に45°回す"
+
+msgid "Zoom in"
+msgstr "拡大"
+
+msgid "Zoom out"
+msgstr "縮小"
+
+msgid "Front view (1)"
+msgstr "正面から見る (1)"
+
+msgid "Side view (3)"
+msgstr "側面から見る (3)"
+
+msgid "Top view (7)"
+msgstr "上から見る (7)"
+
+msgid "Rotate R"
+msgstr "回す R"
+
+msgid "Flip F"
+msgstr "反転 F"
+
+msgid "Change hole Tab"
+msgstr "穴を変える Tab"
+
+msgid "Cancel Esc"
+msgstr "キャンセル Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "編集を終えてから線をつなぎましょう。"
+
+msgid "Choose an electrical port."
+msgstr "電気ポートを選びましょう。"
+
+msgid "Choose a port on another part."
+msgstr "別の部品のポートを選びましょう。"
+
+msgid "This port already has a wire."
+msgstr "このポートにはすでに線がつながっています。"
+
+msgid "Power and signal ports connect separately."
+msgstr "電源ポート同士、信号ポート同士をつなぎましょう。"
+
+msgid "These ports do not match."
+msgstr "対応するポートを選びましょう。"
+
+msgid "This project has reached its wire limit."
+msgstr "このプロジェクトの配線数が上限に達しました。"
+
+msgid "① Click here"
+msgstr "① ここを押す"
+
+msgid "② Connect here"
+msgstr "② ここにつなぐ"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "マウスの右ボタンでドラッグするか、右下の「右に回す」ボタンで視点を回せます。"
+
+msgid "Browse community robots"
+msgstr "みんなのロボットを見る"
+
+msgid "Robot library"
+msgstr "ロボットライブラリ"
+
+msgid "Community robots · %d"
+msgstr "みんなのロボット · %d"
+
+msgid "Featured robots 5"
+msgstr "おすすめロボット 5"
+
+msgid "Open and play"
+msgstr "開いて遊ぶ"
+
+msgid "Open in Free building"
+msgstr "自由制作で開く"
+
+msgid "Upload my robot"
+msgstr "自分のロボットを投稿"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "エラーなく一度動かすと投稿できます。"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "コピーとして開きます。「実行」を押すとコードが動きます。"
+
+msgid "No robots have been uploaded yet"
+msgstr "まだ投稿されたロボットはありません"
+
+msgid "Be the first to upload a robot!"
+msgstr "最初のロボットを投稿してみましょう！"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "今はオンラインライブラリに接続できません。おすすめのロボットは開けます。"
+
+msgid "Open a copy?"
+msgstr "コピーを開きますか？"
+
+msgid "Open copy"
+msgstr "コピーを開く"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "%s のコピーを開きますか？今の作業を残すには先に保存してください。"
+
+msgid "Project files"
+msgstr "プロジェクトファイル"
+
+msgid "Export to file"
+msgstr "ファイルに書き出す"
+
+msgid "Import from file"
+msgstr "ファイルから読み込む"
+
+msgid "Project file exported."
+msgstr "プロジェクトファイルを書き出しました。"
+
+msgid "Could not write the project file."
+msgstr "プロジェクトファイルを保存できませんでした。"
+
+msgid "%d/%d"
+msgstr "%d月%d日"
+
+msgid "Just now · %s"
+msgstr "たった今 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d 分前 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d 時間前 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d 日前 · %s"
+
+msgid "Connect somewhere else"
+msgstr "別の場所につなぐ"
+
+msgid "No compatible port available"
+msgstr "つなげられる端子がありません"
+
+msgid "Connect"
+msgstr "接続"
+
+msgid "Power on"
+msgstr "電源オン"
+
+msgid "Power off"
+msgstr "電源オフ"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "配線一覧で「%s」と「%s」をつなぎます。"
+
+msgid "Block options"
+msgstr "ブロックのオプション"
+
+msgid "You edited the code directly."
+msgstr "コードタブで直接編集した内容があります。"
+
+msgid "Replace code with blocks"
+msgstr "ブロックで上書き"
+
+msgid "Keep code"
+msgstr "コードを保持"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "ブロックを変えるとコードが更新されます。「実行」でロボットが動きます。"
+
+msgid "Flow"
+msgstr "制御"
+
+msgid "Trigger pin"
+msgstr "トリガーピン"
+
+msgid "Echo pin"
+msgstr "エコーピン"
+
+msgid "Angle (°)"
+msgstr "角度（°）"
+
+msgid "Wait (ms)"
+msgstr "待つ（ms）"
+
+msgid "Wait (s)"
+msgstr "待つ（秒）"
+
+msgid "Decrease value"
+msgstr "値を減らす"
+
+msgid "Increase value"
+msgstr "値を増やす"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "ゴール線を越えなかったら「もう一度」を押し、ブロックの「待つ」を長くして「実行」を押しましょう。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "ブロックの「相対角度を設定」の 0 を大きな角度に変えましょう。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "高さが足りなければ「もう一度」を押し、ブロックの角度を大きくして「実行」を押しましょう。"
+
+msgid "No saved projects yet."
+msgstr "保存したロボットはまだありません。"
+
+msgid "Workshop tools"
+msgstr "制作ツール"
+
+msgid "Pin drawer"
+msgstr "引き出しを固定"
+
+msgid "Why does this work?"
+msgstr "なぜこうなるの？"
+
+msgid "About 3 minutes"
+msgstr "約3分"
+
+msgid "Start assembling"
+msgstr "組み立てから試す"
+
+msgid "Assembly done! Let’s connect the wires."
+msgstr "組み立てができました！次は配線しましょう。"
+
+msgid "Wiring done! Let’s try the blocks."
+msgstr "配線ができました！次はブロックを試しましょう。"
+
+msgid "Code ready! Press Run to see what happens."
+msgstr "コードの準備ができました！実行して確かめましょう。"
+
+msgid "Run complete!"
+msgstr "実行が完了しました！"
+
+msgid "Move selected part"
+msgstr "選んだ部品を移動"
+
+msgid "Rotate selected part"
+msgstr "選んだ部品を回転"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "%s %s"
+msgstr "%s %s"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Up one folder"
+msgstr "上のフォルダーへ"
+
+msgid "Project file name"
+msgstr "プロジェクトのファイル名"
+
+msgid "Replace this project file?"
+msgstr "このプロジェクトファイルを置き換えますか？"
+
+msgid "Saving here will replace the existing file."
+msgstr "保存すると既存のファイルが置き換わります。"

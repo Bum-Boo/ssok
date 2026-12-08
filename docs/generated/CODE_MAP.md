@@ -12,14 +12,14 @@ ssok/
     app.gd
     main.gd
   src/
-    assembly/  (5 GDScript files)
+    assembly/  (6 GDScript files)
     blocks/  (1 GDScript files)
-    core/  (13 GDScript files)
+    core/  (14 GDScript files)
     library/  (7 GDScript files)
     profiles/  (1 GDScript files)
     runtime/  (31 GDScript files)
-    screens/  (4 GDScript files)
-    ui/  (28 GDScript files)
+    screens/  (5 GDScript files)
+    ui/  (50 GDScript files)
   presets/
   assets/
     blender/
@@ -99,6 +99,7 @@ ssok/
 | [src/assembly/assembly_mode.gd](../../src/assembly/assembly_mode.gd) | AssemblyMode |
 | [src/assembly/part_node.gd](../../src/assembly/part_node.gd) | PartNode |
 | [src/assembly/port_indicators.gd](../../src/assembly/port_indicators.gd) | PortIndicators |
+| [src/assembly/port_wire_controller.gd](../../src/assembly/port_wire_controller.gd) | PortWireController |
 | [src/assembly/transform_gizmo.gd](../../src/assembly/transform_gizmo.gd) | TransformGizmo |
 | [src/assembly/wire_visuals.gd](../../src/assembly/wire_visuals.gd) | WireVisuals |
 | [src/blocks/servo_program.gd](../../src/blocks/servo_program.gd) | ServoProgram |
@@ -106,6 +107,7 @@ ssok/
 | [src/core/board_profile.gd](../../src/core/board_profile.gd) | BoardProfile |
 | [src/core/connection_graph.gd](../../src/core/connection_graph.gd) | ConnectionGraph |
 | [src/core/part_def.gd](../../src/core/part_def.gd) | PartDef |
+| [src/core/part_names.gd](../../src/core/part_names.gd) | PartNames |
 | [src/core/part_tray.gd](../../src/core/part_tray.gd) | PartTray |
 | [src/core/port.gd](../../src/core/port.gd) | Port |
 | [src/core/project_store.gd](../../src/core/project_store.gd) | ProjectStore |
@@ -154,6 +156,7 @@ ssok/
 | [src/runtime/sonar_sensor.gd](../../src/runtime/sonar_sensor.gd) | SonarSensor |
 | [src/runtime/stage_evaluator.gd](../../src/runtime/stage_evaluator.gd) | StageEvaluator |
 | [src/runtime/wiring.gd](../../src/runtime/wiring.gd) | Wiring |
+| [src/screens/library_screen.gd](../../src/screens/library_screen.gd) | LibraryScreen |
 | [src/screens/loading_screen.gd](../../src/screens/loading_screen.gd) | LoadingScreen |
 | [src/screens/menu_screen.gd](../../src/screens/menu_screen.gd) | MenuScreen |
 | [src/screens/stage_select_screen.gd](../../src/screens/stage_select_screen.gd) | StageSelectScreen |
@@ -162,14 +165,36 @@ ssok/
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
+| [src/ui/camera_pad.gd](../../src/ui/camera_pad.gd) | CameraPad |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/guide_highlight.gd](../../src/ui/guide_highlight.gd) | GuideHighlight |
 | [src/ui/interface_preferences.gd](../../src/ui/interface_preferences.gd) | InterfacePreferences |
+| [src/ui/kit/kit.gd](../../src/ui/kit/kit.gd) | Kit |
+| [src/ui/kit/kit_button.gd](../../src/ui/kit/kit_button.gd) | KitButton |
+| [src/ui/kit/kit_card.gd](../../src/ui/kit/kit_card.gd) | KitCard |
+| [src/ui/kit/kit_card_grid.gd](../../src/ui/kit/kit_card_grid.gd) | KitCardGrid |
+| [src/ui/kit/kit_confirm.gd](../../src/ui/kit/kit_confirm.gd) | KitConfirm |
+| [src/ui/kit/kit_drawer.gd](../../src/ui/kit/kit_drawer.gd) | KitDrawer |
+| [src/ui/kit/kit_empty_state.gd](../../src/ui/kit/kit_empty_state.gd) | KitEmptyState |
+| [src/ui/kit/kit_list_row.gd](../../src/ui/kit/kit_list_row.gd) | KitListRow |
+| [src/ui/kit/kit_modal.gd](../../src/ui/kit/kit_modal.gd) | KitModal |
+| [src/ui/kit/kit_number.gd](../../src/ui/kit/kit_number.gd) | KitNumber |
+| [src/ui/kit/kit_part_tile.gd](../../src/ui/kit/kit_part_tile.gd) | KitPartTile |
+| [src/ui/kit/kit_project_file.gd](../../src/ui/kit/kit_project_file.gd) | KitProjectFile |
+| [src/ui/kit/kit_segmented.gd](../../src/ui/kit/kit_segmented.gd) | KitSegmented |
+| [src/ui/kit/kit_select.gd](../../src/ui/kit/kit_select.gd) | KitSelect |
+| [src/ui/kit/kit_stage_overview.gd](../../src/ui/kit/kit_stage_overview.gd) | KitStageOverview |
+| [src/ui/kit/kit_stepper.gd](../../src/ui/kit/kit_stepper.gd) | KitStepper |
+| [src/ui/kit/kit_toast.gd](../../src/ui/kit/kit_toast.gd) | KitToast |
+| [src/ui/kit/ssok_theme_builder.gd](../../src/ui/kit/ssok_theme_builder.gd) | SsokThemeBuilder |
+| [src/ui/kit/ssok_tokens.gd](../../src/ui/kit/ssok_tokens.gd) | SsokTokens |
+| [src/ui/kit/ssok_type.gd](../../src/ui/kit/ssok_type.gd) | SsokType |
 | [src/ui/library_browser.gd](../../src/ui/library_browser.gd) | LibraryBrowser |
 | [src/ui/library_upload_dialog.gd](../../src/ui/library_upload_dialog.gd) | LibraryUploadDialog |
 | [src/ui/motion_lab_panel.gd](../../src/ui/motion_lab_panel.gd) | MotionLabPanel |
 | [src/ui/part_card.gd](../../src/ui/part_card.gd) | PartCard |
 | [src/ui/pickup_lab_panel.gd](../../src/ui/pickup_lab_panel.gd) | PickupLabPanel |
+| [src/ui/placement_toolbar.gd](../../src/ui/placement_toolbar.gd) | PlacementToolbar |
 | [src/ui/project_panel.gd](../../src/ui/project_panel.gd) | ProjectPanel |
 | [src/ui/settings_panel.gd](../../src/ui/settings_panel.gd) | SettingsPanel |
 | [src/ui/ssok_locale.gd](../../src/ui/ssok_locale.gd) | SsokLocale |

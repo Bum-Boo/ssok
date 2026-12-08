@@ -29,6 +29,8 @@ func _run() -> void:
 		var fixture: Dictionary = StageLevels.stage_definition(main.session.level)
 		main._load_preset(StageLevels.starting_graph(main.session.level, fixture), fixture.author_solution.source, "")
 	await _settle()
+	if is_instance_valid(main._overview):
+		main._overview.dismiss()
 	for locale: String in SsokLocale.LOCALES:
 		SsokLocale.select_locale(locale, false)
 		await _settle()
@@ -50,7 +52,7 @@ func _run() -> void:
 		_check(main.blocks.feedback.text.contains(expected), locale + " block feedback quotes actual action")
 		main.stage_hud.run_action.grab_focus()
 		_check(root.gui_get_focus_owner() == main.stage_hud.run_action, locale + " primary remains keyboard focusable")
-		main._side_panel.hide()
+		main.work_drawer.hide()
 	# Exercise the real signal; observation/reset contracts stay unchanged.
 	main.stage_hud.run_action.pressed.emit()
 	await _settle()

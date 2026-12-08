@@ -15,7 +15,6 @@ var samples: Array[Dictionary] = []
 var outcome: String = "idle"
 var camera: Camera3D
 var area_provider: Callable
-var _appearance: String = ""
 var _summary: String = ""
 var _published_summary: String = ""
 var _published_detail: String = ""
@@ -26,10 +25,11 @@ func configure(stage_level: Dictionary, stage: Dictionary) -> void:
 	rules = stage.get("rules", [])
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	card = PanelContainer.new()
+	card = KitCard.create()
+	card.theme_type_variation = &"GoalReadout"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
-	label = Label.new()
+	label = Kit.label("", SsokType.BODY)
 	label.name = "ObservedGoal"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -47,18 +47,6 @@ func update_projection() -> void:
 		return
 	var area: Rect2 = area_provider.call() if area_provider.is_valid() else get_viewport_rect()
 	area = area.grow(-8.0)
-	var appearance: String = str(SsokTheme.dark) + str(SsokTheme.ui_scale)
-	if appearance != _appearance:
-		_appearance = appearance
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(SsokTheme.BG, 0.9)
-		style.border_color = SsokTheme.BORDER
-		style.set_border_width_all(1)
-		style.set_corner_radius_all(8)
-		style.set_content_margin_all(8)
-		card.add_theme_stylebox_override("panel", style)
-		label.add_theme_font_size_override("font_size", SsokTheme.font_size(16))
-		label.add_theme_color_override("font_color", SsokTheme.TEXT)
 	# Never trade legibility for space: use the natural text width or the scaled floor.
 	card.custom_minimum_size.x = 260.0 * SsokTheme.ui_scale
 	card.size = card.get_combined_minimum_size()

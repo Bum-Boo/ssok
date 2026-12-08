@@ -31,18 +31,12 @@ static func thumbnail(id: StringName) -> Texture2D:
 
 
 func _ready() -> void:
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = SsokTheme.BG_SUNKEN
-	frame.border_color = SsokTheme.BORDER
-	frame.set_border_width_all(1)
-	frame.set_corner_radius_all(4)
-	frame.set_content_margin_all(10)
-	add_theme_stylebox_override("panel", frame)
+	theme_type_variation = &"Card"
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	Kit.spacing(box, SsokTokens.S1)
 	add_child(box)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
+	Kit.spacing(top, SsokTokens.S3)
 	box.add_child(top)
 	_picture = TextureRect.new()
 	_picture.custom_minimum_size = Vector2(64, 64)
@@ -55,22 +49,21 @@ func _ready() -> void:
 	top.add_child(titles)
 	_name = Label.new()
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_name.label_settings = SsokTheme.title_settings()
+	_name.theme_type_variation = &"TypeSection"
 	titles.add_child(_name)
 	_product = Label.new()
 	_product.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_product.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_product.label_settings = SsokTheme.dim_settings()
+	_product.theme_type_variation = &"TypeCaption"
 	titles.add_child(_product)
 	_rows = GridContainer.new()
 	_rows.columns = 2
-	_rows.add_theme_constant_override("h_separation", 10)
-	_rows.add_theme_constant_override("v_separation", 2)
+	Kit.spacing(_rows, SsokTokens.S3, 0)
 	box.add_child(_rows)
 	_source = Label.new()
 	_source.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_source.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_source.label_settings = SsokTheme.dim_settings()
+	_source.theme_type_variation = &"TypeCaption"
 	box.add_child(_source)
 	visible = definition != null
 	if definition != null:
@@ -94,7 +87,7 @@ func show_part(part: PartDef) -> void:
 	for row: Array in spec.get("rows", []):
 		var key := Label.new()
 		key.text = row[0]
-		key.label_settings = SsokTheme.dim_settings()
+		key.theme_type_variation = &"TypeCaption"
 		_rows.add_child(key)
 		var value := Label.new()
 		value.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

@@ -26,6 +26,8 @@ UI나 문구가 바뀌지 않은 업데이트는 번역 수정이 불필요했�
 
 ## 사용법과 구현
 
+작업 서랍, 코치 개요와 피드백, 공용 파일 모달의 문구는 `tools/localization/uiux_wave2_m2_messages.json`과 세 PO에서 함께 관리해요.
+
 상단 작업 표시줄 오른쪽에서 **한국어 / 简体中文 / 日本語 / English**를 선택한다.
 톱니바퀴의 [설정 창](INTERFACE_PREFERENCES.md)에서도 선택하며 언어 전환 후 선택기에 포커스를 유지한다. 이미 만들어진 블록 제목과 raw 코드 블록 안내도 갱신하고 미적용 초안을 보존한다.
 중국어는 간체이며 번체는 아직 별도 지원하지 않는다.
@@ -37,14 +39,22 @@ UI나 문구가 바뀌지 않은 업데이트는 번역 수정이 불필요했�
 - 언어 전환으로 조립, 학습자 코드, 목표 입력, 연결 토큰, 동작 파라미터를 초기화하지 않는다.
 - 모델 응답/원격 서비스가 보내는 자유 형식 오류, 코드 문법, 보드 핀/JSON 키는 번역하지 않는다.
 - 기본 AI 목표는 창을 만들 때 번역한다. 이후에는 사용자 입력으로 취급하여 그대로 유지한다.
-- Ssok Sans 한 페이스에 한국어·일본어·중국어 간체의 지역별 한자 자형과 코드용 고정폭을 포함한다.
-  번역·코드의 문자와 상용 문자 집합의 커버리지 및 재생성 방법은 [번들 글꼴](../assets/fonts/README.md)에 있다.
+- UI는 Pretendard 기반 Ssok UI를 쓰고, 지역별 한자 자형과 가나는 Ssok CJK에서 가져와요.
+  코드는 JetBrains Mono를 쓰며 한국어·일본어·중국어 주석에는 UI 글꼴로 대체해요.
+  문자 범위와 재생성 방법은 [번들 글꼴](../assets/fonts/README.md)에 있어요.
 
 번역 정본은 `assets/locales/{ko,zh_CN,ja}.po`다. 영어 원문을 msgid로 사용하고
 Godot TranslationServer의 자동 번역을 사용한다. 변수 포함 문장은 반드시
 번역 후 포맷하며, 갱신이 필요한 Label에는 `SsokLocale.bind()`로 원문과 인자를
 보존한다. 사용자 데이터 인자는 기본적으로 번역하지 않으며, 부품명 등만 명시적으로 지정한다.
 프로토콜의 ID·키·상태 enum을 번역된 문자열로 교체해서는 안 된다.
+
+라이브러리, 배선 추천과 블록 편집의 원문 목록은 `tools/localization/uiux_wave2_m1_messages.json`에 있어요. 로봇 이름, 닉네임, 코드와 파일 데이터는 번역하지 않아요.
+
+카메라 패드·배치 도구줄·3D 배선의 원문 목록은
+`tools/localization/uiux_camera_wire_messages.json`에 있다. 글꼴에 회전 기호가 없으면
+패드는 같은 동작의 아이콘을 쓰고 코치 팁은 해당 버튼의 이름을 표시한다.
+배선 번호 ①·② 글리프가 없으면 `GuideHighlight`가 원과 숫자를 그린다.
 
 검증: `godot --headless --path . --language en --script tests/localization_check.gd`.
 화면 확인: 같은 명령에서 `--headless`를 빼고 `-- --screenshots`를 추가하면

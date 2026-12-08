@@ -55,6 +55,9 @@ func _run() -> void:
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/library_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/robot_lineup_messages.json")))
 	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/stage_coach_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_camera_wire_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_wave2_m1_messages.json")))
+	pickup_messages.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://tools/localization/uiux_wave2_m2_messages.json")))
 	_check(keys.size() >= 189, "complete translation inventory")
 	_check_bundled_font()
 	for locale: String in SsokLocale.LOCALES:
@@ -71,7 +74,13 @@ func _run() -> void:
 				_check(not value.is_empty(), locale + " translation: " + key)
 				_check(_placeholders(key) == _placeholders(value), locale + " placeholders: " + key)
 				_check(String(TranslationServer.translate(key)) == value, locale + " native lookup: " + key)
-				for character: String in value:
+				# The coach's alternate text replaces ⟳, and the guide can draw number badges.
+				var displayed: String = value
+				if key == StageTutorials.ORBIT_ROVER:
+					displayed = displayed.replace("⟳", "")
+				elif key in ["① Click here", "② Connect here"]:
+					displayed = displayed.replace("①", "1").replace("②", "2")
+				for character: String in displayed:
 					if character.unicode_at(0) > 32:
 						_check(SsokLocale.ui_font.has_char(character.unicode_at(0)), locale + " glyph: " + character)
 		_check(_main.language_picker.selected == SsokLocale.LOCALES.find(locale), "selector stays in sync")
@@ -126,7 +135,7 @@ func _run() -> void:
 
 
 func _check_bundled_font() -> void:
-	var font: FontFile = SsokLocale.bundled_font
+	var font: Font = SsokLocale.ui_font
 	var unavailable: PackedStringArray = []
 	for glyph: String in "‹›▾▸":
 		if not font.has_char(glyph.unicode_at(0)):
@@ -134,8 +143,8 @@ func _check_bundled_font() -> void:
 	print("Coach navigation glyphs missing from bundled font: ", unavailable)
 	_check(StageCoach.navigation_glyphs_available(font) == unavailable.is_empty(), "coach navigation glyph inventory")
 	_check(SsokTheme.icon("chevron-right") != null and SsokTheme.icon("arrow-left") != null, "coach navigation SVGs available")
-	_check(font.get_face_count() == 1, "one bundled CJK font face")
-	for character: String in "Ωμ°×÷±→←↑↓·—–−…•한힝한ひらがなカタカナ腕啊座，。🐝":
+	_check(SsokLocale.bundled_font.get_face_count() == 1, "one bundled CJK fallback face")
+	for character: String in "Ωμ°×÷±→←↑↓·—–−…•한힝한ひらがなカタカナ腕啊座，。":
 		_check(font.has_char(character.unicode_at(0)), "bundled learner glyph: " + character)
 	var code_space: float = SsokLocale.code_font.get_char_size(32, 20).x
 	for codepoint: int in range(32, 127):

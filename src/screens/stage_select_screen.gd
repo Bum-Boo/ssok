@@ -12,14 +12,14 @@ const CARD_WIDTH: float = 228.0
 const PICTURE_HEIGHT: float = 128.0
 
 var play_buttons: Dictionary = {}
+var _planned: Label
 
 
 func build() -> void:
 	header("Stages", "Pick a stage. Build your own robot to reach its goal.")
 	var cleared: Dictionary = StageProgress.load_cleared()
 	var grid := HFlowContainer.new()
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
+	Kit.spacing(grid, SsokTokens.S4, SsokTokens.S4)
 	content.add_child(grid)
 	var first_open: Button = null
 	for level: Dictionary in StageLevels.all():
@@ -40,7 +40,7 @@ func build() -> void:
 		if StageProgress.cleared_with_solution(level.id):
 			text(box, "Cleared with solution", 13, true)
 		var facts := HBoxContainer.new()
-		facts.add_theme_constant_override("separation", 8)
+		Kit.spacing(facts, SsokTokens.S2)
 		box.add_child(facts)
 		text(facts, level.get("course", "Beginner"), 14, true).autowrap_mode = TextServer.AUTOWRAP_OFF
 		text(facts, level.topic, 14, true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -70,17 +70,16 @@ func build() -> void:
 	content.add_child(soon)
 	# Stages that are not playable yet are named in one quiet line, not as locked buttons.
 	var planned := Label.new()
+	_planned = planned
 	planned.name = "Planned"
 	planned.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	planned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	planned.label_settings = SsokTheme.dim_settings()
-	var titles: PackedStringArray = []
-	for title: String in StageLevels.PLANNED:
-		titles.append(tr(title))
-	planned.text = ", ".join(titles)
+	planned.theme_type_variation = &"TypeCaption"
 	content.add_child(planned)
-	var focus_target: Button = first_open if first_open != null else play_buttons.values()[0]
-	focus_target.grab_focus.call_deferred()
+	_refresh_planned()
+	# Keep the stage map heading and card art in view on entry. Tab moves from Back to Play.
+	var back: Button = content.find_child("BackButton", true, false) as Button
+	back.grab_focus.call_deferred()
 
 
 ## A card whose picture runs edge to edge above its padded text.
@@ -88,15 +87,10 @@ func _picture_card(art_id: String) -> Array:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = CARD_WIDTH
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = SsokTheme.BG_SUNKEN
-	style.border_color = SsokTheme.BORDER
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme_type_variation = &"PictureCard"
 	panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 0)
+	Kit.spacing(column, 0)
 	panel.add_child(column)
 	var picture := TextureRect.new()
 	picture.name = "Picture"
@@ -108,10 +102,21 @@ func _picture_card(art_id: String) -> Array:
 	column.add_child(picture)
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+	Kit.spacing(margin, SsokTokens.S4)
 	column.add_child(margin)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	Kit.spacing(box, SsokTokens.S2)
 	margin.add_child(box)
 	return [panel, box]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _planned != null:
+		_refresh_planned()
+
+
+func _refresh_planned() -> void:
+	var titles: PackedStringArray = []
+	for title: String in StageLevels.PLANNED:
+		titles.append(tr(title))
+	_planned.text = ", ".join(titles)

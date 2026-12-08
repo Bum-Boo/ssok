@@ -11,10 +11,19 @@ signal placement_changed()
 signal placement_status_changed(message: String, arguments: Array, translated_arguments: Array[int])
 
 const MAX_NUMERIC_CHARACTERS := 16
+const HOLE_PICK_RADIUS := 24.0
 
 @export var snap_radius: float = 0.025
 
 var graph: ConnectionGraph = ConnectionGraph.new()
+var navigation: BlenderCamera:
+	set(value):
+		if navigation != null and navigation.short_secondary_click.is_connected(_cancel_viewport_edit):
+			navigation.short_secondary_click.disconnect(_cancel_viewport_edit)
+		navigation = value
+		if navigation != null:
+			navigation.edit_active_provider = func() -> bool: return placement_active or transform_active
+			navigation.short_secondary_click.connect(_cancel_viewport_edit)
 var gizmo: TransformGizmo
 var selected_part: PartNode:
 	get:
@@ -355,23 +364,43 @@ func snap(part: PartNode, part_port_id: StringName, other_part: PartNode, other_
 
 
 func connect_wire(first_index: int, first_port_id: StringName, second_index: int, second_port_id: StringName) -> bool:
-	if process_mode == Node.PROCESS_MODE_DISABLED or transform_active or placement_active or first_index < 0 or second_index < 0 or first_index >= _part_nodes.size() or second_index >= _part_nodes.size() or first_index == second_index:
-		return false
-	var first: PartNode = _part_nodes[first_index]
-	var second: PartNode = _part_nodes[second_index]
-	var first_port: Port = first.get_port(first_port_id)
-	var second_port: Port = second.get_port(second_port_id)
-	if first_port == null or second_port == null or first_port.kind != Port.Kind.ELEC or second_port.kind != Port.Kind.ELEC or not _ports_accept(first_port, second_port):
-		return false
-	if _is_port_linked(first_index, first_port_id) or _is_port_linked(second_index, second_port_id):
+	if not wire_rejection(first_index, first_port_id, second_index, second_port_id).is_empty():
 		return false
 	var before: Dictionary = _snapshot()
-	if not snap(first, first_port_id, second, second_port_id):
+	if not snap(_part_nodes[first_index], first_port_id, _part_nodes[second_index], second_port_id):
 		return false
 	_record_action(before)
 	graph_changed.emit()
 	status_changed.emit("Wire connected · Ctrl+Z to undo")
 	return true
+
+
+func electrical_port(part_index: int, port_id: StringName) -> Port:
+	if part_index < 0 or part_index >= _part_nodes.size():
+		return null
+	var port: Port = _part_nodes[part_index].get_port(port_id)
+	return port if port != null and port.kind == Port.Kind.ELEC else null
+
+
+## Empty means connect_wire may attempt the graph edit. UI callers translate these keys.
+func wire_rejection(first_index: int, first_id: StringName, second_index: int, second_id: StringName) -> String:
+	if process_mode == Node.PROCESS_MODE_DISABLED or transform_active or placement_active:
+		return "Finish editing before connecting wires."
+	var first: Port = electrical_port(first_index, first_id)
+	var second: Port = electrical_port(second_index, second_id)
+	if first == null or second == null:
+		return "Choose an electrical port."
+	if first_index == second_index:
+		return "Choose a port on another part."
+	if _is_port_linked(first_index, first_id) or _is_port_linked(second_index, second_id):
+		return "This port already has a wire."
+	if not _ports_accept(first, second):
+		if WireVisuals.is_power_port(first) != WireVisuals.is_power_port(second):
+			return "Power and signal ports connect separately."
+		return "These ports do not match."
+	if graph.links.size() >= MotionSnapshot.MAX_LINKS:
+		return "This project has reached its wire limit."
+	return ""
 
 
 func disconnect_wire(link: Dictionary) -> bool:
@@ -405,17 +434,24 @@ func _text_has_focus() -> bool:
 	return focus != null
 
 
+func _cancel_viewport_edit() -> void:
+	if placement_active:
+		cancel_place()
+	else:
+		cancel_transform()
+
+
 func _input(event: InputEvent) -> void:
 	if placement_active and _placement_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and _press_part != null and not transform_active:
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and event.position.distance_to(_press_position) > 4.0:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT and event.position.distance_to(_press_position) > BlenderCamera.DRAG_THRESHOLD:
 			var moving := _press_part
 			_press_part = null
 			_move_drag = begin_move(moving)
 			if _move_drag:
-				_update_cursor_place(event.position)
+				update_place_cursor(event.position)
 				get_viewport().set_input_as_handled()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_press_part = null
@@ -448,15 +484,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		handled = _handle_key(event as InputEventKey)
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_LEFT and button.alt_pressed and navigation != null:
+			return
 		if transform_active:
-			if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+			if navigation == null and button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 				cancel_transform()
 				handled = true
 			elif button.button_index == MOUSE_BUTTON_LEFT:
 				if (button.pressed and not _gizmo_drag) or (not button.pressed and _gizmo_drag):
 					confirm_transform()
 				handled = true
-		elif button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		elif not placement_active and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 			_begin_click(button.position)
 			handled = true
 	elif event is InputEventMouseMotion and transform_active:
@@ -687,7 +725,8 @@ func _begin_click(screen_position: Vector2) -> void:
 	var query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_direction * 1000.0, 3)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
-		select_part(null)
+		if navigation == null or not navigation.begin_empty_drag(screen_position, select_part.bind(null)):
+			select_part(null)
 		return
 	var collider := hit["collider"] as Node
 	if _selected_part != null and collider.has_meta(&"gizmo_axis"):
@@ -799,7 +838,8 @@ func _start_place(definition: PartDef, moving: PartNode) -> void:
 	_place = {"definition": definition, "moving": moving, "before": _snapshot(),
 		"anchor_port": _anchor_memory.get(definition.id, &""), "target_part": -1, "target_port": &"",
 		"twist": 0, "blocked": true, "reason": "Place it on the floor, or move it over a part to attach.",
-		"transform": source, "source": source, "pending_links": [], "ray_origin": Vector3.ZERO, "ray_direction": Vector3.ZERO}
+		"transform": source, "source": source, "pending_links": [], "ray_origin": Vector3.ZERO,
+		"ray_direction": Vector3.ZERO, "screen_position": Vector2.INF}
 	_ghost = MeshInstance3D.new()
 	_ghost.name = "PlacementGhost"
 	_ghost.mesh = definition.mesh
@@ -823,12 +863,21 @@ func placement_state() -> Dictionary:
 		"pending_links": _place.pending_links.duplicate(true)}
 
 
-func update_place_ray(origin: Vector3, direction: Vector3) -> void:
+func update_place_ray(origin: Vector3, direction: Vector3, screen_position := Vector2.INF) -> void:
 	if not placement_active or not origin.is_finite() or not direction.is_finite() or direction.is_zero_approx():
 		return
 	_place.ray_origin = origin
 	_place.ray_direction = direction.normalized()
-	var hit := _pick_placement_part(origin, direction.normalized())
+	_place.screen_position = screen_position
+	var hit := _pick_placement_part(origin, _place.ray_direction)
+	var candidate: Port
+	if screen_position.is_finite():
+		var projected: Dictionary = _pick_projected_hole(screen_position)
+		if not projected.is_empty():
+			hit = {"part": projected.part}
+			candidate = projected.port
+	elif not hit.is_empty():
+		candidate = _nearest_hit_hole(hit.part, hit.position, _place.ray_direction)
 	_place.target_part = -1
 	_place.target_port = &""
 	_place.blocked = false
@@ -849,18 +898,6 @@ func update_place_ray(origin: Vector3, direction: Vector3) -> void:
 			_place.transform = pose
 	else:
 		var target: PartNode = hit.part
-		var candidate: Port
-		var nearest := INF
-		var facing := -INF
-		for port: Port in target.part_def.ports:
-			if port.kind != Port.Kind.MECH or _is_port_linked(target.graph_index, port.id) or _compatible_anchors(port).is_empty():
-				continue
-			var distance := target.get_port_global_position(port.id).distance_squared_to(hit.position)
-			var visibility := target.get_port_global_normal(port.id).dot(-direction.normalized())
-			if distance < nearest - 0.00000001 or (absf(distance - nearest) <= 0.00000001 and visibility > facing):
-				candidate = port
-				nearest = distance
-				facing = visibility
 		if candidate == null:
 			_place.blocked = true
 			_place.reason = "This part has no matching hole here. Try the floor or another part."
@@ -889,6 +926,69 @@ func update_place_ray(origin: Vector3, direction: Vector3) -> void:
 	placement_changed.emit()
 
 
+func placement_holes() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not placement_active:
+		return result
+	if _place.has("holes"):
+		return _place.holes
+	var occupied: Dictionary = {}
+	for link: Dictionary in graph.links:
+		occupied[[link.a_part, link.a_port]] = true
+		occupied[[link.b_part, link.b_port]] = true
+	for part: PartNode in _part_nodes:
+		if part == _place.moving:
+			continue
+		for port: Port in part.part_def.ports:
+			if port.kind == Port.Kind.MECH and not occupied.has([part.graph_index, port.id]) \
+					and not _compatible_anchors(port).is_empty():
+				result.append({"part": part, "port": port})
+	_place.holes = result
+	return result
+
+
+func _pick_projected_hole(screen_position: Vector2) -> Dictionary:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return {}
+	var nearest: float = HOLE_PICK_RADIUS * HOLE_PICK_RADIUS
+	var chosen: Dictionary = {}
+	for item: Dictionary in placement_holes():
+		var point: Vector3 = item.part.get_port_global_position(item.port.id)
+		if camera.is_position_behind(point):
+			continue
+		var projected: Vector2 = camera.unproject_position(point)
+		var distance: float = projected.distance_squared_to(screen_position)
+		if distance > nearest:
+			continue
+		var direction: Vector3 = camera.project_ray_normal(projected)
+		if item.part.get_port_global_normal(item.port.id).dot(direction) >= 0.0:
+			continue
+		var cover: Dictionary = _pick_placement_part(camera.project_ray_origin(projected), direction)
+		if not cover.is_empty() and cover.part != item.part \
+				and (point - (cover.position as Vector3)).dot(direction) > 0.002:
+			continue
+		nearest = distance
+		chosen = item
+	return chosen
+
+
+func _nearest_hit_hole(target: PartNode, point: Vector3, direction: Vector3) -> Port:
+	var candidate: Port
+	var nearest := INF
+	var facing := -INF
+	for port: Port in target.part_def.ports:
+		if port.kind != Port.Kind.MECH or _is_port_linked(target.graph_index, port.id) or _compatible_anchors(port).is_empty():
+			continue
+		var distance := target.get_port_global_position(port.id).distance_squared_to(point)
+		var visibility := target.get_port_global_normal(port.id).dot(-direction)
+		if distance < nearest - 0.00000001 or (absf(distance - nearest) <= 0.00000001 and visibility > facing):
+			candidate = port
+			nearest = distance
+			facing = visibility
+	return candidate
+
+
 func _compatible_anchors(target: Port) -> Array[Port]:
 	var result: Array[Port] = []
 	var definition: PartDef = _place.definition
@@ -902,7 +1002,7 @@ func _compatible_anchors(target: Port) -> Array[Port]:
 func rotate_place(steps: int) -> void:
 	if placement_active:
 		_place.twist = posmod(_place.twist + steps, 4)
-		update_place_ray(_place.ray_origin, _place.ray_direction)
+		update_place_ray(_place.ray_origin, _place.ray_direction, _place.screen_position)
 
 
 func cycle_anchor() -> void:
@@ -913,7 +1013,7 @@ func cycle_anchor() -> void:
 		if anchors[index].id == _place.anchor_port:
 			_place.anchor_port = anchors[(index + 1) % anchors.size()].id
 			break
-	update_place_ray(_place.ray_origin, _place.ray_direction)
+	update_place_ray(_place.ray_origin, _place.ray_direction, _place.screen_position)
 
 
 func flip_place() -> void:
@@ -938,7 +1038,7 @@ func flip_place() -> void:
 			flipped = port
 	if flipped != null:
 		_place.anchor_port = flipped.id
-		update_place_ray(_place.ray_origin, _place.ray_direction)
+		update_place_ray(_place.ray_origin, _place.ray_direction, _place.screen_position)
 
 
 func commit_place() -> int:
@@ -1138,10 +1238,10 @@ static func _boxes_overlap(first_pose: Transform3D, first: AABB, second_pose: Tr
 	return true
 
 
-func _update_cursor_place(position: Vector2) -> void:
+func update_place_cursor(position: Vector2) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera != null:
-		update_place_ray(camera.project_ray_origin(position), camera.project_ray_normal(position))
+		update_place_ray(camera.project_ray_origin(position), camera.project_ray_normal(position), position)
 
 
 func _placement_input(event: InputEvent) -> bool:
@@ -1164,17 +1264,13 @@ func _placement_input(event: InputEvent) -> bool:
 				return false
 		return true
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if navigation == null and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			cancel_place()
 			return true
-		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			if event.pressed:
-				rotate_place(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
-			return true
-		if event.button_index == MOUSE_BUTTON_LEFT:
+		if event.button_index == MOUSE_BUTTON_LEFT and not event.alt_pressed:
 			if (event.pressed and not _move_drag) or (not event.pressed and _move_drag):
 				if get_viewport().gui_get_hovered_control() == null:
-					_update_cursor_place(event.position)
+					update_place_cursor(event.position)
 					commit_place()
 				elif _move_drag:
 					cancel_place()

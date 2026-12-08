@@ -7,9 +7,21 @@ extends VBoxContainer
 signal status_changed(source: String, arguments: Array, is_error: bool)
 signal copy_requested(record: Dictionary, robot: Dictionary)
 signal delete_requested(robot: Dictionary)
+signal count_changed(count: int)
+signal offline
+signal share_requested
 
-const CARD_WIDTH: float = 208.0
-const UNAVAILABLE: String = "The online robot library is not set up in this version. Your projects stay on this device."
+var stage_copy: bool = false
+var _show_featured: bool = false
+var _filters: Array[Control] = []
+var _split: HBoxContainer
+var _detail_frame: KitCard
+var _empty_state: KitEmptyState
+var _catalog_is_empty: bool = false
+var _empty_upload: KitButton
+
+const CARD_WIDTH: float = 220.0
+const UNAVAILABLE: String = "The online library is offline. You can still open featured robots."
 
 var client: SupabaseLibrary
 var search_edit: LineEdit
@@ -53,11 +65,13 @@ var _busy: bool = false
 func _ready() -> void:
 	name = "Library"
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 8)
 	_unavailable = Label.new()
 	_unavailable.text = UNAVAILABLE
 	_unavailable.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_unavailable)
+	_split = HBoxContainer.new()
+	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(_split)
 	_build_browse()
 	_build_detail()
 	_refresh_availability()
@@ -75,16 +89,37 @@ func available() -> bool:
 
 func _refresh_availability() -> void:
 	_unavailable.visible = not available()
-	_browse.visible = not detail.visible
 	for control: Control in _online_filters:
-		control.visible = available()
+		control.visible = available() and not _show_featured
+	_update_catalogs()
+
+
+func select_featured(featured: bool) -> void:
+	_show_featured = featured
+	show_list()
+	_refresh_availability()
+	if not featured:
+		activate()
+
+
+func set_upload_available(eligible: bool) -> void:
+	_empty_upload.disabled = not eligible
+
+
+func _update_catalogs() -> void:
+	grid.visible = not _show_featured and available()
+	_empty_state.visible = not _show_featured and available() and _catalog_is_empty
+	_empty.visible = not _show_featured and available() and not _catalog_is_empty and rows.is_empty() and _loaded_once and grid.get_child_count() == 0
+	_featured_grid.visible = _show_featured or not available() or _empty_state.visible
+	if _show_featured:
+		more_button.hide()
 
 
 func _build_browse() -> void:
 	_browse = VBoxContainer.new()
 	_browse.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_browse.add_theme_constant_override("separation", 8)
-	add_child(_browse)
+	_browse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_split.add_child(_browse)
 	var filters: HFlowContainer = _row()
 	_browse.add_child(filters)
 	_online_filters.append(filters)
@@ -96,15 +131,17 @@ func _build_browse() -> void:
 	search_edit.clear_button_enabled = true
 	search_edit.text_submitted.connect(func(_text: String) -> void: refresh())
 	filters.add_child(search_edit)
-	sort_picker = OptionButton.new()
+	sort_picker = KitSelect.create()
 	sort_picker.name = "LibrarySort"
+	sort_picker.fit_to_longest_item = true
 	sort_picker.add_item("Newest", 0)
 	sort_picker.add_item("Popular", 1)
 	sort_picker.tooltip_text = "Sort"
 	sort_picker.item_selected.connect(func(_index: int) -> void: refresh())
 	filters.add_child(sort_picker)
-	tag_picker = OptionButton.new()
+	tag_picker = KitSelect.create()
 	tag_picker.name = "LibraryTag"
+	tag_picker.fit_to_longest_item = true
 	tag_picker.add_item("All tags")
 	tag_picker.set_item_metadata(0, "")
 	for tag: String in RobotTags.USER + RobotTags.AUTO:
@@ -113,7 +150,7 @@ func _build_browse() -> void:
 	tag_picker.tooltip_text = "Tag"
 	tag_picker.item_selected.connect(func(_index: int) -> void: refresh())
 	filters.add_child(tag_picker)
-	var search: Button = _full(SsokTheme.button("Search", "search"))
+	var search: Button = _full(Kit.button("Search", "search"))
 	search.pressed.connect(refresh)
 	filters.add_child(search)
 	var code_row: HFlowContainer = _row()
@@ -130,7 +167,7 @@ func _build_browse() -> void:
 	code_edit.custom_minimum_size.x = 120
 	code_edit.text_submitted.connect(func(_text: String) -> void: open_code(code_edit.text))
 	code_row.add_child(code_edit)
-	var code_button: Button = _full(SsokTheme.button("Load by code", "download"))
+	var code_button: Button = _full(Kit.button("Load by code", "download"))
 	code_button.pressed.connect(func() -> void: open_code(code_edit.text))
 	code_row.add_child(code_button)
 	_scroll = ScrollContainer.new()
@@ -142,45 +179,42 @@ func _build_browse() -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(list)
-	var featured_heading := Label.new()
-	featured_heading.text = "Featured robots"
-	featured_heading.theme_type_variation = &"SectionLabel"
-	list.add_child(featured_heading)
-	_featured_grid = GridContainer.new()
-	_featured_grid.name = "FeaturedRobots"
-	_featured_grid.add_theme_constant_override("h_separation", 10)
-	_featured_grid.add_theme_constant_override("v_separation", 10)
-	list.add_child(_featured_grid)
-	for robot: Dictionary in RobotLineup.ROBOTS:
-		_featured_grid.add_child(_card(robot, true))
-	var community_heading := Label.new()
-	community_heading.text = "Shared robots"
-	community_heading.theme_type_variation = &"SectionLabel"
-	list.add_child(community_heading)
-	_online_filters.append(community_heading)
 	grid = GridContainer.new()
 	grid.name = "LibraryCards"
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
 	list.add_child(grid)
 	_empty = Label.new()
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_empty.visible = false
+	_empty.hide()
+	_empty_upload = Kit.button("Upload my robot", "upload")
+	_empty_upload.pressed.connect(func() -> void: share_requested.emit())
+	_empty_state = KitEmptyState.create("library-big", "No robots have been uploaded yet", "Be the first to upload a robot!", _empty_upload)
+	_empty_state.hide()
+	list.add_child(_empty_state)
 	list.add_child(_empty)
-	more_button = _full(SsokTheme.button("Show more", "chevron-right"))
-	more_button.visible = false
+	_featured_grid = GridContainer.new()
+	_featured_grid.name = "FeaturedRobots"
+	list.add_child(_featured_grid)
+	for robot: Dictionary in RobotLineup.ROBOTS:
+		_featured_grid.add_child(_card(robot, true))
+	more_button = Kit.button("Show more", "chevron-right", &"ghost")
+	more_button.hide()
 	more_button.pressed.connect(func() -> void: _load_page(rows.size()))
 	list.add_child(more_button)
 	_scroll.resized.connect(_fit_columns)
 
 
+
 func _build_detail() -> void:
 	detail = VBoxContainer.new()
 	detail.name = "LibraryDetail"
-	detail.visible = false
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_child(detail)
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_detail_frame = KitCard.create(detail)
+	_detail_frame.custom_minimum_size.x = 274
+	_detail_frame.hide()
+	detail.hide()
+	_split.add_child(_detail_frame)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -188,18 +222,15 @@ func _build_detail() -> void:
 	detail.add_child(scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 8)
 	scroll.add_child(body)
-	var back: Button = _full(SsokTheme.button("Back to the library", "arrow-left"))
+	var back: Button = _full(Kit.button("Back to the library", "arrow-left"))
 	back.name = "LibraryBack"
 	back.pressed.connect(show_list)
 	body.add_child(back)
 	var top := HFlowContainer.new()
-	top.add_theme_constant_override("h_separation", 14)
-	top.add_theme_constant_override("v_separation", 8)
 	body.add_child(top)
 	_detail_thumb = TextureRect.new()
-	_detail_thumb.custom_minimum_size = Vector2(320, 180)
+	_detail_thumb.custom_minimum_size = Vector2(220, 138)
 	_detail_thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	top.add_child(_detail_thumb)
@@ -210,7 +241,7 @@ func _build_detail() -> void:
 	_detail_title = Label.new()
 	_detail_title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_title.label_settings = SsokTheme.title_settings()
+	_detail_title.theme_type_variation = &"TypeTitle"
 	info.add_child(_detail_title)
 	_detail_byline = Label.new()
 	_detail_byline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -218,7 +249,7 @@ func _build_detail() -> void:
 	_detail_tags = Label.new()
 	_detail_tags.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_detail_tags.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_tags.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	_detail_tags.theme_type_variation = &"TypeCaption"
 	info.add_child(_detail_tags)
 	_detail_code = Label.new()
 	_detail_code.name = "LibraryDetailCode"
@@ -233,17 +264,17 @@ func _build_detail() -> void:
 	info.add_child(_parent_button)
 	var actions: HFlowContainer = _row()
 	body.add_child(actions)
-	load_button = MenuScreen.primary(_full(SsokTheme.button("Load a copy", "download")))
+	load_button = Kit.button(_copy_caption(), "download", &"primary")
 	load_button.name = "LibraryLoad"
 	load_button.pressed.connect(request_copy)
 	actions.add_child(load_button)
-	like_button = _full(SsokTheme.button("Like", "heart"))
+	like_button = _full(Kit.button("Like", "heart"))
 	like_button.name = "LibraryLike"
 	like_button.toggle_mode = true
 	like_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	like_button.pressed.connect(_toggle_like)
 	actions.add_child(like_button)
-	copy_button = _full(SsokTheme.button("Copy code and link", "copy"))
+	copy_button = _full(Kit.button("Copy code and link", "copy"))
 	copy_button.name = "LibraryCopy"
 	copy_button.pressed.connect(func() -> void: copy_share(current))
 	actions.add_child(copy_button)
@@ -257,14 +288,14 @@ func _build_detail() -> void:
 	report_button.get_popup().add_item("Something else", 3)
 	report_button.get_popup().id_pressed.connect(func(id: int) -> void: _report(SupabaseLibrary.REPORT_REASONS[id]))
 	actions.add_child(report_button)
-	delete_button = _full(SsokTheme.button("Delete from the library", "trash"))
+	delete_button = _full(Kit.button("Delete from the library", "trash"))
 	delete_button.name = "LibraryDelete"
 	delete_button.pressed.connect(func() -> void: delete_requested.emit(current))
 	actions.add_child(delete_button)
 	var note := Label.new()
-	note.text = "Loading makes a copy in My robots. Its code runs only when you press “Run”."
+	note.text = "Opens as a copy. Code runs when you press “Run”."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	note.theme_type_variation = &"TypeCaption"
 	body.add_child(note)
 	_remix_heading = Label.new()
 	_remix_heading.text = "Remixes of this robot"
@@ -278,12 +309,12 @@ func _build_detail() -> void:
 ## Called when the Library tab is shown. Only now does the app contact the server.
 func activate() -> void:
 	_refresh_availability()
-	if available() and not _loaded_once and not detail.visible:
+	if available() and not _show_featured and not _loaded_once and not detail.visible:
 		refresh()
 
 
 func refresh() -> void:
-	if not available():
+	if not available() or _show_featured:
 		return
 	_loaded_once = true
 	show_list()
@@ -291,8 +322,10 @@ func refresh() -> void:
 
 
 func show_list() -> void:
-	detail.visible = false
-	_browse.visible = true
+	_generation += 1
+	detail.hide()
+	_detail_frame.hide()
+	_browse.show()
 	current = {}
 
 
@@ -305,18 +338,31 @@ func _load_page(offset: int) -> void:
 	_list_generation += 1
 	var generation: int = _list_generation
 	if offset == 0:
+		_catalog_is_empty = false
 		rows.clear()
 		for child: Node in grid.get_children():
+			grid.remove_child(child)
 			child.queue_free()
-	more_button.visible = false
-	_empty.visible = false
+		for _index: int in 6:
+			var placeholder: KitCard = KitCard.create()
+			placeholder.custom_minimum_size = Vector2(CARD_WIDTH, 146)
+			grid.add_child(placeholder)
+		_fit_columns()
+	more_button.hide()
+	_empty.hide()
+	_update_catalogs()
 	status_changed.emit("Loading robots...", [], false)
 	var response: Dictionary = await client.list(options(offset))
 	if generation != _list_generation or not is_inside_tree():
 		return
+	if offset == 0:
+		for child: Node in grid.get_children():
+			grid.remove_child(child)
+			child.queue_free()
 	if not response.ok:
 		status_changed.emit(response.error, [], true)
-		_show_empty("Could not load the library.")
+		_loaded_once = false
+		offline.emit()
 		return
 	var page: Array = response.rows
 	rows.append_array(page)
@@ -325,29 +371,24 @@ func _load_page(offset: int) -> void:
 	_fit_columns()
 	more_button.visible = page.size() >= SupabaseLibrary.PAGE_SIZE
 	if rows.is_empty():
-		_show_empty("No robots match. Try another search or tag." if not search_edit.text.strip_edges().is_empty() or tag_picker.selected > 0 else "No robots have been shared yet. Run one of yours and share it!")
+		_catalog_is_empty = search_edit.text.strip_edges().is_empty() and tag_picker.selected == 0
+		SsokLocale.bind(_empty, "No robots match. Try another search or tag.")
+	count_changed.emit(rows.size())
+	_update_catalogs()
 	status_changed.emit("Showing %d shared robots.", [rows.size()], false)
 	_load_thumbnails(page, generation)
 
 
-func _show_empty(source: String) -> void:
-	SsokLocale.bind(_empty, source)
-	_empty.visible = true
-
-
 func _card(robot: Dictionary, featured: bool = false) -> Control:
-	var card := PanelContainer.new()
+	var card := KitCard.create()
 	card.name = "Featured_" + str(robot.id) if featured else "Card_" + str(robot.get("share_code", "")).replace("-", "")
 	card.custom_minimum_size.x = CARD_WIDTH * SsokTheme.ui_scale
 	card.focus_mode = Control.FOCUS_ALL
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	card.tooltip_text = str(robot.get("title", ""))
 	card.set_meta("robot", robot)
-	var normal: StyleBoxFlat = _card_style(SsokTheme.BORDER)
-	var focused: StyleBoxFlat = _card_style(SsokTheme.ACCENT)
-	card.add_theme_stylebox_override("panel", normal)
-	card.focus_entered.connect(func() -> void: card.add_theme_stylebox_override("panel", focused))
-	card.focus_exited.connect(func() -> void: card.add_theme_stylebox_override("panel", normal))
+	card.focus_entered.connect(func() -> void: card.theme_type_variation = &"FocusedCard")
+	card.focus_exited.connect(func() -> void: card.theme_type_variation = &"Card")
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		var click: InputEventMouseButton = event as InputEventMouseButton
 		if (click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT) or event.is_action_pressed("ui_accept"):
@@ -358,11 +399,10 @@ func _card(robot: Dictionary, featured: bool = false) -> Control:
 				open_robot(str(robot.get("id", ""))))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 2)
 	card.add_child(box)
 	var picture := TextureRect.new()
 	picture.name = "Thumbnail"
-	picture.custom_minimum_size = Vector2(CARD_WIDTH - 16, (CARD_WIDTH - 16) * 9.0 / 16.0) * SsokTheme.ui_scale
+	picture.custom_minimum_size = Vector2(CARD_WIDTH - 32, (CARD_WIDTH - 32) * 10.0 / 16.0) * SsokTheme.ui_scale
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -371,26 +411,25 @@ func _card(robot: Dictionary, featured: bool = false) -> Control:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	title.text = str(robot.get("title", ""))
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.add_theme_font_size_override("font_size", SsokTheme.font_size(16))
+	title.theme_type_variation = &"TypeSection"
 	box.add_child(title)
 	if featured:
 		picture.texture = RobotLineup.thumbnail(robot)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_add_card_open(box, robot, true)
 		return card
 	var byline := Label.new()
 	byline.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	byline.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	byline.add_theme_font_size_override("font_size", SsokTheme.font_size(14))
-	byline.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	byline.theme_type_variation = &"TypeCaption"
 	byline.text = "%s · %s" % [str(robot.get("nickname", "")), _date(robot)]
 	box.add_child(byline)
 	# The bundled font has no heart glyph, so likes use the icon set.
 	var meta_row := HBoxContainer.new()
-	meta_row.add_theme_constant_override("separation", 4)
 	box.add_child(meta_row)
 	var heart := TextureRect.new()
 	heart.texture = SsokTheme.icon("heart")
-	heart.custom_minimum_size = Vector2.ONE * SsokTheme.font_size(14)
+	heart.custom_minimum_size = Vector2.ONE * SsokTokens.S4
 	heart.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	heart.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	heart.modulate = SsokTheme.TEXT_DIM
@@ -399,23 +438,47 @@ func _card(robot: Dictionary, featured: bool = false) -> Control:
 	meta.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	meta.add_theme_font_size_override("font_size", SsokTheme.font_size(14))
-	meta.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
+	meta.theme_type_variation = &"TypeCaption"
 	meta.text = "%d  %s" % [int(robot.get("like_count", 0)), _tag_text(robot)]
 	meta_row.add_child(meta)
+	meta.name = "RobotTags"
+	_add_card_open(box, robot, false)
 	for child: Control in [title, byline, meta_row, heart, meta]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return card
 
 
-func _card_style(border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = SsokTheme.BG_RAISED
-	style.border_color = border
-	style.set_border_width_all(2 if border == SsokTheme.ACCENT else 1)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(8)
-	return style
+func _copy_caption() -> String:
+	return "Open in Free building" if stage_copy else "Open and play"
+
+
+func _add_card_open(box: VBoxContainer, robot: Dictionary, featured: bool) -> void:
+	var open: KitButton = Kit.button(_copy_caption(), "", &"secondary", SsokTokens.SMALL)
+	open.name = "OpenAndPlay"
+	open.pressed.connect(func() -> void:
+		if featured:
+			var copy: Dictionary = robot.duplicate()
+			copy.featured = true
+			copy.project = RobotLineup.project(robot)
+			_request_robot_copy(copy)
+		else:
+			_copy_from_card(str(robot.get("id", ""))))
+	box.add_child(open)
+
+
+func _copy_from_card(id: String) -> void:
+	if not available():
+		return
+	_generation += 1
+	var generation: int = _generation
+	status_changed.emit("Opening the robot...", [], false)
+	var response: Dictionary = await client.detail(id)
+	if generation != _generation or not is_visible_in_tree():
+		return
+	if not response.ok or response.robot.is_empty():
+		status_changed.emit(response.error if not response.ok else "This robot is no longer in the library.", [], true)
+		return
+	_request_robot_copy(response.robot)
 
 
 func _load_thumbnails(page: Array, generation: int) -> void:
@@ -459,6 +522,7 @@ func open_code(text: String, ask_to_load: bool = false) -> void:
 		code_edit.text = code
 		await _show_detail(response.robot, generation)
 		if ask_to_load and generation == _generation:
+			current.from_share_link = true
 			request_copy()
 
 
@@ -467,7 +531,7 @@ func _open_featured(robot: Dictionary) -> void:
 	current = robot.duplicate()
 	current["featured"] = true
 	current["project"] = RobotLineup.project(robot)
-	_browse.hide()
+	_detail_frame.show()
 	detail.show()
 	_detail_title.text = robot.title
 	SsokLocale.bind(_detail_byline, robot.description)
@@ -498,8 +562,8 @@ func open_robot(id: String) -> void:
 
 func _show_detail(robot: Dictionary, generation: int) -> void:
 	current = robot
-	_browse.visible = false
-	detail.visible = true
+	_detail_frame.show()
+	detail.show()
 	_detail_title.text = str(robot.get("title", ""))
 	for control: Control in [_detail_code, like_button, copy_button, _remix_list]:
 		control.show()
@@ -595,11 +659,15 @@ func _report(reason: String) -> void:
 func request_copy() -> void:
 	if current.is_empty():
 		return
-	var record: Dictionary = ProjectStore.parse(JSON.stringify(current.get("project", {})))
+	_request_robot_copy(current)
+
+
+func _request_robot_copy(robot: Dictionary) -> void:
+	var record: Dictionary = ProjectStore.parse(JSON.stringify(robot.get("project", {})))
 	if record.is_empty():
 		status_changed.emit("This shared robot cannot be opened here. It may need a newer version of ssok.", [], true)
 		return
-	copy_requested.emit(record, current)
+	copy_requested.emit(record, robot)
 
 
 func copy_share(robot: Dictionary) -> void:
@@ -654,7 +722,7 @@ func _notification(what: int) -> void:
 		for child: Node in grid.get_children():
 			var robot: Dictionary = child.get_meta("robot", {})
 			if not robot.is_empty():
-				var meta: Label = child.get_child(0).get_child(3).get_child(1)
+				var meta: Label = child.find_child("RobotTags", true, false)
 				meta.text = "%d  %s" % [int(robot.get("like_count", 0)), _tag_text(robot)]
 		if not current.is_empty():
 			_detail_tags.text = _tag_text(current)
@@ -666,15 +734,11 @@ func _notification(what: int) -> void:
 
 ## SsokTheme has no LinkButton colors; the engine default is unreadable on the light panel.
 func _link(link: LinkButton) -> LinkButton:
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		link.add_theme_color_override(state, SsokTheme.ACCENT)
 	return link
 
 
 func _row() -> HFlowContainer:
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
 	return row
 
 

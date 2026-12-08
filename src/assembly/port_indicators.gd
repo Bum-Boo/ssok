@@ -21,6 +21,8 @@ var _ring_signature: int = 0
 var _free_ports: Array[Dictionary] = []
 var _bolt_ports: Array[Dictionary] = []
 var _run_mode: RunMode
+var placement_source: AssemblyMode
+var _snap_halos: MultiMeshInstance3D
 
 
 func _init() -> void:
@@ -32,9 +34,15 @@ func _init() -> void:
 	ring_material.set_shader_parameter("core_inner", (RING_INNER_RADIUS - HALO_INNER_RADIUS) / band)
 	ring_material.set_shader_parameter("core_outer", (RING_OUTER_RADIUS - HALO_INNER_RADIUS) / band)
 	rings.material_override = ring_material
-	rings.multimesh = _multimesh(_ring_mesh(), true)
+	rings.multimesh = _multimesh(ring_mesh(), true)
 	rings.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rings)
+	_snap_halos = MultiMeshInstance3D.new()
+	_snap_halos.name = "CompatibleHoleHalos"
+	_snap_halos.multimesh = _multimesh(rings.multimesh.mesh, true)
+	_snap_halos.material_override = ring_material
+	_snap_halos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_snap_halos)
 	bolts = MultiMeshInstance3D.new()
 	bolts.name = "LinkedHoleBolts"
 	var head := CylinderMesh.new()
@@ -86,6 +94,40 @@ func apply_theme() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(_run_mode) and _run_mode.is_built():
 		_update_bolt_transforms()
+	_update_snap_halos()
+
+
+func _update_snap_halos() -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_snap_halos.visible = placement_source != null and placement_source.placement_active and camera != null
+	if not _snap_halos.visible:
+		return
+	var poses: Array[Transform3D] = []
+	for item: Dictionary in placement_source.placement_holes():
+		var normal: Vector3 = item.part.get_port_global_normal(item.port.id)
+		var point: Vector3 = item.part.get_port_global_position(item.port.id) + normal * FACE_OFFSET
+		if camera.is_position_behind(point):
+			continue
+		var screen: Vector2 = camera.unproject_position(point)
+		if not get_viewport().get_visible_rect().has_point(screen) or normal.dot(camera.project_ray_normal(screen)) >= 0.0:
+			continue
+		var radius: float = world_radius_at(camera, point, AssemblyMode.HOLE_PICK_RADIUS * 0.5)
+		var scale: float = maxf(radius / HALO_OUTER_RADIUS, 1.0)
+		var face := Basis(camera.global_basis.x, camera.global_basis.z, -camera.global_basis.y)
+		poses.append(Transform3D(face.scaled(Vector3.ONE * scale), to_local(point)))
+	_snap_halos.multimesh.instance_count = poses.size()
+	for index: int in poses.size():
+		_snap_halos.multimesh.set_instance_transform(index, poses[index])
+		_snap_halos.multimesh.set_instance_color(index, Color(SsokTheme.ACCENT, 1.0))
+
+
+static func world_radius_at(camera: Camera3D, point: Vector3, pixels: float) -> float:
+	var depth: float = (point - camera.global_position).dot(-camera.global_basis.z)
+	var meters_per_pixel := (camera.size if camera.projection == Camera3D.PROJECTION_ORTHOGONAL \
+		else 2.0 * depth * tan(deg_to_rad(camera.fov) * 0.5))
+	var viewport_size: Vector2 = camera.get_viewport().get_visible_rect().size
+	meters_per_pixel /= maxf(viewport_size.x if camera.keep_aspect == Camera3D.KEEP_WIDTH else viewport_size.y, 1.0)
+	return meters_per_pixel * pixels
 
 
 func _rebuild_graph() -> void:
@@ -206,7 +248,7 @@ func _multimesh(mesh: Mesh, colors: bool) -> MultiMesh:
 	return instances
 
 
-func _ring_mesh() -> ArrayMesh:
+static func ring_mesh() -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
