@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PartDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/core/port.gd" id="1"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Material"]
+albedo_color = Color(0.30, 0.53, 0.58, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="Standoff"]
+material = SubResource("Material")
+size = Vector3(0.014, 0.014, 0.016)
+
+[sub_resource type="Resource" id="Back"]
+script = ExtResource("1")
+id = &"mount_back"
+local_position = Vector3(0, 0, -0.008)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Front"]
+script = ExtResource("1")
+id = &"mount_front"
+local_position = Vector3(0, 0, 0.012)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("2")
+id = &"kit_field_sonar_mount"
+display_name = "Sonar standoff"
+mesh = SubResource("Standoff")
+ports = Array[ExtResource("1")]([SubResource("Back"), SubResource("Front")])
+mass_kg = 0.006
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.007, -0.007, -0.008, 0.014, 0.014, 0.016)])
