@@ -1,0 +1,192 @@
+class_name TutorialPanel
+extends KitModal
+
+signal panel_closed
+
+const STEPS: Array[Dictionary] = [
+	{
+		"title": "Build with interchangeable parts",
+		"icon": "box",
+		"body": "Start in Lab with an empty workbench. Drag a plate from the tray onto the floor, then drag a beam onto one of its holes. The same 20 mm-pitch beams, plates and brackets can form many different structures.",
+		"hint": "The kit uses ssok's own virtual dimensions, not a certified commercial standard. Motors are complete units; structural beams, plates and covers remain separate.",
+	},
+	{
+		"title": "Start with a robot",
+		"icon": "box",
+		"body": "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code.",
+		"hint": "Look around: middle mouse to orbit, Shift + middle mouse to pan, wheel to zoom.",
+	},
+	{
+		"title": "Add and connect parts",
+		"icon": "cpu",
+		"body": "In edit mode, find a part in the tray and drag it onto a hole. You can also click a tray part, then click the 3D view to place it. A preview shows where it will attach.\n\nMechanical connections hold parts together. Electrical connections map servos to board pins; code must use the pins actually wired in your robot.",
+		"hint": "Ctrl + Z undoes an addition, deletion or transform. Selection alone does not disconnect parts.",
+	},
+	{
+		"title": "Place and turn parts",
+		"icon": "move",
+		"body": "While placing, R or the wheel turns the part by 90 degrees. Shift + R turns the other way. Tab picks another anchor hole; F flips to the other face. Click to attach. Esc or right-click cancels.\n\nDrag a placed part to attach it somewhere else. Cancelling restores its original position and connections.",
+		"hint": "Use Frame robot to fit the view. Part scaling is not supported; the vertical axis is Y.",
+	},
+	{
+		"title": "Drive with WASD",
+		"icon": "gamepad-2",
+		"body": "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands.",
+		"hint": "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume.",
+	},
+	{
+		"title": "Run your own servo code",
+		"icon": "code-xml",
+		"body": "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose.",
+		"hint": "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code.",
+	},
+	{
+		"title": "Build a program from blocks",
+		"icon": "code-xml",
+		"body": "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. “Run” starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact.",
+		"hint": "Use Tab and Shift + Tab to move between controls. Esc leaves the code editor and closes dialogs. Robot controls pause while a UI control has focus.",
+	},
+	{
+		"title": "Save and share your robot",
+		"icon": "folder-open",
+		"body": "Open Projects or press Ctrl / Cmd + S. Name your robot and choose Save a snapshot. Each save keeps earlier versions. Select a saved project and Open selected to restore its assembly and code without running it.\n\nExport project gives you portable JSON; the browser downloads a file. To open a shared project, paste its JSON in Import / export and choose Import project, then confirm replacement.",
+		"hint": "Projects are stored on this device. Keep an exported copy before clearing browser data or changing computers. Loading a starter asks before replacing unsaved work.",
+	},
+	{
+		"title": "Explore the AI motion lab",
+		"icon": "flask-conical",
+		"body": "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it.",
+		"hint": "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore.",
+	},
+	{
+		"title": "Try the physics humanoid",
+		"icon": "gamepad-2",
+		"body": "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent.",
+		"hint": "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. The pickup lab searches bounded parameters.",
+	},
+	{
+		"title": "Modular humanoid and pickup lab",
+		"icon": "flask-conical",
+		"body": "Choose Answer: construction-kit humanoid, then open AI motion lab. Start locally or connect Luna, increase parallel trials from 1 to 4, select a measured result and save it. Saved scenarios must be replayed before applying; paid API calls need explicit consent.",
+		"hint": "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore.",
+	},
+]
+
+var current_step: int = 0
+var heading: Label
+var body_label: Label
+var hint_label: Label
+var step_label: Label
+var next_button: Button
+var previous_button: Button
+var restart_button: Button
+var close_button: Button
+var _step_icon: TextureRect
+var _progress: ProgressBar
+var _scroll: ScrollContainer
+
+
+func _ready() -> void:
+	setup("Tutorial")
+	closed.connect(func() -> void: panel_closed.emit())
+	var layout: VBoxContainer = body
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	step_label = Label.new()
+	step_label.theme_type_variation = &"AccentCaption"
+	header.add_child(step_label)
+	_progress = ProgressBar.new()
+	_progress.show_percentage = false
+	_progress.max_value = STEPS.size()
+	_progress.custom_minimum_size.y = 4
+
+	layout.add_child(_progress)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(_scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Kit.spacing(content, SsokTokens.S5)
+	_scroll.add_child(content)
+	_step_icon = TextureRect.new()
+	_step_icon.custom_minimum_size = Vector2(40, 40)
+	_step_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_step_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_step_icon.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_step_icon.modulate = SsokTheme.ACCENT
+	content.add_child(_step_icon)
+	heading = _label(content, 16)
+	heading.theme_type_variation = &"TypeSection"
+	body_label = _label(content, 16)
+	var hint_card := PanelContainer.new()
+	content.add_child(hint_card)
+	hint_label = _label(hint_card, 14)
+	hint_label.theme_type_variation = &"AccentCaption"
+	layout.add_child(HSeparator.new())
+	var actions := HBoxContainer.new()
+	layout.add_child(actions)
+	restart_button = _button(actions, "Restart tutorial", restart)
+	restart_button.theme_type_variation = &"QuietButton"
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(spacer)
+	previous_button = _button(actions, "Previous", func() -> void: show_step(current_step - 1))
+	next_button = _button(actions, "Next", _next)
+	next_button.theme_type_variation = &"PrimaryButton"
+	close_button = _button(layout, "Close and try it", close_panel)
+	close_button.theme_type_variation = &"QuietButton"
+	show_step(current_step)
+
+
+func open_panel() -> void:
+	var available: Vector2i = get_tree().root.size - Vector2i(48, 48)
+	present(Vector2i(mini(700, available.x), mini(620, available.y)))
+	next_button.grab_focus()
+
+
+func close_panel() -> void:
+	close()
+
+
+func show_step(index: int) -> void:
+	current_step = clampi(index, 0, STEPS.size() - 1)
+	var step: Dictionary = STEPS[current_step]
+	SsokLocale.bind(step_label, "Step %d of %d", [current_step + 1, STEPS.size()])
+	SsokLocale.bind(heading, step.title)
+	SsokLocale.bind(body_label, step.body)
+	SsokLocale.bind(hint_label, step.hint)
+	_step_icon.texture = SsokTheme.icon(step.icon)
+	_progress.value = current_step + 1
+	previous_button.disabled = current_step == 0
+	restart_button.disabled = current_step == 0
+	next_button.text = "Finish tutorial" if current_step == STEPS.size() - 1 else "Next"
+	_scroll.scroll_vertical = 0
+
+
+func restart() -> void:
+	show_step(0)
+	next_button.grab_focus()
+
+
+func _next() -> void:
+	if current_step == STEPS.size() - 1:
+		close_panel()
+	else:
+		show_step(current_step + 1)
+
+
+static func _label(parent: Control, font_size: int) -> Label:
+	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.theme_type_variation = &"TypeSection" if font_size >= 18 else &"TypeBody"
+	parent.add_child(label)
+	return label
+
+
+static func _button(parent: Control, text: String, action: Callable) -> Button:
+	var button: Button = SsokTheme.button(text)
+	button.focus_mode = Control.FOCUS_ALL
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
