@@ -40,11 +40,19 @@ static func create_overview(title: String, goal: String) -> KitStageOverview:
 	var lifetime := Timer.new()
 	lifetime.one_shot = true
 	lifetime.wait_time = 3.0
-	lifetime.autostart = true
 	lifetime.ignore_time_scale = true
 	lifetime.timeout.connect(card.dismiss)
 	card.add_child(lifetime)
+	card.ready.connect(card._start_lifetime.bind(lifetime))
 	return card
+
+
+func _start_lifetime(lifetime: Timer) -> void:
+	# First-use WebGL shader compilation can take longer than the card's entire lifetime.
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+	if is_inside_tree() and visible:
+		lifetime.start()
 
 
 func dismiss() -> void:
