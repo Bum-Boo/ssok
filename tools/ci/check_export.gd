@@ -5,8 +5,12 @@ var _files: Array[String] = []
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() != 3 or not ProjectSettings.load_resource_pack(args[0]):
+	if args.size() < 3 or args.size() > 4 or not ProjectSettings.load_resource_pack(args[0]):
 		push_error("Expected a readable export pack and output manifest path")
+		quit(1)
+		return
+	if args.size() == 4 and (args[2] != "Web" or not ProjectSettings.load_resource_pack(args[3], false)):
+		push_error("Expected a readable deferred Web workshop pack")
 		quit(1)
 		return
 	_scan("res://")

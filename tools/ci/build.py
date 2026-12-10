@@ -17,10 +17,11 @@ import zipfile
 
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT))
-from tools.ci.install_godot import BUILD
+from tools.ci.install_godot import BUILD, VERSION, digest
 from tools.ci.install_nsis import install as install_nsis
 from tools.ci.desktop_package import audit_macos, audit_windows, build_installer, extract_macos, package_zip
 from tools.ci.stage_identity import write_identity
+from tools.ci.web_workshop_pack import split_web_pack
 
 # Files reached from the bundled documentation, kept outside the application pack.
 DOCUMENTATION_REFERENCES = (
@@ -244,17 +245,21 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=PROJECT / "build")
     parser.add_argument("--platforms", nargs="+", choices=["Web", "Linux", "Windows", "macOS"],
                         default=["Web", "Linux", "Windows", "macOS"])
+    parser.add_argument("--web-template", type=Path, help="Use the template from build_web_template.py (Linux/Windows hosts)")
     parser.add_argument("--makensis", default=os.environ.get("MAKENSIS", "makensis"))
     args = parser.parse_args()
 
     if not re.fullmatch(r"[A-Za-z0-9._-]+", args.version):
         parser.error("Version must contain only letters, numbers, dots, hyphens and underscores")
+    if args.web_template and ("Web" not in args.platforms or sys.platform not in {"win32", "linux"}):
+        parser.error("--web-template requires a Web export on a Linux or Windows host")
     actual = subprocess.check_output([args.godot, "--version"], text=True).strip()
     if actual != BUILD:
         parser.error(f"Expected {BUILD}, got {actual}")
     initial_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT, capture_output=True, text=True)
     initial_status = subprocess.run(["git", "status", "--porcelain"], cwd=PROJECT, capture_output=True, text=True)
     output = args.output.resolve()
+    web_template = None
     write_identity(PROJECT)
     logs = output / "export-logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -267,7 +272,8 @@ def main() -> None:
     execute([args.godot, "--headless", "--path", str(PROJECT), "--editor", "--import", "--quit"], logs / "import.log")
     base = [args.godot, "--headless", "--path", str(PROJECT)]
     with tempfile.TemporaryDirectory(prefix="ssok-browser-layout-") as temporary:
-        environment = dict(os.environ, XDG_DATA_HOME=temporary, XDG_CONFIG_HOME=temporary)
+        environment = (dict(os.environ, APPDATA=temporary, LOCALAPPDATA=temporary) if os.name == "nt"
+                       else dict(os.environ, XDG_DATA_HOME=temporary, XDG_CONFIG_HOME=temporary))
         execute(base + ["--language", "en", "--script", "res://tools/ci/browser_layout.gd", "--",
                         str(logs / "browser-layout.json")], logs / "browser-layout.log", env=environment, timeout=105)
     artifacts = []
@@ -282,7 +288,22 @@ def main() -> None:
                 shutil.rmtree(old)
             else:
                 old.unlink()
-        execute(base + ["--export-release", platform, str(destination / filename)], logs / f"{platform.lower()}.log")
+        export = base + ["--export-release", platform, str(destination / filename)]
+        log = logs / f"{platform.lower()}.log"
+        workshop_pack = None
+        if platform == "Web" and args.web_template:
+            with tempfile.TemporaryDirectory(prefix="ssok-web-template-") as temporary:
+                # Keep the optimized template out of the user's official install.
+                environment = (dict(os.environ, APPDATA=temporary) if os.name == "nt"
+                               else dict(os.environ, XDG_DATA_HOME=temporary, XDG_CONFIG_HOME=temporary))
+                godot_dir = "Godot" if os.name == "nt" else "godot"
+                template = Path(temporary) / godot_dir / "export_templates" / f"{VERSION}.stable/web_nothreads_release.zip"
+                template.parent.mkdir(parents=True)
+                shutil.copyfile(args.web_template, template)
+                web_template = {"kind": "size-optimized", "sha256": digest(template)}
+                execute(export, log, env=environment)
+        else:
+            execute(export, log)
         if platform == "macOS":
             extract_macos(destination / filename, destination)
             (destination / filename).unlink()
@@ -293,9 +314,13 @@ def main() -> None:
         copy_notices(destination, with_evidence=re.fullmatch(r"[0-9a-f]{40}", args.version) is None)
         if platform == "Web":
             (destination / ".nojekyll").touch()
-            html = (destination / filename).read_text()
+            html = (destination / filename).read_text(encoding="utf-8")
             if not re.search(r"(?:const|var) GODOT_THREADS_ENABLED\s*=\s*false", html):
                 raise SystemExit("Web export must be single-threaded for GitHub Pages")
+            workshop_pack = split_web_pack(destination)
+            if web_template is None:
+                web_template = {"kind": "installed"}
+            web_template["wasm_sha256"] = digest(destination / "index.wasm")
         elif platform == "Linux":
             with tempfile.TemporaryDirectory(prefix="ssok-export-smoke-") as temporary:
                 environment = dict(os.environ, XDG_DATA_HOME=temporary, XDG_CONFIG_HOME=temporary)
@@ -306,8 +331,11 @@ def main() -> None:
         elif platform == "macOS":
             pack = destination / "ssok.app/Contents/Resources/ssok.pck"
         with tempfile.TemporaryDirectory(prefix="ssok-pack-audit-") as temporary:
+            audit_args = [str(pack), str(logs / f"{platform.lower()}-resources.json"), platform]
+            if workshop_pack:
+                audit_args.append(str(workshop_pack))
             execute([args.godot, "--headless", "--path", temporary, "--script", str(PROJECT / "tools/ci/check_export.gd"),
-                     "--", str(pack), str(logs / f"{platform.lower()}-resources.json"), platform],
+                     "--", *audit_args],
                     logs / f"{platform.lower()}-resources.log", cwd=Path(temporary))
         suffix = {"Web": "web", "Linux": "linux-x86_64", "Windows": "windows-x86_64", "macOS": "macos-universal"}[platform]
         archive = output / f"ssok-{args.version}-{suffix}.zip"
@@ -331,6 +359,8 @@ def main() -> None:
                 "dirty_worktree": bool(initial_status.stdout.strip() or status.stdout.strip()),
                 "source_changed_during_build": initial_commit.stdout != commit.stdout or initial_status.stdout != status.stdout,
                 "artifacts": artifacts}
+    if web_template is not None:
+        metadata["web_template"] = web_template
     (output / "release.json").write_text(json.dumps(metadata, indent=2) + "\n")
     (output / "SHA256SUMS").write_text("".join(f"{a['sha256']}  {a['file']}\n" for a in artifacts))
     print(json.dumps(metadata, indent=2))

@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Confirm the Web pack loads only when requested and same-page routes reuse it."""
+
+import argparse
+import json
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+from browser_web_load import SWIFTSHADER, pages_server
+
+
+def check(browser, url, output):
+    requests, errors, missions = [], [], {}
+    context = browser.new_context(locale="en-US", viewport={"width": 1400, "height": 950}, service_workers="block")
+    page = context.new_page()
+    page.on("request", lambda request: requests.append(request.url) if "/workshop-" in request.url else None)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: errors.append(message.text) if message.type == "error" or
+            message.text.startswith(("ERROR:", "SCRIPT ERROR:")) else None)
+
+    def wait(expression, arg=None):
+        return page.wait_for_function(expression, arg=arg, timeout=45000).json_value()
+
+    def click(scope, group, key):
+        point = wait("([scope, group, key]) => { const p = window[scope]?.[group]?.[key]; "
+                     "return p?.length === 2 && p; }", [scope, group, key])
+        page.mouse.click(*point)
+
+    try:
+        page.goto(url + "?ssok_verify=1&ssok_workshop=0", timeout=90000)
+        wait("() => window.__ssokRoute?.screen === 'title' && !document.getElementById('status')")
+        page.screenshot(path=output / "title.png")
+        assert not requests, "Title must not request workshop geometry"
+        click("__ssokRoute", "points", "play")
+        for world, mission in enumerate(("1-1", "2-1", "3-1")):
+            click("__ssokRoute", "points", f"world_{world}")
+            click("__ssokRoute", "points", mission)
+            observed = wait("id => { const m = window.__ssokCampaign; "
+                            "return window.__ssokRoute?.screen === 'stage' && m?.id === id && "
+                            "m.controls.exit.length === 2 && m; }", mission)
+            assert observed["part_count"] > 0 and observed["result"]["status"] == "idle", observed
+            missions[mission] = {"parts": observed["part_count"], "links": observed["link_count"], "returned": False}
+            page.screenshot(path=output / f"{mission}.png")
+            click("__ssokCampaign", "controls", "exit")
+            wait("() => window.__ssokRoute?.screen === 'stages'")
+            missions[mission]["returned"] = True
+        assert len(requests) == 1, requests
+        assert not errors, errors[:10]
+    finally:
+        context.close()
+        (output / "result.json").write_text(json.dumps({"missions": missions, "requests": requests,
+                                                       "errors": errors}, indent=2) + "\n", encoding="utf-8")
+
+
+def check_recovery(browser, url, output):
+    for locale, expected in (("en-US", "en"), ("ko-KR", "ko"), ("zh-CN", "zh_CN"), ("ja-JP", "ja")):
+        context = browser.new_context(locale=locale, viewport={"width": 520, "height": 720}, service_workers="block")
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", lambda message: errors.append(message.text) if message.type == "error" or
+                message.text.startswith(("ERROR:", "SCRIPT ERROR:")) else None)
+
+        def screen(name):
+            return page.wait_for_function("name => window.__ssokRoute?.screen === name && window.__ssokRoute",
+                                          arg=name, timeout=45000).json_value()
+
+        try:
+            page.route("**/workshop-*.pck", lambda route: route.fulfill(status=200, body=b"truncated"), times=1)
+            page.goto(url + "?ssok_verify=1&ssok_workshop=0", timeout=90000)
+            title = screen("title")
+            assert title["locale"] == expected, title
+            page.mouse.click(*title["points"]["play"])
+            back = page.wait_for_function("() => { const p = window.__ssokRoute?.points.back; "
+                                          "return p?.length === 2 && p; }", timeout=45000).json_value()
+            page.screenshot(path=output / f"recovery-{expected}.png")
+            page.mouse.click(*back)
+            page.mouse.click(*screen("title")["points"]["play"])
+            screen("stages")
+            assert not errors, errors
+        finally:
+            context.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--directory", type=Path, default=Path("build/web"))
+    parser.add_argument("--output", type=Path, default=Path("build/browser-workshop-pack"))
+    parser.add_argument("--executable")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    with pages_server(args.directory) as url, sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True, executable_path=args.executable, args=SWIFTSHADER)
+        try:
+            check(browser, url, args.output)
+            check_recovery(browser, url, args.output)
+        finally:
+            browser.close()
+    print(f"Workshop pack: three mission round trips, one deferred request, four recoveries, zero errors ({args.output})")
+
+
+if __name__ == "__main__":
+    main()

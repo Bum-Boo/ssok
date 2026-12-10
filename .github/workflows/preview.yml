@@ -53,10 +53,14 @@ jobs:
           PY
       - name: Install Godot 4.7.2 and export templates
         run: python tools/ci/install_godot.py --templates
+      - name: Build the pinned, optimized Web template
+        run: |
+          python -m pip install SCons==4.10.1
+          python tools/ci/build_web_template.py
       - name: Export and audit Web only
         env:
           PREVIEW_VERSION: ${{ github.sha }}
-        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --platforms Web --version "$PREVIEW_VERSION"
+        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --platforms Web --web-template build/web-toolchain/web_nothreads_release.zip --version "$PREVIEW_VERSION"
       - name: Check the existing Pages source
         env:
           GH_TOKEN: ${{ github.token }}

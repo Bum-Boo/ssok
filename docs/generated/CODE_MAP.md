@@ -19,7 +19,7 @@ ssok/
     profiles/  (1 GDScript files)
     runtime/  (35 GDScript files)
     screens/  (5 GDScript files)
-    ui/  (51 GDScript files)
+    ui/  (52 GDScript files)
   presets/
   assets/
     blender/
@@ -92,6 +92,7 @@ ssok/
 | [presets/preset_build.gd](../../presets/preset_build.gd) | PresetBuild |
 | [presets/pup.gd](../../presets/pup.gd) | PupPreset |
 | [presets/robot_lineup.gd](../../presets/robot_lineup.gd) | RobotLineup |
+| [presets/robot_showcase.gd](../../presets/robot_showcase.gd) | RobotShowcase |
 | [presets/rover.gd](../../presets/rover.gd) | RoverPreset |
 | [presets/yaw_biped.gd](../../presets/yaw_biped.gd) | YawBipedPreset |
 | [scenes/app.gd](../../scenes/app.gd) | (scene script) |
@@ -180,6 +181,7 @@ ssok/
 | [src/ui/blender_camera.gd](../../src/ui/blender_camera.gd) | BlenderCamera |
 | [src/ui/block_program_panel.gd](../../src/ui/block_program_panel.gd) | BlockProgramPanel |
 | [src/ui/browser_evidence.gd](../../src/ui/browser_evidence.gd) | BrowserEvidence |
+| [src/ui/browser_route_evidence.gd](../../src/ui/browser_route_evidence.gd) | (scene script) |
 | [src/ui/camera_pad.gd](../../src/ui/camera_pad.gd) | CameraPad |
 | [src/ui/fly_camera.gd](../../src/ui/fly_camera.gd) | FlyCamera |
 | [src/ui/guide_highlight.gd](../../src/ui/guide_highlight.gd) | GuideHighlight |

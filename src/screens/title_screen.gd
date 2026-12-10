@@ -43,9 +43,9 @@ func build() -> void:
 	previews.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu.add_child(previews)
 	for index: int in 3:
-		var robot: Dictionary = RobotLineup.ROBOTS[index]
+		var robot: Dictionary = RobotShowcase.ROBOTS[index]
 		var thumbnail := TextureRect.new()
-		thumbnail.texture = RobotLineup.thumbnail(robot)
+		thumbnail.texture = RobotShowcase.thumbnail(robot)
 		thumbnail.custom_minimum_size = Vector2(70, 38)
 		thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

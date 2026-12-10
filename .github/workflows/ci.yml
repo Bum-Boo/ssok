@@ -64,11 +64,15 @@ jobs:
           path: build/toolchain/downloads
           key: godot-4.7.2-linux-and-templates-f298490b
       - run: python tools/ci/install_godot.py --templates
+      - name: Build the pinned, optimized Web template
+        run: |
+          python -m pip install SCons==4.10.1
+          python tools/ci/build_web_template.py
       - name: Export and audit both platforms
         id: export
         env:
           BUILD_VERSION: ${{ github.event_name == 'release' && github.ref_name || github.sha }}
-        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --version "$BUILD_VERSION"
+        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --web-template build/web-toolchain/web_nothreads_release.zip --version "$BUILD_VERSION"
       - name: Install the pinned browser test environment
         id: browser_setup
         run: |
@@ -89,6 +93,9 @@ jobs:
       - name: Verify browser settings and persistence
         if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
         run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_settings.py --directory build/web --output build/browser-settings
+      - name: Verify deferred Web assets and all three campaign routes
+        if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
+        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_workshop_pack.py
       - name: Retain real browser screenshots and console output
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -100,6 +107,7 @@ jobs:
             build/browser-physics/
             build/browser-learning/
             build/browser-settings/
+            build/browser-workshop-pack/
           if-no-files-found: warn
       - name: Save downloadable builds and manifests
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -109,6 +117,7 @@ jobs:
             build/ssok-*.zip
             build/SHA256SUMS
             build/release.json
+            build/web-toolchain/web_nothreads_release.json
             build/export-logs/
           if-no-files-found: error
       - name: Prepare Pages artifact

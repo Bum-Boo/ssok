@@ -13,12 +13,15 @@ python3 tools/ci/install_godot.py --templates
 python3 -m venv build/venv
 build/venv/bin/python -m pip install -r tools/ci/requirements-lock.txt
 build/venv/bin/python tools/ci/verify.py --godot "$PWD/build/toolchain/godot"
-build/venv/bin/python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --version 0.1.0
+build/venv/bin/python -m pip install SCons==4.10.1
+build/venv/bin/python tools/ci/build_web_template.py
+build/venv/bin/python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --web-template build/web-toolchain/web_nothreads_release.zip --version "$(git rev-parse HEAD)"
 build/venv/bin/python -m playwright install chromium
 build/venv/bin/python tools/ci/browser_smoke.py
 build/venv/bin/python tools/ci/browser_authoring.py
 build/venv/bin/python tools/ci/browser_physics.py
 build/venv/bin/python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
+build/venv/bin/python tools/ci/browser_workshop_pack.py
 ```
 
 On a minimal Linux image, use `python -m playwright install --with-deps chromium` to install
@@ -54,6 +57,19 @@ also bundled at their original relative paths, so those links work offline. They
 the application pack; development and training still use a complete source checkout.
 The Web preset explicitly disables threads, extensions, PWA service workers and simulated
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
+CI builds a smaller Web template from the same pinned Godot source and Emscripten 4.0.20.
+The compiler flags, source pins and template checksum are recorded in
+`build/web-toolchain/web_nothreads_release.json`. `--web-template` uses an isolated template
+directory and does not touch the installed editor or desktop templates. Omitting it uses the
+installed standard Web template for local diagnosis. The editor's direct Web export is monolithic.
+
+The packaging step splits the exported resources without changing their contents. `index.pck`
+opens the title. `workshop-<hash>.pck` contains geometry and is fetched only on the first route
+that needs it, then reused for that page. Deploy the contents of `build/web` together, including
+the hashed pack and `.nojekyll`. A truncated download is recoverable from the title. The browser
+pack gate checks one fetch, elementary/middle/high mission entry and return, and recovery in all
+four locales. For cold-load timing and the Pages root rollout/rollback, see the
+[Web load verification](evidence/web_load_perf_2026-12-10/README.md).
 
 The layout capture first follows the default router through all Stage sessions and Lab.
 The smoke gate opens the default title, selects the Arm gripper stage, confirms Show solution,

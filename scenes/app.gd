@@ -5,6 +5,10 @@ extends Node
 ## The title also offers the independent community library route (ADR 0050).
 
 const WORKSHOP: String = "res://scenes/main.tscn"
+const STAGE_LEVELS: String = "res://src/core/stage_levels.gd"
+const LIBRARY_SCREEN: String = "res://src/screens/library_screen.gd"
+const ROUTE_EVIDENCE: String = "res://src/ui/browser_route_evidence.gd"
+const WORKSHOP_PACK_PATH: String = "user://.web-workshop.pck"
 const SCREENS: Dictionary = {
 	"title": "res://scenes/screens/title.tscn",
 	"stages": "res://scenes/screens/stage_select.tscn",
@@ -14,16 +18,23 @@ const SCREENS: Dictionary = {
 var current: Node
 var current_name: String = ""
 var _last_world: int = -1
+var _workshop_pack: JavaScriptObject
+var _workshop_pack_callback: JavaScriptObject
+var _workshop_pack_mounted: bool = false
+signal workshop_pack_resolved(success: bool)
 
 
 func _ready() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("if (window.__ssokLoad) window.__ssokLoad.appReady = performance.now();", true)
-	set_process(BrowserEvidence.is_web_probe())
+		if bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('ssok_verify') === '1'", true)):
+			var observer: Node = (load(ROUTE_EVIDENCE) as GDScript).new()
+			add_child(observer)
+		_workshop_pack = JavaScriptBridge.get_interface("__ssokWorkshop")
 	SsokTheme.configure(Preferences.dark_appearance(), Preferences.values.text_scale, Preferences.values.code_scale)
 	Preferences.changed.connect(_on_preferences_changed)
 	if _direct_workshop_requested():
-		_replace((load(WORKSHOP) as PackedScene).instantiate(), "workshop")
+		_open_direct_workshop()
 		return
 	var shared_code: String = _shared_robot_requested()
 	if not shared_code.is_empty():
@@ -31,25 +42,6 @@ func _ready() -> void:
 		start_workshop({"mode": "lab", "library_code": shared_code})
 		return
 	show_title()
-
-
-func _process(_delta: float) -> void:
-	if Engine.get_process_frames() % 12 != 0 or not is_instance_valid(current):
-		return
-	var points: Dictionary = {}
-	if current is TitleScreen:
-		points.play = BrowserEvidence.point(current.play_button)
-		points.lab = BrowserEvidence.point(current.lab_button)
-		points.language = BrowserEvidence.point(current.language_picker)
-	elif current is StageSelectScreen:
-		for index: int in current.world_buttons.size():
-			points["world_%d" % index] = BrowserEvidence.point(current.world_buttons[index])
-		for id: String in current.play_buttons:
-			var button: Button = current.play_buttons[id]
-			if button.is_visible_in_tree() and not button.disabled:
-				points[id] = BrowserEvidence.point(button)
-	JavaScriptBridge.eval("window.__ssokRoute = " + JSON.stringify({
-		"screen": current_name, "points": points, "locale": SsokLocale.normalize(TranslationServer.get_locale())}) + ";", true)
 
 
 ## Evidence-only URLs historically opened the standalone workshop. An explicit
@@ -102,17 +94,22 @@ func _mark_title_frame(screen: TitleScreen) -> void:
 
 
 func show_stages() -> void:
-	var screen: StageSelectScreen = _screen("stages") as StageSelectScreen
-	screen.selected_world = _last_world
-	screen.back_requested.connect(show_title)
-	screen.stage_chosen.connect(start_stage)
-	screen.lab_requested.connect(start_workshop.bind({"mode": "lab"}))
+	if _workshop_pack != null and not _workshop_pack_mounted:
+		if not await _prepare_workshop_route():
+			return
+	# Static references to a route script compile its dependency tree at boot.
+	var screen: MenuScreen = _screen("stages")
+	screen.set("selected_world", _last_world)
+	screen.connect("back_requested", show_title)
+	screen.connect("stage_chosen", start_stage)
+	screen.connect("lab_requested", start_workshop.bind({"mode": "lab"}))
 	_replace(screen, "stages")
 
 
 func start_stage(level_id: String) -> void:
-	var level: Dictionary = StageLevels.find(level_id)
-	if level.is_empty() or level.get("campaign", false) and not CampaignMissions.unlocked(level, StageProgress.load_cleared(), StageProgress.load_opened()):
+	var levels: GDScript = load(STAGE_LEVELS) as GDScript
+	var level: Dictionary = levels.call("find_playable", level_id)
+	if level.is_empty():
 		show_stages()
 		return
 	_last_world = level.get("world", -1)
@@ -120,14 +117,35 @@ func start_stage(level_id: String) -> void:
 
 
 func show_library() -> void:
-	var screen := LibraryScreen.new()
-	screen.back_requested.connect(show_title)
-	screen.robot_opened.connect(_open_library_copy)
+	# A local project copy can resolve PartDefs before opening the Lab.
+	if _workshop_pack != null and not _workshop_pack_mounted:
+		if not await _prepare_workshop_route():
+			return
+	var screen: Node = (load(LIBRARY_SCREEN) as GDScript).new()
+	screen.connect("back_requested", show_title)
+	screen.connect("robot_opened", _open_library_copy)
 	_replace(screen, "library")
 
 
 func _open_library_copy(record: Dictionary, origin: Dictionary) -> void:
 	start_workshop({"mode": "lab", "project_record": record, "project_origin": origin})
+
+
+func _open_direct_workshop() -> void:
+	if _workshop_pack != null:
+		if not await _prepare_workshop_route():
+			return
+	_replace((load(WORKSHOP) as PackedScene).instantiate(), "workshop")
+
+
+func _prepare_workshop_route() -> bool:
+	# Route scripts can resolve PartDefs while compiling, before they enter the tree.
+	var loading: LoadingScreen = _screen("loading") as LoadingScreen
+	_replace(loading, "loading")
+	var ready: bool = await _mount_workshop_pack()
+	if not ready and current == loading:
+		loading.show_asset_error(show_title)
+	return ready and current == loading
 
 
 func start_workshop(session: Dictionary) -> void:
@@ -139,13 +157,41 @@ func start_workshop(session: Dictionary) -> void:
 	await get_tree().process_frame
 	if current != loading:
 		return
+	var back_to: Callable = show_stages if session.mode == "stage" else show_title
+	if not await _mount_workshop_pack():
+		if current == loading:
+			loading.show_asset_error(back_to)
+		return
+	if current != loading:
+		return
 	var workshop: Node3D = (load(WORKSHOP) as PackedScene).instantiate() as Node3D
 	workshop.set("session", session)
-	var back_to: Callable = show_stages if session.mode == "stage" else show_title
 	workshop.connect("exit_requested", back_to)
 	workshop.connect("next_stage_requested", start_stage)
 	workshop.connect("library_lab_requested", _open_library_copy)
 	_replace(workshop, session.mode)
+
+
+func _mount_workshop_pack() -> bool:
+	if _workshop_pack == null or _workshop_pack_mounted:
+		return true
+	if _workshop_pack_callback == null:
+		# Hold the callback until copyToFS finishes. The mounted file must remain
+		# available because Godot opens its entries lazily.
+		_workshop_pack_callback = JavaScriptBridge.create_callback(_on_workshop_pack_copied)
+		_workshop_pack.prepare(ProjectSettings.globalize_path(WORKSHOP_PACK_PATH), _workshop_pack_callback)
+	return await workshop_pack_resolved
+
+
+func _on_workshop_pack_copied(args: Array) -> void:
+	# Return to the JS caller before releasing its callback reference.
+	_finish_workshop_pack.call_deferred(not args.is_empty() and bool(args[0]))
+
+
+func _finish_workshop_pack(copied: bool) -> void:
+	_workshop_pack_mounted = copied and ProjectSettings.load_resource_pack(WORKSHOP_PACK_PATH, false)
+	_workshop_pack_callback = null
+	workshop_pack_resolved.emit(_workshop_pack_mounted)
 
 
 func _on_preferences_changed() -> void:

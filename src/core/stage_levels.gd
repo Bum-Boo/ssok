@@ -117,6 +117,13 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
+static func find_playable(id: String) -> Dictionary:
+	var level: Dictionary = find(id)
+	if level.get("campaign", false) and not CampaignMissions.unlocked(level, StageProgress.load_cleared(), StageProgress.load_opened()):
+		return {}
+	return level
+
+
 static func next_after(id: String) -> Dictionary:
 	if not CampaignMissions.find(id).is_empty():
 		return CampaignMissions.next_after(id)
