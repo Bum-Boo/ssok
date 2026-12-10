@@ -63,7 +63,7 @@ def main() -> None:
         threading.Thread(target=server.serve_forever, daemon=True).start()
     base_url = args.url or f"http://127.0.0.1:{server.server_address[1]}/"
     # The app opens on menus; this gate exercises the workshop coordinates directly.
-    url = base_url + ("&" if "?" in base_url else "?") + "ssok_workshop=1"
+    url = base_url + ("&" if "?" in base_url else "?") + "ssok_verify=1&ssok_workshop=1"
     logs, checks = [], []
     result = {"url": url, "passed": False, "checks": checks}
 
@@ -106,7 +106,9 @@ def main() -> None:
                 page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
 
             def ready():
-                page.wait_for_function("!document.querySelector('#status')", timeout=120000)
+                # The engine splash can end while the direct workshop is fetching its assets.
+                page.wait_for_function("!document.querySelector('#status') && window.__ssokRoute?.screen === 'workshop'",
+                                       timeout=120000)
                 stage("Workshop ready")
 
             def capture(name):

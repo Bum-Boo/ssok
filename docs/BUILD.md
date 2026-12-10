@@ -68,8 +68,8 @@ opens the title. `workshop-<hash>.pck` contains geometry and is fetched only on 
 that needs it, then reused for that page. Deploy the contents of `build/web` together, including
 the hashed pack and `.nojekyll`. A truncated download is recoverable from the title. The browser
 pack gate checks one fetch, elementary/middle/high mission entry and return, and recovery in all
-four locales. For cold-load timing and the Pages root rollout/rollback, see the
-[Web load verification](evidence/web_load_perf_2026-12-10/README.md).
+four locales. The repository's `docs/evidence/web_load_perf_2026-12-10/README.md` records the
+cold-load timing and the Pages root rollout/rollback.
 
 The layout capture first follows the default router through all Stage sessions and Lab.
 The smoke gate opens the default title, selects the Arm gripper stage, confirms Show solution,
