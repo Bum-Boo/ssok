@@ -221,7 +221,7 @@ static func runtime_fingerprint(hardware: RunMode, graph: ConnectionGraph, versi
 			ServoDrive.TORQUE_MODEL_ID, drive.joint.solver_priority,
 			PhysicsServer3D.space_get_param(drive.joint.get_world_3d().space, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS)])
 	var configuration: Array = ["motor-before-policy-v1", MotionSnapshot.fingerprint(MotionSnapshot.encode(graph)),
-		Engine.get_version_info().string, Engine.physics_ticks_per_second,
+		_policy_engine_label(Engine.get_version_info().string, OS.has_feature("web")), Engine.physics_ticks_per_second,
 		ProjectSettings.get_setting("physics/3d/default_gravity"),
 		ProjectSettings.get_setting("physics/3d/solver/solver_iterations"),
 		ProjectSettings.get_setting("physics/3d/solver/contact_max_allowed_penetration"),
@@ -230,3 +230,11 @@ static func runtime_fingerprint(hardware: RunMode, graph: ConnectionGraph, versi
 	if version == 2:
 		configuration[0] = "motor-before-policy-v2-command-start-tracking"
 	return JSON.stringify(configuration, "", true, true).sha256_text()
+
+
+static func _policy_engine_label(build_label: String, is_web: bool) -> String:
+	# This named template uses the same pinned physics source; it differs in size
+	# flags and non-physics modules. Keep actual build identity in diagnostics.
+	if is_web and build_label == "4.7.2-stable (ssok_web_size_ed1daf0bf)":
+		return "4.7.2-stable (official)"
+	return build_label

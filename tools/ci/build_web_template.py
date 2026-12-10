@@ -13,6 +13,8 @@ import tarfile
 import urllib.request
 
 GODOT = "ed1daf0bf001b61586d9930840f2f1394092c079"
+# Changes to the physics build must get a new name and pass the walking gate.
+BUILD_NAME = "ssok_web_size_ed1daf0bf"
 EMSDK = "e4fe26ef59168ff44f4c23c466e497bf60b3411e"
 EMSCRIPTEN = "4.0.20"
 ARCHIVES = {
@@ -62,13 +64,13 @@ def build(directory: Path, output: Path, jobs: int) -> None:
     emsdk = [sys.executable, str(sdk / "emsdk.py")]
     subprocess.run([*emsdk, "install", EMSCRIPTEN], cwd=sdk, check=True)
     subprocess.run([*emsdk, "activate", EMSCRIPTEN], cwd=sdk, check=True)
-    environment = dict(os.environ, EMSDK=str(sdk), EM_CONFIG=str(sdk / ".emscripten"),
+    environment = dict(os.environ, BUILD_NAME=BUILD_NAME, EMSDK=str(sdk), EM_CONFIG=str(sdk / ".emscripten"),
                        PATH=os.pathsep.join((str(sdk / "upstream" / "emscripten"), os.environ["PATH"])))
     subprocess.run([sys.executable, "-m", "SCons", "-j", str(jobs), *FLAGS], cwd=godot, env=environment, check=True)
     template = godot / "bin/godot.web.template_release.wasm32.nothreads.zip"
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(template, output)
-    receipt = {"godot_source": GODOT, "emsdk_source": EMSDK, "emscripten": EMSCRIPTEN,
+    receipt = {"godot_source": GODOT, "build_name": BUILD_NAME, "emsdk_source": EMSDK, "emscripten": EMSCRIPTEN,
                "scons_flags": FLAGS, "template_sha256": digest(output)}
     output.with_suffix(".json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(receipt, indent=2))
