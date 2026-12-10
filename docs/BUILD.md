@@ -57,19 +57,39 @@ also bundled at their original relative paths, so those links work offline. They
 the application pack; development and training still use a complete source checkout.
 The Web preset explicitly disables threads, extensions, PWA service workers and simulated
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
-CI builds a smaller Web template from the same pinned Godot source and Emscripten 4.0.20.
-The compiler flags, source pins and template checksum are recorded in
+CI builds a smaller Web template from the same pinned Godot source and Emscripten 4.0.20
+([ADR 0055](adr/0055-web-title-first-loading.md)). It leaves out the modules, subsystems and
+classes ssok does not reach and compiles a GLES3 shader variant when it is first bound. The
+compiler flags, source pins, source patches and checksums are recorded in
 `build/web-toolchain/web_nothreads_release.json`. `--web-template` uses an isolated template
 directory and does not touch the installed editor or desktop templates. Omitting it uses the
 installed standard Web template for local diagnosis. The editor's direct Web export is monolithic.
 
-The packaging step splits the exported resources without changing their contents. `index.pck`
-opens the title. `workshop-<hash>.pck` contains geometry and is fetched only on the first route
-that needs it, then reused for that page. Deploy the contents of `build/web` together, including
-the hashed pack and `.nojekyll`. A truncated download is recoverable from the title. The browser
-pack gate checks one fetch, elementary/middle/high mission entry and return, and recovery in all
-four locales. The repository's `docs/evidence/web_load_perf_2026-12-10/README.md` records the
-cold-load timing and the Pages root rollout/rollback.
+The left-out classes are listed in `tools/ci/web_template.build`. A script, scene or resource
+that names one fails only in the Web export, so the test suite runs
+`python tools/ci/web_build_profile.py --check`. To use such a class, regenerate the list with
+`--write --godot <editor>` and rebuild the template.
+
+The packaging step splits the exported resources. `index.pck` opens the title: its scripts and
+scenes, its messages in every language, glyph subsets of the UI fonts and ICU data without the
+word dictionaries. `content-<hash>.pck` holds everything else and `workshop-<hash>.pck` the
+geometry. The page downloads both once the engine has arrived, and the game mounts them behind
+the title; a route past the title waits for them on the loading screen. A worker downloads and
+compiles `index.wasm` while the page opens WebGL and audio. Deploy the contents of `build/web`
+together, including the hashed packs and `.nojekyll`. A failed download is recoverable from the
+title. The browser pack gate checks that the title starts with the deferred packs held back, one
+fetch per pack, elementary/middle/high mission entry and return, and recovery in all four locales.
+
+After changing text that the title, Settings or the loading screen can show, regenerate the
+boot fonts and import them (`fontTools` comes with `tools/ci/requirements-lock.txt`):
+
+```sh
+build/venv/bin/python tools/ci/web_boot.py fonts --write
+"$PWD/build/toolchain/godot" --headless --path . --import --quit
+```
+
+`docs/evidence/web_load_perf_2026-12-11/README.md` records the cold-load timing;
+`docs/evidence/web_load_perf_2026-12-10/README.md` the Pages root rollout/rollback.
 
 The layout capture first follows the default router through all Stage sessions and Lab.
 The smoke gate opens the default title, selects the Arm gripper stage, confirms Show solution,

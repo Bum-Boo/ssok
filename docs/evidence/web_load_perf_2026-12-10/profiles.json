@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "main": {"down_mbps": 241.1, "up_mbps": 100, "rtt_ms": 4.4, "cpu": 1},
+    "slow-net": {"down_mbps": 20, "up_mbps": 5, "rtt_ms": 40, "cpu": 1},
+    "slow-cpu": {"down_mbps": 241.1, "up_mbps": 100, "rtt_ms": 4.4, "cpu": 4}
+  }
+}
