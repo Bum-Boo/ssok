@@ -5,13 +5,17 @@ extends Node
 const LOCALES: Array[String] = ["ko", "zh_CN", "ja", "en"]
 const NAMES: Array[String] = ["한국어", "简体中文", "日本語", "English"]
 const SETTINGS_PATH: String = "user://language.cfg"
-static var bundled_font: FontFile
-static var ui_font: FontFile
-static var ui_medium_font: FontFile
-static var ui_bold_font: FontFile
+const FONTS: String = "res://assets/fonts/"
+## Glyph subsets for the Web title (tools/ci/web_boot.py). The content pack brings the full faces.
+const BOOT_FONTS: String = "res://assets/fonts/boot/"
+static var bundled_font: Font
+static var ui_font: Font
+static var ui_medium_font: Font
+static var ui_bold_font: Font
 static var ui_display_font: FontVariation
 static var ui_measurements_font: FontVariation
 static var code_font: FontVariation
+static var _subsets: Dictionary[FontVariation, String] = {}
 
 
 static func normalize(locale: String) -> String:
@@ -44,10 +48,10 @@ static func update_fonts() -> void:
 	if ui_font != null:
 		return
 	# OpenType locl in the CJK face selects regional shapes from the shaping locale.
-	bundled_font = load("res://assets/fonts/SsokCJK-Regular.otf") as FontFile
-	ui_font = load("res://assets/fonts/Pretendard-Regular.otf") as FontFile
-	ui_medium_font = load("res://assets/fonts/Pretendard-Medium.otf") as FontFile
-	ui_bold_font = load("res://assets/fonts/Pretendard-Bold.otf") as FontFile
+	bundled_font = _face("SsokCJK-Regular.otf")
+	ui_font = _face("Pretendard-Regular.otf")
+	ui_medium_font = _face("Pretendard-Medium.otf")
+	ui_bold_font = _face("Pretendard-Bold.otf")
 	ui_font.fallbacks = [bundled_font]
 	ui_medium_font.fallbacks = [ui_font]
 	ui_bold_font.fallbacks = [ui_font]
@@ -61,9 +65,39 @@ static func update_fonts() -> void:
 	ui_measurements_font.fallbacks = [bundled_font]
 	ui_measurements_font.opentype_features = {text_server.name_to_tag("tnum"): 1}
 	code_font = FontVariation.new()
-	code_font.base_font = load("res://assets/fonts/JetBrainsMono-Regular.ttf") as FontFile
+	code_font.base_font = load(FONTS + "JetBrainsMono-Regular.ttf") as FontFile
 	code_font.fallbacks = [ui_font]
 	code_font.opentype_features = {text_server.name_to_tag("liga"): 0, text_server.name_to_tag("calt"): 0}
+
+
+static func _face(file: String) -> Font:
+	if ResourceLoader.exists(FONTS + file):
+		return load(FONTS + file) as FontFile
+	# The Web title: a handle that complete_content() later points at the full face.
+	var handle := FontVariation.new()
+	handle.base_font = load(BOOT_FONTS + file) as FontFile
+	_subsets[handle] = file
+	return handle
+
+
+## The Web title starts from glyph subsets and its own messages. Once the content pack is
+## mounted, every font handle receives its full face and the full catalogs replace the title's.
+static func complete_content() -> void:
+	for handle: FontVariation in _subsets:
+		var full: FontFile = load(FONTS + _subsets[handle]) as FontFile
+		if full != null:
+			handle.base_font = full
+	_subsets.clear()
+	for path: String in ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray()):
+		var full: Translation = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as Translation
+		if full == null:
+			continue
+		var partial: Translation = TranslationServer.get_translation_object(full.locale)
+		if partial != null and partial.locale == full.locale:
+			TranslationServer.remove_translation(partial)
+		TranslationServer.add_translation(full)
+	# Redraw text that the title's catalog could not translate.
+	TranslationServer.set_locale(TranslationServer.get_locale())
 
 
 static func bind(label: Label, source: String, arguments: Array = [], translated_arguments: Array[int] = []) -> void:

@@ -62,16 +62,22 @@ INIT = """(() => {
 COLLECT = """() => {
     const nav = performance.getEntriesByType('navigation')[0];
     const entries = [nav, ...performance.getEntriesByType('resource')];
-    return {
-        marks: window.__ssokLoad,
-        resources: entries.map((r) => ({
-            path: new URL(r.name).pathname, start: r.startTime, ttfb: r.responseStart,
-            end: r.responseEnd, encoded: r.encodedBodySize, decoded: r.decodedBodySize,
-            transferred: r.transferSize, tcp: r.secureConnectionStart > 0
-                ? r.secureConnectionStart - r.connectStart : r.connectEnd - r.connectStart,
-            protocol: r.nextHopProtocol,
-        })),
-    };
+    const resources = entries.map((r) => ({
+        path: new URL(r.name).pathname, start: r.startTime, ttfb: r.responseStart,
+        end: r.responseEnd, encoded: r.encodedBodySize, decoded: r.decodedBodySize,
+        transferred: r.transferSize, tcp: r.secureConnectionStart > 0
+            ? r.secureConnectionStart - r.connectStart : r.connectEnd - r.connectStart,
+        protocol: r.nextHopProtocol,
+    }));
+    // A worker downloads the engine; its clock starts later than the page's.
+    const engine = window.__ssokEngine?.timing;
+    if (engine) {
+        const shift = engine.origin - performance.timeOrigin;
+        resources.push({path: new URL('index.wasm', location.href).pathname, start: engine.start + shift,
+            ttfb: engine.start + shift, end: engine.end + shift, encoded: engine.encoded,
+            decoded: engine.decoded, transferred: engine.transferred, tcp: 0, protocol: 'worker'});
+    }
+    return {marks: window.__ssokLoad, resources};
 }"""
 
 
@@ -124,7 +130,7 @@ def pages_server(directory: Path):
 
 def body_goodput(resources):
     """Aggregate transfer over the union of response-body intervals, not their sum."""
-    packs = sorted((r for r in resources if r["path"].endswith((".wasm", ".pck"))),
+    packs = sorted((r for r in resources if r["path"].endswith(("/index.wasm", "/index.pck"))),
                    key=lambda row: row["ttfb"])
     last_end = elapsed = size = 0
     for row in packs:
@@ -169,7 +175,7 @@ def measure(chromium, url, profile, *, title_marker, executable, software):
         run = page.evaluate(COLLECT)
         assert not errors, errors
         assert all(r["transferred"] > 0 for r in run["resources"]
-                   if r["path"].endswith((".pck", ".wasm"))), "Warm or opaque startup resource"
+                   if r["path"].endswith(("/index.pck", "/index.wasm"))), "Warm or opaque startup resource"
         return run
     finally:
         browser.close()
@@ -177,7 +183,8 @@ def measure(chromium, url, profile, *, title_marker, executable, software):
 
 def phases(run):
     marks = run["marks"]
-    required = [r for r in run["resources"] if r["path"].endswith((".wasm", ".pck", "/index.js"))]
+    # Deferred packs download behind the title and are not part of the startup.
+    required = [r for r in run["resources"] if r["path"].endswith(("/index.wasm", "/index.pck", "/index.js"))]
     downloaded = max(r["end"] for r in required)
     wasm_end = next(r["end"] for r in required if r["path"].endswith(".wasm"))
     result = {

@@ -8,7 +8,13 @@ const WORKSHOP: String = "res://scenes/main.tscn"
 const STAGE_LEVELS: String = "res://src/core/stage_levels.gd"
 const LIBRARY_SCREEN: String = "res://src/screens/library_screen.gd"
 const ROUTE_EVIDENCE: String = "res://src/ui/browser_route_evidence.gd"
-const WORKSHOP_PACK_PATH: String = "user://.web-workshop.pck"
+## The Web export starts from the title's files only (tools/ci/web_boot.py). These packs
+## download behind the title and are mounted in this order. They stay in memory: user://
+## is saved to the browser's storage.
+const CONTENT_PACKS: Array[Dictionary] = [
+	{"name": "content", "path": "/tmp/ssok-content.pck", "replace": true},
+	{"name": "workshop", "path": "/tmp/ssok-workshop.pck", "replace": false},
+]
 const SCREENS: Dictionary = {
 	"title": "res://scenes/screens/title.tscn",
 	"stages": "res://scenes/screens/stage_select.tscn",
@@ -18,10 +24,11 @@ const SCREENS: Dictionary = {
 var current: Node
 var current_name: String = ""
 var _last_world: int = -1
-var _workshop_pack: JavaScriptObject
-var _workshop_pack_callback: JavaScriptObject
-var _workshop_pack_mounted: bool = false
-signal workshop_pack_resolved(success: bool)
+var _packs: JavaScriptObject
+var _pack_callback: JavaScriptObject
+var _content_requested: bool = false
+var _mounted_packs: int = 0
+signal content_resolved(success: bool)
 
 
 func _ready() -> void:
@@ -30,7 +37,7 @@ func _ready() -> void:
 		if bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('ssok_verify') === '1'", true)):
 			var observer: Node = (load(ROUTE_EVIDENCE) as GDScript).new()
 			add_child(observer)
-		_workshop_pack = JavaScriptBridge.get_interface("__ssokWorkshop")
+		_packs = JavaScriptBridge.get_interface("__ssokPacks")
 	SsokTheme.configure(Preferences.dark_appearance(), Preferences.values.text_scale, Preferences.values.code_scale)
 	Preferences.changed.connect(_on_preferences_changed)
 	if _direct_workshop_requested():
@@ -80,6 +87,9 @@ func show_title() -> void:
 	screen.lab_requested.connect(start_workshop.bind({"mode": "lab"}))
 	screen.library_requested.connect(show_library)
 	_replace(screen, "title")
+	if not _content_ready() and not _content_requested and not RenderingServer.frame_post_draw.is_connected(_mount_content):
+		# Mounting costs a few frames of work; the first title frame goes out before it.
+		RenderingServer.frame_post_draw.connect(_mount_content, CONNECT_ONE_SHOT)
 	if OS.has_feature("web") and bool(JavaScriptBridge.eval(
 		"Boolean(window.__ssokLoad && !window.__ssokLoad.titleFrame)", true)):
 		RenderingServer.frame_post_draw.connect(_mark_title_frame.bind(screen), CONNECT_ONE_SHOT)
@@ -94,9 +104,8 @@ func _mark_title_frame(screen: TitleScreen) -> void:
 
 
 func show_stages() -> void:
-	if _workshop_pack != null and not _workshop_pack_mounted:
-		if not await _prepare_workshop_route():
-			return
+	if not await _prepare_content_route():
+		return
 	# Static references to a route script compile its dependency tree at boot.
 	var screen: MenuScreen = _screen("stages")
 	screen.set("selected_world", _last_world)
@@ -118,9 +127,8 @@ func start_stage(level_id: String) -> void:
 
 func show_library() -> void:
 	# A local project copy can resolve PartDefs before opening the Lab.
-	if _workshop_pack != null and not _workshop_pack_mounted:
-		if not await _prepare_workshop_route():
-			return
+	if not await _prepare_content_route():
+		return
 	var screen: Node = (load(LIBRARY_SCREEN) as GDScript).new()
 	screen.connect("back_requested", show_title)
 	screen.connect("robot_opened", _open_library_copy)
@@ -132,17 +140,20 @@ func _open_library_copy(record: Dictionary, origin: Dictionary) -> void:
 
 
 func _open_direct_workshop() -> void:
-	if _workshop_pack != null:
-		if not await _prepare_workshop_route():
-			return
+	if not await _prepare_content_route():
+		return
 	_replace((load(WORKSHOP) as PackedScene).instantiate(), "workshop")
 
 
-func _prepare_workshop_route() -> bool:
+## Every route past the title needs the content packs. They usually arrive while the
+## learner reads the title; otherwise the loading screen covers the rest of the download.
+func _prepare_content_route() -> bool:
+	if _content_ready():
+		return true
 	# Route scripts can resolve PartDefs while compiling, before they enter the tree.
 	var loading: LoadingScreen = _screen("loading") as LoadingScreen
 	_replace(loading, "loading")
-	var ready: bool = await _mount_workshop_pack()
+	var ready: bool = await _mount_content()
 	if not ready and current == loading:
 		loading.show_asset_error(show_title)
 	return ready and current == loading
@@ -158,7 +169,7 @@ func start_workshop(session: Dictionary) -> void:
 	if current != loading:
 		return
 	var back_to: Callable = show_stages if session.mode == "stage" else show_title
-	if not await _mount_workshop_pack():
+	if not await _mount_content():
 		if current == loading:
 			loading.show_asset_error(back_to)
 		return
@@ -172,26 +183,47 @@ func start_workshop(session: Dictionary) -> void:
 	_replace(workshop, session.mode)
 
 
-func _mount_workshop_pack() -> bool:
-	if _workshop_pack == null or _workshop_pack_mounted:
+func _content_ready() -> bool:
+	return _packs == null or _mounted_packs == CONTENT_PACKS.size()
+
+
+func _mount_content() -> bool:
+	if _content_ready():
 		return true
-	if _workshop_pack_callback == null:
-		# Hold the callback until copyToFS finishes. The mounted file must remain
-		# available because Godot opens its entries lazily.
-		_workshop_pack_callback = JavaScriptBridge.create_callback(_on_workshop_pack_copied)
-		_workshop_pack.prepare(ProjectSettings.globalize_path(WORKSHOP_PACK_PATH), _workshop_pack_callback)
-	return await workshop_pack_resolved
+	if not _content_requested:
+		_content_requested = true
+		_request_pack()
+	return await content_resolved
 
 
-func _on_workshop_pack_copied(args: Array) -> void:
+func _request_pack() -> void:
+	# Hold the callback until copyToFS finishes. The mounted file must remain
+	# available because Godot opens its entries lazily.
+	var pack: Dictionary = CONTENT_PACKS[_mounted_packs]
+	_pack_callback = JavaScriptBridge.create_callback(_on_pack_copied)
+	_packs.prepare(pack.name, pack.path, _pack_callback)
+
+
+func _on_pack_copied(args: Array) -> void:
 	# Return to the JS caller before releasing its callback reference.
-	_finish_workshop_pack.call_deferred(not args.is_empty() and bool(args[0]))
+	_finish_pack.call_deferred(not args.is_empty() and bool(args[0]))
 
 
-func _finish_workshop_pack(copied: bool) -> void:
-	_workshop_pack_mounted = copied and ProjectSettings.load_resource_pack(WORKSHOP_PACK_PATH, false)
-	_workshop_pack_callback = null
-	workshop_pack_resolved.emit(_workshop_pack_mounted)
+func _finish_pack(copied: bool) -> void:
+	_pack_callback = null
+	var pack: Dictionary = CONTENT_PACKS[_mounted_packs]
+	if not copied or not ProjectSettings.load_resource_pack(pack.path, pack.replace):
+		# A later route asks again; the loader downloads a failed pack anew.
+		_content_requested = false
+		content_resolved.emit(false)
+		return
+	_mounted_packs += 1
+	if pack.name == "content":
+		SsokLocale.complete_content()
+	if _mounted_packs < CONTENT_PACKS.size():
+		_request_pack()
+		return
+	content_resolved.emit(true)
 
 
 func _on_preferences_changed() -> void:

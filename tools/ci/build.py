@@ -310,7 +310,7 @@ def main() -> None:
                 old.unlink()
         export = base + ["--export-release", platform, str(destination / filename)]
         log = logs / f"{platform.lower()}.log"
-        workshop_pack = None
+        deferred_packs = []
         if platform == "Web" and args.web_template:
             with tempfile.TemporaryDirectory(prefix="ssok-web-template-") as temporary:
                 # Keep the optimized template out of the user's official install.
@@ -337,7 +337,7 @@ def main() -> None:
             html = (destination / filename).read_text(encoding="utf-8")
             if not re.search(r"(?:const|var) GODOT_THREADS_ENABLED\s*=\s*false", html):
                 raise SystemExit("Web export must be single-threaded for GitHub Pages")
-            workshop_pack = split_web_pack(destination)
+            deferred_packs = split_web_pack(destination)
             if web_template is None:
                 web_template = {"kind": "installed"}
             web_template["wasm_sha256"] = digest(destination / "index.wasm")
@@ -352,8 +352,7 @@ def main() -> None:
             pack = destination / "ssok.app/Contents/Resources/ssok.pck"
         with tempfile.TemporaryDirectory(prefix="ssok-pack-audit-") as temporary:
             audit_args = [str(pack), str(logs / f"{platform.lower()}-resources.json"), platform]
-            if workshop_pack:
-                audit_args.append(str(workshop_pack))
+            audit_args += [str(deferred) for deferred in deferred_packs]
             execute([args.godot, "--headless", "--path", temporary, "--script", str(PROJECT / "tools/ci/check_export.gd"),
                      "--", *audit_args],
                     logs / f"{platform.lower()}-resources.log", cwd=Path(temporary))

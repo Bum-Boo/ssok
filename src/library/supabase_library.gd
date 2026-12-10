@@ -5,7 +5,7 @@ extends Node
 ## Auth over plain HTTPRequest, so it runs in the no-threads Web export. Request builders
 ## are pure; `transport` can replace the network in tests. Nothing here contacts the
 ## server until a learner opens the library or shares, likes or reports a robot.
-const BUCKET: String = "robot-thumbnails"
+const BUCKET: String = LibraryConfig.THUMBNAIL_BUCKET
 const PAGE_SIZE: int = 24
 const LIST_COLUMNS: String = "id,share_code,title,nickname,auto_tags,user_tags,like_count,created_at,thumbnail_path,parent_id,owner_id"
 const DETAIL_COLUMNS: String = LIST_COLUMNS + ",project,parent:parent_id(id,share_code,title,nickname)"

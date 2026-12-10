@@ -12,7 +12,8 @@ var play_button: Button
 var lab_button: Button
 var library_button: KitButton
 var language_picker: OptionButton
-var settings: SettingsPanel
+## Built on first use, so the title does not compile a window most visits never open.
+var settings: Control
 var logo: TextureRect
 var menu: VBoxContainer
 
@@ -69,15 +70,20 @@ func build() -> void:
 	settings_button.clip_text = false
 	settings_button.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 	footer.add_child(settings_button)
-	settings = SettingsPanel.new()
-	add_child(settings)
-	settings_button.pressed.connect(settings.open_panel)
-	settings.panel_closed.connect(settings_button.grab_focus)
+	settings_button.pressed.connect(_open_settings.bind(settings_button))
 	play_button.focus_entered.connect(_on_next_frame.bind(_show_logo_with_play))
 	_focus_play_on_start.call_deferred()
 	content.minimum_size_changed.connect(_on_next_frame.bind(_fit_to_viewport))
 	get_viewport().size_changed.connect(_on_next_frame.bind(_fit_to_viewport))
 	_on_next_frame(_fit_to_viewport)
+
+
+func _open_settings(button: Button) -> void:
+	if settings == null:
+		settings = (load("res://src/ui/settings_panel.gd") as GDScript).new()
+		add_child(settings)
+		settings.connect(&"panel_closed", button.grab_focus)
+	settings.call(&"open_panel")
 
 
 ## Runs `callback` once on the next frame, after layout has settled. The one-shot connection

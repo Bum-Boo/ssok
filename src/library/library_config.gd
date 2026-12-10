@@ -10,6 +10,8 @@ const KEY_SETTING: String = "ssok/library/anon_key"
 const APP_SETTING: String = "ssok/library/web_app_url"
 const LINK_SETTING: String = "ssok/library/share_link_base"
 const DEFAULT_APP_URL: String = "https://bum-boo.github.io/ssok/"
+## Lives here so the title can read share links without compiling the library client.
+const THUMBNAIL_BUCKET: String = "robot-thumbnails"
 
 var supabase_url: String = ""
 var anon_key: String = ""
@@ -78,4 +80,4 @@ func share_link(code: String) -> String:
 
 
 func thumbnail_url(path: String) -> String:
-	return "%s/storage/v1/object/public/%s/%s" % [supabase_url, SupabaseLibrary.BUCKET, path.uri_encode().replace("%2F", "/")]
+	return "%s/storage/v1/object/public/%s/%s" % [supabase_url, THUMBNAIL_BUCKET, path.uri_encode().replace("%2F", "/")]

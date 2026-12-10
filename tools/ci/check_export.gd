@@ -5,14 +5,22 @@ var _files: Array[String] = []
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.size() < 3 or args.size() > 4 or not ProjectSettings.load_resource_pack(args[0]):
+	if args.size() < 3 or not ProjectSettings.load_resource_pack(args[0]):
 		push_error("Expected a readable export pack and output manifest path")
 		quit(1)
 		return
-	if args.size() == 4 and (args[2] != "Web" or not ProjectSettings.load_resource_pack(args[3], false)):
-		push_error("Expected a readable deferred Web workshop pack")
-		quit(1)
-		return
+	# The Web title starts from glyph subsets; its deferred packs bring everything else.
+	if args[2] == "Web":
+		for font_name: String in ["Pretendard-Regular.otf", "Pretendard-Medium.otf", "Pretendard-Bold.otf", "SsokCJK-Regular.otf"]:
+			if args.size() > 3 and ResourceLoader.exists("res://assets/fonts/" + font_name):
+				push_error("Full font in the Web boot pack: " + font_name)
+				quit(1)
+				return
+	for index: int in range(3, args.size()):
+		if args[2] != "Web" or not ProjectSettings.load_resource_pack(args[index]):
+			push_error("Expected a readable deferred Web pack: " + args[index])
+			quit(1)
+			return
 	_scan("res://")
 	_files.sort()
 	var output: FileAccess = FileAccess.open(args[1], FileAccess.WRITE)

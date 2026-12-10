@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confirm the Web pack loads only when requested and same-page routes reuse it."""
+"""Confirm the Web title starts without its deferred packs and that routes wait for them."""
 
 import argparse
 import json
@@ -9,15 +9,22 @@ from playwright.sync_api import sync_playwright
 
 from browser_web_load import SWIFTSHADER, pages_server
 
+DEFERRED = "**/{content,workshop}-*.pck"
 
-def check(browser, url, output):
-    requests, errors, missions = [], [], {}
-    context = browser.new_context(locale="en-US", viewport={"width": 1400, "height": 950}, service_workers="block")
-    page = context.new_page()
-    page.on("request", lambda request: requests.append(request.url) if "/workshop-" in request.url else None)
+
+def observe(page, errors):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda message: errors.append(message.text) if message.type == "error" or
             message.text.startswith(("ERROR:", "SCRIPT ERROR:")) else None)
+
+
+def check(browser, url, output):
+    requests, errors, missions, held, holding = [], [], {}, [], [True]
+    context = browser.new_context(locale="en-US", viewport={"width": 1400, "height": 950}, service_workers="block")
+    page = context.new_page()
+    page.on("request", lambda request: requests.append(request.url.rsplit("/", 1)[1].split("-")[0])
+            if request.url.endswith(".pck") and "/index.pck" not in request.url else None)
+    observe(page, errors)
 
     def wait(expression, arg=None):
         return page.wait_for_function(expression, arg=arg, timeout=45000).json_value()
@@ -28,11 +35,18 @@ def check(browser, url, output):
         page.mouse.click(*point)
 
     try:
+        # Hold the deferred packs: the title, its language picker and Settings need none of them.
+        page.route(DEFERRED, lambda route: held.append(route) if holding[0] else route.continue_())
         page.goto(url + "?ssok_verify=1&ssok_workshop=0", timeout=90000)
         wait("() => window.__ssokRoute?.screen === 'title' && !document.getElementById('status')")
         page.screenshot(path=output / "title.png")
-        assert not requests, "Title must not request workshop geometry"
+        assert not errors, errors[:10]
         click("__ssokRoute", "points", "play")
+        wait("() => window.__ssokRoute?.screen === 'loading'")
+        assert requests == ["content"], requests
+        holding[0] = False
+        for route in held:
+            route.continue_()
         for world, mission in enumerate(("1-1", "2-1", "3-1")):
             click("__ssokRoute", "points", f"world_{world}")
             click("__ssokRoute", "points", mission)
@@ -45,7 +59,7 @@ def check(browser, url, output):
             click("__ssokCampaign", "controls", "exit")
             wait("() => window.__ssokRoute?.screen === 'stages'")
             missions[mission]["returned"] = True
-        assert len(requests) == 1, requests
+        assert requests == ["content", "workshop"], requests
         assert not errors, errors[:10]
     finally:
         context.close()
@@ -54,20 +68,21 @@ def check(browser, url, output):
 
 
 def check_recovery(browser, url, output):
-    for locale, expected in (("en-US", "en"), ("ko-KR", "ko"), ("zh-CN", "zh_CN"), ("ja-JP", "ja")):
+    cases = (("en-US", "en", "content"), ("ko-KR", "ko", "workshop"), ("zh-CN", "zh_CN", "content"),
+             ("ja-JP", "ja", "workshop"))
+    for locale, expected, broken in cases:
         context = browser.new_context(locale=locale, viewport={"width": 520, "height": 720}, service_workers="block")
         page = context.new_page()
-        errors = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
-        page.on("console", lambda message: errors.append(message.text) if message.type == "error" or
-                message.text.startswith(("ERROR:", "SCRIPT ERROR:")) else None)
+        errors, failing = [], [True]
+        observe(page, errors)
 
         def screen(name):
             return page.wait_for_function("name => window.__ssokRoute?.screen === name && window.__ssokRoute",
                                           arg=name, timeout=45000).json_value()
 
         try:
-            page.route("**/workshop-*.pck", lambda route: route.fulfill(status=200, body=b"truncated"), times=1)
+            page.route(f"**/{broken}-*.pck", lambda route: route.fulfill(status=200, body=b"truncated")
+                       if failing[0] else route.continue_())
             page.goto(url + "?ssok_verify=1&ssok_workshop=0", timeout=90000)
             title = screen("title")
             assert title["locale"] == expected, title
@@ -75,9 +90,11 @@ def check_recovery(browser, url, output):
             back = page.wait_for_function("() => { const p = window.__ssokRoute?.points.back; "
                                           "return p?.length === 2 && p; }", timeout=45000).json_value()
             page.screenshot(path=output / f"recovery-{expected}.png")
+            failing[0] = False
             page.mouse.click(*back)
             page.mouse.click(*screen("title")["points"]["play"])
             screen("stages")
+            page.screenshot(path=output / f"stages-{expected}.png")
             assert not errors, errors
         finally:
             context.close()
@@ -97,7 +114,8 @@ def main():
             check_recovery(browser, url, args.output)
         finally:
             browser.close()
-    print(f"Workshop pack: three mission round trips, one deferred request, four recoveries, zero errors ({args.output})")
+    print("Deferred packs: title without them, three mission round trips, one request per pack, "
+          f"four recoveries, zero errors ({args.output})")
 
 
 if __name__ == "__main__":

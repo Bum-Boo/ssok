@@ -8,7 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var web_build: String = "4.7.2-stable (ssok_web_size_ed1daf0bf)"
+	var web_build: String = "4.7.2-stable (ssok_web_lean_ed1daf0bf)"
 	_check(LearnedBipedMotion._policy_engine_label(web_build, true) == "4.7.2-stable (official)", "preserve the frozen policy binding for the pinned Web build")
 	_check(LearnedBipedMotion._policy_engine_label(web_build, false) == web_build, "do not alias native builds")
 	var unknown_build: String = "4.7.2-stable (custom_build)"

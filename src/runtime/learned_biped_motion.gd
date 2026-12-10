@@ -235,6 +235,6 @@ static func runtime_fingerprint(hardware: RunMode, graph: ConnectionGraph, versi
 static func _policy_engine_label(build_label: String, is_web: bool) -> String:
 	# This named template uses the same pinned physics source; it differs in size
 	# flags and non-physics modules. Keep actual build identity in diagnostics.
-	if is_web and build_label == "4.7.2-stable (ssok_web_size_ed1daf0bf)":
+	if is_web and build_label == "4.7.2-stable (ssok_web_lean_ed1daf0bf)":
 		return "4.7.2-stable (official)"
 	return build_label
