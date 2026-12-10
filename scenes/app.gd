@@ -17,6 +17,8 @@ var _last_world: int = -1
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if (window.__ssokLoad) window.__ssokLoad.appReady = performance.now();", true)
 	set_process(BrowserEvidence.is_web_probe())
 	SsokTheme.configure(Preferences.dark_appearance(), Preferences.values.text_scale, Preferences.values.code_scale)
 	Preferences.changed.connect(_on_preferences_changed)
@@ -86,6 +88,17 @@ func show_title() -> void:
 	screen.lab_requested.connect(start_workshop.bind({"mode": "lab"}))
 	screen.library_requested.connect(show_library)
 	_replace(screen, "title")
+	if OS.has_feature("web") and bool(JavaScriptBridge.eval(
+		"Boolean(window.__ssokLoad && !window.__ssokLoad.titleFrame)", true)):
+		RenderingServer.frame_post_draw.connect(_mark_title_frame.bind(screen), CONNECT_ONE_SHOT)
+
+
+## Cold-load evidence only. Sample the first actual draw with the Play button laid
+## out and available, not the loader splash or the app node's _ready.
+func _mark_title_frame(screen: TitleScreen) -> void:
+	if current != screen or screen.play_button.disabled or screen.play_button.size.x <= 0.0:
+		return
+	JavaScriptBridge.eval("window.__ssokLoad.titleFrame = performance.now()", true)
 
 
 func show_stages() -> void:
