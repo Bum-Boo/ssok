@@ -261,11 +261,12 @@ body {
 })();
 		</script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2497172,"index.wasm":19711346},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2501364,"index.wasm":19711329},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 window.__ssokPacks = (() => {
-	const packs = {"content": {"file": "content-901185b66a69c116.pck", "size": 9565956}, "workshop": {"file": "workshop-f55c757e7d31f225.pck", "size": 4981964}};
+	const packs = {"content": {"file": "content-40f7323075cc98b2.pck", "size": 9570328}, "workshop": {"file": "workshop-f55c757e7d31f225.pck", "size": 4981964}};
+	const shaders = "shaders-1c5214e2eadacdc0.json";
 	const downloads = {};
 	const copied = {};
 	function download(name) {
@@ -293,6 +294,66 @@ window.__ssokPacks = (() => {
 			});
 		}
 		return downloads[name];
+	}
+	let warmed = false;
+	// The programs the first missions link, built on the engine's own context and on the
+	// browser's compile threads while the title is up (tools/ci/web_shader_warmup.py).
+	async function warm() {
+		if (warmed || !shaders || window.__ssokShaderCapture) {
+			return;
+		}
+		warmed = true;
+		try {
+			const gl = document.getElementById('canvas').getContext('webgl2');
+			// Without parallel compilation the build would hold up the title's frames.
+			const parallel = gl && gl.getExtension('KHR_parallel_shader_compile');
+			if (!parallel) {
+				return;
+			}
+			const response = await fetch(shaders);
+			if (!response.ok || gl.isContextLost()) {
+				return;
+			}
+			const manifest = await response.json();
+			const lines = manifest.lines;
+			const sources = manifest.shaders.map((runs) => runs.flatMap((run) =>
+				typeof run === 'number' ? [lines[run]] : lines.slice(run[0], run[0] + run[1])).join('\n'));
+			const built = manifest.programs.map((entry) => {
+				const program = gl.createProgram();
+				const stages = entry.s.map(([kind, index]) => {
+					const shader = gl.createShader(kind);
+					gl.shaderSource(shader, sources[index]);
+					gl.compileShader(shader);
+					gl.attachShader(program, shader);
+					return shader;
+				});
+				for (const [location, name] of entry.a) {
+					gl.bindAttribLocation(program, location, name);
+				}
+				if (entry.tf) {
+					gl.transformFeedbackVaryings(program, entry.tf[0], entry.tf[1]);
+				}
+				gl.linkProgram(program);
+				return [program, stages];
+			});
+			// The cache keeps the result; the objects go once the threads are done with them.
+			const release = () => {
+				if (gl.isContextLost()) {
+					return;
+				}
+				if (!built.every(([program]) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))) {
+					setTimeout(release, 250);
+					return;
+				}
+				for (const [program, stages] of built) {
+					stages.forEach((shader) => gl.deleteShader(shader));
+					gl.deleteProgram(program);
+				}
+			};
+			setTimeout(release, 250);
+		} catch (_) {
+			// Only a speed-up: the engine builds what it needs itself.
+		}
 	}
 	let started = false;
 	// One after the other, in the order the game mounts them.
@@ -334,6 +395,7 @@ window.__ssokPacks = (() => {
 			done(Boolean(copied[name]));
 			start();
 		},
+		warm,
 	};
 })();
 
