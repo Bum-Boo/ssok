@@ -156,7 +156,7 @@ ANGLE Direct3D 11, 창 없음)로 타이틀 → Play → 초등 `1-1` 미션이 
 ## 2026-12-11 오후: 경로 미리 준비
 
 공식 반영 뒤 같은 날 이어서 줄였습니다. 결정은 [ADR 0056](../../adr/0056-web-route-warm-up.md)에 있고,
-아래 후보는 아직 공식 웹에 올리지 않았습니다(올리려면 주인 승인이 필요합니다).
+이 후보는 같은 날 16:00 KST에 주인 승인으로 공식 웹에 올렸습니다(아래 「경로 미리 준비 공식 반영」).
 
 실제 GPU(RTX 4060, Chrome Direct3D 11)에서 WebGL 호출을 재 보니 시간 대부분이 프로그램 링크 대기였습니다.
 
@@ -212,6 +212,27 @@ SwiftShader에서는 셰이더가 싸서 타이틀이 약 40 ms만 줄었고, �
 
 하지 않은 것: 다른 기기(내장 그래픽, 모바일)와 다른 브라우저, 실제 회선에서 공식 URL 측정, GitHub Actions,
 다른 모델의 교차 검수, 공식 반영.
+
+### 경로 미리 준비 공식 반영
+
+2026-12-11 16:00 KST, 주인("올려 줘") 승인 뒤 반영했습니다. 절차는 위 「공식 반영」과 같습니다.
+
+- Pages 커밋은 `e91e46dbc23151c024ed77edb338eb65aa9e1349`, 이전 커밋은
+  `d564ef780c7ee9ae6872053c4d7877a649c1ffb7`이고 Pages 빌드는 `built`입니다. 소스와 근거 커밋은
+  `42d33155cd5ba6b513560e880a9b1a99c8bda4a9`, ZIP(35,849,261 B) SHA-256은
+  `c2a19fefadab934f783d0fad5530565fcc00540ca7938613e8aa076b788ea5de`입니다.
+- 바뀐 파일은 `index.html`, `index.wasm`, `index.pck`, 새 `content-40f7323075cc98b2.pck`와
+  `shaders-1c5214e2eadacdc0.json`, `deploy.json`입니다(`index.js`와 `workshop-…pck`는 바이트가 같습니다).
+  이전 `content-901185b66a69c116.pck`는 지우지 않았습니다. `index.html`에는 OG/Twitter 메타 9줄을 지난 배포와
+  같은 배치로 옮겼고, 미리보기·문서·공유 파일의 체크섬은 지난 매니페스트와 같습니다.
+- 반영 뒤 공식 URL에서 런타임 12개와 `og.jpg`, `.nojekyll`, `deploy.json`의 SHA-256이 매니페스트와 같았고,
+  `shaders-*.json`은 `application/json`으로 나갑니다. `browser_smoke.py --directory build/web-load-perf/final2/web
+  --url https://bum-boo.github.io/ssok/`가 통과했습니다.
+- 실제 GPU(RTX 4060, D3D11 헤드리스, 처음 방문, 공식 URL 3회 중앙값 [최소–최대]): 타이틀 937 [485–1,455] ms,
+  Play → 목록 138 ms, `1-1` 진입 756 [718–953] ms, 합계 1,792 [1,611–2,298] ms. 지난 반영 직후 같은 방식의
+  합계는 3,870 ms였습니다. 타이틀 편차는 내려받기(122–1,091 ms) 차이이고 부팅은 330–336 ms로 고릅니다.
+- 되돌리기: `git commit-tree d564ef7^{tree} -p <현재 gh-pages 커밋> -m "<이유>"` 뒤 같은 방식으로 푸시합니다.
+- 하지 않은 것: GitHub Actions, 다른 기기와 브라우저, 다른 모델의 교차 검수, 소스 브랜치 푸시.
 
 ## 다시 재기
 

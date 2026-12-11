@@ -1,6 +1,6 @@
 # 0056 — Prepare the Web routes past the title while the title is up
 
-- Status: accepted for the local Web loading candidate; publishing it is the owner's decision.
+- Status: accepted; published to the official Web build on 2026-12-11 with the owner's approval.
 - Date: 2026-12-11
 - Implements: the owner's request to finish the Web loading work after the title-first build was published.
 - Extends: [0055](0055-web-title-first-loading.md). The packs, fonts, ICU data and lean engine are unchanged.
