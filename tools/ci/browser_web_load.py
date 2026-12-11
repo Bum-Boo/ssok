@@ -23,6 +23,7 @@ TYPES = {
     ".pck": "application/octet-stream",
     ".wasm": "application/wasm",
     ".png": "image/png",
+    ".json": "application/json; charset=utf-8",
 }
 
 # Observe the pinned Emscripten loader without delaying the returned promises or

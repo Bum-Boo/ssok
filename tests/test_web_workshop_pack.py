@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 import re
+import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 
-from tools.ci import web_boot
+from tools.ci import web_boot, web_shader_warmup
 from tools.ci.web_workshop_pack import HEADER_SIZE, Pack, split_web_pack
 
 
@@ -63,7 +65,11 @@ class WebPackTest(unittest.TestCase):
         for name in web_boot.BOOT_EXTRA_SCRIPTS:
             write(root, name, "extends Node\n")
         write(root, "src/workshop.gd", 'class_name Workshop\nvar t = "Wire the motor"\nvar k = Kit\n')
-        write(root, "scenes/main.tscn")
+        write(root, "scenes/main.tscn", '[ext_resource type="Script" path="res://scenes/main.gd" id="1"]\n')
+        write(root, "scenes/main.gd", "extends Node3D\nvar w = Workshop\n")
+        write(root, "scenes/screens/stage_select.tscn", '[ext_resource type="Script" path="res://src/stages.gd" id="1"]\n')
+        write(root, "src/stages.gd", 'class_name Stages\nvar k = Kit\nvar l = Lesson\n')
+        write(root, "src/lesson.gd", "class_name Lesson\n")
         write(root, "assets/locales/ko.po", PO)
         for name in ("assets/branding/ssok.png", "assets/icons/lucide/flag.svg", "assets/icons/lucide/cog.svg",
                      *web_boot.BOOT_ASSETS, *(web_boot.BOOT_FONTS + font for font in web_boot.SUBSET_FONTS),
@@ -103,11 +109,14 @@ class WebPackTest(unittest.TestCase):
             files = self.exported(root)
             (folder / "index.pck").write_bytes(pack(files))
             (folder / "index.html").write_text('<head></head>\n<canvas id="canvas"></canvas>\n<script src="index.js"></script>\n'
-                'const GODOT_CONFIG = {"fileSizes":{"index.pck":999,"index.wasm":100}};\n'
+                '<script>\nconst GODOT_CONFIG = {"fileSizes":{"index.pck":999,"index.wasm":100}};\n'
                 'const engine = new Engine(GODOT_CONFIG);\n'
                 'const missing = Engine.getMissingFeatures({threads: GODOT_THREADS_ENABLED});\n'
-                "engine.startGame({'onProgress': function (current, total) {}});", encoding="utf-8")
-            content_path, workshop_path = split_web_pack(folder, root)
+                "engine.startGame({'onProgress': function (current, total) {}});\n</script>", encoding="utf-8")
+            manifest = Path(temporary) / "web_shaders.json"
+            manifest.write_bytes(web_shader_warmup.serialized(web_shader_warmup.encode(
+                [{"shaders": [[35633, "#version 300 es\nvoid main() {}"]], "attribs": [], "tf": None}])))
+            content_path, workshop_path = split_web_pack(folder, root, manifest)
             boot = Pack.parse((folder / "index.pck").read_bytes()).files
             content = Pack.parse(content_path.read_bytes()).files
             workshop = Pack.parse(workshop_path.read_bytes()).files
@@ -130,6 +139,10 @@ class WebPackTest(unittest.TestCase):
             self.assertNotIn(b"cjdict", boot[web_boot.ICU])
             self.assertIn(b"line.brk", boot[web_boot.ICU])
             self.assertNotIn(web_boot.ICU, content)
+            # The routes' scripts compile on the title, dependencies first, without the title's own.
+            self.assertEqual(content.pop(web_boot.WARM_LIST).decode().split("\n"),
+                             ["res://src/lesson.gd", "res://src/stages.gd", "res://src/workshop.gd", "res://scenes/main.gd",
+                              web_boot.WARM_GEOMETRY])
             untouched = {name: data for name, data in files.items() if name != web_boot.ICU}
             self.assertEqual({**boot, **content, **workshop} | {web_boot.ICU: b""}, untouched | {web_boot.ICU: b""})
 
@@ -146,6 +159,19 @@ class WebPackTest(unittest.TestCase):
             self.assertNotIn('href="index.wasm"', html)
             self.assertIn("current += window.__ssokEngine.loaded;", html)
             self.assertIn("window.__ssokWebGL2 && 'fetch' in window", html)
+            shaders = json.loads(re.search(r"const shaders = (.*);", html)[1])
+            self.assertEqual(shaders, web_shader_warmup.manifest_name(manifest.read_bytes()))
+            self.assertEqual((folder / shaders).read_bytes(), manifest.read_bytes())
+            node = shutil.which("node")
+            if node:
+                # The page's own scripts have to parse; a broken escape stops the whole game.
+                scripts = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)
+                self.assertTrue(any("window.__ssokPacks" in script for script in scripts))
+                for index, script in enumerate(scripts):
+                    source = Path(temporary) / f"inline-{index}.js"
+                    source.write_text(script, encoding="utf-8")
+                    checked = subprocess.run([node, "--check", str(source)], capture_output=True, text=True)
+                    self.assertEqual(checked.returncode, 0, checked.stderr)
 
     def test_refuses_a_title_resource_that_was_not_exported(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -180,6 +206,18 @@ class WebPackTest(unittest.TestCase):
             Pack.parse(broken)
 
 
+class ShaderManifestTest(unittest.TestCase):
+    def test_round_trip_shares_lines_and_drops_repeats(self):
+        common = "\n".join(f"float f{index}() {{ return {index}.0; }}" for index in range(50))
+        programs = [{"shaders": [[35633, f"#version 300 es\n#define {name}\n{common}"], [35632, common]],
+                     "attribs": [[0, "vertex"]], "tf": None} for name in ("A", "B", "A")]
+        manifest = web_shader_warmup.encode(programs)
+        self.assertEqual(len(manifest["programs"]), 2)
+        self.assertEqual(len(manifest["shaders"]), 3)
+        self.assertEqual(len(manifest["lines"]), 53)
+        self.assertEqual(web_shader_warmup.decode(manifest), programs[:2])
+
+
 class ProjectBootTest(unittest.TestCase):
     def test_title_does_not_compile_the_workshop(self):
         boot = web_boot.boot_set()
@@ -188,6 +226,16 @@ class ProjectBootTest(unittest.TestCase):
                      "src/screens/stage_select_screen.gd"):
             self.assertNotIn(name, boot.scripts)
         self.assertLess(len(boot.scripts), 30)
+
+    def test_routes_compile_after_their_dependencies(self):
+        order = web_boot.warm_order()
+        self.assertEqual(order[-1], "scenes/main.gd")
+        # The stage list compiles from the content pack alone; the workbench preloads geometry.
+        marker = order.index(web_boot.WARM_GEOMETRY)
+        self.assertLess(order.index("src/screens/stage_select_screen.gd"), marker)
+        self.assertGreater(order.index("src/ui/workbench_surface.gd"), marker)
+        self.assertFalse(set(order) & web_boot.boot_set().scripts)
+        self.assertEqual(len(order), len(set(order)))
 
     def test_boot_fonts_cover_the_title_text(self):
         try:

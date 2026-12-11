@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confirm the Web title starts without its deferred packs and that routes wait for them."""
+"""Confirm the Web title starts without its deferred packs and that routes wait for the ones they read."""
 
 import argparse
 import json
@@ -80,6 +80,10 @@ def check_recovery(browser, url, output):
             return page.wait_for_function("name => window.__ssokRoute?.screen === name && window.__ssokRoute",
                                           arg=name, timeout=45000).json_value()
 
+        def point(name):
+            return page.wait_for_function("name => { const p = window.__ssokRoute?.points[name]; "
+                                          "return p?.length === 2 && p; }", arg=name, timeout=45000).json_value()
+
         try:
             page.route(f"**/{broken}-*.pck", lambda route: route.fulfill(status=200, body=b"truncated")
                        if failing[0] else route.continue_())
@@ -87,14 +91,24 @@ def check_recovery(browser, url, output):
             title = screen("title")
             assert title["locale"] == expected, title
             page.mouse.click(*title["points"]["play"])
-            back = page.wait_for_function("() => { const p = window.__ssokRoute?.points.back; "
-                                          "return p?.length === 2 && p; }", timeout=45000).json_value()
+            if broken == "workshop":
+                # The stage list reads the content pack only; a mission needs the geometry.
+                page.mouse.click(*point("world_0"))
+                page.mouse.click(*point("1-1"))
+            back = point("back")
             page.screenshot(path=output / f"recovery-{expected}.png")
             failing[0] = False
             page.mouse.click(*back)
-            page.mouse.click(*screen("title")["points"]["play"])
-            screen("stages")
-            page.screenshot(path=output / f"stages-{expected}.png")
+            if broken == "workshop":
+                screen("stages")
+                page.mouse.click(*point("world_0"))
+                page.mouse.click(*point("1-1"))
+                page.wait_for_function("() => window.__ssokRoute?.screen === 'stage' && "
+                                       "window.__ssokCampaign?.controls.exit.length === 2", timeout=45000)
+            else:
+                page.mouse.click(*screen("title")["points"]["play"])
+                screen("stages")
+            page.screenshot(path=output / f"after-recovery-{expected}.png")
             assert not errors, errors
         finally:
             context.close()

@@ -15,6 +15,12 @@ const CONTENT_PACKS: Array[Dictionary] = [
 	{"name": "content", "path": "/tmp/ssok-content.pck", "replace": true},
 	{"name": "workshop", "path": "/tmp/ssok-workshop.pck", "replace": false},
 ]
+## Written by tools/ci/web_workshop_pack.py into the content pack: the scripts of the routes
+## past the title, each after its dependencies. Those after WARM_GEOMETRY need the workshop pack.
+const WARM_LIST: String = "res://web_warm.txt"
+const WARM_GEOMETRY: String = "# geometry"
+## Compiling continues in the next frame once a frame has spent this long.
+const WARM_BUDGET_USEC: int = 6000
 const SCREENS: Dictionary = {
 	"title": "res://scenes/screens/title.tscn",
 	"stages": "res://scenes/screens/stage_select.tscn",
@@ -28,7 +34,12 @@ var _packs: JavaScriptObject
 var _pack_callback: JavaScriptObject
 var _content_requested: bool = false
 var _mounted_packs: int = 0
-signal content_resolved(success: bool)
+var _warm_queue: PackedStringArray = []
+var _warm_started: bool = false
+## Holds the compiled scripts, so the routes find them in the cache.
+var _warmed: Array[Resource] = []
+## Emitted after each pack attempt, so a route can go on once the packs it reads are in.
+signal pack_resolved(success: bool)
 
 
 func _ready() -> void:
@@ -104,7 +115,8 @@ func _mark_title_frame(screen: TitleScreen) -> void:
 
 
 func show_stages() -> void:
-	if not await _prepare_content_route():
+	# The stage list reads the content pack only; workshop geometry keeps mounting behind it.
+	if not await _prepare_content_route(1):
 		return
 	# Static references to a route script compile its dependency tree at boot.
 	var screen: MenuScreen = _screen("stages")
@@ -147,13 +159,13 @@ func _open_direct_workshop() -> void:
 
 ## Every route past the title needs the content packs. They usually arrive while the
 ## learner reads the title; otherwise the loading screen covers the rest of the download.
-func _prepare_content_route() -> bool:
-	if _content_ready():
+func _prepare_content_route(packs: int = CONTENT_PACKS.size()) -> bool:
+	if _packs_ready(packs):
 		return true
 	# Route scripts can resolve PartDefs while compiling, before they enter the tree.
 	var loading: LoadingScreen = _screen("loading") as LoadingScreen
 	_replace(loading, "loading")
-	var ready: bool = await _mount_content()
+	var ready: bool = await _mount_content(packs)
 	if not ready and current == loading:
 		loading.show_asset_error(show_title)
 	return ready and current == loading
@@ -184,16 +196,23 @@ func start_workshop(session: Dictionary) -> void:
 
 
 func _content_ready() -> bool:
-	return _packs == null or _mounted_packs == CONTENT_PACKS.size()
+	return _packs_ready(CONTENT_PACKS.size())
 
 
-func _mount_content() -> bool:
-	if _content_ready():
+func _packs_ready(packs: int) -> bool:
+	return _packs == null or _mounted_packs >= packs
+
+
+func _mount_content(packs: int = CONTENT_PACKS.size()) -> bool:
+	if _packs_ready(packs):
 		return true
 	if not _content_requested:
 		_content_requested = true
 		_request_pack()
-	return await content_resolved
+	while not _packs_ready(packs):
+		if not await pack_resolved:
+			return false
+	return true
 
 
 func _request_pack() -> void:
@@ -215,15 +234,45 @@ func _finish_pack(copied: bool) -> void:
 	if not copied or not ProjectSettings.load_resource_pack(pack.path, pack.replace):
 		# A later route asks again; the loader downloads a failed pack anew.
 		_content_requested = false
-		content_resolved.emit(false)
+		pack_resolved.emit(false)
 		return
 	_mounted_packs += 1
 	if pack.name == "content":
 		SsokLocale.complete_content()
 	if _mounted_packs < CONTENT_PACKS.size():
 		_request_pack()
-		return
-	content_resolved.emit(true)
+	_start_warm()
+	pack_resolved.emit(true)
+
+
+## Compiles the next routes' scripts in short steps while the learner reads the title, and has
+## the page prebuild the first missions' GPU programs. A route that comes first compiles
+## what is left itself.
+func _start_warm() -> void:
+	if not _warm_started:
+		_warm_started = true
+		_packs.warm()
+		if FileAccess.file_exists(WARM_LIST):
+			_warm_queue = FileAccess.get_file_as_string(WARM_LIST).split("\n", false)
+	if not _warm_queue.is_empty() and not get_tree().process_frame.is_connected(_warm_step):
+		get_tree().process_frame.connect(_warm_step)
+
+
+func _warm_step() -> void:
+	var started: int = Time.get_ticks_usec()
+	while not _warm_queue.is_empty() and Time.get_ticks_usec() - started < WARM_BUDGET_USEC:
+		var path: String = _warm_queue[0]
+		if path == WARM_GEOMETRY and not _content_ready():
+			# Resumed by _start_warm() when the workshop pack is mounted.
+			get_tree().process_frame.disconnect(_warm_step)
+			return
+		_warm_queue.remove_at(0)
+		if path != WARM_GEOMETRY and ResourceLoader.exists(path):
+			_warmed.append(load(path))
+	if _warm_queue.is_empty():
+		get_tree().process_frame.disconnect(_warm_step)
+		if OS.has_feature("web") and bool(JavaScriptBridge.eval("Boolean(window.__ssokLoad)", true)):
+			JavaScriptBridge.eval("window.__ssokLoad.warmDone = performance.now()", true)
 
 
 func _on_preferences_changed() -> void:

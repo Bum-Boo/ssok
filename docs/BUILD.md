@@ -59,7 +59,8 @@ The Web preset explicitly disables threads, extensions, PWA service workers and 
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
 CI builds a smaller Web template from the same pinned Godot source and Emscripten 4.0.20
 ([ADR 0055](adr/0055-web-title-first-loading.md)). It leaves out the modules, subsystems and
-classes ssok does not reach and compiles a GLES3 shader variant when it is first bound. The
+classes ssok does not reach and compiles a GLES3 shader variant, including the default scene
+shader, when it is first bound ([ADR 0056](adr/0056-web-route-warm-up.md)). The
 compiler flags, source pins, source patches and checksums are recorded in
 `build/web-toolchain/web_nothreads_release.json`. `--web-template` uses an isolated template
 directory and does not touch the installed editor or desktop templates. Omitting it uses the
@@ -74,11 +75,25 @@ The packaging step splits the exported resources. `index.pck` opens the title: i
 scenes, its messages in every language, glyph subsets of the UI fonts and ICU data without the
 word dictionaries. `content-<hash>.pck` holds everything else and `workshop-<hash>.pck` the
 geometry. The page downloads both once the engine has arrived, and the game mounts them behind
-the title; a route past the title waits for them on the loading screen. A worker downloads and
+the title; the stage list waits for the content pack and the other routes for both, on the
+loading screen. While the title is up the game compiles the routes' scripts a few at a time
+(`web_warm.txt` in the content pack) and the page prebuilds the first missions' WebGL programs
+from `shaders-<hash>.json` ([ADR 0056](adr/0056-web-route-warm-up.md)). A worker downloads and
 compiles `index.wasm` while the page opens WebGL and audio. Deploy the contents of `build/web`
-together, including the hashed packs and `.nojekyll`. A failed download is recoverable from the
-title. The browser pack gate checks that the title starts with the deferred packs held back, one
-fetch per pack, elementary/middle/high mission entry and return, and recovery in all four locales.
+together, including the hashed packs, the shader list and `.nojekyll`. A failed download is
+recoverable from the title or the stage list. The browser pack gate checks that the title starts
+with the deferred packs held back, one fetch per pack, elementary/middle/high mission entry and
+return, and recovery in all four locales.
+
+The shader list `tools/ci/web_shaders.json` must match the programs the build links. CI captures
+them again with `python tools/ci/web_shader_warmup.py --directory build/web --check`. After a
+change to materials, shaders, environments or the mission scenes, build the Web export and run:
+
+```sh
+build/venv/bin/python tools/ci/web_shader_warmup.py --directory build/web --write
+```
+
+Then build the Web export again so it ships the new list.
 
 After changing text that the title, Settings or the loading screen can show, regenerate the
 boot fonts and import them (`fontTools` comes with `tools/ci/requirements-lock.txt`):

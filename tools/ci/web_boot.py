@@ -23,6 +23,13 @@ PROJECT = Path(__file__).resolve().parents[2]
 BOOT_SCENES = ("scenes/app.tscn", "scenes/screens/title.tscn", "scenes/screens/loading.tscn")
 # Loaded by path before the content pack can be there: the CI route observer
 # (?ssok_verify=1) and the title's Settings window.
+# Routes past the title. Their scripts compile in the background on the title (warm_order).
+WARM_SCENES = ("scenes/screens/stage_select.tscn", "scenes/main.tscn")
+WARM_LIST = "web_warm.txt"
+# In WARM_LIST, the scripts after this line preload the workshop geometry or depend on one that does.
+WARM_GEOMETRY = "# geometry"
+GEOMETRY = ("assets/meshes/", "assets/materials/", "assets/construction_kit/meshes/",
+            "assets/modular_humanoid/meshes/")
 BOOT_EXTRA_SCRIPTS = ("src/ui/browser_route_evidence.gd", "src/ui/settings_panel.gd")
 # Loaded from computed paths, which the literal scan below cannot see.
 BOOT_ASSETS = ("assets/featured_robots/arm.png", "assets/featured_robots/rover.png",
@@ -83,15 +90,23 @@ def project_scripts(project: Path) -> dict[str, str]:
     return scripts
 
 
-def boot_set(project: Path = PROJECT) -> Boot:
-    """GDScript compiles every global class a script names, so the title loads this closure."""
-    sources = project_scripts(project)
-    parsed = {name: tokens(text) for name, text in sources.items()}
+def script_graph(sources: dict[str, str], parsed: dict[str, tuple[set[str], set[str]]]) -> dict[str, list[str]]:
+    """The scripts each script makes GDScript compile: global classes it names, preloads, bases."""
     classes = {}
     for name, text in sources.items():
         declared = re.search(r"^class_name\s+([A-Za-z_]\w*)", text, re.MULTILINE)
         if declared:
             classes[declared[1]] = name
+    return {name: sorted({classes[other] for other in parsed[name][0] if other in classes}
+                         | set(re.findall(r'(?:preload\(|extends\s+)"res://([^"]+\.gd)"', text)))
+            for name, text in sources.items()}
+
+
+def boot_set(project: Path = PROJECT) -> Boot:
+    """GDScript compiles every global class a script names, so the title loads this closure."""
+    sources = project_scripts(project)
+    parsed = {name: tokens(text) for name, text in sources.items()}
+    graph = script_graph(sources, parsed)
     settings = (project / "project.godot").read_text(encoding="utf-8")
     configured = set(re.findall(r'res://([^"*]+)', settings))
     resources = configured | set(BOOT_SCENES) | set(BOOT_ASSETS)
@@ -106,9 +121,7 @@ def boot_set(project: Path = PROJECT) -> Boot:
         if name not in sources:
             raise ValueError(f"Web boot script is missing: {name}")
         scripts.add(name)
-        names, _ = parsed[name]
-        pending += [classes[other] for other in names if other in classes]
-        pending += re.findall(r'(?:preload\(|extends\s+)"res://([^"]+\.gd)"', sources[name])
+        pending += graph[name]
     strings = set().union(*(parsed[name][1] for name in scripts))
     for value in strings:
         # Scripts and scenes named by a boot script are routes, opened once the content is there.
@@ -119,6 +132,40 @@ def boot_set(project: Path = PROJECT) -> Boot:
     resources = {name for name in resources if not name.endswith(".gd")}
     optional = configured - set(BOOT_SCENES) - set(BOOT_ASSETS) - scripts
     return Boot(frozenset(scripts), frozenset(strings), frozenset(resources), frozenset(optional))
+
+
+def warm_order(project: Path = PROJECT) -> list[str]:
+    """The scripts of the routes past the title that the title did not compile, each after the
+    scripts it depends on, so compiling them one at a time keeps every step short. Those that
+    need the workshop geometry come last, after WARM_GEOMETRY."""
+    sources = project_scripts(project)
+    graph = script_graph(sources, {name: tokens(text) for name, text in sources.items()})
+    skip = boot_set(project).scripts
+    order, seen = [], set()
+
+    def visit(name: str) -> None:
+        if name in seen:
+            return
+        if name not in sources:
+            raise ValueError(f"Route script is missing: {name}")
+        seen.add(name)
+        for other in graph[name]:
+            visit(other)
+        if name not in skip:
+            order.append(name)
+
+    for scene in WARM_SCENES:
+        for name in re.findall(r'path="res://([^"]+\.gd)"', (project / scene).read_text(encoding="utf-8")):
+            visit(name)
+    geometry = {name for name in order
+                if re.search(r'preload\("res://(?:%s)' % "|".join(map(re.escape, GEOMETRY)), sources[name])}
+    while True:
+        dependents = {name for name in order if name not in geometry and geometry & set(graph[name])}
+        if not dependents:
+            break
+        geometry |= dependents
+    return ([name for name in order if name not in geometry] + [WARM_GEOMETRY]
+            + [name for name in order if name in geometry])
 
 
 # --- Translations -----------------------------------------------------------------------

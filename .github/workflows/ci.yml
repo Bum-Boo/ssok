@@ -96,6 +96,9 @@ jobs:
       - name: Verify deferred Web assets and all three campaign routes
         if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
         run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_workshop_pack.py
+      - name: Check the Web shader prebuild list against the build
+        if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
+        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/web_shader_warmup.py --directory build/web --check
       - name: Retain real browser screenshots and console output
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

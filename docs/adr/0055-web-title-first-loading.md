@@ -1,10 +1,11 @@
 # 0055 — Start the Web export from the title's files and a lean engine build
 
-- Status: accepted for the local Web loading candidate; publishing it is the owner's decision.
+- Status: accepted; published to the official Web build on 2026-12-11 with the owner's approval.
 - Date: 2026-12-11
 - Implements: the owner's request to make the Web build load three times faster.
 - Extends: [0001](0001-engine-and-deployment-targets.md). The engine stays Godot 4.7.2 at the pinned source commit, GDScript only, GL Compatibility, GodotPhysics3D and single-threaded. Desktop exports and the editor are unchanged.
 - Extends: [0049](0049-pretendard-type-system.md). The faces and their fallback order are unchanged; the Web title starts from glyph subsets of the same files.
+- Partially superseded by [0056](0056-web-route-warm-up.md) for the stage list, which waits for the content pack only.
 
 ## Decision
 

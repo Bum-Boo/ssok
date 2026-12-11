@@ -16,13 +16,13 @@ import sys
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.ci.web_boot import ICU, LOCALES, PROJECT, boot_entries, boot_set, boot_translation, trim_icu
+from tools.ci.web_boot import (GEOMETRY, ICU, LOCALES, PROJECT, WARM_GEOMETRY, WARM_LIST, boot_entries, boot_set,
+                               boot_translation, trim_icu, warm_order)
+from tools.ci.web_shader_warmup import MANIFEST, manifest_name
 
 
 HEADER_SIZE = 112
 ENTRY = struct.Struct("<QQ16sI")
-GEOMETRY = ("assets/meshes/", "assets/materials/", "assets/construction_kit/meshes/",
-            "assets/modular_humanoid/meshes/")
 LOADER_ANCHOR = "const engine = new Engine(GODOT_CONFIG);"
 # The engine's feature test opens a second WebGL context only to see whether one can exist.
 FEATURES_ANCHOR = "const missing = Engine.getMissingFeatures({"
@@ -185,6 +185,7 @@ WARM_UP = """<script>
 BRIDGE = """
 window.__ssokPacks = (() => {
 	const packs = __PACKS__;
+	const shaders = __SHADERS__;
 	const downloads = {};
 	const copied = {};
 	function download(name) {
@@ -212,6 +213,66 @@ window.__ssokPacks = (() => {
 			});
 		}
 		return downloads[name];
+	}
+	let warmed = false;
+	// The programs the first missions link, built on the engine's own context and on the
+	// browser's compile threads while the title is up (tools/ci/web_shader_warmup.py).
+	async function warm() {
+		if (warmed || !shaders || window.__ssokShaderCapture) {
+			return;
+		}
+		warmed = true;
+		try {
+			const gl = document.getElementById('canvas').getContext('webgl2');
+			// Without parallel compilation the build would hold up the title's frames.
+			const parallel = gl && gl.getExtension('KHR_parallel_shader_compile');
+			if (!parallel) {
+				return;
+			}
+			const response = await fetch(shaders);
+			if (!response.ok || gl.isContextLost()) {
+				return;
+			}
+			const manifest = await response.json();
+			const lines = manifest.lines;
+			const sources = manifest.shaders.map((runs) => runs.flatMap((run) =>
+				typeof run === 'number' ? [lines[run]] : lines.slice(run[0], run[0] + run[1])).join('\\n'));
+			const built = manifest.programs.map((entry) => {
+				const program = gl.createProgram();
+				const stages = entry.s.map(([kind, index]) => {
+					const shader = gl.createShader(kind);
+					gl.shaderSource(shader, sources[index]);
+					gl.compileShader(shader);
+					gl.attachShader(program, shader);
+					return shader;
+				});
+				for (const [location, name] of entry.a) {
+					gl.bindAttribLocation(program, location, name);
+				}
+				if (entry.tf) {
+					gl.transformFeedbackVaryings(program, entry.tf[0], entry.tf[1]);
+				}
+				gl.linkProgram(program);
+				return [program, stages];
+			});
+			// The cache keeps the result; the objects go once the threads are done with them.
+			const release = () => {
+				if (gl.isContextLost()) {
+					return;
+				}
+				if (!built.every(([program]) => gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR))) {
+					setTimeout(release, 250);
+					return;
+				}
+				for (const [program, stages] of built) {
+					stages.forEach((shader) => gl.deleteShader(shader));
+					gl.deleteProgram(program);
+				}
+			};
+			setTimeout(release, 250);
+		} catch (_) {
+			// Only a speed-up: the engine builds what it needs itself.
+		}
 	}
 	let started = false;
 	// One after the other, in the order the game mounts them.
@@ -253,6 +314,7 @@ window.__ssokPacks = (() => {
 			done(Boolean(copied[name]));
 			start();
 		},
+		warm,
 	};
 })();
 """
@@ -312,7 +374,8 @@ def workshop_only(name: str) -> bool:
     return name.startswith(GEOMETRY) or (name.startswith(".godot/imported/") and name.endswith(".mesh"))
 
 
-def add_loader(html: str, boot_size: int, packs: dict[str, tuple[str, int]], transparent: bool = False) -> str:
+def add_loader(html: str, boot_size: int, packs: dict[str, tuple[str, int]], transparent: bool = False,
+               shaders: str | None = None) -> str:
     config = re.search(r"^const GODOT_CONFIG = (\{.+\});$", html, re.MULTILINE)
     if (config is None or html.count(LOADER_ANCHOR) != 1 or html.count("<head>") != 1 or html.count(ENGINE_ANCHOR) != 1
             or html.count(FEATURES_ANCHOR) != 1 or html.count(PROGRESS_ANCHOR) != 1):
@@ -328,10 +391,11 @@ def add_loader(html: str, boot_size: int, packs: dict[str, tuple[str, int]], tra
     html = html.replace(FEATURES_ANCHOR, FEATURES, 1)
     html = html.replace(PROGRESS_ANCHOR, PROGRESS, 1)
     table = {key: {"file": name, "size": size} for key, (name, size) in packs.items()}
-    return html.replace(LOADER_ANCHOR, LOADER_ANCHOR + BRIDGE.replace("__PACKS__", json.dumps(table)), 1)
+    bridge = BRIDGE.replace("__PACKS__", json.dumps(table)).replace("__SHADERS__", json.dumps(shaders))
+    return html.replace(LOADER_ANCHOR, LOADER_ANCHOR + bridge, 1)
 
 
-def split_web_pack(folder: Path, project: Path = PROJECT) -> list[Path]:
+def split_web_pack(folder: Path, project: Path = PROJECT, manifest: Path = MANIFEST) -> list[Path]:
     """Rewrites index.pck and index.html; returns the deferred packs in mount order."""
     primary_path = folder / "index.pck"
     html_path = folder / "index.html"
@@ -350,23 +414,31 @@ def split_web_pack(folder: Path, project: Path = PROJECT) -> list[Path]:
         content[name] = boot[name]
         reduced[name] = boot_translation(boot[name].decode("utf-8"), strings).encode("utf-8")
     boot.update(reduced)
+    # The app compiles these on the title, a few at a time, before a route asks for them.
+    content[WARM_LIST] = "\n".join(name if name == WARM_GEOMETRY else f"res://{name}"
+                                   for name in warm_order(project)).encode("utf-8")
     encoded = {key: Pack(original.header, files).encode() for key, files in
                (("boot", boot), ("content", content), ("workshop", workshop))}
     readback = {key: Pack.parse(data).files for key, data in encoded.items()}
     restored = readback["boot"] | readback["content"] | readback["workshop"]
     if (readback["boot"] != boot or readback["workshop"].keys() & (boot.keys() | content.keys())
             or readback["content"].keys() & boot.keys() != reduced.keys() - {ICU}
-            or {name: data for name, data in restored.items() if name != ICU}
+            or {name: data for name, data in restored.items() if name not in (ICU, WARM_LIST)}
             != {name: data for name, data in original.files.items() if name != ICU}):
         raise ValueError("Web pack split lost or changed exported files")
     paths = {}
     for key in ("content", "workshop"):
         paths[key] = folder / f"{key}-{hashlib.sha256(encoded[key]).hexdigest()[:16]}.pck"
         paths[key].write_bytes(encoded[key])
+    shaders = None
+    if manifest.is_file():
+        data = manifest.read_bytes()
+        shaders = manifest_name(data)
+        (folder / shaders).write_bytes(data)
     settings = (project / "project.godot").read_text(encoding="utf-8")
     transparent = re.search(r"^window/per_pixel_transparency/allowed=true$", settings, re.MULTILINE) is not None
     html = add_loader(html_path.read_text(encoding="utf-8"), len(encoded["boot"]),
-                      {key: (path.name, len(encoded[key])) for key, path in paths.items()}, transparent)
+                      {key: (path.name, len(encoded[key])) for key, path in paths.items()}, transparent, shaders)
     primary_path.write_bytes(encoded["boot"])
     html_path.write_text(html, encoding="utf-8", newline="\n")
     return list(paths.values())

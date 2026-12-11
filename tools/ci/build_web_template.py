@@ -54,6 +54,15 @@ PATCHES = {
 		p_version->variants.push_back(AHashMap<uint64_t, Version::Specialization>());
 	}
 """),
+    "lazy-gles3-default-scene-shader": (
+        "drivers/gles3/rasterizer_scene_gles3.cpp",
+        """		scene_globals.shader_default_version = material_storage->shaders.scene_shader.version_create();
+		material_storage->shaders.scene_shader.version_bind_shader(scene_globals.shader_default_version, SceneShaderGLES3::MODE_COLOR);
+""",
+        """		scene_globals.shader_default_version = material_storage->shaders.scene_shader.version_create();
+		// ssok: nothing draws with this version. Binding it here built the full 3D scene
+		// program at start-up, about 0.8 s on a Direct3D 11 GPU before the 2D title could draw.
+"""),
 }
 FLAGS = ("platform=web", "target=template_release", "threads=no", "production=yes",
          "optimize=size_extra", "disable_xr=yes", "disable_physics_2d=yes", "disable_navigation_2d=yes",
