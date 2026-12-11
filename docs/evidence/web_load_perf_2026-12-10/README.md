@@ -165,7 +165,8 @@ GitHub Actions 기록은 없으므로 실행된 범위와 구분합니다.
    릴리스에는 `build/web/` 전체가 필요하며 `index.html`만 교체해서는 안 됩니다.
 2. `gh api repos/Bum-Boo/ssok/pages`에서 `legacy` 및 `gh-pages`의 `/`가 맞는지 확인합니다.
    깨끗한 배포 체크아웃에서 `git fetch origin gh-pages` 후 `git rev-parse origin/gh-pages`를
-   되돌릴 기준으로 기록합니다. 배포 준비 커밋에서 새 내보내기로 루트의 Godot 생성 파일만 교체하고
+   되돌릴 기준으로 기록합니다. Windows에서는 `preview/`의 긴 경로 때문에 이 브랜치를 체크아웃할 수
+   없으므로 [12-11 반영 기록](../web_load_perf_2026-12-11/README.md#공식-반영)처럼 별도 인덱스로 커밋을 만듭니다. 배포 준비 커밋에서 새 내보내기로 루트의 Godot 생성 파일만 교체하고
    기존 `.nojekyll`, 정적 OG/SEO 페이지와 `preview/`를 보존합니다. 라이브 HTML에서 사용하던
    OG/Twitter 메타는 새 HTML에 옮기되 `GODOT_CONFIG` 및 작업실 팩 경로는 새 빌드 그대로 둡니다.
    이전 HTML이 짧게 캐시될 수 있으므로 기존 해시 작업실 팩은 그 배포에서 제거하지 않습니다.
