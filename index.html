@@ -1,6 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+	<script>
+window.__ssokEngine = (() => {
+	if (!window.Worker || !window.ReadableStream || !WebAssembly.compileStreaming) {
+		return null;
+	}
+	const state = {loaded: 0, page: 0, timing: null};
+	const source = `self.onmessage = async (event) => {
+		try {
+			const response = await fetch(event.data);
+			if (!response.ok) {
+				throw new Error('Failed loading file: ' + response.status);
+			}
+			const reader = response.body.getReader();
+			let loaded = 0;
+			let reported = 0;
+			const counted = new Response(new ReadableStream({
+				async pull(controller) {
+					const chunk = await reader.read();
+					if (chunk.done) {
+						controller.close();
+						return;
+					}
+					loaded += chunk.value.byteLength;
+					controller.enqueue(chunk.value);
+					if (loaded - reported >= 524288) {
+						reported = loaded;
+						self.postMessage({loaded});
+					}
+				},
+			}), {headers: {'content-type': 'application/wasm'}});
+			const module = await WebAssembly.compileStreaming(counted);
+			const entry = performance.getEntriesByType('resource')[0];
+			self.postMessage({loaded, module, timing: entry && {
+				origin: performance.timeOrigin, start: entry.startTime, end: entry.responseEnd,
+				encoded: entry.encodedBodySize, decoded: entry.decodedBodySize, transferred: entry.transferSize,
+			}});
+		} catch (error) {
+			self.postMessage({error: String(error)});
+		}
+	};`;
+	let worker;
+	try {
+		worker = new Worker(URL.createObjectURL(new Blob([source], {type: 'text/javascript'})));
+	} catch (_) {
+		return null;
+	}
+	const compiled = new Promise((resolve, reject) => {
+		worker.onerror = () => reject(new Error('Engine worker failed'));
+		worker.onmessage = (event) => {
+			if (event.data.error) {
+				reject(new Error(event.data.error));
+				return;
+			}
+			state.loaded = event.data.loaded;
+			const bar = document.getElementById('status-progress');
+			if (bar && bar.max > 1) {
+				bar.value = state.page + state.loaded;
+			}
+			if (event.data.module) {
+				state.timing = event.data.timing;
+				resolve(event.data.module);
+				worker.terminate();
+			}
+		};
+	});
+	// Settles when the engine's download is over, whichever way it ended.
+	state.arrived = compiled.catch(() => {
+		state.loaded = 0;
+	});
+	worker.postMessage(new URL('index.wasm', location.href).href);
+	const nativeFetch = window.fetch;
+	const streaming = WebAssembly.instantiateStreaming;
+	window.fetch = function (input, init) {
+		if (typeof input !== 'string' || !input.endsWith('index.wasm')) {
+			return nativeFetch.call(this, input, init);
+		}
+		window.fetch = nativeFetch;
+		return Promise.resolve(new Response(new Blob([]), {status: 200, headers: {'content-type': 'application/wasm'}}));
+	};
+	WebAssembly.instantiateStreaming = (response, imports) => {
+		WebAssembly.instantiateStreaming = streaming;
+		return compiled.then(
+			(module) => WebAssembly.instantiate(module, imports).then((instance) => ({module, instance})),
+			() => streaming(nativeFetch.call(window, 'index.wasm'), imports),
+		).catch((error) => {
+			// The engine's loader only reports a failed download of its own.
+			const notice = document.getElementById('status-notice');
+			const bar = document.getElementById('status-progress');
+			if (notice && bar) {
+				notice.textContent = error instanceof Error ? error.message : String(error);
+				notice.style.display = 'block';
+				bar.style.display = 'none';
+			}
+			throw error;
+		});
+	};
+	return state;
+})();
+	</script>
+	<link rel="preload" as="fetch" href="index.pck" crossorigin="anonymous">
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>ssok</title>
@@ -103,7 +203,7 @@ body {
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bum-boo.github.io/ssok/og.jpg">
-</head>
+	</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -121,9 +221,122 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17285988,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+(() => {
+	try {
+		const gl = document.getElementById('canvas').getContext('webgl2', {
+			alpha: false, depth: true, stencil: false, antialias: false, premultipliedAlpha: true,
+			preserveDrawingBuffer: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false,
+		});
+		// Emscripten enables every extension when it adopts the context; the lookups are slow the first time.
+		(gl.getSupportedExtensions() || []).forEach((extension) => {
+			if (!extension.includes('lose_context') && !extension.includes('debug')) {
+				gl.getExtension(extension);
+			}
+		});
+		window.__ssokWebGL2 = true;
+	} catch (_) {
+		// The engine reports missing WebGL 2 itself.
+	}
+	const name = window.AudioContext ? 'AudioContext' : 'webkitAudioContext';
+	const Native = window[name];
+	if (!Native) {
+		return;
+	}
+	let warm = null;
+	try {
+		warm = new Native({});
+	} catch (_) {
+		return;
+	}
+	const Reused = function (options) {
+		if (warm && (!options || Object.keys(options).length === 0)) {
+			const context = warm;
+			warm = null;
+			return context;
+		}
+		return new Native(options);
+	};
+	Reused.prototype = Native.prototype;
+	window[name] = Reused;
+})();
+		</script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":2497172,"index.wasm":19711346},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
+window.__ssokPacks = (() => {
+	const packs = {"content": {"file": "content-901185b66a69c116.pck", "size": 9565956}, "workshop": {"file": "workshop-f55c757e7d31f225.pck", "size": 4981964}};
+	const downloads = {};
+	const copied = {};
+	function download(name) {
+		if (!downloads[name]) {
+			downloads[name] = (async () => {
+				const timeout = new AbortController();
+				const timer = setTimeout(() => timeout.abort(), 90000);
+				try {
+					const response = await fetch(packs[name].file, {signal: timeout.signal});
+					if (!response.ok) {
+						throw new Error(`Pack download: ${response.status}`);
+					}
+					const buffer = await response.arrayBuffer();
+					if (buffer.byteLength !== packs[name].size) {
+						throw new Error('Incomplete pack');
+					}
+					return buffer;
+				} finally {
+					clearTimeout(timer);
+				}
+			})();
+			// A failed attempt is forgotten, so the next request downloads again.
+			downloads[name].catch(() => {
+				delete downloads[name];
+			});
+		}
+		return downloads[name];
+	}
+	let started = false;
+	// One after the other, in the order the game mounts them.
+	function start() {
+		if (started) {
+			return;
+		}
+		started = true;
+		Object.keys(packs).reduce((previous, name) => previous.then(() => download(name)).catch(() => {}), Promise.resolve());
+	}
+	// The engine's own download has the connection to itself until it completes.
+	if (window.__ssokEngine) {
+		window.__ssokEngine.arrived.then(start);
+	} else {
+		try {
+			new PerformanceObserver((list, observer) => {
+				if (list.getEntries().some((entry) => new URL(entry.name).pathname.endsWith('/index.wasm'))) {
+					observer.disconnect();
+					start();
+				}
+			}).observe({type: 'resource', buffered: true});
+		} catch (_) {
+			// The game asks for the packs once it runs.
+		}
+	}
+	return {
+		// The engine keeps the file in its in-memory filesystem; the app mounts it from there.
+		async prepare(name, path, done) {
+			try {
+				if (!copied[name]) {
+					engine.copyToFS(path, await download(name));
+					copied[name] = true;
+					// Stay settled, so nothing downloads it again, without keeping the bytes.
+					downloads[name] = Promise.resolve();
+				}
+			} catch (_) {
+				// The app displays its localized recovery screen.
+			}
+			done(Boolean(copied[name]));
+			start();
+		},
+	};
+})();
+
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -172,7 +385,7 @@ const engine = new Engine(GODOT_CONFIG);
 		initializing = false;
 	}
 
-	const missing = Engine.getMissingFeatures({
+	const missing = window.__ssokWebGL2 && 'fetch' in window && window.isSecureContext && !GODOT_THREADS_ENABLED ? [] : Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
 
@@ -211,6 +424,11 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
+				if (window.__ssokEngine) {
+					// The engine counts its pack here; the worker counts the engine itself.
+					window.__ssokEngine.page = current;
+					current += window.__ssokEngine.loaded;
+				}
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
