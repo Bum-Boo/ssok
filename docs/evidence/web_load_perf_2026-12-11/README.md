@@ -151,7 +151,7 @@ ANGLE Direct3D 11, 창 없음)로 타이틀 → Play → 초등 `1-1` 미션이 
   `git commit-tree 45c5d9e^{tree} -p <현재 gh-pages 커밋> -m "<되돌리는 이유>"` 뒤
   `git push origin <새 커밋>:refs/heads/gh-pages`. 사이에 다른 게시가 있었다면 그 변경은 남겨야 합니다.
 - 하지 않은 것: GitHub Actions 빌드, 다른 기기와 브라우저 확인, 다른 모델의 교차 검수, 소스 브랜치 푸시.
-  `deploy.json`이 가리키는 소스 커밋은 아직 GitHub에 없습니다.
+  소스 브랜치는 그날 오후에 올렸습니다([소스 공개와 GitHub Actions](#소스-공개와-github-actions)).
 
 ## 2026-12-11 오후: 경로 미리 준비
 
@@ -233,6 +233,22 @@ SwiftShader에서는 셰이더가 싸서 타이틀이 약 40 ms만 줄었고, �
   합계는 3,870 ms였습니다. 타이틀 편차는 내려받기(122–1,091 ms) 차이이고 부팅은 330–336 ms로 고릅니다.
 - 되돌리기: `git commit-tree d564ef7^{tree} -p <현재 gh-pages 커밋> -m "<이유>"` 뒤 같은 방식으로 푸시합니다.
 - 하지 않은 것: GitHub Actions, 다른 기기와 브라우저, 다른 모델의 교차 검수, 소스 브랜치 푸시.
+
+### 소스 공개와 GitHub Actions
+
+- 2026-12-11 16:09 KST에 소스 브랜치 `Aura-the-Guillotine/ssok-web-load-perf`를 `0572c7a`로 GitHub에
+  올렸습니다. 두 반영의 소스 커밋 `b5c3d19`와 `42d3315`가 이 브랜치에 있습니다.
+- 그 푸시의 [Verify and build ssok](https://github.com/Bum-Boo/ssok/actions/runs/48734047938)에서 `build`는
+  통과했고 `verify`는 145개 중 2개가 실패했습니다. `build`는 Linux에서 웹 템플릿을 만들고 두 플랫폼을 내보낸
+  뒤 브라우저 검사 7개를 돌립니다. 이 PC에서 시간 초과로 실패하던 `browser_learning.py`도 거기서는 통과했습니다.
+- 실패한 2개는 캠페인 소스 `73fca99`에도 있던 것이고, 2026-12-13에 원인을 찾아 고쳤습니다.
+  - `port_click_wiring_check`: 시작 개요를 닫고 배선을 검사하게 한 픽스처 수정(PR #53의 `7796a9e`)이
+    캠페인 계보로 넘어오지 않았습니다. 그 커밋을 그대로 가져왔습니다.
+  - `construction_kit_check`: `d599d5c`가 현장 미션의 라인 센서를 위해 `kit_controller_compact`의 `pin_3`
+    부품 정의에 `digital_io`를 추가하면서 `catalog.json`은 그대로 두었습니다. 카탈로그를 배포된 부품 정의에
+    맞췄고, 부품 정의와 실행 동작은 바뀌지 않았습니다.
+- 고친 뒤 Windows 헤드리스에서 이 2개와 `construction_kit_motion`·`store`·`ui`, `field_missions`,
+  `campaign_missions`, `localization` 검사가 통과했습니다. 전체 `verify`는 이 PC에서 다시 돌리지 않았습니다.
 
 ## 다시 재기
 
