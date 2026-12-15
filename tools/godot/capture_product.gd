@@ -21,7 +21,7 @@ func _run() -> void:
 	_main._on_modular_pressed()
 	_main.program_tabs.current_tab = 0
 	await _capture("workshop")
-	_main._on_answer_pressed()
+	_main._load_lineup("arm")
 	_main.program_tabs.current_tab = 2
 	await _capture("blocks")
 	_main._on_kit_bridge_pressed()

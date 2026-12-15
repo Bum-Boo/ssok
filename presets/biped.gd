@@ -6,7 +6,7 @@ extends RefCounted
 ## answer code only moves each joint into positive angles and back. Like Otto, a step is
 ## "roll onto one foot, swing the other leg, put it down".
 
-const FLOOR_TOP := ServoArmPreset.FLOOR_TOP
+const FLOOR_TOP := PresetBuild.FLOOR_TOP
 
 const PIN_RIGHT_HIP := 3
 const PIN_LEFT_HIP := 5

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_line_sensor_low.res" id="1_f21yl"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_vtmkv"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_u1oes"]
+
+[sub_resource type="Resource" id="Resource_chk4y"]
+script = ExtResource("2_vtmkv")
+id = &"mount_1_front"
+local_position = Vector3(0.01, 0, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ai7jq"]
+script = ExtResource("2_vtmkv")
+id = &"mount_1_back"
+local_position = Vector3(0.01, 0, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_eky76"]
+script = ExtResource("2_vtmkv")
+id = &"signal_pin"
+kind = 1
+local_position = Vector3(0.001, 0.005, -0.008)
+local_normal = Vector3(0, 0, -1)
+tag = &"digital_io"
+accepts = Array[StringName]([&"board_digital_pwm", &"board_digital"])
+
+[sub_resource type="Resource" id="Resource_4u84w"]
+script = ExtResource("2_vtmkv")
+id = &"power_in"
+kind = 1
+local_position = Vector3(-0.004, 0.005, -0.008)
+tag = &"power_sink"
+accepts = Array[StringName]([&"power_source"])
+
+[resource]
+script = ExtResource("3_u1oes")
+id = &"kit_line_sensor_low"
+display_name = "Low-profile reflectance sensor"
+mesh = ExtResource("1_f21yl")
+ports = Array[ExtResource("2_vtmkv")]([SubResource("Resource_chk4y"), SubResource("Resource_ai7jq"), SubResource("Resource_eky76"), SubResource("Resource_4u84w")])
+mass_kg = 0.035
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.0030000005, 0.0019999999, -0.002, 0.026, 0.006, 0.004), AABB(-0.003, -0.002, -0.002, 0.011, 0.004, 0.004), AABB(0.012, -0.002, -0.002, 0.011, 0.004, 0.004), AABB(-0.0030000005, -0.0069999998, -0.002, 0.026, 0.005, 0.004), AABB(-0.0074999994, -0.013, 0.0005000001, 0.019, 0.008, 0.009), AABB(-0.0045, -0.015999999, 0.0035, 0.003, 0.003, 0.005), AABB(0.0015, -0.015999999, 0.0035, 0.003, 0.003, 0.005), AABB(-0.0045, 0.0029999998, -0.007999999, 0.011, 0.004, 0.006)])
+needs_power = true
+device_kind = "LineSensor"
+collision_points = PackedVector3Array()

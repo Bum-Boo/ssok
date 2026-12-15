@@ -1,0 +1,742 @@
+{
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "native": {
+    "3-4 rejects close miss": {
+      "elapsed_seconds": 0.900000000000001,
+      "execution_id": 8,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "brief_gap_s": 0.0500000000000002,
+            "echo_cm": 20.4070016741753,
+            "echo_valid": true,
+            "end_gap_s": 0.0,
+            "front_x": 0.309392929077148,
+            "led_brightness": 1.0,
+            "speed_mps": 0.250441581010818,
+            "step": 1,
+            "x": 0.275383740663528
+          },
+          "held_seconds": 0.0,
+          "met": false,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 0.0
+        }
+      ],
+      "reason": "field_pier_gap",
+      "status": "not_met",
+      "success": false,
+      "wall_contact": false
+    },
+    "3-4 retry passed with measured result": {
+      "elapsed_seconds": 3.59999999999999,
+      "execution_id": 11,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "brief_gap_s": 0.0500000000000002,
+            "echo_cm": 401.0,
+            "echo_valid": false,
+            "end_gap_s": 1.13333333333333,
+            "front_x": 0.805223882198334,
+            "led_brightness": 1.0,
+            "speed_mps": 0.00170115602668375,
+            "step": 3,
+            "x": 0.771089971065521
+          },
+          "held_seconds": 0.0166666666666667,
+          "met": true,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 1.0
+        }
+      ],
+      "reason": "",
+      "status": "success",
+      "success": true,
+      "wall_contact": false
+    },
+    "3-5 rejects close miss": {
+      "elapsed_seconds": 2.0,
+      "execution_id": 8,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "boundary_high_s": 0.266666666666666,
+            "echo_cm": 20.9992155432701,
+            "station": 3,
+            "step": 2,
+            "target_cm": 21.0,
+            "tip_height_m": 0.149423509836197
+          },
+          "held_seconds": 0.0,
+          "met": false,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 0.0
+        }
+      ],
+      "reason": "field_vent_boundary",
+      "status": "not_met",
+      "success": false,
+      "wall_contact": false
+    },
+    "3-5 retry passed with measured result": {
+      "elapsed_seconds": 3.91666666666666,
+      "execution_id": 11,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "boundary_high_s": 1.4,
+            "echo_cm": 27.9948621988297,
+            "station": 6,
+            "step": 3,
+            "target_cm": 28.0,
+            "tip_height_m": 0.0820706188678741
+          },
+          "held_seconds": 0.0166666666666667,
+          "met": true,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 1.0
+        }
+      ],
+      "reason": "",
+      "status": "success",
+      "success": true,
+      "wall_contact": false
+    },
+    "3-6 rejects close miss": {
+      "elapsed_seconds": 5.44999999999999,
+      "execution_id": 8,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "ball_x": 0.568402051925659,
+            "ball_y": 0.112998723983765,
+            "peak_tray_offset_m": 0.0301990546286106,
+            "rack_x": 0.611000001430511,
+            "speed_mps": 0.00994081422686577,
+            "step": 1,
+            "tray_ball_offset_m": [
+              0.0205961465835571,
+              -0.00926142372190952,
+              0.0151078552007675
+            ],
+            "tray_x": 0.548252999782562
+          },
+          "held_seconds": 0.0,
+          "met": false,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 0.0
+        }
+      ],
+      "reason": "program_finished",
+      "status": "not_met",
+      "success": false,
+      "wall_contact": false
+    },
+    "3-6 physical ball drop with open rear edge after movement": {
+      "elapsed_seconds": 1.0,
+      "execution_id": 11,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "ball_x": 0.112231343984604,
+            "ball_y": 0.113713160157204,
+            "peak_tray_offset_m": 0.049788560718298,
+            "rack_x": 0.611000001430511,
+            "step": 1,
+            "tray_ball_offset_m": [
+              -0.0493257492780685,
+              0.00677283015102148,
+              0.014998733997345
+            ],
+            "tray_x": 0.161284103989601
+          },
+          "held_seconds": 0.0,
+          "met": false,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 0.0
+        }
+      ],
+      "reason": "field_carry_drop",
+      "status": "not_met",
+      "success": false,
+      "wall_contact": false
+    },
+    "3-6 retry passed with measured result": {
+      "elapsed_seconds": 4.28333333333332,
+      "execution_id": 14,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "ball_x": 0.644540250301361,
+            "ball_y": 0.11289356648922,
+            "peak_tray_offset_m": 0.0296622794121504,
+            "rack_x": 0.611000001430511,
+            "speed_mps": 0.0102392304688692,
+            "step": 2,
+            "tray_ball_offset_m": [
+              0.0275686979293823,
+              -0.00962869450449944,
+              0.0152174979448318
+            ],
+            "tray_x": 0.617849051952362
+          },
+          "held_seconds": 0.0166666666666667,
+          "met": true,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 1.0
+        }
+      ],
+      "reason": "",
+      "status": "success",
+      "success": true,
+      "wall_contact": false
+    },
+    "3-7 rejects close miss": {
+      "elapsed_seconds": 0.45,
+      "execution_id": 10,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "card_dark": false,
+            "eye_dark": false,
+            "eye_valid": true,
+            "home_error_m": 0.0694282203912735,
+            "other_shelf_error_m": 0.0222451537847519,
+            "shelf_error_m": 0.154502794146538,
+            "step": 1
+          },
+          "held_seconds": 0.0,
+          "met": false,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 0.0
+        }
+      ],
+      "reason": "field_pointer_wrong",
+      "status": "not_met",
+      "success": false,
+      "wall_contact": false
+    },
+    "3-7 retry passed with measured result": {
+      "elapsed_seconds": 1.65,
+      "execution_id": 16,
+      "expired": false,
+      "measurements": [
+        {
+          "evidence": {
+            "card_dark": false,
+            "eye_dark": false,
+            "eye_valid": true,
+            "home_error_m": 0.00229305610992014,
+            "other_shelf_error_m": 0.0910350531339645,
+            "shelf_error_m": 0.0904902815818787,
+            "step": 3
+          },
+          "held_seconds": 0.0166666666666667,
+          "met": true,
+          "metric": "field_progress",
+          "part_index": -1,
+          "state": "valid",
+          "value": 1.0
+        }
+      ],
+      "reason": "",
+      "status": "success",
+      "success": true,
+      "wall_contact": false
+    }
+  },
+  "web": {
+    "3-4": {
+      "near_miss": {
+        "result": {
+          "elapsed_seconds": 0.900000000000001,
+          "execution_id": 5,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "brief_gap_s": 0.0500000000000002,
+                "echo_cm": 401,
+                "echo_valid": false,
+                "end_gap_s": 0,
+                "front_x": 0.307542890310287,
+                "led_brightness": 1,
+                "speed_mps": 0.249511867761612,
+                "step": 1,
+                "x": 0.273457169532776
+              },
+              "held_seconds": 0,
+              "met": false,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 0
+            }
+          ],
+          "reason": "field_pier_gap",
+          "status": "not_met",
+          "success": false,
+          "wall_contact": false
+        },
+        "trials": [],
+        "detail": "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+      },
+      "retry": {
+        "result": {
+          "elapsed_seconds": 3.63333333333333,
+          "execution_id": 6,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "brief_gap_s": 0.0666666666666669,
+                "echo_cm": 401,
+                "echo_valid": false,
+                "end_gap_s": 1.15,
+                "front_x": 0.81210058927536,
+                "led_brightness": 1,
+                "speed_mps": 0.0017922583501786,
+                "step": 3,
+                "x": 0.777868211269379
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 1
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        "trials": [
+          {
+            "elapsed_seconds": 3.63333333333333,
+            "execution_id": 6,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "brief_gap_s": 0.0666666666666669,
+                  "echo_cm": 401,
+                  "echo_valid": false,
+                  "end_gap_s": 1.15,
+                  "front_x": 0.81210058927536,
+                  "led_brightness": 1,
+                  "speed_mps": 0.0017922583501786,
+                  "step": 3,
+                  "x": 0.777868211269379
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "4606176381b4a238b111226b55ae8d8ead2307097e98af9a9d3c6e65ab41fa0c"
+          }
+        ],
+        "detail": "The goal was met in the physics run."
+      }
+    },
+    "3-5": {
+      "near_miss": {
+        "result": {
+          "elapsed_seconds": 2,
+          "execution_id": 7,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "boundary_high_s": 0.266666666666666,
+                "echo_cm": 20.9994852542877,
+                "station": 3,
+                "step": 2,
+                "target_cm": 21,
+                "tip_height_m": 0.149547964334488
+              },
+              "held_seconds": 0,
+              "met": false,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 0
+            }
+          ],
+          "reason": "field_vent_boundary",
+          "status": "not_met",
+          "success": false,
+          "wall_contact": false
+        },
+        "trials": [],
+        "detail": "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+      },
+      "retry": {
+        "result": {
+          "elapsed_seconds": 3.91666666666666,
+          "execution_id": 8,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "boundary_high_s": 1.4,
+                "echo_cm": 27.9946535825729,
+                "station": 6,
+                "step": 3,
+                "target_cm": 28,
+                "tip_height_m": 0.0821077600121498
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 1
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        "trials": [
+          {
+            "elapsed_seconds": 3.91666666666666,
+            "execution_id": 8,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "boundary_high_s": 1.4,
+                  "echo_cm": 27.9946535825729,
+                  "station": 6,
+                  "step": 3,
+                  "target_cm": 28,
+                  "tip_height_m": 0.0821077600121498
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "671241e90c116ea23499212b6bb1b1190648f73ecabb6710fd2dd1531054239a"
+          }
+        ],
+        "detail": "The goal was met in the physics run."
+      }
+    },
+    "3-6": {
+      "near_miss": {
+        "result": {
+          "elapsed_seconds": 5.44999999999999,
+          "execution_id": 5,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "ball_x": 0.576251864433289,
+                "ball_y": 0.113210685551167,
+                "peak_tray_offset_m": 0.0306827295571566,
+                "rack_x": 0.611000001430511,
+                "speed_mps": 0.00987601559609175,
+                "step": 1,
+                "tray_ball_offset_m": [
+                  0.0272136330604553,
+                  -0.00239092484116554,
+                  0.0154383555054665
+                ],
+                "tray_x": 0.549394607543945
+              },
+              "held_seconds": 0,
+              "met": false,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 0
+            }
+          ],
+          "reason": "program_finished",
+          "status": "not_met",
+          "success": false,
+          "wall_contact": false
+        },
+        "trials": [],
+        "detail": "The program ended before the goal was met. Change it and try again."
+      },
+      "retry": {
+        "result": {
+          "elapsed_seconds": 4.28333333333332,
+          "execution_id": 6,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "ball_x": 0.651370108127594,
+                "ball_y": 0.112698793411255,
+                "peak_tray_offset_m": 0.0288677904754877,
+                "rack_x": 0.611000001430511,
+                "speed_mps": 0.0102338725700974,
+                "step": 2,
+                "tray_ball_offset_m": [
+                  0.0276635885238647,
+                  -0.00503372773528099,
+                  0.0150426924228668
+                ],
+                "tray_x": 0.624381124973297
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 1
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        "trials": [
+          {
+            "elapsed_seconds": 4.28333333333332,
+            "execution_id": 6,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "ball_x": 0.651370108127594,
+                  "ball_y": 0.112698793411255,
+                  "peak_tray_offset_m": 0.0288677904754877,
+                  "rack_x": 0.611000001430511,
+                  "speed_mps": 0.0102338725700974,
+                  "step": 2,
+                  "tray_ball_offset_m": [
+                    0.0276635885238647,
+                    -0.00503372773528099,
+                    0.0150426924228668
+                  ],
+                  "tray_x": 0.624381124973297
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "6311c87efb8a553b42f0fb72c574ef2eb98db6402a40b42dc422b64ed8942099"
+          }
+        ],
+        "detail": "The goal was met in the physics run."
+      }
+    },
+    "3-7": {
+      "near_miss": {
+        "result": {
+          "elapsed_seconds": 0.45,
+          "execution_id": 7,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "card_dark": false,
+                "eye_dark": false,
+                "eye_valid": true,
+                "home_error_m": 0.0694284811615944,
+                "other_shelf_error_m": 0.022244717925787,
+                "shelf_error_m": 0.154502883553505,
+                "step": 1
+              },
+              "held_seconds": 0,
+              "met": false,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 0
+            }
+          ],
+          "reason": "field_pointer_wrong",
+          "status": "not_met",
+          "success": false,
+          "wall_contact": false
+        },
+        "trials": [
+          {
+            "elapsed_seconds": 1.65,
+            "execution_id": 5,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "card_dark": true,
+                  "eye_dark": true,
+                  "eye_valid": true,
+                  "home_error_m": 0.00227955635637045,
+                  "other_shelf_error_m": 0.0907625183463097,
+                  "shelf_error_m": 0.0907665863633156,
+                  "step": 3
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "2dc788c6f58f308d42983091c2dc5e8b116ba40dd65f85a86a322309d409f359"
+          }
+        ],
+        "detail": "Trial 2 of 2 did not pass. The needle reached the opposite shelf. Check the card reading and the rotation sign."
+      },
+      "retry": {
+        "result": {
+          "elapsed_seconds": 1.65,
+          "execution_id": 11,
+          "expired": false,
+          "measurements": [
+            {
+              "evidence": {
+                "card_dark": false,
+                "eye_dark": false,
+                "eye_valid": true,
+                "home_error_m": 0.00230314815416932,
+                "other_shelf_error_m": 0.0910179987549782,
+                "shelf_error_m": 0.0905217155814171,
+                "step": 3
+              },
+              "held_seconds": 0.0166666666666667,
+              "met": true,
+              "metric": "field_progress",
+              "part_index": -1,
+              "state": "valid",
+              "value": 1
+            }
+          ],
+          "reason": "",
+          "status": "success",
+          "success": true,
+          "wall_contact": false
+        },
+        "trials": [
+          {
+            "elapsed_seconds": 1.65,
+            "execution_id": 9,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "card_dark": true,
+                  "eye_dark": true,
+                  "eye_valid": true,
+                  "home_error_m": 0.00229116226546466,
+                  "other_shelf_error_m": 0.0907148569822311,
+                  "shelf_error_m": 0.0908263251185417,
+                  "step": 3
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "10ec4a51ea848587f42a31bd35d3b74eb0e6b17df72efd5ec6e09faa7c8f3496"
+          },
+          {
+            "elapsed_seconds": 1.65,
+            "execution_id": 11,
+            "expired": false,
+            "measurements": [
+              {
+                "evidence": {
+                  "card_dark": false,
+                  "eye_dark": false,
+                  "eye_valid": true,
+                  "home_error_m": 0.00230314815416932,
+                  "other_shelf_error_m": 0.0910179987549782,
+                  "shelf_error_m": 0.0905217155814171,
+                  "step": 3
+                },
+                "held_seconds": 0.0166666666666667,
+                "met": true,
+                "metric": "field_progress",
+                "part_index": -1,
+                "state": "valid",
+                "value": 1
+              }
+            ],
+            "reason": "",
+            "status": "success",
+            "success": true,
+            "wall_contact": false,
+            "workspace_hash": "10ec4a51ea848587f42a31bd35d3b74eb0e6b17df72efd5ec6e09faa7c8f3496"
+          }
+        ],
+        "detail": "The goal was met in the physics run."
+      }
+    }
+  },
+  "web_console_errors": [],
+  "web_server_closed": true,
+  "web_follow_on": "All gameplay and saved-workspace reopen assertions passed. The optional in-browser language picker keyboard sequence timed out after the last gameplay assertion; localization is checked separately.",
+  "native_source": "8b46e79",
+  "web_source": "340eeb2",
+  "web_browser_closed": true
+}

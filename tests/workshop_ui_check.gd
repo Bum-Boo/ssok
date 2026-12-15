@@ -16,12 +16,14 @@ const UI_MESSAGES: Array[String] = [
 	"Build something that moves.",
 	"Start with a robot example, or add parts from the library.",
 	"Start with a biped",
-	"Parts library",
+	"Parts",
 	"Search parts...",
-	"All parts",
+	"All",
 	"Structure",
-	"Actuators",
+	"Motion",
+	"Sensors",
 	"Electronics",
+	"Environment",
 	"No matching parts",
 	"STARTER ROBOTS",
 	"%d parts / %d connections",
@@ -42,7 +44,8 @@ func _run() -> void:
 	await process_frame
 	_check(_main._empty_panel.visible, "empty assembly has a starting point")
 	_check(_main.delete_button.disabled, "delete unavailable without selection")
-	_check(_main.part_buttons.size() == 75, "all catalogs present including micro:bit and learning hardware")
+	var catalog_count: int = PartTray.ids().size()
+	_check(_main.part_buttons.size() == catalog_count, "curated tray includes every specified elementary part")
 	for locale: String in ["ko", "zh_CN", "ja", "en"]:
 		SsokLocale.select_locale(locale, false)
 		if locale != "en":
@@ -67,21 +70,29 @@ func _run() -> void:
 		_main.part_search.text = ""
 		_main.part_category.select(2)
 		_main.part_category.item_selected.emit(2)
-		_check(_visible_parts() == 15, "actuator filter includes the torque micro servo")
+		_check(_visible_parts() == PartTray.MOTION.size(), "motion filter includes every specified actuator and transmission")
 		_main.part_category.select(3)
 		_main.part_category.item_selected.emit(3)
-		_check(_visible_parts() == 12, "electronics filter includes micro:bit and both motor drivers")
+		_check(_visible_parts() == PartTray.ELECTRONICS.size(), "electronics filter includes boards, drivers and LED")
 		_main.part_category.select(0)
 		_main._filter_parts()
-		_check(_visible_parts() == 75 and not _main._no_parts.visible, "filters restore full catalog")
+		_check(_visible_parts() == catalog_count and not _main._no_parts.visible, "filters restore full catalog")
 	SsokLocale.select_locale("ko", false)
 	await process_frame
 	await _capture("00-empty")
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	await process_frame
 	_check(not _main._empty_panel.visible, "preset dismisses empty state")
 	var snapshot: String = MotionSnapshot.fingerprint(_main._motion_snapshot())
 	var source: String = _main.code_edit.text
+	var graph: ConnectionGraph = _main.assembly.graph
+	var first_part: Dictionary = graph.parts[0]
+	var repeated: Dictionary = first_part.duplicate()
+	graph.parts.append(repeated)
+	var label_one: String = WiringPanel.part_label(graph, 0, first_part.part_def.display_name)
+	var label_two: String = WiringPanel.part_label(graph, graph.parts.size() - 1, first_part.part_def.display_name)
+	graph.parts.pop_back()
+	_check(label_one != label_two and not label_one.contains("#") and not label_two.contains("#"), "same-name parts get distinct learner-facing ordinals")
 	_main.program_tabs.current_tab = 1
 	_main.program_tabs.current_tab = 0
 	_check(_main.code_edit.text == source and MotionSnapshot.fingerprint(_main._motion_snapshot()) == snapshot, "tabs preserve code and graph")
@@ -127,7 +138,7 @@ func _run() -> void:
 		for tab: int in range(3):
 			panel.workflow_tabs.current_tab = tab
 			await process_frame
-			await _capture(locale + "-lab-" + str(tab), panel)
+			await _capture(locale + "-lab-" + str(tab), root)
 		_check(panel.apply_button.visible and panel.apply_button.disabled, "result action visible but no unmeasured application")
 		_check(not panel.allow_paid.button_pressed, "tab changes never consent to paid requests")
 		panel._close_panel()

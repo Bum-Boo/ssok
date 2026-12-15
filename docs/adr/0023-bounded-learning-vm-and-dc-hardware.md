@@ -1,6 +1,6 @@
 # 0023 — Bounded learner VM, graph-wired DC motors and declarative tasks
 
-- Status: accepted
+- Status: accepted; the hold on server galleries, accounts and community moderation is partially superseded by [0046](0046-opt-in-public-robot-library.md) for the opt-in public robot library. The learner VM, motors and declarative tasks remain accepted.
 - Date: 2026-09-30
 - Implements: issues #31–#36 and the user's instruction to apply them.
 - Extends: 0002, 0003, 0004, 0020. Existing servo and renderer decisions remain intact.

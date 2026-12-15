@@ -19,6 +19,11 @@ ENTRY_LIMIT = 250
 ROOTS = ("scenes", "src", "presets", "assets", "addons", "tests", "tools", ".github")
 
 
+def source_digest(path: Path) -> str:
+    # Match the LF tracked by Git even when a Windows editor writes CRLF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def contained(root: Path, name: str) -> Path:
     path = (root / name).resolve()
     if not path.is_relative_to(root.resolve()):
@@ -154,7 +159,7 @@ def validate(root: Path, data: dict) -> list[str]:
             errors.append(f"Missing contract document: {contract['document']}")
         for name, expected in contract["sources"].items():
             path = contained(root, name)
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            if not path.is_file() or source_digest(path) != expected:
                 errors.append(f"Review {contract['document']} for changed {name}; after actual review use --review {ident}")
     for name, expected in ((MAP, code_map(root)), (ADR_INDEX, adr_index(root))):
         path = contained(root, name)
@@ -170,7 +175,7 @@ def review(root: Path, data: dict, identifiers: list[str]) -> None:
     updates = {}
     for ident in identifiers:
         contract = data["contracts"][ident]
-        updates[ident] = {name: hashlib.sha256(contained(root, name).read_bytes()).hexdigest()
+        updates[ident] = {name: source_digest(contained(root, name))
                           for name in contract["sources"]}
     for ident, hashes in updates.items():
         data["contracts"][ident]["sources"] = hashes

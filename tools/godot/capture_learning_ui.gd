@@ -13,13 +13,12 @@ func _run() -> void:
 		SsokLocale.select_locale(locale, false)
 		for size: Vector2i in [Vector2i(1440, 900), Vector2i(960, 640)]:
 			root.size = size
-			main._on_microbit_arm_pressed()
+			main._load_lineup("arm")
 			main.program_tabs.current_tab = 2
 			await _capture(output.path_join("%s-%d-flag.png" % [locale, size.x]))
 			var stage: Dictionary = StageCatalog.builtins()[2]
 			main._load_preset(ProjectStore.graph_from(stage.author_solution), stage.author_solution.source, "")
 			main.stages.load_goal(stage)
-			main.flag_mission.visible = false
 			main.program_tabs.current_tab = 4
 			await _capture(output.path_join("%s-%d-stage.png" % [locale, size.x]))
 	main.free()

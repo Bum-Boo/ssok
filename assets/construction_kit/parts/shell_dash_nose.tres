@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/shell_dash_nose.res" id="1_gtjh6"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_eufun"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_26pn4"]
+
+[sub_resource type="Resource" id="Resource_cndbe"]
+script = ExtResource("2_eufun")
+id = &"mount_0_front"
+local_position = Vector3(-0.04, 0.003, -0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_3jgiv"]
+script = ExtResource("2_eufun")
+id = &"mount_0_back"
+local_position = Vector3(-0.04, 0, -0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_65cro"]
+script = ExtResource("2_eufun")
+id = &"mount_1_front"
+local_position = Vector3(0.04, 0.003, -0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ir86w"]
+script = ExtResource("2_eufun")
+id = &"mount_1_back"
+local_position = Vector3(0.04, 0, -0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_jviq0"]
+script = ExtResource("2_eufun")
+id = &"mount_2_front"
+local_position = Vector3(-0.04, 0.003, 0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_gbl38"]
+script = ExtResource("2_eufun")
+id = &"mount_2_back"
+local_position = Vector3(-0.04, 0, 0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_nq6p8"]
+script = ExtResource("2_eufun")
+id = &"mount_3_front"
+local_position = Vector3(0.04, 0.003, 0.03)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_37a8e"]
+script = ExtResource("2_eufun")
+id = &"mount_3_back"
+local_position = Vector3(0.04, 0, 0.03)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_26pn4")
+id = &"shell_dash_nose"
+display_name = "Dash nose fairing"
+mesh = ExtResource("1_gtjh6")
+ports = Array[ExtResource("2_eufun")]([SubResource("Resource_cndbe"), SubResource("Resource_3jgiv"), SubResource("Resource_65cro"), SubResource("Resource_ir86w"), SubResource("Resource_jviq0"), SubResource("Resource_gbl38"), SubResource("Resource_nq6p8"), SubResource("Resource_37a8e")])
+mass_kg = 0.01
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.04, 0, -0.05, 0.08, 0.024, 0.1)])
+collision_points = PackedVector3Array()

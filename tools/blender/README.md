@@ -38,6 +38,74 @@ After generating:
 For a rendered overview, run `godot --path . -s tools/godot/mesh_preview.gd`.
 It saves images under `user://mesh_previews/`. This requires a graphical display.
 
+## Godot hardware meshes
+
+The micro:bit, two motor drivers, ball caster and flag use the procedural mesh source in
+[`hardware_meshes.gd`](../godot/hardware_meshes.gd). The LED, wheels and gear modules use the same
+source, with mounting centers and physical properties from the kit catalog. Both ramps use
+per-face normals on the catalog wedges.
+
+```sh
+godot --headless --path . -s tools/godot/make_hardware_meshes.gd
+godot --headless --path . -s tools/godot/make_functional_parts.gd -- kit_led kit_wheel_40 kit_wheel_90 kit_gear_2 kit_gear_3 kit_env_ramp_10 kit_env_ramp_20
+godot --path . --resolution 384x384 -s tools/godot/make_part_thumbnails.gd -- microbit motor_driver tb6612_driver ball_caster flag kit_led kit_wheel_40 kit_wheel_90 kit_gear_2 kit_gear_3 kit_env_ramp_10 kit_env_ramp_20
+```
+
+Supply part IDs after `--` to rebuild only those meshes or thumbnails. Thumbnails require a
+graphical display. Commit the baked mesh and its tray picture with any change to the source.
+
+## SimReady switch and desk hardware
+
+The source table in `THIRD_PARTY_NOTICES.md` pins the three CC BY 4.0 GLBs. Download those
+files into one directory outside the project. Blender 5.2.2 verifies the source hashes, removes
+hidden switch internals and source textures, simplifies the geometry and exports the visible
+surfaces. The runtime uses the two imported desk meshes and the baked kit button. Its front
+insert OBJ stays in the construction kit's Web-excluded authoring directory.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/prepare_simready.py -- /path/to/glbs
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tools/godot/make_functional_parts.gd -- kit_contact_button
+```
+
+The tray picture uses the complete fitted `kit_contact_button` mesh. Its resting basis and
+camera framing follow `make_part_thumbnails.gd`.
+
+## Desktop modules and Blender refits
+
+The source for the 14 desktop parts and six refits is [lineup_meshes.py](lineup_meshes.py).
+Build it with Blender 5.2.2 in background mode. Apply the shared Godot material catalog when baking.
+The existing kit parts are discovered by directory. The curated tray uses its own allowlist.
+The [review record](../../docs/evidence/robot_lineup_parts_2026-12-03/README.md) lists all IDs,
+fixture dimensions, port names, render sheets and packed sizes.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/lineup_meshes.py
+godot --headless --path . --import --quit
+godot --headless --path . -s tools/godot/make_construction_kit_defs.gd -- kit_servo_desk
+python tools/blender/check_construction_kit.py --lineup-only
+godot --headless --path . -s tests/lineup_refit_check.gd
+```
+
+The bake command accepts multiple IDs, including `stage_wall`. For the review renders,
+pass an existing scratch directory and the required part IDs to
+`tools/godot/export_lineup_review.gd` after `--`. The Blender review script uses
+these exported baked faces and surface materials. Include the assembly parts listed in
+`assembly-ports.json`. For comparisons export the six original meshes from a checkout
+of `v0.3.2-library` with the same Godot script and copy their OBJ files to the scratch
+directory with a `base-` prefix. Use an independent scratch directory for that export.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/render_lineup.py -- <scratch>
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/render_lineup.py -- <scratch> robots
+godot --headless --path . -s tools/godot/lineup_thumbnails.gd -- <scratch> <part IDs>
+python tools/blender/lineup_sheets.py <scratch> <sheet-directory>
+```
+
+Godot crops and resamples the transparent Blender renders for the tray. The workstation
+and Web load the same material-bound ArrayMesh and 128 px PNG. Authored OBJ sources
+stay outside the Web pack.
+
 ## Mesh organization
 
 - `make_parts.py`: original part geometry, axis conversion, OBJ export and optional asset library.
@@ -51,8 +119,8 @@ Every part stays below 5,000 exported triangles. Existing part envelopes and por
 are preserved: collision boxes currently come directly from the mesh AABB, so decorative
 geometry must not enlarge them. Materials distinguish plastic, rubber, brushed metal, PCB
 coating and indicator LEDs. The catalog and material-only workflow are documented in
-[`assets/materials/README.md`](../../assets/materials/README.md). Godot uses standard PBR
-with three baked micro-normal maps, without custom shaders or runtime texture generation.
+[`assets/materials/README.md`](../../assets/materials/README.md). The Godot catalog uses standard PBR
+with three baked micro-normal maps. The workshop derives per-instance shader overrides from those materials.
 Unused UV mappings are omitted so Boolean-generated UV differences do not create asset diffs.
 Before export, vertices are rounded to OBJ's micrometre precision and collapsed triangle
 fragments are removed. The geometry checker rejects degenerate triangles explicitly.

@@ -26,6 +26,7 @@ var _hold: SpinBox
 var _authoring: bool = false
 var _observing: bool = false
 var _run_fingerprint: String = ""
+var _mission_input: String = ""
 var _proof_fingerprint: String = ""
 var _run_context: Dictionary = {}
 var _resource_identity: Dictionary = {}
@@ -42,6 +43,7 @@ func _ready() -> void:
 	scroll.add_child(content)
 	var heading := Label.new()
 	heading.text = "Stages and free building"
+	heading.theme_type_variation = &"TypeSection"
 	content.add_child(heading)
 	_picker = OptionButton.new()
 	_catalog = StageCatalog.builtins()
@@ -139,13 +141,14 @@ func _refresh_targets() -> void:
 	_target.clear()
 	for index: int in assembly.graph.parts.size():
 		var part: Dictionary = assembly.graph.parts[index]
-		_target.add_item("%s #%d" % [tr(part.part_def.display_name), index + 1])
+		_target.add_item(PartNames.label(assembly.graph, index, part.part_def.display_name))
 		_target.set_item_metadata(_target.item_count - 1, index)
 	_proof_fingerprint = ""
 
 
-func load_goal(stage: Dictionary) -> void:
+func load_goal(stage: Dictionary, mission_field: Dictionary = {}) -> void:
 	current = stage.duplicate(true)
+	evaluator.mission.field = mission_field.duplicate(true)
 	for index: int in _catalog.size():
 		if _catalog[index].id == current.id:
 			_picker.select(index)
@@ -159,6 +162,7 @@ func load_goal(stage: Dictionary) -> void:
 
 func clear_goal() -> void:
 	current.clear()
+	evaluator.mission.field.clear()
 	evaluator.configure({})
 	_observing = false
 	_proof_fingerprint = ""
@@ -170,6 +174,8 @@ func _context() -> Dictionary:
 	_resource_identity = context.resources
 	if not run_mode.is_built() and not _run_context.is_empty():
 		context.sensor_conditions = _run_context.sensor_conditions.duplicate(true)
+	if not evaluator.mission.field.is_empty():
+		context.mission_field = evaluator.mission.field
 	return context
 
 
@@ -185,8 +191,11 @@ func on_run() -> bool:
 	for index: int in current.rules.size():
 		if current.rules[index].metric == "sonar_distance":
 			run_mode.sonar_for_part(evaluator.resolve_target(index, assembly.graph).index)
+	if evaluator.mission.field.get("field_id") in ["3-4", "3-5"]:
+		run_mode.sonar_on_pins(1, 2)
 	_run_context = _context()
 	_run_fingerprint = StageDefinition.fingerprint(current, assembly.graph, source.call(), _run_context)
+	_mission_input = _mission_input_key() if evaluator.mission.field.has("final_id") else ""
 	_observing = true
 	SsokLocale.bind(_status, "Challenge running. Watching the real robot.")
 	return true
@@ -210,15 +219,38 @@ func on_program_error() -> void:
 
 func _show_result() -> void:
 	var message: String = "This attempt could not be judged. Return to edit mode and try again."
-	match evaluator.reason:
+	var reason: String = evaluator.reason
+	if reason in ["program_finished", "time_limit"] and evaluator.mission.field.has("final_id"):
+		reason = evaluator.mission.final_mission.hint_reason(evaluator.mission.field.final_id)
+	match reason:
 		"target_ambiguous": message = "Several parts match this goal. Choose one target when creating the challenge."
 		"target_missing", "target_changed": message = "The target part changed or was removed. Choose it again and recreate the challenge."
 		"part_limit": message = "This build exceeds the challenge part limit. Remove parts and try again."
+		"mission_start": message = "Start behind the line or below the target, then move there during the run."
+		"light_before_contact": message = "The light stayed on without the button touching the plate."
+		"recover_boundary": message = "The robot left the corridor or drove backward. Check the search direction."
+		"recover_lost_again": message = "The robot found the line, then lost it again."
+		"recover_incomplete": message = "Find the line after the gap and follow it for 30 cm."
+		"relay_contact": message = "The robot touched the gate. Fold the antenna earlier."
+		"relay_incomplete": message = "Clear the gate, then stop and raise the antenna at the second strip."
+		"deliver_wrong_pocket": message = "The sample reached the wrong pocket. Check the starting mark."
+		"deliver_sample_lost": message = "The sample did not stay in the pocket."
+		"deliver_no_contact": message = "The button did not reach the marked dock. Check the branch and approach."
+		"deliver_early_retreat": message = "Wait for the sample to settle before backing away."
+		"deliver_short_retreat": message = "The sample is in place. Back the whole robot out of the 12 cm unloading zone."
 		"time_limit": message = "Time is up. Change your build or code and try again."
 		"program_error": message = "The program stopped with an error. Fix the highlighted code and try again."
 		"sensor_missing", "sensor_unavailable": message = "The target sensor is unavailable. Check its wiring and try again."
 		"user_stop": message = "Attempt stopped. Your build and code are kept."
 		"program_finished": message = "The program ended before the goal was met. Change it and try again."
+	var gallery_message: String = GalleryMissions.failure_message(evaluator.reason)
+	if evaluator.stage.get("id", "") == "2-6" and evaluator.reason in ["program_finished", "time_limit"] and not evaluator.measurements.is_empty():
+		gallery_message = GalleryMissions.moon_retry_message(int(evaluator.measurements[0].value))
+	if not gallery_message.is_empty():
+		message = gallery_message
+	var field_message: String = FieldMissionObservation.failure_text(evaluator.reason)
+	if not field_message.is_empty():
+		message = field_message
 	SsokLocale.bind(_status, message)
 	outcome_changed.emit(message)
 
@@ -227,7 +259,14 @@ func _physics_process(delta: float) -> void:
 	if not _observing:
 		return
 	# Check the execution contract before observing; a changed goal cannot certify old results.
-	if StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()) != _run_fingerprint:
+	# These authored trial fields are replaced only by load_goal(), which stops
+	# observation. During play, guard learner inputs without rehashing all resources.
+	var changed: bool
+	if not _mission_input.is_empty():
+		changed = _mission_input_key() != _mission_input
+	else:
+		changed = StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()) != _run_fingerprint
+	if changed:
 		evaluator.finish("indeterminate", "execution_changed")
 	else:
 		evaluator.observe(run_mode, assembly.graph, delta)
@@ -243,9 +282,13 @@ func _physics_process(delta: float) -> void:
 		attempt_terminated.emit()
 
 
+func _mission_input_key() -> String:
+	return MotionSnapshot.fingerprint(MotionSnapshot.encode(assembly.graph)) + String(source.call()).sha256_text()
+
+
 func _author() -> void:
 	if pending_blocks.is_valid() and pending_blocks.call():
-		SsokLocale.bind(_status, "Blocks are ready. Apply them to update the code; Run code starts the robot.")
+		SsokLocale.bind(_status, "Blocks are ready. Apply them to update the code; “Run” starts the robot.")
 		return
 	if run_mode.is_built() or _target.selected < 0:
 		SsokLocale.bind(_status, "Return to edit mode and choose a target part first.")
@@ -262,6 +305,9 @@ func _author() -> void:
 
 
 func _export() -> bool:
+	if not evaluator.mission.field.is_empty():
+		SsokLocale.bind(_status, "Campaign terrain is not included in portable challenges.")
+		return false
 	if current.is_empty() or _proof_fingerprint.is_empty() or (pending_blocks.is_valid() and pending_blocks.call()) or _proof_fingerprint != StageDefinition.fingerprint(current, assembly.graph, source.call(), _context()):
 		SsokLocale.bind(_status, "Run and clear this exact build and code before exporting.")
 		return false

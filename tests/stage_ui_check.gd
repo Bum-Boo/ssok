@@ -20,7 +20,7 @@ func _run() -> void:
 	var main: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main._load_preset(ServoArmPreset.build_microbit(), ServoArmPreset.microbit_code(), "")
+	main._load_preset(ArmPreset.beginner(), ArmPreset.BEGINNER_CODE, "")
 	main.assembly.spawn_part(load("res://assets/parts/arm_link.tres"), Transform3D(Basis.IDENTITY, Vector3(-0.2, 0.1, 0)))
 	main.program_tabs.current_tab = 4
 	var folder: String = "user://stage_contract_previews"

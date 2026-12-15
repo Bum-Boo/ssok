@@ -1,7 +1,6 @@
 # 개발 참여 시작점
 
-이 문서는 새 개발자와 AI 세션의 공통 입구예요. 이력 전체를 읽지 않고 작업 범위에 맞는 문서와 코드로 이동해요.
-
+이 문서는 새 개발자와 AI 세션의 공통 입구예요. 작업 범위에 맞는 문서와 코드로 이동해요.
 ## 처음 읽는 순서
 
 1. [AGENTS](../AGENTS.md)의 공통 규칙을 읽어요.
@@ -15,17 +14,21 @@
 
 | 작업 | 먼저 읽을 문서 | 코드 시작점 | ADR 번호 |
 |---|---|---|---|
-| 조립, 배선, Undo | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md) | `src/assembly/assembly_mode.gd`, `src/ui/wiring_panel.gd` | 0002, 0007, 0022 |
+| 조립, 배선, Undo | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md), [조작법](CONTROLS.md) | `src/assembly/assembly_mode.gd`, `src/assembly/port_wire_controller.gd`, `src/ui/wiring_panel.gd` | 0002, 0007, 0022, 0052 |
 | 저장, 가져오기, 버전 | [데이터 관계](DATA_MODEL.md), [저작 흐름](AUTHORING.md) | `src/core/project_store.gd`, `src/runtime/motion_snapshot.gd` | 0002, 0016, 0022 |
+| 로봇 라이브러리와 사본 열기 | [제품 정책](POLICIES.md), [라이브러리 ADR](adr/0050-robot-library-discovery.md) | `src/screens/library_screen.gd`, `src/ui/library_browser.gd`, `src/ui/project_panel.gd` | 0046, 0050 |
 | 보드, 언어, 블록 | [실행 흐름](FLOWS.md), [저작 흐름](AUTHORING.md) | `src/core/board_profile.gd`, `src/runtime/mini_runtime.gd`, `src/profiles/learner_program.gd` | 0004, 0007, 0023 |
 | 물리, 모터 | [아키텍처](ARCHITECTURE.md), [실행 흐름](FLOWS.md) | `src/runtime/run_mode.gd`, `src/runtime/servo_drive.gd` | 0003, 0020; 로봇별 ADR 추가 |
-| 첫 경험, 과제, UI | [제품 정책](POLICIES.md), [실행 흐름의 화면 흐름](FLOWS.md), [깃발 임무](FLAG_MISSION.md), [번역](LOCALIZATION.md), [설정 계약](INTERFACE_PREFERENCES.md) | `scenes/app.gd`, `src/screens/`, `src/core/stage_levels.gd`, `src/ui/stage_hud.gd`, `scenes/main.gd` | 0007, 0022, 0023, 0025, 0028 |
-| 설정, 테마, 언어 전환 | [설정 계약](INTERFACE_PREFERENCES.md), [번역](LOCALIZATION.md) | `src/ui/interface_preferences.gd`, `src/ui/settings_panel.gd`, `src/ui/ssok_theme.gd` | 0007, 0016, 0026 |
-| AI, 외부 도구 | [제품 정책](POLICIES.md), [MOTION_LAB](MOTION_LAB.md) | `src/runtime/motion_lab_client.gd`, `tools/motion_lab/service.py` | 0008, 0010 |
+| 첫 경험, 과제, UI | [제품 정책](POLICIES.md), [실행 흐름의 화면 흐름](FLOWS.md), [깃발 임무](FLAG_MISSION.md), [번역](LOCALIZATION.md), [설정 계약](INTERFACE_PREFERENCES.md) | `scenes/app.gd`, `src/screens/`, `src/core/stage_levels.gd`, `src/ui/stage_hud.gd`, `scenes/main.gd` | 0007, 0022, 0023, 0025, 0028, 0030 |
+| 설정, 테마, 언어 전환 | [설정 계약](INTERFACE_PREFERENCES.md), [번역](LOCALIZATION.md), [UI 키트](../src/ui/kit/README.md) | `src/ui/interface_preferences.gd`, `src/ui/settings_panel.gd`, `src/ui/kit/ssok_theme_builder.gd`, `src/ui/ssok_theme.gd` | 0007, 0016, 0026, 0030, 0049 |
+| AI, 외부 도구 | [제품 정책](POLICIES.md), [APP_CONTROL_API](APP_CONTROL_API.md), [MOTION_LAB](MOTION_LAB.md) | `src/runtime/agent_camera_loop.gd`, `tools/app_control/run_goal.py`, `desktop_mcp.py`; 기존 `tools/motion_lab/service.py` | 0007, 0008, 0010, 0023, 0029(초안) |
 | 빌드, 배포 | [BUILD](BUILD.md), [RELEASE_PLAN](RELEASE_PLAN.md) | `tools/ci/verify.py`, `tools/ci/build.py`, `.github/workflows/ci.yml` | 0001, 0013, 0017 |
 | 문서, 다이어그램 | [갱신 규칙](MAINTENANCE.md) | `docs/context.json`, `tools/docs/maintain.py` | 0000, 0024 |
 
 [파일 구조와 클래스 위치](generated/CODE_MAP.md) · [ADR 색인](adr/INDEX.md)에서 실제 경로와 결정 상태를 찾아요. 표는 읽기 안내이며 담당자를 고정 배정하지 않아요. 관련 ADR이 다른 ADR을 확장하거나 일부 대체하면 연결된 결정도 읽어요.
+
+카메라 루프의 최신 경합 수정·별도 반복 실험은 [안정화 기록](evidence/agent_camera_2026-10-10/stabilization/README.md)과
+[Claude 통합 인계](../CLAUDE-REVIEW.md)에 있어요. 제어권 정리는 새 실행을 끊지 않도록 문맥에 묶어요.
 
 ## 새 세션과 압축 후 재개
 
@@ -37,7 +40,7 @@ python3 tools/docs/maintain.py --route storage
 ```
 
 문서 검사 실패는 낡은 설명이나 끊어진 참조를 알리는 신호예요. 앱의 성공/실패 판정이나 작업 소유권 검사를 대신하지 않아요.
-`--route`는 해당 작업의 문서·코드·ADR 경로만 출력해요. 선택지는 assembly, storage, language, physics, product, ai, delivery, docs예요.
+`--route`는 해당 작업의 문서·코드·ADR 경로만 출력해요. 선택지는 assembly, storage, language, physics, product, ai, delivery, docs, preferences, workshop-ui예요.
 
 이 사용자의 로컬 환경에서는 `agent-task list --project ssok` 후 해당 작업의 `show`와 Handoff를 읽어요. 로컬 CLI가 없는 외부 개발자는 이슈/PR의 담당자와 인계 내용을 확인해요. 개인 볼트가 없어도 저장소 문서만으로 개발에 참여할 수 있어야 해요.
 

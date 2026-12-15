@@ -7,7 +7,7 @@ config_version=5
 [application]
 
 config/name="ssok"
-config/version="0.3.0"
+config/version="0.3.1"
 config/description="Build a robot. Wire its motors. Make it move."
 config/icon="res://assets/branding/ssok.svg"
 boot_splash/image="res://assets/branding/ssok.png"
@@ -30,6 +30,13 @@ enabled=PackedStringArray("res://addons/godot_state_charts/plugin.cfg", "res://a
 
 locale/translations=PackedStringArray("res://assets/locales/ko.po", "res://assets/locales/zh_CN.po", "res://assets/locales/ja.po")
 locale/fallback="en"
+
+[ssok]
+
+library/supabase_url="https://eltoewnckjrdfqkqbgus.supabase.co"
+library/anon_key="sb_publishable_EKHUnGZbsVsCYthS2eKF8g_xnedUizz"
+library/web_app_url="https://bum-boo.github.io/ssok/"
+library/share_link_base="https://ssok-share.vercel.app/r/"
 
 [rendering]
 textures/vram_compression/import_etc2_astc=true

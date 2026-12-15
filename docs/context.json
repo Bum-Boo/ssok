@@ -11,6 +11,7 @@
     "docs/POLICIES.md",
     "docs/MAINTENANCE.md",
     "docs/ARCHITECTURE.md",
+    "docs/ROBOT_LINEUP_RUNTIME.md",
     "docs/TECHNICAL_NOTE_2026-09-30.md",
     "docs/evidence/contributor_context_2026-09-30/README.md",
     "docs/INTERFACE_PREFERENCES.md",
@@ -21,25 +22,66 @@
     "docs/evidence/prelaunch_ux_2026-09-30/README.md",
     "docs/evidence/merge_2026-09-30/README.md",
     "docs/evidence/settings_implementation_2026-09-30/README.md",
-    "docs/evidence/public_release_2026-09-30/README.md"
+    "docs/evidence/public_release_2026-09-30/README.md",
+    "docs/APP_CONTROL_API.md",
+    "docs/CONTROLS.md",
+    "CLAUDE-REVIEW.md",
+    "docs/evidence/agent_camera_2026-10-10/README.md",
+    "docs/evidence/agent_camera_2026-10-10/direct/README.md",
+    "docs/evidence/agent_camera_2026-10-10/repeated/README.md",
+    "docs/evidence/agent_camera_2026-10-10/goal_ui/README.md",
+    "docs/evidence/agent_camera_2026-10-10/stabilization/README.md",
+    "docs/evidence/agent_camera_2026-10-10/completion/README.md",
+    "docs/WORK_SUMMARY_A.md",
+    "docs/UIUX_REDESIGN.md",
+    "docs/WORK_SUMMARY_A2.md",
+    "docs/WORK_SUMMARY_A3.md",
+    "docs/WORK_SUMMARY_A4.md",
+    "docs/WORK_SUMMARY_A5.md",
+    "docs/WORK_SUMMARY_D2.md",
+    "docs/evidence/own_build_d2_2026-10-22/README.md",
+    "docs/WORK_SUMMARY_M1.md",
+    "docs/WORK_SUMMARY_M2.md",
+    "docs/evidence/modular_build_m2_2026-11-05/README.md"
   ],
   "routes": {
     "assembly": {
       "docs": [
         "docs/DATA_MODEL.md",
-        "docs/AUTHORING.md"
+        "docs/AUTHORING.md",
+        "docs/CONTROLS.md",
+        "docs/design/modular-build.md"
       ],
       "sources": [
         "src/assembly/assembly_mode.gd",
-        "src/ui/wiring_panel.gd"
+        "src/assembly/port_wire_controller.gd",
+        "src/ui/blender_camera.gd",
+        "src/ui/camera_pad.gd",
+        "src/ui/placement_toolbar.gd",
+        "src/ui/attachment_feedback.gd",
+        "src/ui/wiring_panel.gd",
+        "src/assembly/port_indicators.gd",
+        "tests/snap_build_check.gd",
+        "tests/snap_build_input_check.gd",
+        "tests/snap_feedback_check.gd",
+        "tests/port_click_wiring_check.gd",
+        "tests/port_indicators_check.gd",
+        "src/core/part_tray.gd",
+        "tests/parts_tray_check.gd"
       ],
       "adrs": [
         "0002",
         "0007",
-        "0022"
+        "0022",
+        "0039",
+        "0052"
       ],
       "watch": [
         "src/assembly/*",
+        "src/ui/blender_camera.gd",
+        "src/ui/camera_pad.gd",
+        "src/ui/placement_toolbar.gd",
+        "src/ui/attachment_feedback.gd",
         "src/ui/wiring_panel.gd",
         "src/core/connection_graph.gd",
         "src/core/part_def.gd",
@@ -49,22 +91,30 @@
     "storage": {
       "docs": [
         "docs/DATA_MODEL.md",
-        "docs/AUTHORING.md"
+        "docs/AUTHORING.md",
+        "supabase/README.md"
       ],
       "sources": [
         "src/core/project_store.gd",
         "src/runtime/motion_snapshot.gd",
-        "src/ui/project_panel.gd"
+        "src/ui/project_panel.gd",
+        "src/library/supabase_library.gd",
+        "src/ui/library_browser.gd",
+        "src/ui/library_upload_dialog.gd",
+        "supabase/migrations/20261202000000_robot_library.sql"
       ],
       "adrs": [
         "0002",
         "0016",
-        "0022"
+        "0022",
+        "0046"
       ],
       "watch": [
         "src/core/project_store.gd",
         "src/runtime/motion_snapshot.gd",
-        "src/ui/project_panel.gd"
+        "src/ui/project_panel.gd",
+        "src/library/supabase_library.gd",
+        "src/ui/library_browser.gd"
       ]
     },
     "language": {
@@ -94,11 +144,19 @@
     "physics": {
       "docs": [
         "docs/ARCHITECTURE.md",
-        "docs/FLOWS.md"
+        "docs/FLOWS.md",
+        "docs/ROBOT_LINEUP_RUNTIME.md"
       ],
       "sources": [
         "src/runtime/run_mode.gd",
-        "src/runtime/servo_drive.gd"
+        "src/runtime/servo_drive.gd",
+        "src/runtime/contact_gripper.gd",
+        "src/runtime/quadruped_gait.gd",
+        "src/runtime/robot_topology.gd",
+        "presets/rover.gd",
+        "presets/claw_crane.gd",
+        "tests/kit_robot_runtime_check.gd",
+        "tests/stage_own_build_check.gd"
       ],
       "adrs": [
         "0003",
@@ -107,6 +165,9 @@
       "watch": [
         "src/runtime/run_mode.gd",
         "src/runtime/servo_drive.gd",
+        "src/runtime/contact_gripper.gd",
+        "src/runtime/quadruped_gait.gd",
+        "src/runtime/robot_topology.gd",
         "src/runtime/*motion*.gd",
         "src/runtime/*trial*.gd"
       ]
@@ -114,14 +175,14 @@
     "product": {
       "docs": [
         "docs/POLICIES.md",
-        "docs/FLAG_MISSION.md",
+        "docs/adr/0047-robot-lineup-shells-and-desk-servos.md",
         "docs/LOCALIZATION.md",
         "docs/INTERFACE_PREFERENCES.md",
         "docs/STAGE_CONTRACTS.md"
       ],
       "sources": [
         "scenes/main.gd",
-        "src/ui/flag_mission.gd",
+        "presets/robot_lineup.gd",
         "src/ui/stage_panel.gd",
         "src/runtime/stage_evaluator.gd"
       ],
@@ -143,20 +204,43 @@
     "ai": {
       "docs": [
         "docs/POLICIES.md",
-        "docs/MOTION_LAB.md"
+        "docs/MOTION_LAB.md",
+        "docs/APP_CONTROL_API.md",
+        "docs/FLOWS.md"
       ],
       "sources": [
         "src/runtime/motion_lab_client.gd",
-        "tools/motion_lab/service.py"
+        "tools/motion_lab/service.py",
+        "src/runtime/agent_camera_loop.gd",
+        "src/runtime/agent_desktop_bridge.gd",
+        "src/ui/agent_trace_panel.gd",
+        "tools/app_control/desktop_mcp.py",
+        "tools/app_control/desktop_session.py",
+        "tools/app_control/run_goal.py",
+        "src/runtime/agent_goal_inbox.gd",
+        "tools/app_control/run_operator.py",
+        "tools/app_control/repeat_camera_trials.py",
+        "tools/app_control/refine_camera_goal.py",
+        "tools/app_control/desktop_client.py",
+        "tools/app_control/verify_bridge_race.py",
+        "tools/app_control/stabilize_camera_trials.py",
+        "tests/bridge_stop_owner_check.gd"
       ],
       "adrs": [
         "0008",
-        "0010"
+        "0010",
+        "0007",
+        "0023",
+        "0029"
       ],
       "watch": [
         "src/runtime/motion_lab_client.gd",
         "tools/motion_lab/*",
-        "tools/app_control/*"
+        "tools/app_control/*",
+        "src/runtime/agent_*.gd",
+        "src/ui/agent_trace_panel.gd",
+        "tests/desktop_session_check.py",
+        "tests/desktop_client_check.py"
       ]
     },
     "delivery": {
@@ -212,19 +296,78 @@
         "src/ui/interface_preferences.gd",
         "src/ui/settings_panel.gd",
         "src/ui/ssok_theme.gd",
+        "src/ui/kit/ssok_theme_builder.gd",
         "scenes/main.gd"
       ],
       "adrs": [
         "0007",
         "0016",
-        "0026"
+        "0026",
+        "0030",
+        "0049"
       ],
       "watch": [
         "src/ui/interface_preferences.gd",
         "src/ui/settings_panel.gd",
         "src/ui/ssok_theme.gd",
+        "src/ui/kit/ssok_theme_builder.gd",
+        "src/ui/kit/ssok_tokens.gd",
+        "src/ui/kit/ssok_type.gd",
         "tests/interface_preferences_check.gd",
         "tools/ci/browser_settings.py"
+      ]
+    },
+    "workshop-ui": {
+      "docs": [
+        "docs/FLOWS.md",
+        "docs/LOCALIZATION.md",
+        "docs/UIUX_REDESIGN.md",
+        "docs/WORK_SUMMARY_A.md",
+        "docs/WORK_SUMMARY_A2.md",
+        "docs/WORK_SUMMARY_A3.md"
+      ],
+      "sources": [
+        "src/ui/workshop_guide.gd",
+        "src/ui/stage_goal_display.gd",
+        "src/ui/workbench_surface.gd",
+        "src/ui/workshop_look.gd",
+        "src/ui/workshop_materials.gd",
+        "src/runtime/sonar_beam.gd",
+        "src/ui/stage_hud.gd",
+        "src/core/stage_levels.gd",
+        "src/screens/stage_select_screen.gd",
+        "src/ui/workshop_framing.gd",
+        "src/core/part_tray.gd",
+        "tests/beginner_course_check.gd",
+        "tests/parts_tray_check.gd",
+        "tests/workshop_look_check.gd",
+        "tools/lookdev/capture_look.gd"
+      ],
+      "adrs": [
+        "0025",
+        "0028",
+        "0030",
+        "0031",
+        "0032",
+        "0043",
+        "0044",
+        "0045"
+      ],
+      "watch": [
+        "src/ui/workshop_guide.gd",
+        "src/ui/stage_goal*.gd",
+        "src/ui/workbench_surface.gd",
+        "src/ui/workshop_look.gd",
+        "src/ui/workshop_materials.gd",
+        "assets/shaders/*.gdshader",
+        "src/ui/stage_hud.gd",
+        "src/core/stage_levels.gd",
+        "tests/beginner_course_check.gd",
+        "src/screens/stage_select_screen.gd",
+        "tests/scene_workshop_ui_check.gd",
+        "src/ui/workshop_framing.gd",
+        "tests/workshop_presentation_check.gd",
+        "tests/workshop_look_check.gd"
       ]
     }
   },
@@ -270,12 +413,13 @@
       ],
       "class": "RunMode"
     },
-    "src/ui/flag_mission.gd": {
+    "presets/robot_lineup.gd": {
+      "class": "RobotLineup",
       "methods": [
-        "_build_chart",
-        "_observed_flag_raised"
-      ],
-      "class": "FlagMission"
+        "build",
+        "project",
+        "thumbnail"
+      ]
     },
     "scenes/main.gd": {
       "methods": [
@@ -283,7 +427,10 @@
         "_on_mode_toggled",
         "_on_stop_pressed",
         "_prepare_project_document",
-        "_load_project"
+        "_load_project",
+        "_on_palette_pressed",
+        "_update_placement_ray",
+        "_refresh_port_indicators"
       ]
     },
     "src/ui/interface_preferences.gd": {
@@ -300,6 +447,94 @@
         "open_panel",
         "close_panel"
       ]
+    },
+    "src/runtime/agent_camera_loop.gd": {
+      "class": "AgentCameraLoop",
+      "methods": [
+        "begin",
+        "describe",
+        "observe",
+        "drive_step",
+        "cancel",
+        "receipt"
+      ]
+    },
+    "src/runtime/agent_desktop_bridge.gd": {
+      "class": "AgentDesktopBridge",
+      "methods": [
+        "start",
+        "is_listening"
+      ]
+    },
+    "src/ui/agent_trace_panel.gd": {
+      "class": "AgentTracePanel",
+      "methods": [
+        "set_state",
+        "set_frame",
+        "append_event",
+        "set_goal_status"
+      ]
+    },
+    "src/runtime/agent_goal_inbox.gd": {
+      "class": "AgentGoalInbox",
+      "methods": [
+        "submit",
+        "poll",
+        "leave",
+        "cancel"
+      ]
+    },
+    "src/assembly/assembly_mode.gd": {
+      "class": "AssemblyMode",
+      "methods": [
+        "begin_place",
+        "begin_move",
+        "update_place_ray",
+        "rotate_place",
+        "cycle_anchor",
+        "flip_place",
+        "commit_place",
+        "cancel_place",
+        "placement_state",
+        "align_port_transform"
+      ]
+    },
+    "src/assembly/port_indicators.gd": {
+      "class": "PortIndicators",
+      "methods": [
+        "refresh",
+        "ring_count",
+        "bolt_count",
+        "set_run_mode"
+      ]
+    },
+    "src/assembly/port_wire_controller.gd": {
+      "class": "PortWireController",
+      "methods": [
+        "port_at",
+        "port_world_position",
+        "cancel_wire"
+      ]
+    },
+    "src/core/part_tray.gd": {
+      "class": "PartTray",
+      "methods": [
+        "ids",
+        "category_for",
+        "definitions"
+      ]
+    },
+    "presets/rover.gd": {
+      "class": "RoverPreset",
+      "methods": [
+        "build"
+      ]
+    },
+    "presets/claw_crane.gd": {
+      "class": "ClawCranePreset",
+      "methods": [
+        "build"
+      ]
     }
   },
   "contracts": {
@@ -307,31 +542,40 @@
       "document": "docs/DATA_MODEL.md",
       "sources": {
         "src/core/connection_graph.gd": "a06bebbcbfd0df1aaeaf8d845f99846f810790df8e8d34ce84c8f70d087abd3f",
-        "src/core/part_def.gd": "9bf9ddfca1d7fc0700acd0103dceecef5ad66ddb0d3713bedc199cf41dd77616",
-        "src/core/port.gd": "199796a3ddd472f85661dbc094f0b4b47fb5204965768a0da900a906fbbf257f",
+        "src/core/part_def.gd": "435f9784f14f321e66bfe83b6fc6ee044b04fe323be727605efe60bbe44c4ff5",
+        "src/core/port.gd": "c6b5a09997b0d3ee3330e832585ff0d10dd5e634cb52bdc8cf2d230d537d7bb5",
         "src/core/project_store.gd": "87b443ce5e3a48ee2ade5348f1bb3c0f8503c96d35f751a6525aec475b19e4ae",
-        "src/runtime/motion_snapshot.gd": "deaaabc1e4072335bbe3c9125ab775f6efb8da601c0050dee9236bd6723fa803",
-        "src/core/stage_definition.gd": "ca4a0269132cbe2c4aaf6702671214a771f55f9dc681ee39554ec32d87abe365",
-        "src/core/board_profile.gd": "7c8cd90875285d1e14a7c44343e8f912593ad9fc14ffc46bce3fcfb1251dab3e"
+        "src/runtime/motion_snapshot.gd": "c4d2d808801bb275a1f1c70b8654507c0a52f5277c29552ded35f1b5edf930ab",
+        "src/core/stage_definition.gd": "2cb12b002c6848c2b6221b835b9fffad5cdcdab1f54c46d85ce6c9e52f17183b",
+        "src/core/board_profile.gd": "07151068da83c4b7cac2f3671d1b2e7726ace74164daf17a431e07df2a5f1d0e",
+        "assets/construction_kit/catalog.json": "a0c1639c5d862fa27cf428a8a5844b14c90a28bf12b9f78079179639b5b0e736",
+        "tools/godot/make_part_defs.gd": "a29af6f53d6a4970b606557bbc9d109bdef30745b9ee703682739a2d8988f8ee",
+        "tools/godot/make_learning_parts.gd": "1fe015f3f2cd46cfdacc17a9b9fce54683110834d3ed5e666431ebf339c5f45c"
       }
     },
     "execution-flow": {
       "document": "docs/FLOWS.md",
       "sources": {
-        "scenes/main.gd": "01dbf97a76c19461705e59aad426d615c2bed4922dd473cd1d536b4012ecf339",
-        "src/runtime/mini_runtime.gd": "d79aeb048b47717cd6557f46735bbdf07b9c2357080109938a9cea841c48992a",
-        "src/runtime/run_mode.gd": "e21c3df9843c45ccc09aafcd33e2eb1598eccf9c6aebf6e9bb96bb66a370cc54",
-        "src/ui/block_program_panel.gd": "5f0e1d1236220dd89de8742b677dc7331a9015fbdbd46886cf3e173b7d8e1e22",
-        "src/ui/project_panel.gd": "a38fa22ef45307735515477e5ac0048d0e251538f174973da945d36fe91c4c03",
-        "src/profiles/learner_program.gd": "31bd49263fa8f6a07b83f5c251ec87cb9d5eb24b9cc80968b3d06a946ae3447d",
-        "src/runtime/stage_evaluator.gd": "8818c87ca309a05469211f64f0c2ae2e49b0fb99da74a3a68f6ec1ee2de01eed",
-        "src/ui/stage_panel.gd": "b97352cfd3cfcbb494ef4c6c00e0612fe6541155f9b55537405044090363f0da"
-      }
-    },
-    "flag-flow": {
-      "document": "docs/FLOWS.md",
-      "sources": {
-        "src/ui/flag_mission.gd": "8d81c44b3edac1863ad9ceddc867de69cf20e830617878dfcfbf9bc0ae2c1c67"
+        "scenes/main.gd": "638953a259f33efb654a379ffe693192547632390fbfaf1bd03d111a36fcd4a4",
+        "src/runtime/mini_runtime.gd": "ac4d6c41534d0713b7c8fcf31ef89e0f4849b15a08dc08e9d5adbe6fca709546",
+        "src/runtime/run_mode.gd": "e1ae212a4ae41df55b7ce8d500e43030db979c5be2dc40d49939c6aea0325dea",
+        "src/ui/block_program_panel.gd": "75de641ab130a71bc67a6a3fdc4567f612c36a0a08b04ebebf02eceb289c52a9",
+        "src/ui/project_panel.gd": "5d0ba6f4483e8911c4d941cbb9a65ecabd951b57beb334d99cb619d09e6af2a5",
+        "src/profiles/learner_program.gd": "811d7b1a41f6fc8e12ceaca3de0c864e4cf86d50f813039846acd7d32300aca9",
+        "src/runtime/stage_evaluator.gd": "979008396d0892cd70b826c10b035785ea79224d11cdd699c134ea16efeaa2e8",
+        "src/ui/stage_panel.gd": "e777f0234cebdd167db7e3a3302457dcc7dafd5a0b9cec8627c58e80c6cc06cd",
+        "src/runtime/agent_camera_loop.gd": "88fa4b5abe907a94763aa4eaf217ff26057c058f034afcf14e4a0e26c02c4334",
+        "src/runtime/agent_desktop_bridge.gd": "18dff9d719cd2a803e3b4cf21a0ebfd6390922e0bed5756b21d1df82f560bc7d",
+        "src/runtime/agent_goal_inbox.gd": "7cf568d6fb008b9edf76846427d228c098f273b79e08f4021c15449f53b10d4c",
+        "src/core/part_tray.gd": "317e114333c99536eb6096cb1af1b1d0a886d0bde4ca041b6d39cc35ceceafbd",
+        "src/core/stage_catalog.gd": "ab4b94dca4c006e30bbeb76e47c1e04fdab11a4495c0baa6d31ffcffc0b7a191",
+        "src/core/stage_levels.gd": "67ea39211a48928a1fa58c36bc5cb28f5f4f45e0677ce300e3590160dcf0d7f2",
+        "presets/rover.gd": "4b6dfbd4091c940fe895032e0bb87853f7fc907be8fa11a82c4b4da98bc1cd6b",
+        "presets/claw_crane.gd": "ca49f3c32eb83d8a2269627e0649677862a11b5c4c3052332771962baceb6a08",
+        "src/ui/library_browser.gd": "2337ea8e0298be0e57dbf9447a82f3609c3504dcd85bfe087e3f4a6940b85e65",
+        "presets/arm.gd": "14bd7cc798d72b19ae073f98bb68178c8ec6533e869d49dfdfd2b402feda979c",
+        "presets/pup.gd": "f41a3c9985a4dd717aadfa509224640f87f55ca64842965b1522e189500572ec",
+        "src/runtime/contact_gripper.gd": "c9b5eff60985259caf10e89cff2c9687d81939b42af2e09d2a3622778a8c21b4"
       }
     }
   }

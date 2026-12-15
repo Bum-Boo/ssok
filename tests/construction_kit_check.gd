@@ -1,5 +1,8 @@
 extends SceneTree
 
+const HardwareMeshes = preload("res://tools/godot/hardware_meshes.gd")
+const FunctionalParts = preload("res://tools/godot/make_functional_parts.gd")
+const HardwareMeshComparison = preload("res://tests/hardware_mesh_comparison.gd")
 const CATALOG: String = "res://assets/construction_kit/catalog.json"
 const PARTS: String = "res://assets/construction_kit/parts/"
 const STRUCTURAL_KINDS: Array[String] = ["beam", "plate", "bracket", "spacer", "coupler", "pad"]
@@ -45,20 +48,28 @@ func _run() -> void:
 
 func _check_definition(specification: Dictionary) -> void:
 	var identity: String = specification.id
+	var single_foot: bool = identity == "kit_foot_tip" and specification.kind == "contact" and specification.holes.size() == 1 and specification.sphere_radius > 0.0
+	var face_cover: bool = identity == "shell_pup_head" and specification.kind == "shell" and specification.mass_kg <= 0.020 and specification.collision_boxes.size() == 1
 	for forbidden: String in ["torso", "thigh", "shin", "forearm", "upper_arm", "hand", "foot", "head", "pelvis", "chest"]:
-		_check(not identity.contains(forbidden), "no morphology-specific aggregate part: " + identity)
+		# ADR 0047 admits two independent manufactured units with anatomical names.
+		_check(single_foot or face_cover or not identity.contains(forbidden), "no morphology-specific aggregate part: " + identity)
 	var definition: PartDef = load(PARTS + identity + ".tres") as PartDef
 	_check(definition != null, "generated PartDef exists: " + identity)
 	if definition == null:
 		return
 	_check(String(definition.id) == identity and definition.display_name == specification.name, "catalog identity and displayed name agree: " + identity)
-	_check(definition.mesh is ArrayMesh and definition.mesh.resource_path == specification.mesh, "part references its Blender mesh: " + identity)
+	_check(definition.mesh is ArrayMesh and definition.mesh.resource_path == specification.mesh, "part references the catalog mesh: " + identity)
 	_check(is_equal_approx(definition.mass_kg, specification.mass_kg) and definition.mass_kg > 0.0, "catalog owns positive part mass: " + identity)
 	_check(definition.merge_fixed_connections, "fixed merging retains independent authored part: " + identity)
 	_check(definition.ports.size() == specification.ports.size(), "all ports derive from shared catalog: " + identity)
-	for surface: int in definition.mesh.get_surface_count():
-		var material: Material = definition.mesh.surface_get_material(surface)
-		_check(material is StandardMaterial3D and material.resource_path.begins_with("res://assets/materials/"), "external PBR material on " + identity)
+	if identity in HardwareMeshes.KIT_IDS:
+		_check_hardware_mesh(definition, HardwareMeshes.build(definition, definition.mesh.get_aabb()))
+	else:
+		for surface: int in definition.mesh.get_surface_count():
+			var material: Material = definition.mesh.surface_get_material(surface)
+			_check(material is StandardMaterial3D and material.resource_path.begins_with("res://assets/materials/"), "external PBR material on " + identity)
+		if identity == "kit_contact_button":
+			_check_hardware_mesh(definition, FunctionalParts.build_components(specification))
 	var declared_ports: Dictionary = {}
 	for port_data: Dictionary in specification.ports:
 		_check(not declared_ports.has(port_data.id), "unique port " + identity + ":" + port_data.id)
@@ -75,6 +86,16 @@ func _check_definition(specification: Dictionary) -> void:
 		_check(port.rotates == port_data.get("rotates", false), "only declared output shafts rotate")
 		_check(port.kind == (Port.Kind.ELEC if port_data.get("kind", "MECH") == "ELEC" else Port.Kind.MECH), "mechanical and electrical interfaces stay distinct")
 	var faces: PackedVector3Array = definition.mesh.get_faces()
+	if specification.geometry.type == "lineup":
+		_check(faces.size() / 3 <= int(specification.geometry.triangle_limit), "baked lineup triangle budget: " + identity)
+		_check(PartTray.category_for(definition.id) > 0, "lineup is available in the tray: " + identity)
+		var thumb := load("res://assets/part_thumbnails/%s.png" % identity) as Texture2D
+		_check(thumb != null and thumb.get_size() == Vector2(128,128), "128 px lineup thumbnail: " + identity)
+		if identity == "kit_gripper_finger":
+			_check(definition.passive_hinge and definition.ports.filter(func(p: Port) -> bool: return p.rotates).size() == 2, "either jaw face supplies a passive hinge")
+			_check("grip_surface" in definition.get_meta(&"contact_tags", []), "reversible jaw declares contact")
+		if identity == "kit_servo_desk":
+			_check(definition.needs_power and definition.actuator_torque_nm == 2.5 and definition.actuator_min_deg == -150.0 and definition.actuator_max_deg == 150.0, "desktop servo ratings")
 	for hole: Dictionary in specification.holes:
 		_hole_count += 1
 		_check_hole(identity, hole, declared_ports, faces)
@@ -89,6 +110,26 @@ func _check_definition(specification: Dictionary) -> void:
 		_check(definition.actuator_torque_nm > 0.0 and definition.actuator_drives_connected_body, "complete motor housing drives a separate connected structural part")
 	else:
 		_check(definition.actuator_torque_nm == 0.0, "structural and passive modules are not hidden actuators")
+
+
+func _check_hardware_mesh(definition: PartDef, expected: ArrayMesh) -> void:
+	var mesh: ArrayMesh = definition.mesh as ArrayMesh
+	var matches: bool = expected != null and mesh.get_surface_count() == expected.get_surface_count() \
+		and mesh.get_aabb() == expected.get_aabb()
+	_check(matches, "%s has all generated hardware surfaces and the exact bounds" % definition.id)
+	if not matches:
+		return
+	for index: int in mesh.get_surface_count():
+		var actual: StandardMaterial3D = mesh.surface_get_material(index) as StandardMaterial3D
+		var finish: StandardMaterial3D = expected.surface_get_material(index) as StandardMaterial3D
+		_check(HardwareMeshComparison.surface_matches(mesh, expected, index),
+			"%s surface %d preserves the generated hardware geometry" % [definition.id, index])
+		_check(actual != null and actual.resource_name == finish.resource_name
+			and actual.albedo_color.is_equal_approx(finish.albedo_color)
+			and is_equal_approx(actual.metallic, finish.metallic)
+			and is_equal_approx(actual.roughness, finish.roughness)
+			and actual.transparency == finish.transparency,
+			"%s surface %d preserves the generated PBR finish" % [definition.id, index])
 
 
 func _check_hole(identity: String, hole: Dictionary, ports: Dictionary, faces: PackedVector3Array) -> void:

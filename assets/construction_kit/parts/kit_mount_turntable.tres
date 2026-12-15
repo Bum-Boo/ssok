@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_mount_turntable.res" id="1_tmeie"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_ms07k"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_4ajt7"]
+
+[sub_resource type="Resource" id="Resource_7n407"]
+script = ExtResource("2_ms07k")
+id = &"ring_front"
+local_position = Vector3(0.078, 0.03, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_unfn1"]
+script = ExtResource("2_ms07k")
+id = &"ring_back"
+local_position = Vector3(0.078, 0.03, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_f4wxk"]
+script = ExtResource("2_ms07k")
+id = &"ring_rear_front"
+local_position = Vector3(-0.022, -0.03, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_v7cp2"]
+script = ExtResource("2_ms07k")
+id = &"ring_rear_back"
+local_position = Vector3(-0.022, -0.03, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_rnjtp"]
+script = ExtResource("2_ms07k")
+id = &"axis_front"
+local_position = Vector3(0.008, -0.008, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_enkae"]
+script = ExtResource("2_ms07k")
+id = &"axis_back"
+local_position = Vector3(0.008, -0.008, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_cfsv8"]
+script = ExtResource("2_ms07k")
+id = &"shoulder_front"
+local_position = Vector3(0.018, 0, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_qn4rx"]
+script = ExtResource("2_ms07k")
+id = &"shoulder_back"
+local_position = Vector3(0.018, 0, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_go4na"]
+script = ExtResource("2_ms07k")
+id = &"battery_front"
+local_position = Vector3(-0.101, 0.02, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_sip5y"]
+script = ExtResource("2_ms07k")
+id = &"battery_back"
+local_position = Vector3(-0.101, 0.02, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_vvl1b"]
+script = ExtResource("2_ms07k")
+id = &"controller_front"
+local_position = Vector3(-0.165, 0.016, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_0ughp"]
+script = ExtResource("2_ms07k")
+id = &"controller_back"
+local_position = Vector3(-0.165, 0.016, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_h82k2"]
+script = ExtResource("2_ms07k")
+id = &"microbit_front"
+local_position = Vector3(-0.163, 0.01, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_4clcq"]
+script = ExtResource("2_ms07k")
+id = &"microbit_back"
+local_position = Vector3(-0.163, 0.01, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_u6ks3"]
+script = ExtResource("2_ms07k")
+id = &"weight_left_front"
+local_position = Vector3(-0.109, 0.045, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_lc4i4"]
+script = ExtResource("2_ms07k")
+id = &"weight_left_back"
+local_position = Vector3(-0.109, 0.045, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_nttb8"]
+script = ExtResource("2_ms07k")
+id = &"weight_right_front"
+local_position = Vector3(-0.109, -0.045, 0.002)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_pn8lg"]
+script = ExtResource("2_ms07k")
+id = &"weight_right_back"
+local_position = Vector3(-0.109, -0.045, -0.002)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_4ajt7")
+id = &"kit_mount_turntable"
+display_name = "Turntable bench plate"
+mesh = ExtResource("1_tmeie")
+ports = Array[ExtResource("2_ms07k")]([SubResource("Resource_7n407"), SubResource("Resource_unfn1"), SubResource("Resource_f4wxk"), SubResource("Resource_v7cp2"), SubResource("Resource_rnjtp"), SubResource("Resource_enkae"), SubResource("Resource_cfsv8"), SubResource("Resource_qn4rx"), SubResource("Resource_go4na"), SubResource("Resource_sip5y"), SubResource("Resource_vvl1b"), SubResource("Resource_0ughp"), SubResource("Resource_h82k2"), SubResource("Resource_4clcq"), SubResource("Resource_u6ks3"), SubResource("Resource_lc4i4"), SubResource("Resource_nttb8"), SubResource("Resource_pn8lg")])
+mass_kg = 0.18
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.172, -0.068, -0.002, 0.282, 0.136, 0.004)])
+collision_points = PackedVector3Array()

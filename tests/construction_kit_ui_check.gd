@@ -14,9 +14,9 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.modular_button.pressed.emit()
+	_main._on_modular_pressed()
 	_check(_main.motion_program is KitHumanoidMotion, "new starter selects graph-derived construction-kit control")
-	_check(_main.part_category.selected == 4, "new starter exposes elementary kit rather than legacy prefab catalog")
+	_check(_main.part_category.selected == 1, "new starter exposes elementary kit rather than legacy prefab catalog")
 	var graph: ConnectionGraph = _main.assembly.graph
 	var snapshot: String = MotionSnapshot.fingerprint(MotionSnapshot.encode(graph))
 	var humanoid_ids: Dictionary = _ids(graph)
@@ -30,9 +30,9 @@ func _run() -> void:
 			break
 	_check(beam != null, "robot exposes individual beam objects")
 	if beam != null:
-		_check(not (beam.get_node("PortHints") as MultiMeshInstance3D).visible, "unselected kit shows actual drilled holes without overlay caps")
+		_check(_main._port_indicators.ring_count() == 0, "unselected kit shows actual drilled holes without overlay caps")
 		_main.assembly.select_part(beam)
-		_check((beam.get_node("PortHints") as MultiMeshInstance3D).visible, "selection reveals batched per-hole attachment hints")
+		_check(_main._port_indicators.ring_count() == _free_ports(graph, beam.graph_index) and _main._port_indicators.ring_count() > 0, "selection reveals batched per-hole attachment hints")
 		root.gui_release_focus()
 		var before: Transform3D = beam.global_transform
 		var beam_index: int = beam.graph_index
@@ -57,17 +57,17 @@ func _run() -> void:
 		for button: Button in _main.part_buttons:
 			if button.visible:
 				visible_count += 1
-				_check(String((button.get_meta("part_definition") as PartDef).id).begins_with("kit_"), "construction category has only kit components")
-		_check(visible_count == 25, "all elementary catalog SKUs including the sixteen-channel controller are reachable")
+				_check(String((button.get_meta("part_definition") as PartDef).id).begins_with("kit_"), "structure category has only elementary kit components")
+		_check(visible_count == PartTray.STRUCTURE.size(), "every allowed structural kit part is reachable")
 		await _capture(locale + "-humanoid")
 		root.size = Vector2i(1152, 648)
 		await process_frame
 		await process_frame
 		_check(_main.examples_menu.visible and Rect2(Vector2.ZERO, root.size).encloses(_main.examples_menu.get_global_rect()), locale + " compact starter menu reachable")
-		_check(_main.examples_menu.get_popup().item_count == 6, locale + " all six starters available in compact menu")
+		_check(_main.examples_menu.get_popup().item_count == 5, locale + " all five lineup examples available in compact menu")
 		await _capture(locale + "-compact")
 		root.size = Vector2i(1400, 950)
-		_main.kit_bridge_button.pressed.emit()
+		_main._on_kit_bridge_pressed()
 		await process_frame
 		var bridge_ids: Dictionary = _ids(_main.assembly.graph)
 		var shared: int = 0
@@ -79,9 +79,9 @@ func _run() -> void:
 		_main.tutorial_button.pressed.emit()
 		_main.tutorial.show_step(0)
 		await process_frame
-		await _capture(locale + "-tutorial", _main.tutorial)
+		await _capture(locale + "-tutorial", root)
 		_main.tutorial.close_panel()
-		_main.modular_button.pressed.emit()
+		_main._on_modular_pressed()
 		await process_frame
 	_main.free()
 	await process_frame
@@ -123,3 +123,17 @@ func _check(condition: bool, message: String) -> void:
 	if not condition:
 		_failures += 1
 		push_error("FAIL " + message)
+
+
+func _free_ports(graph: ConnectionGraph, part_index: int) -> int:
+	var result: int = 0
+	for port: Port in graph.parts[part_index].part_def.ports:
+		if port.kind == Port.Kind.ELEC:
+			continue
+		var occupied: bool = false
+		for link: Dictionary in graph.links:
+			if (link.a_part == part_index and link.a_port == port.id) or (link.b_part == part_index and link.b_port == port.id):
+				occupied = true
+				break
+		result += int(not occupied)
+	return result

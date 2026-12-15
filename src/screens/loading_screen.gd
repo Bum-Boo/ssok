@@ -7,6 +7,18 @@ extends MenuScreen
 var level: Dictionary = {}
 
 
+func show_asset_error(back_to: Callable) -> void:
+	for child: Node in content.get_children():
+		content.remove_child(child)
+		child.queue_free()
+	back_requested.connect(back_to, CONNECT_ONE_SHOT)
+	header("")
+	var message: Label = text(content, "Could not load the workshop. Check your connection and try again.", 22)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var back: Button = content.find_child("BackButton", true, false) as Button
+	back.grab_focus()
+
+
 func build() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = maxf(0.0, get_viewport_rect().size.y * 0.22)

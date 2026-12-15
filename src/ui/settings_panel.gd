@@ -1,5 +1,5 @@
 class_name SettingsPanel
-extends Window
+extends KitModal
 
 signal panel_closed
 var language_picker: OptionButton
@@ -15,21 +15,9 @@ var _syncing: bool = false
 
 
 func _ready() -> void:
-	title = "Settings"
-	visible = false
-	exclusive = true
-	unresizable = true
-	close_requested.connect(close_panel)
-	var background := Panel.new()
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 18)
-	add_child(margin)
-	var layout := VBoxContainer.new()
-	margin.add_child(layout)
+	setup("Settings")
+	closed.connect(func() -> void: panel_closed.emit())
+	var layout: VBoxContainer = body
 	var scroll := ScrollContainer.new()
 	scroll.follow_focus = true
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -156,19 +144,12 @@ func open_panel() -> void:
 
 func fit_window() -> void:
 	var available: Vector2 = get_parent().get_viewport().get_visible_rect().size
-	var height: int = mini(640, int(available.y) - 2 * (SsokTheme.font_size(36) + 12))
-	popup_centered(Vector2i(mini(560, int(available.x) - 32), maxi(200, height)))
+	var height: int = mini(640, int(available.y) - 2 * (SsokType.size(SsokType.TITLE, SsokTheme.ui_scale) + 12))
+	present(Vector2i(mini(560, int(available.x) - 32), maxi(200, height)))
 
 
 func close_panel() -> void:
-	hide()
-	panel_closed.emit()
-
-
-func _input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		set_input_as_handled()
-		close_panel()
+	close()
 
 
 func _notification(what: int) -> void:

@@ -98,15 +98,23 @@ static func fingerprint(data: Dictionary) -> String:
 
 
 static func _catalog() -> Dictionary:
+	if not _part_catalog.is_empty():
+		return _part_catalog
 	var catalog: Dictionary = {}
-	for directory: String in [CATALOG_PATH, HumanoidPreset.CATALOG, "res://assets/modular_humanoid/parts/", "res://assets/construction_kit/parts/", "res://assets/learning_biped/parts/"]:
+	for directory: String in [CATALOG_PATH, HumanoidPreset.CATALOG, "res://assets/modular_humanoid/parts/", "res://assets/construction_kit/parts/", "res://assets/power/parts/", "res://assets/learning_biped/parts/"]:
 		for file: String in ResourceLoader.list_directory(directory):
 			if not file.ends_with(".tres") or file.contains("/"):
 				continue
 			var definition: PartDef = load(directory + file) as PartDef
 			if definition != null:
 				catalog[String(definition.id)] = definition
-	return catalog
+	# The immutable shipped catalog is read repeatedly when validating stage documents.
+	_part_catalog = catalog
+	_part_catalog.make_read_only()
+	return _part_catalog
+
+
+static var _part_catalog: Dictionary = {}
 
 
 static func _is_rigid(basis: Basis) -> bool:

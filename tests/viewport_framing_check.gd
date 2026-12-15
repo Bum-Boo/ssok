@@ -73,7 +73,7 @@ func _check_parts_visible(graph: ConnectionGraph, locale: String) -> void:
 	var camera: Camera3D = _main.get_node("Camera3D") as Camera3D
 	var excluded: Array[Rect2] = []
 	for name: String in ["PartsLibrary", "ProgramPanel", "ViewportTools", "WorkspaceHeader"]:
-		excluded.append((_main._ui_root.get_node(name) as Control).get_global_rect())
+		excluded.append((_main._ui_root.find_child(name, true, false) as Control).get_global_rect())
 	for entry: Dictionary in graph.parts:
 		var definition: PartDef = entry.part_def
 		for index: int in 8:

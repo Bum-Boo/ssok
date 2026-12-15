@@ -22,8 +22,7 @@ msgstr "控制：WASD / 手柄移动"
 msgid "Control: Learner code"
 msgstr "控制：编写的代码"
 
-msgid "Run code"
-msgstr "运行代码"
+
 
 msgid "Stop input / code"
 msgstr "停止控制 / 代码"
@@ -36,12 +35,6 @@ msgstr "零件"
 
 msgid "Delete selected"
 msgstr "删除所选零件"
-
-msgid "Answer: servo arm"
-msgstr "示例：舵机机械臂"
-
-msgid "Answer: biped"
-msgstr "示例：双足机器人"
 
 msgid "Delete selected part?"
 msgstr "删除所选零件？"
@@ -124,8 +117,8 @@ msgstr "请先点击要删除的零件。"
 msgid "answer loaded - the finished servo arm"
 msgstr "示例已加载：完成的舵机机械臂"
 
-msgid "Biped loaded - Run mode for WASD / stick movement, or Run code for the stepping example"
-msgstr "双足机器人已加载：运行模式下用 WASD / 摇杆移动，或运行代码体验踏步示例"
+msgid "Biped loaded - Run mode for WASD / stick movement, or “Run” for the stepping example"
+msgstr "双足机器人已加载：运行模式下用 WASD / 摇杆移动，或“运行”体验踏步示例"
 
 msgid "Edit mode - G move / R rotate / X,Y,Z constrain / Esc cancel"
 msgstr "编辑模式：G 移动 / R 旋转 / X,Y,Z 约束轴 / Esc 取消"
@@ -133,8 +126,8 @@ msgstr "编辑模式：G 移动 / R 旋转 / X,Y,Z 约束轴 / Esc 取消"
 msgid "W/S forward/back · A/D turn · left stick · Space stop"
 msgstr "W/S 前进·后退 · A/D 转向 · 左摇杆 · Space 停止"
 
-msgid "Code control - press Run code; movement inputs are disabled"
-msgstr "代码控制：点击运行代码；移动输入已禁用。"
+msgid "Code control - press “Run”; movement inputs are disabled"
+msgstr "代码控制：点击“运行”；移动输入已禁用。"
 
 msgid "Input stopped - servos hold their last targets; return to edit mode to reset the robot"
 msgstr "输入已停止：舵机保持最后目标；返回编辑模式可重置机器人。"
@@ -157,17 +150,14 @@ msgstr "左键：选择 · G 移动 / R 旋转 · X/Y/Z 轴 · 数值：mm / 度
 msgid "W/S forward/back · A/D turn · left stick · Space/gamepad A brake · Esc stop input"
 msgstr "W/S 前进·后退 · A/D 转向 · 左摇杆 · Space/手柄 A 制动 · Esc 停止输入"
 
-msgid "Code control · Run code to start · Stop input / code to cancel · Esc stops"
-msgstr "代码控制 · 运行代码以开始 · 停止控制 / 代码以取消 · Esc 停止"
+msgid "Code control · “Run” to start · Stop input / code to cancel · Esc stops"
+msgstr "代码控制 · “运行”以开始 · 停止控制 / 代码以取消 · Esc 停止"
 
 msgid "Choose a control source, then enter Run mode.\nPart dimensions are fixed; G uses mm and R uses degrees."
 msgstr "选择控制方式，然后进入运行模式。\n零件尺寸固定；G 使用 mm，R 使用度。"
 
 msgid "Code owns the motors. Keyboard/gamepad control is off."
 msgstr "代码正在控制电机。键盘/手柄控制已关闭。"
-
-msgid "Load Answer: biped for the movement example."
-msgstr "请加载“双足机器人”示例体验移动。"
 
 msgid "Keyboard ready · no gamepad detected"
 msgstr "键盘就绪 · 未检测到手柄"
@@ -249,9 +239,6 @@ msgstr "开始搜索"
 
 msgid "Cancel search"
 msgstr "取消搜索"
-
-msgid "Load Answer: biped, configure the bridge, then check the connection."
-msgstr "加载双足机器人示例，配置桥接服务，然后检查连接。"
 
 msgid "Evaluation history appears here (baseline, then candidates)."
 msgstr "评估记录显示在此处（先基准，再候选）。"
@@ -697,26 +684,17 @@ msgstr "使用“聚焦机器人”让视图适合机器人。不支持缩放零
 msgid "Drive with WASD"
 msgstr "使用 WASD 操控"
 
-msgid "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program."
-msgstr "加载双足机器人示例，在右侧选择 WASD / 手柄移动操控，再开启顶部的运行模式。操控前先点击 3D 视图。\n\nW / S 前进或后退；A / D 转向。手柄左摇杆发送相同指令。Space 制动；Esc 或停止按钮禁用输入。实验性双足步态可能较慢或偏航；其他机器人需要各自的关节程序。"
-
 msgid "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume."
 msgstr "打开教程会停止代码和移动输入，但不会暂停物理。关闭后，重新选择 WASD 操控或切换运行模式即可恢复操控。"
 
 msgid "Run your own servo code"
 msgstr "运行自己的舵机代码"
 
-msgid "For a first code exercise, load the servo arm example and inspect its program in the Code tab. Run code enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose."
-msgstr "首次编程练习可加载舵机机械臂示例，在代码页查看程序。运行代码会开启物理，并让程序控制已接线的舵机。\n\n代码和 WASD 不会同时操控机器人。在编辑器中打字不会移动机器人。停止会取消程序；返回编辑模式可恢复装配姿态。"
-
 msgid "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code."
 msgstr "编辑器支持精简的 Python 风格舵机语言，而非完整 Python 运行时。加载示例会替换当前代码。"
 
 msgid "Explore the AI motion lab"
 msgstr "探索 AI 动作实验室"
-
-msgid "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly."
-msgstr "打开 AI 动作实验室：连接页检查可选的外部桥接服务；搜索页设置目标和试验次数；结果页比较实测数据。可先使用桥接服务的 mock 模式，不调用付费模型。\n\n真实 GPT 调用需要服务器端 API 密钥、模型访问权限及明确的付费同意。这是有限范围内的步态参数搜索，不是模型训练。仅在编辑模式下、机器人装配未改变时，才能应用有效的最佳结果。"
 
 msgid "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore."
 msgstr "本教程不会连接服务、启动试验或授予付费同意。准备好后，关闭教程自行探索。"
@@ -769,9 +747,6 @@ msgstr "已托住箱子。按 E 释放；停止也会松开抓握。"
 msgid "Box released under gravity."
 msgstr "箱子已释放，将在重力作用下落下。"
 
-msgid "Answer: humanoid (experimental)"
-msgstr "示例：人形机器人（实验）"
-
 msgid "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 msgstr "已加载人形机器人。W/S 行走，Shift 试跑，E 抓取或释放。暂不支持 A/D 转向。"
 
@@ -783,9 +758,6 @@ msgstr "人形物理原型\nW/S：行走 · Shift：试跑\nE：抓取 / 释放 
 
 msgid "Try the physics humanoid"
 msgstr "体验物理人形机器人"
-
-msgid "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity."
-msgstr "选择“示例：人形机器人（实验）”，开启运行模式并点击 3D 视图。W/S 行走，按住 Shift 试跑。手柄 B 请求试跑，X 进行交互。暂不支持 A/D 转向。\n\n站在箱子附近按 E。机器人会下蹲并伸出双臂，只有双手都接触箱子后才会抓握。再次按 E 释放，箱子会在重力作用下落下。"
 
 msgid "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. AI search still supports only the four-servo biped."
 msgstr "这是简化的十关节物理原型，并非学习了人类动作的模型。试跑尚不稳定，可能跌倒。停止、切换代码控制或打开本指南都会释放箱子。跌倒后请在编辑模式中重置。AI 搜索仍仅支持四舵机双足机器人。"
@@ -1183,12 +1155,6 @@ msgstr "十通道控制器"
 msgid "Optical sensor module"
 msgstr "光学传感器模块"
 
-msgid "Answer: construction-kit humanoid"
-msgstr "示例：拼装套件类人机器人"
-
-msgid "Answer: kit bridge"
-msgstr "示例：套件桥梁"
-
 msgid "Construction kit"
 msgstr "拼装套件"
 
@@ -1288,8 +1254,8 @@ msgstr "快照已删除。"
 msgid "Could not delete this snapshot."
 msgstr "无法删除此快照。"
 
-msgid "Project opened. Code runs only when you press Run code."
-msgstr "项目已打开。仅在点击运行代码后执行。"
+msgid "Project opened. Code runs only when you press “Run”."
+msgstr "项目已打开。仅在点击“运行”后执行。"
 
 msgid "Blocks"
 msgstr "积木"
@@ -1348,11 +1314,11 @@ msgstr "此命令超出了控制板 API 的范围。代码未更改。"
 msgid "A block contains an invalid value. Your code is unchanged."
 msgstr "积木中有无效值。代码未更改。"
 
-msgid "Blocks are ready. Apply them to update the code; Run code starts the robot."
-msgstr "积木已就绪。应用后可更新代码，点击运行代码启动机器人。"
+msgid "Blocks are ready. Apply them to update the code; “Run” starts the robot."
+msgstr "积木已就绪。应用后可更新代码，点击“运行”启动机器人。"
 
-msgid "Code updated. Run code to try your program."
-msgstr "代码已更新。运行代码来试试程序。"
+msgid "Code updated. Press “Run” to try your program."
+msgstr "代码已更新。点击“运行”来试试程序。"
 
 msgid "Code changed after these blocks were loaded. Read from code before applying."
 msgstr "读取积木后代码已更改。请重新从代码读取后再应用。"
@@ -1390,8 +1356,8 @@ msgstr "按 Esc 离开代码编辑器，按 Tab 在控件间移动。"
 msgid "Build a program from blocks"
 msgstr "用积木构建程序"
 
-msgid "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. Run code starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact."
-msgstr "打开积木并选择从代码读取。修改角度或添加等待积木，然后应用到代码。点击运行代码才会启动机器人，应用积木不会自动运行。\n\n保存或导出也会包含尚未应用的有效积木。如果分别修改了代码和积木，请先解决冲突再保存。不支持的代码会保持原样。"
+msgid "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. “Run” starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact."
+msgstr "打开积木并选择从代码读取。修改角度或添加等待积木，然后应用到代码。点击“运行”才会启动机器人，应用积木不会自动运行。\n\n保存或导出也会包含尚未应用的有效积木。如果分别修改了代码和积木，请先解决冲突再保存。不支持的代码会保持原样。"
 
 msgid "Use Tab and Shift + Tab to move between controls. Esc leaves the code editor and closes dialogs. Robot controls pause while a UI control has focus."
 msgstr "使用 Tab 和 Shift + Tab 在控件间移动。Esc 可离开代码编辑器或关闭对话框。界面控件获得焦点时，机器人控制会暂停。"
@@ -1416,9 +1382,6 @@ msgstr "限扭微型舵机"
 
 msgid "Sixteen-channel controller"
 msgstr "十六通道控制器"
-
-msgid "Answer: learned biped"
-msgstr "示例：学习步态机器人"
 
 msgid "Learned biped loaded. Choose Run mode, then hold W to walk forward."
 msgstr "已加载学习步态的双足机器人。进入运行模式，按住 W 向前行走。"
@@ -1476,50 +1439,11 @@ msgstr "零件在各轴上的坐标必须位于工作区原点的 100 m 范围�
 msgid "Raise the flag"
 msgstr "升起旗帜"
 
-msgid "Try the flag mission"
-msgstr "挑战升旗任务"
-
-msgid "Connect the arm to the servo. You can start with the finished example."
-msgstr "把机械臂接到舵机上。也可以从完成的示例开始。"
-
-msgid "Load servo arm"
-msgstr "载入舵机机械臂"
-
-msgid "Connect the servo to a board pin. The program uses your actual wiring."
-msgstr "把舵机接到主板引脚上。程序会按照实际接线运行。"
-
-msgid "Run the code. Watch the flag move down and return to its mark."
-msgstr "运行代码，看看旗帜是否先下降，再回到目标高度。"
-
-msgid "The flag is moving. The real arm position decides success."
-msgstr "旗帜正在移动。是否成功取决于机械臂的实际位置。"
-
-msgid "The flag reached its mark and stayed there. Change one angle and try again."
-msgstr "旗帜到达目标高度并保持了一会儿。改一个角度，再试一次。"
-
 msgid "Try again"
 msgstr "再试一次"
 
-msgid "Build a small robot, wire its motor, and raise the flag."
-msgstr "组装小机器人，接好电机，升起旗帜。"
-
-msgid "The flag has not reached its mark. Change an angle and try again."
-msgstr "旗帜还没有到达目标高度。调整角度，再试一次。"
-
-msgid "Raise a flag with your robot."
-msgstr "用你的机器人升起旗帜。"
-
-msgid "Start with the servo arm, or build your own from the parts library."
-msgstr "从舵机机械臂开始，也可以从零件库中选择零件自己组装。"
-
-msgid "Try the servo arm"
-msgstr "从舵机机械臂开始"
-
 msgid "Add ':' after the condition."
 msgstr "请在条件后添加冒号（:）。"
-
-msgid "Build this arm yourself"
-msgstr "自己组装机械臂"
 
 msgid "Build your own solution. Success uses measured results."
 msgstr "用自己的方法解题。成功由实际运动结果判定。"
@@ -1842,26 +1766,14 @@ msgstr "尝试已停止。组装和代码已保留。"
 msgid "Servo angle"
 msgstr "舵机角度"
 
-msgid "Raise the flag up to the green line."
-msgstr "把旗帜升到绿线处。"
-
-msgid "The castle flag is lying down. Turn the servo so the arm lifts the flag up to the green line."
-msgstr "城堡的旗帜倒下了。转动舵机，让机械臂把旗帜举到绿线处。"
-
 msgid "Change the angle in the servo block."
 msgstr "修改舵机积木里的角度。"
 
-msgid "Press Run code."
-msgstr "点击“运行代码”。"
-
-msgid "Keep the flag on the green line for one second."
-msgstr "让旗帜在绿线处停留一秒。"
+msgid "Press “Run”."
+msgstr "点击“运行”。"
 
 msgid "0 degrees keeps the arm down. Try a bigger angle, like 90."
 msgstr "0 度时机械臂是放下的。试试更大的角度，比如 90。"
-
-msgid "Flag height"
-msgstr "旗帜高度"
 
 msgid "Motor power and time"
 msgstr "电机功率与时间"
@@ -1965,20 +1877,11 @@ msgstr "一关一关地完成挑战。"
 msgid "Free building"
 msgstr "自由搭建"
 
-msgid "Build anything with every part. You can turn it into a challenge."
-msgstr "用所有零件随意搭建，也可以把作品变成挑战。"
+msgid "Build anything with every part. Open saved projects and examples from Help."
+msgstr "用所有零件随意搭建。项目和示例可在“帮助”中打开。"
 
-msgid "Explore examples"
-msgstr "浏览示例"
-
-msgid "Try finished robots: arms, walkers and humanoids."
-msgstr "试试做好的机器人：机械臂、步行机器人和人形机器人。"
-
-msgid "Open my project"
-msgstr "打开我的项目"
-
-msgid "Continue a saved build."
-msgstr "继续搭建保存的作品。"
+msgid "AI camera"
+msgstr "AI 摄像头"
 
 msgid "Pick a stage. Each one has its own place, goal and robot."
 msgstr "选择一个关卡。每个关卡的场地、目标和机器人都不同。"
@@ -2004,53 +1907,14 @@ msgstr "即将推出"
 msgid "This stage is not ready yet."
 msgstr "这个关卡还在制作中。"
 
-msgid "Examples"
-msgstr "示例"
-
-msgid "Open a finished robot, run it, then change it."
-msgstr "打开做好的机器人，运行一下，再动手修改。"
-
-msgid "Servo arm"
-msgstr "舵机机械臂"
-
-msgid "One servo lifts an arm. The simplest robot to read."
-msgstr "一个舵机抬起机械臂，是最容易看懂的机器人。"
-
-msgid "Biped"
-msgstr "双足机器人"
-
-msgid "Two legs, four servos. Drive it with WASD."
-msgstr "两条腿，四个舵机。用 WASD 控制。"
-
-msgid "Humanoid (experimental)"
-msgstr "人形机器人（实验性）"
-
-msgid "Walks and picks up a box. Movement is still unstable."
-msgstr "会走路、会捡箱子，但动作还不稳定。"
-
 msgid "Construction-kit humanoid"
 msgstr "组装套件人形机器人"
 
-msgid "Built only from kit beams, plates and fasteners."
-msgstr "只用套件里的梁、板和紧固件搭成。"
-
-msgid "Kit bridge"
-msgstr "套件桥梁"
-
-msgid "The same kit parts, assembled into a bridge."
-msgstr "用同样的套件零件搭成一座桥。"
-
-msgid "Learned biped"
-msgstr "学习型双足机器人"
-
-msgid "Walks with a learned policy. Hold W."
-msgstr "用学习到的策略行走。按住 W。"
-
-msgid "Open"
-msgstr "打开"
-
 msgid "Loading..."
 msgstr "加载中..."
+
+msgid "Could not load the workshop. Check your connection and try again."
+msgstr "无法加载工作室。请检查网络连接后重试。"
 
 msgid "Hint"
 msgstr "提示"
@@ -2058,8 +1922,8 @@ msgstr "提示"
 msgid "Show the mission again"
 msgstr "再看一次任务"
 
-msgid "Press Run code to try it."
-msgstr "点击“运行代码”试试看。"
+msgid "Press “Run” to try it."
+msgstr "点击“运行”试试看。"
 
 msgid "Start"
 msgstr "开始"
@@ -2103,14 +1967,14 @@ msgstr "返回关卡列表"
 msgid "Read the mission, then change the program."
 msgstr "先看任务，再修改程序。"
 
-msgid "Change the program, then press Run code."
-msgstr "修改程序，然后点击“运行代码”。"
+msgid "Change the program, then press “Run”."
+msgstr "修改程序，然后点击“运行”。"
 
 msgid "Free building: add parts from the library, wire them, then program your robot."
 msgstr "自由搭建：从零件库添加零件并接线，再为机器人编程。"
 
-msgid "Robot reset. Change the program, then press Run code."
-msgstr "机器人已复位。修改程序，然后点击“运行代码”。"
+msgid "Robot reset. Change the program, then press “Run”."
+msgstr "机器人已复位。修改程序，然后点击“运行”。"
 
 msgid "Stage cleared, but progress could not be saved."
 msgstr "已过关，但无法保存进度。"
@@ -2123,3 +1987,2318 @@ msgstr "程序在达成目标前就结束了。修改后再试一次。"
 
 msgid "Reset robot"
 msgstr "机器人复位"
+
+
+msgid "AI"
+msgstr "AI"
+
+msgid "Stop the robot now."
+msgstr "立即停止机器人。"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Mount the virtual camera on the current robot."
+msgstr "在当前机器人上安装虚拟摄像头。"
+
+msgid "Capture"
+msgstr "拍摄"
+
+msgid "Capture one camera frame."
+msgstr "拍摄一帧摄像头画面。"
+
+msgid "Forward"
+msgstr "前进"
+
+msgid "Drive forward 20 ticks, then stop."
+msgstr "前进 20 个物理步后停止。"
+
+msgid "Camera"
+msgstr "摄像头"
+
+msgid "Virtual sensor fixture on the robot, not a catalog part."
+msgstr "这是装在机器人上的虚拟传感器，不是目录中的零件。"
+
+msgid "Image SHA-256"
+msgstr "图像 SHA-256"
+
+msgid "Agent summary"
+msgstr "智能体摘要"
+
+msgid "Written by the agent, not an observed result."
+msgstr "由智能体撰写，不是观测到的结果。"
+
+msgid "Last tool call"
+msgstr "最近一次工具调用"
+
+msgid "Recent events, newest first"
+msgstr "最近事件（最新在前）"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Settling"
+msgstr "稳定中"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Driving"
+msgstr "行驶中"
+
+msgid "Capturing"
+msgstr "拍摄中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Fault"
+msgstr "故障"
+
+msgid "Unknown state: %s"
+msgstr "未知状态：%s"
+
+msgid "Desktop only. The AI camera is not available on Web."
+msgstr "仅限桌面版。网页版无法使用 AI 摄像头。"
+
+msgid "Fault. Enable again to retry."
+msgstr "发生故障。重新启用即可重试。"
+
+msgid "Fault: %s. Enable again to retry."
+msgstr "故障：%s。重新启用即可重试。"
+
+msgid "Needs a robot with two wired DC wheels."
+msgstr "需要一台连好线的双 DC 轮机器人。"
+
+msgid "Enable to mount the virtual camera on the current robot."
+msgstr "点击启用，在当前机器人上安装虚拟摄像头。"
+
+msgid "Settling. Wait for the robot to rest."
+msgstr "稳定中，请等待机器人静止。"
+
+msgid "Capturing a frame."
+msgstr "正在拍摄画面。"
+
+msgid "Driving forward. Stop is always available."
+msgstr "正在前进。随时可以停止。"
+
+msgid "Ready. Forward drives %d ticks, then stops."
+msgstr "已就绪。前进 %d 个物理步后停止。"
+
+msgid "Capture a frame before moving."
+msgstr "移动前请先拍摄画面。"
+
+msgid "Stopped. Capture a frame or Enable again."
+msgstr "已停止。可以拍摄画面或重新启用。"
+
+msgid "External agent bridge: listening on this computer."
+msgstr "外部智能体桥接：正在本机监听。"
+
+msgid "External agent bridge: off. The camera works without it."
+msgstr "外部智能体桥接：关闭。摄像头无需桥接也能使用。"
+
+msgid "No frame yet. Capture to see the robot camera."
+msgstr "还没有画面。拍摄后可查看机器人摄像头。"
+
+msgid "Frame %s could not be decoded."
+msgstr "无法解码第 %s 帧。"
+
+msgid "Captured frame %s at tick %s"
+msgstr "第 %s 帧，拍摄于第 %s 物理步"
+
+msgid "Frame bytes do not match the reported hash."
+msgstr "画面数据与报告的哈希不一致。"
+
+msgid "No agent decision yet."
+msgstr "智能体还没有做出决定。"
+
+msgid "No tool call yet."
+msgstr "还没有工具调用。"
+
+msgid "No events yet."
+msgstr "还没有事件。"
+
+
+msgid "Reported receipt from %s: no image"
+msgstr "%s 报告的回执：无图像"
+
+msgid "Reported receipt from %s: image %s matches the frame shown. This does not prove it was sent or read."
+msgstr "%s 报告的回执：图像 %s 与显示的帧一致。这不能证明已发送或已被读取。"
+
+msgid "Reported receipt from %s: image %s does not match the frame shown"
+msgstr "%s 报告的回执：图像 %s 与显示的帧不一致"
+
+msgid "No summary was reported."
+msgstr "没有报告的摘要。"
+
+msgid "Goal"
+msgstr "目标"
+
+msgid "Run with AI"
+msgstr "用 AI 运行"
+
+msgid "Send this goal to the connected AI operator."
+msgstr "将此目标发送给已连接的 AI 操作端。"
+
+msgid "Per run: up to %d actions, %d camera frames and %d seconds. Usage counts toward that ChatGPT account; the CLI sets no fixed cost or request cap."
+msgstr "每次运行最多 %d 个动作、%d 张摄像头画面和 %d 秒。用量计入该 ChatGPT 账户；CLI 没有固定的费用或请求上限。"
+
+msgid "Goal sent. Waiting for the operator."
+msgstr "目标已发送，正在等待操作端。"
+
+msgid "Running the goal. Stop is always available."
+msgstr "正在执行目标。随时可以停止。"
+
+msgid "AI operator: connected."
+msgstr "AI 操作端：已连接"
+
+msgid "AI operator: not connected."
+msgstr "AI 操作端：未连接"
+
+msgid "Goal run ended. Check the camera frame for the result."
+msgstr "目标运行已结束。请通过摄像头画面确认结果。"
+
+msgid "Goal run stopped."
+msgstr "目标运行已停止。"
+
+msgid "Goal run reached its limit and stopped."
+msgstr "目标运行已达到上限并停止。"
+
+msgid "Goal run failed. Check the recent events."
+msgstr "目标运行失败。请查看最近事件。"
+
+msgid "Operator disconnected during the run."
+msgstr "运行期间操作端已断开。"
+
+msgid "Run with AI sends this goal to the connected operator, which requests %s from OpenAI with its existing Codex ChatGPT login. Sent: the goal, camera PNGs, public frame context, short visual summaries and tool results."
+msgstr "“用 AI 运行”会将此目标发送给已连接的操作程序，它使用现有的 Codex ChatGPT 登录向 OpenAI 请求 %s 模型。发送内容：目标、相机 PNG、公开的帧信息、简短的视觉摘要和工具结果。"
+
+msgid "Run with AI asks the connected operator to request %s from OpenAI with its existing Codex ChatGPT login. Sent: the goal, camera PNGs, public frame context, short summaries and tool results."
+msgstr "用 AI 运行会让已连接的操作程序使用其现有的 Codex ChatGPT 登录向 OpenAI 请求 %s。发送内容：目标、摄像头 PNG、公开帧信息、简短摘要和工具结果。"
+
+msgid "Per run: up to %d actions, %d images and %d seconds. Usage counts toward that ChatGPT account, with no fixed cost or model-request cap."
+msgstr "每次运行：最多 %d 个动作、%d 张图像、%d 秒。用量计入该 ChatGPT 账户，没有固定费用或模型请求上限。"
+
+msgid "Assemble"
+msgstr "组装"
+
+msgid "Wire"
+msgstr "接线"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Place parts on the workbench."
+msgstr "把零件放到工作台上。"
+
+msgid "Connect the motors to board pins."
+msgstr "把电机连接到控制板引脚。"
+
+msgid "Edit the blocks or code."
+msgstr "修改积木或代码。"
+
+msgid "Press “Run” and watch the goal marker."
+msgstr "点击“运行”，观察目标标记。"
+
+msgid "Help"
+msgstr "帮助"
+
+msgid "Press “Run” to measure the goal."
+msgstr "点击“运行”测量目标值。"
+
+msgid "Measurement unavailable"
+msgstr "无法测量"
+
+msgid "%s: %s; hold %.1f / %.1f s"
+msgstr "%s：%s；保持 %.1f / %.1f 秒"
+
+msgid "Remaining: %.2f m"
+msgstr "剩余距离：%.2f m"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Wall contact"
+msgstr "接触墙壁"
+
+msgid "Beginner"
+msgstr "入门"
+
+msgid "Intermediate"
+msgstr "中级"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Free building (Lab)"
+msgstr "自由搭建 (Lab)"
+
+msgid "Build, wire and program your own robot."
+msgstr "组装、接线并编程，制作自己的机器人。"
+
+msgid "Open Lab"
+msgstr "打开自由搭建"
+
+msgid "Remove"
+msgstr "删除"
+
+msgid "Now"
+msgstr "现在做什么"
+
+msgid "Target: at least %.3f m"
+msgstr "目标：至少 %.3f m"
+
+msgid "Target: %.3f–%.3f m"
+msgstr "目标：%.3f–%.3f m"
+
+msgid "Assembly height: %.3f m"
+msgstr "组装高度：%.3f m"
+
+msgid "Link sensor"
+msgstr "连接传感器"
+
+msgid "Drive motor"
+msgstr "驱动电机"
+
+msgid "%s: %s / Target: %s"
+msgstr "%s：%s / 目标：%s"
+
+msgid "Hold: %.1f / %.1f s"
+msgstr "保持：%.1f / %.1f 秒"
+
+msgid "Target: %s (%s)"
+msgstr "目标：%s（%s）"
+
+msgid "%s / Target: %s"
+msgstr "%s / 目标：%s"
+# Functional parts and block names (work B).
+msgid "Repeat range"
+msgstr "按次数重复"
+
+# Functional parts and block names (work B).
+msgid "Break loop"
+msgstr "跳出循环"
+
+# Functional parts and block names (work B).
+msgid "Motor forward"
+msgstr "电机正转"
+
+# Functional parts and block names (work B).
+msgid "Motor backward"
+msgstr "电机反转"
+
+# Functional parts and block names (work B).
+msgid "Sensor value"
+msgstr "传感器值"
+
+# Functional parts and block names (work B).
+msgid "Passive hinge"
+msgstr "被动铰链"
+
+# Functional parts and block names (work B).
+msgid "Wheel 40 mm"
+msgstr "车轮 40 mm"
+
+# Functional parts and block names (work B).
+msgid "Wheel 90 mm"
+msgstr "车轮 90 mm"
+
+# Functional parts and block names (work B).
+msgid "Weight 100 g"
+msgstr "配重 100 g"
+
+# Functional parts and block names (work B).
+msgid "Weight 300 g"
+msgstr "配重 300 g"
+
+msgid "Task flag"
+msgstr "任务旗帜"
+
+msgid "Show solution"
+msgstr "查看答案"
+
+msgid "Build from scratch"
+msgstr "从零开始搭建"
+
+msgid "Cleared with solution"
+msgstr "参考答案通关"
+
+msgid "Replace your assembly and code with the author solution?"
+msgstr "要用参考答案替换当前组装和代码吗？"
+
+msgid "Clear this stage's assembly and code and start from an empty workbench?"
+msgstr "要清除此关的组装和代码，从空工作台开始吗？"
+
+msgid "Look at the environment, choose parts and build a robot to solve the challenge."
+msgstr "观察环境，挑选零件，搭建机器人完成任务。"
+
+msgid "Author solution loaded. Try it, then build your own."
+msgstr "已载入参考答案。试一试，再搭建自己的机器人。"
+
+msgid "Could not save this stage. Your build is kept here. Try again before leaving."
+msgstr "未能保存此关。组装仍保留在这里，请在离开前重试。"
+
+msgid "Build a robot and attach the task flag. Raise it to the green line using your own mechanism."
+msgstr "搭建机器人并装上任务旗帜，用自己的机构把旗帜升到绿线。"
+
+msgid "Attach a board, servo, arm and task flag, or design another mechanism."
+msgstr "安装主板、舵机、机械臂和任务旗帜，也可以设计其他机构。"
+
+msgid "Wire the servo to a board pin, then use that pin in Servo(...). Try changing its angle."
+msgstr "将舵机连接到主板引脚，在 Servo(...) 中使用同一引脚，试着改变角度。"
+
+msgid "Move every part of your robot past the checkered finish line."
+msgstr "让机器人的所有零件越过方格终点线。"
+
+msgid "Build your own moving robot. Every part must cross the finish line; tipping over is allowed."
+msgstr "搭建自己的移动机器人。所有零件越过终点即可，翻倒也没关系。"
+
+msgid "Attach a board, motor driver, motors and wheels to a chassis."
+msgstr "在底盘上安装主板、电机驱动器、电机和车轮。"
+
+msgid "Wire board pins to the driver and the driver to the motors. Use those pins in your code."
+msgstr "将主板引脚连接驱动器，再连接电机。在代码中使用相同引脚。"
+
+msgid "Build a robot that stops 5 to 10 cm from the wall. Any mechanism works; touching the wall does not count."
+msgstr "搭建能停在距墙5到10厘米处的机器人。方式不限，但不能碰墙。"
+
+msgid "Build a moving robot; add a distance sensor if you want."
+msgstr "搭建移动机器人，可以选择安装距离传感器。"
+
+msgid "A wired distance sensor can help. The goal measures your nearest part, not the sensor reading."
+msgstr "接好距离传感器会有帮助。判定看距墙最近的零件，而非传感器读数。"
+
+msgid "Wire the actuator to board pins."
+msgstr "将驱动部件连接到主板引脚。"
+
+msgid "Write code using your wired pins, then press “Run”."
+msgstr "使用已连接的引脚编写代码，再按“运行”。"
+
+msgid "Press “Run” and keep the flag on the green line for one second."
+msgstr "按“运行”，让旗帜在绿线以上保持一秒。"
+
+msgid "Press “Run” and move every part past the checkered line."
+msgstr "按“运行”，让所有零件越过方格线。"
+
+msgid "Press “Run” and stay still inside the yellow zone."
+msgstr "按“运行”，停在黄色区域内。"
+
+msgid "Pick a stage. Build your own robot to reach its goal."
+msgstr "选择关卡，搭建自己的机器人来完成目标。"
+
+msgid "Robot reset. Change your build or code, then press “Run”."
+msgstr "机器人已复位。修改组装或代码后按“运行”。"
+
+msgid "Gear reducer 1:2"
+msgstr "减速齿轮 1:2"
+
+msgid "Gear reducer 1:3"
+msgstr "减速齿轮 1:3"
+
+msgid "Axle 8 × 40 mm"
+msgstr "轮轴 8 × 40 mm"
+
+msgid "Reflectance line sensor"
+msgstr "反射式循迹传感器"
+
+msgid "Environment: black line straight"
+msgstr "环境：黑色直线"
+
+msgid "Environment: black line corner"
+msgstr "环境：黑色转角线"
+
+msgid "Workbench objects"
+msgstr "工作台物品"
+
+msgid "Connect line sensor"
+msgstr "连接循迹传感器"
+
+msgid "Read reflected light"
+msgstr "读取反射光"
+
+msgid "Detect dark line"
+msgstr "检测黑线"
+
+msgid "Contact button"
+msgstr "接触按钮"
+
+msgid "Connect contact button"
+msgstr "连接接触按钮"
+
+msgid "Read button contact"
+msgstr "读取按钮接触"
+
+msgid "Signal LED"
+msgstr "指示 LED"
+
+msgid "Connect LED"
+msgstr "连接 LED"
+
+msgid "Turn LED on"
+msgstr "点亮 LED"
+
+msgid "Turn LED off"
+msgstr "关闭 LED"
+
+msgid "Set LED brightness"
+msgstr "设置 LED 亮度"
+
+msgid "Use LED brightness from 0 to 1."
+msgstr "LED 亮度请输入 0 到 1。"
+
+msgid "Environment: ramp 10°"
+msgstr "环境：斜坡 10°"
+
+msgid "Environment: ramp 20°"
+msgstr "环境：斜坡 20°"
+
+msgid "Environment: ball 40 mm"
+msgstr "环境：球 40 mm"
+
+msgid "Environment: cup"
+msgstr "环境：杯子"
+
+msgid "Environment"
+msgstr "环境"
+
+msgid "Drag a part onto a hole to attach it"
+msgstr "将零件拖到孔位上进行安装"
+
+msgid "Line up a hole and click to attach. R rotates, Tab picks another hole."
+msgstr "对准孔位并点击即可安装。R 旋转，Tab 选择其他孔位。"
+
+msgid "Place it on the floor, or move it over a part to attach."
+msgstr "将其放在地面上，或移到其他零件上进行安装。"
+
+msgid "This spot is blocked. Try another hole."
+msgstr "此处被挡住了。请尝试其他孔位。"
+
+msgid "This part has no matching hole here. Try the floor or another part."
+msgstr "此零件在这里没有匹配的孔位。请尝试地面或其他零件。"
+
+msgid "Attached at %d holes."
+msgstr "已在 %d 个孔位上安装。"
+
+msgid "Placed on the floor."
+msgstr "已放在地面上。"
+
+msgid "Moving %s. Pick a hole to attach it again."
+msgstr "正在移动 %s。选择孔位重新安装。"
+
+msgid "Placement cancelled."
+msgstr "已取消安装。"
+
+msgid "Place and turn parts"
+msgstr "安装与旋转零件"
+
+msgid "Start in Lab with an empty workbench. Drag a plate from the tray onto the floor, then drag a beam onto one of its holes. The same 20 mm-pitch beams, plates and brackets can form many different structures."
+msgstr "从 Lab 的空工作台开始。将托盘中的板拖到地面，再将梁拖到板的孔位上。相同的 20 mm 孔距梁、板和支架可以组成多种结构。"
+
+msgid "In edit mode, find a part in the tray and drag it onto a hole. You can also click a tray part, then click the 3D view to place it. A preview shows where it will attach.\n\nMechanical connections hold parts together. Electrical connections map servos to board pins; code must use the pins actually wired in your robot."
+msgstr "在编辑模式下找到托盘中的零件，将其拖到孔位上。也可以先点击托盘零件，再点击 3D 视图放置。预览会显示安装位置。\n\n机械连接固定零件。电气连接将舵机映射到开发板引脚；代码必须使用机器人实际接线的引脚。"
+
+msgid "While placing, R or the wheel turns the part by 90 degrees. Shift + R turns the other way. Tab picks another anchor hole; F flips to the other face. Click to attach. Esc or right-click cancels.\n\nDrag a placed part to attach it somewhere else. Cancelling restores its original position and connections."
+msgstr "安装时，R 或滚轮可将零件旋转 90 度。Shift + R 反向旋转。Tab 选择其他锚点孔，F 切换到另一面。点击安装，Esc 或右键取消。\n\n拖动已放置的零件可重新安装到其他位置。取消会恢复原来的位置和连接。"
+
+msgid "Construction-kit humanoid loaded. Select a part to inspect its holes."
+msgstr "已加载拼装套件类人机器人。选中零件可查看孔位。"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Motion"
+msgstr "运动"
+
+msgid "Sensors"
+msgstr "传感器"
+
+msgid "Beam 60 mm"
+msgstr "梁 60 mm"
+
+msgid "Beam 100 mm"
+msgstr "梁 100 mm"
+
+msgid "Beam 140 mm"
+msgstr "梁 140 mm"
+
+msgid "Beam 180 mm"
+msgstr "梁 180 mm"
+
+msgid "Beam 240 mm"
+msgstr "梁 240 mm"
+
+msgid "Beam 260 mm"
+msgstr "梁 260 mm"
+
+msgid "Plate 60 × 40 mm"
+msgstr "板 60 × 40 mm"
+
+msgid "Plate 60 × 60 mm"
+msgstr "板 60 × 60 mm"
+
+msgid "Plate 80 × 60 mm"
+msgstr "板 80 × 60 mm"
+
+msgid "Plate 120 × 80 mm"
+msgstr "板 120 × 80 mm"
+
+msgid "Plate 160 × 60 mm"
+msgstr "板 160 × 60 mm"
+
+msgid "Plate 220 × 120 mm"
+msgstr "板 220 × 120 mm"
+
+msgid "L bracket 60 × 40 mm"
+msgstr "直角支架 60 × 40 mm"
+
+msgid "Ball 40 mm"
+msgstr "环境：球 40 mm"
+
+msgid "Battery Holder 4xAA (switch)"
+msgstr "电池盒 4节AA（带开关）"
+
+msgid "Battery switch on"
+msgstr "电池开关已打开"
+
+msgid "There is no battery. Add a battery holder and connect it to the board."
+msgstr "没有电池。请放一个电池盒并连接到主板。"
+
+msgid "The battery switch is off. Turn it on in the Wiring tab."
+msgstr "电池开关已关闭。请在接线页打开。"
+
+msgid "%s has no power. Connect its power port to the battery or to a powered part."
+msgstr "%s 没有通电。请把它的电源端口连接到电池或已通电的零件。"
+
+msgid "%s gets no power because the part feeding it has none."
+msgstr "给 %s 供电的零件没有通电。请先把那个零件连接到电池。"
+
+msgid "Hide panels"
+msgstr "隐藏面板"
+
+msgid "Show panels"
+msgstr "显示面板"
+
+msgid "Connect what still needs a wire"
+msgstr "连接还没接线的端口"
+
+msgid "Pick a port, then where it connects. Wiring keeps your parts in place."
+msgstr "先选端口，再选连接到哪里。接线不会移动零件。"
+
+msgid "Port to connect"
+msgstr "要连接的端口"
+
+msgid "Connects to"
+msgstr "连接到"
+
+msgid "No power yet: %s"
+msgstr "还没有通电：%s"
+
+msgid "Power"
+msgstr "电源"
+
+msgid "Motor power"
+msgstr "电机电源"
+
+msgid "Power out %s"
+msgstr "电源输出 %s"
+
+msgid "Power out"
+msgstr "电源输出"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "Trigger"
+msgstr "触发"
+
+msgid "Echo"
+msgstr "回波"
+
+msgid "Pin %s"
+msgstr "引脚 %s"
+
+msgid "Input %s"
+msgstr "输入 %s"
+
+msgid "Motor output %s"
+msgstr "电机输出 %s"
+
+msgid "Everything is connected"
+msgstr "都接好了"
+
+msgid "Real part: %s"
+msgstr "实物零件：%s"
+
+msgid "Source: %s"
+msgstr "来源：%s"
+
+msgid "Input voltage"
+msgstr "输入电压"
+
+msgid "PWM pins"
+msgstr "PWM 引脚"
+
+msgid "Analog inputs"
+msgstr "模拟输入"
+
+msgid "Supply voltage"
+msgstr "电源电压"
+
+msgid "Logic level"
+msgstr "信号电压"
+
+msgid "Power for accessories"
+msgstr "可供外部的电流"
+
+msgid "Motor supply"
+msgstr "电机电源"
+
+msgid "Logic supply"
+msgstr "逻辑电源"
+
+msgid "Continuous current"
+msgstr "连续电流"
+
+msgid "Peak current"
+msgstr "峰值电流"
+
+msgid "No-load current"
+msgstr "空载电流"
+
+msgid "Stall current"
+msgstr "堵转电流"
+
+msgid "No-load speed"
+msgstr "空载转速"
+
+msgid "Current"
+msgstr "电流"
+
+msgid "Range"
+msgstr "测量距离"
+
+msgid "Forward voltage"
+msgstr "正向电压"
+
+msgid "Maximum LED current"
+msgstr "LED 最大电流"
+
+msgid "Nominal voltage"
+msgstr "标称电压"
+
+msgid "Current per I/O pin"
+msgstr "每个 I/O 引脚的电流"
+
+msgid "3.3 V pin maximum current"
+msgstr "3.3 V 引脚最大电流"
+
+msgid "Alkaline pack nominal voltage"
+msgstr "碱性电池组标称电压"
+
+msgid "NiMH pack nominal voltage"
+msgstr "镍氢电池组标称电压"
+
+msgid "See-through frame"
+msgstr "透视框架"
+
+msgid "Make beams and plates see-through while this tab is open"
+msgstr "此标签页打开时，让梁和板半透明显示"
+
+msgid "Thick orange wires carry power. Thin blue wires carry signals. Red marks a port with a problem."
+msgstr "粗橙色线传输电源，细蓝色线传输信号。红色标记表示有问题的端口。"
+
+msgid "Battery, board and LED"
+msgstr "电池、主板和 LED"
+
+msgid "Motors and wheels"
+msgstr "电机和车轮"
+
+msgid "Distance sensor and condition blocks"
+msgstr "距离传感器和条件积木"
+
+msgid "Every beginner part, with building, wiring and code together"
+msgstr "全部初级零件，组装、接线和代码一起用"
+
+msgid "Closing a circuit"
+msgstr "接通电路"
+
+msgid "Open the Wiring tab."
+msgstr "打开接线标签页。"
+
+msgid "Connect the battery to the board's power input."
+msgstr "把电池接到主板的电源输入。"
+
+msgid "Check that the battery switch is on."
+msgstr "确认电池开关已打开。"
+
+msgid "Press “Run” and keep the LED lit for one second."
+msgstr "按“运行”，让 LED 亮 1 秒。"
+
+msgid "Power flows from the battery to the board. Connect them in the Wiring tab."
+msgstr "电从电池流向主板。在接线标签页里把它们连起来。"
+
+msgid "LED brightness"
+msgstr "LED 亮度"
+
+msgid "Motors need power"
+msgstr "电机也需要电源"
+
+msgid "Connect the battery to the motor driver, then the driver to the board."
+msgstr "把电池接到电机驱动板，再把驱动板接到主板。"
+
+msgid "Motors get power through the motor driver. Connect battery → driver → board."
+msgstr "电机通过电机驱动板取电。按 电池 → 驱动板 → 主板 连接。"
+
+msgid "Connect the battery to the board and the board to the servo."
+msgstr "把电池接到主板，再把主板接到舵机。"
+
+msgid "Open Blocks or Code."
+msgstr "打开积木或代码。"
+
+msgid "Power the driver, the board and the distance sensor."
+msgstr "给驱动板、主板和距离传感器供电。"
+
+msgid "Read the sensor in Blocks or Code."
+msgstr "在积木或代码中读取传感器。"
+
+msgid "Repeat while the wall is far, then stop."
+msgstr "墙还远时重复前进，然后停下。"
+
+msgid "Use “Repeat while” with the sensor's distance. The goal measures your nearest part."
+msgstr "把传感器距离和“当……时重复”一起用。目标按离墙最近的零件测量。"
+
+msgid "My first robot"
+msgstr "我的第一个机器人"
+
+msgid "Build, wire and code"
+msgstr "组装、接线和代码"
+
+msgid "Build a robot from scratch and drive it past the finish line."
+msgstr "从零开始造一个机器人，让它开过终点线。"
+
+msgid "An empty workbench this time. Use everything you learned: build, wire power and signals, then write the program."
+msgstr "这次是空的工作台。用上学到的一切：组装、接好电源线和信号线，再写程序。"
+
+msgid "Wire power and the motor signals."
+msgstr "接好电源和电机信号。"
+
+msgid "Write code using your wired pins."
+msgstr "用你接好的引脚编写代码。"
+
+msgid "Next stage unlocks: %s"
+msgstr "下一关解锁：%s"
+
+msgid "%s: %d%% (goal: at least %d%%)"
+msgstr "%s：%d%%（目标：至少 %d%%）"
+
+msgid "The robot is almost ready. Connect the power in the Wiring tab."
+msgstr "机器人快好了。在接线标签页里接上电源。"
+
+msgid "In Wiring, pick the input under “Port to connect” and the output under “Connects to”. Then press “Connect wire”."
+msgstr "在“接线”页的“要连接的端口”选择输入，在“连接到”选择输出，再点击“连接导线”。"
+
+msgid "Power wires to add"
+msgstr "要接的电源线"
+
+msgid "Wires already connected at the start"
+msgstr "开始时已接好的线"
+
+msgid "Turn on the battery switch, then press “Run”."
+msgstr "打开电池开关，再点击“运行”。"
+
+msgid "Load answer"
+msgstr "加载答案"
+
+msgid "Load"
+msgstr "载入"
+
+msgid "Library"
+msgstr "作品库"
+
+msgid "My robots"
+msgstr "我的机器人"
+
+msgid "Code · JSON"
+msgstr "代码·JSON"
+
+msgid "Share to the library"
+msgstr "分享到作品库"
+
+msgid "Share this robot"
+msgstr "分享这个机器人"
+
+msgid "Share"
+msgstr "分享"
+
+msgid "Sharing..."
+msgstr "正在分享……"
+
+msgid "Shared! Others can now find your robot."
+msgstr "分享成功！现在其他人也能找到你的机器人。"
+
+msgid "Shared to the library"
+msgstr "已分享到作品库"
+
+msgid "Run your robot once without errors to share it."
+msgstr "机器人无错误地运行一次后才能分享。"
+
+msgid "The online robot library is not set up in this version. Your projects stay on this device."
+msgstr "此版本尚未设置在线机器人作品库。你的项目仍只保存在此设备上。"
+
+msgid "Search titles or nicknames"
+msgstr "搜索标题或网名"
+
+msgid "Newest"
+msgstr "最新"
+
+msgid "Popular"
+msgstr "最受欢迎"
+
+msgid "Sort"
+msgstr "排序"
+
+msgid "Tag"
+msgstr "标签"
+
+msgid "All tags"
+msgstr "全部标签"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Have a share code?"
+msgstr "有分享码吗？"
+
+msgid "Load by code"
+msgstr "用分享码载入"
+
+msgid "Show more"
+msgstr "显示更多"
+
+msgid "Back to the library"
+msgstr "返回作品库"
+
+msgid "Load a copy"
+msgstr "载入副本"
+
+msgid "Like"
+msgstr "点赞"
+
+msgid "Unlike"
+msgstr "取消点赞"
+
+msgid "Copy code and link"
+msgstr "复制分享码和链接"
+
+msgid "Report"
+msgstr "举报"
+
+msgid "Inappropriate"
+msgstr "内容不当"
+
+msgid "Personal information"
+msgstr "个人信息"
+
+msgid "Spam"
+msgstr "垃圾内容"
+
+msgid "Something else"
+msgstr "其他"
+
+msgid "Delete from the library"
+msgstr "从作品库删除"
+
+msgid "Loading makes a copy in My robots. Its code runs only when you press “Run”."
+msgstr "载入会在“我的机器人”中生成副本。只有按下“运行”时代码才会执行。"
+
+msgid "Remixes of this robot"
+msgstr "这个机器人的改编作品"
+
+msgid "Remix of “%s” by %s"
+msgstr "改编自“%s”（%s）"
+
+msgid "by %s · shared %s"
+msgstr "作者 %s · 分享于 %s"
+
+msgid "Share code: %s"
+msgstr "分享码：%s"
+
+msgid "Loading robots..."
+msgstr "正在载入机器人……"
+
+msgid "Showing %d shared robots."
+msgstr "正在显示 %d 个分享的机器人。"
+
+msgid "Could not load the library."
+msgstr "无法载入作品库。"
+
+msgid "No robots match. Try another search or tag."
+msgstr "没有符合的机器人。试试别的关键词或标签。"
+
+msgid "No robots have been shared yet. Run one of yours and share it!"
+msgstr "还没有人分享机器人。运行你的机器人并分享吧！"
+
+msgid "Share codes look like K7Q-29M: six letters and digits."
+msgstr "分享码形如 K7Q-29M，由六个字母和数字组成。"
+
+msgid "Looking up %s..."
+msgstr "正在查找 %s……"
+
+msgid "No shared robot uses the code %s. It may have been deleted or hidden."
+msgstr "没有使用分享码 %s 的机器人。它可能已被删除或隐藏。"
+
+msgid "Opening the robot..."
+msgstr "正在打开机器人……"
+
+msgid "This robot is no longer in the library."
+msgstr "这个机器人已不在作品库中。"
+
+msgid "You already reported this robot."
+msgstr "你已经举报过这个机器人。"
+
+msgid "Thanks. Robots with several reports are hidden for review."
+msgstr "谢谢。被多次举报的机器人会被隐藏以待审核。"
+
+msgid "This shared robot cannot be opened here. It may need a newer version of ssok."
+msgstr "这里无法打开这个分享的机器人。可能需要更新版本的 ssok。"
+
+msgid "Copied %s and its link."
+msgstr "已复制 %s 及其链接。"
+
+msgid "Deleted from the library."
+msgstr "已从作品库删除。"
+
+msgid "Your earlier library ID expired. Robots you shared before can no longer be deleted from this device."
+msgstr "你之前的作品库 ID 已失效。之前分享的机器人无法再从此设备删除。"
+
+msgid "This robot was shared with a library ID this device no longer has, so it cannot be deleted here."
+msgstr "这个机器人是用此设备已不再保存的作品库 ID 分享的，所以无法在这里删除。"
+
+msgid "Load a copy of “%s” by %s? It replaces the current assembly and code (save a snapshot first to keep them). Its code runs only when you press “Run”."
+msgstr "要载入“%s”（%s）的副本吗？当前的组装和代码会被替换（想保留请先保存快照）。只有按下“运行”时代码才会执行。"
+
+msgid "Delete “%s” from the public library? Copies other people already loaded are kept."
+msgstr "要从公开作品库删除“%s”吗？其他人已载入的副本会保留。"
+
+msgid "from %s (%s)"
+msgstr "来自 %s（%s）"
+
+msgid "hidden after reports"
+msgstr "因举报被隐藏"
+
+msgid "Your anonymous library ID is kept on this device or browser. If it is cleared, you can no longer delete robots you shared."
+msgstr "你的匿名作品库 ID 只保存在此设备或浏览器中。如果被清除，你将无法再删除已分享的机器人。"
+
+msgid "Retake picture"
+msgstr "重新拍照"
+
+msgid "Robot title"
+msgstr "机器人标题"
+
+msgid "Nickname"
+msgstr "网名"
+
+msgid "Do not use your real name, school, phone number or e-mail in the title or nickname."
+msgstr "标题和网名中不要使用真实姓名、学校、电话号码或电子邮箱。"
+
+msgid "Pick 1-3 tags"
+msgstr "选择 1-3 个标签"
+
+msgid "Tags from your parts: %s"
+msgstr "根据零件自动添加的标签：%s"
+
+msgid "This is a remix of “%s” by %s. The library links back to it."
+msgstr "这是“%s”（%s）的改编作品。作品库会链接到原作品。"
+
+msgid "Shared robots are public right away: anyone can see the title, nickname, picture, parts and code."
+msgstr "分享的机器人会立即公开：任何人都能看到标题、网名、图片、零件和代码。"
+
+msgid "No account is needed. An anonymous library ID is kept on this device or browser; if it is cleared, you can no longer delete what you shared."
+msgstr "无需账号。匿名作品库 ID 保存在此设备或浏览器中；如果被清除，你将无法删除已分享的内容。"
+
+msgid "Take a picture of your robot first."
+msgstr "请先给机器人拍一张照片。"
+
+msgid "Give your robot a title of 1-40 characters."
+msgstr "请为机器人起一个 1-40 个字的标题。"
+
+msgid "Choose a nickname of 1-20 characters."
+msgstr "请设置 1-20 个字的网名。"
+
+msgid "Please choose different words. Titles and nicknames are shown to everyone."
+msgstr "请换个用词。标题和网名所有人都能看到。"
+
+msgid "Leave out e-mail addresses and phone numbers."
+msgstr "请不要填写电子邮箱或电话号码。"
+
+msgid "This robot cannot be shared: the project is empty, invalid or too large."
+msgstr "无法分享这个机器人：项目为空、无效或过大。"
+
+msgid "Pick 1-3 tags."
+msgstr "请选择 1-3 个标签。"
+
+msgid "You reached today's sharing limit. Try again tomorrow."
+msgstr "今天的分享次数已用完。请明天再试。"
+
+msgid "Could not reach the robot library. Check your connection and try again."
+msgstr "无法连接机器人作品库。请检查网络后重试。"
+
+msgid "The robot library is busy. Try again in a moment."
+msgstr "机器人作品库正忙。请稍后再试。"
+
+msgid "Could not start your anonymous library ID. Try again later."
+msgstr "无法创建你的匿名作品库 ID。请稍后再试。"
+
+msgid "The robot library could not do that. Try again later."
+msgstr "机器人作品库无法完成此操作。请稍后再试。"
+
+msgid "Run finished"
+msgstr "运行结束"
+
+msgid "Your robot ran without errors. Share it so others can load and remix it?"
+msgstr "你的机器人无错误地运行完毕。要分享出去，让其他人载入和改编吗？"
+
+msgid "Keep building"
+msgstr "继续搭建"
+
+msgid "Wheels"
+msgstr "轮子"
+
+msgid "Legs"
+msgstr "腿"
+
+msgid "Arm"
+msgstr "手臂"
+
+msgid "Lights"
+msgstr "灯光"
+
+msgid "Gears"
+msgstr "齿轮"
+
+msgid "micro:bit"
+msgstr "micro:bit"
+
+msgid "Arduino"
+msgstr "Arduino"
+
+msgid "Racing"
+msgstr "竞速"
+
+msgid "Carrying"
+msgstr "搬运"
+
+msgid "Dancing"
+msgstr "跳舞"
+
+msgid "Mission"
+msgstr "任务"
+
+msgid "Free play"
+msgstr "自由玩"
+
+msgid "Pushing"
+msgstr "推动"
+
+msgid "Art"
+msgstr "艺术"
+
+msgid "Like · %d"
+msgstr "点赞 · %d"
+
+msgid "Liked · %d"
+msgstr "已点赞 · %d"
+
+msgid "%d likes"
+msgstr "%d 个赞"
+
+msgid "Desk servo 2.5 Nm"
+msgstr "桌面舵机 2.5 Nm"
+
+msgid "Servo link 80 mm"
+msgstr "舵机连杆 80 mm"
+
+msgid "Servo link 100 mm"
+msgstr "舵机连杆 100 mm"
+
+msgid "Turntable 120 mm"
+msgstr "转盘 120 mm"
+
+msgid "Gripper carriage"
+msgstr "夹爪基座"
+
+msgid "Reversible gripper jaw"
+msgstr "可翻转夹指"
+
+msgid "Domed rubber foot"
+msgstr "圆顶橡胶脚垫"
+
+msgid "Grouser wheel 90 mm"
+msgstr "履齿轮 90 mm"
+
+msgid "Sensor mast"
+msgstr "传感器桅杆"
+
+msgid "Rover deck cover"
+msgstr "漫游车顶盖"
+
+msgid "Pup back cover"
+msgstr "机器犬背盖"
+
+msgid "Pup face cover"
+msgstr "机器犬面罩"
+
+msgid "Dash nose fairing"
+msgstr "赛车鼻锥罩"
+
+msgid "Turntable cable cover"
+msgstr "转盘线缆罩"
+
+msgid "Mass"
+msgstr "质量"
+
+msgid "Torque"
+msgstr "扭矩"
+
+msgid "Angle range"
+msgstr "转角范围"
+
+msgid "Featured robots"
+msgstr "推荐机器人"
+
+msgid "Shared robots"
+msgstr "共享机器人"
+
+msgid "Research robots"
+msgstr "研究机器人"
+
+msgid "Biped"
+msgstr "双足机器人"
+
+msgid "Learned biped"
+msgstr "学习型双足机器人"
+
+msgid "Humanoid"
+msgstr "人形机器人"
+
+msgid "Kit bridge"
+msgstr "套件桥梁"
+
+msgid "Covers"
+msgstr "外壳"
+
+msgid "Start with SSOK Arm"
+msgstr "从 SSOK Arm 开始"
+
+msgid "Load a robot to inspect its parts, wiring and code."
+msgstr "载入机器人，查看零件、接线和代码。"
+
+msgid "Load SSOK Arm"
+msgstr "载入 SSOK Arm"
+
+msgid "Example loaded."
+msgstr "已载入示例。"
+
+msgid "Drive with keyboard"
+msgstr "用键盘操控"
+
+msgid "Load SSOK Pup for the walking example."
+msgstr "载入 SSOK Pup 查看步行示例。"
+
+msgid "A desktop arm with a turntable, articulated links and a powered gripper."
+msgstr "配有转台、关节连杆和电动夹爪的桌面机械臂。"
+
+msgid "An exploration rover with grouser wheels, an ultrasonic mast and an LED headlight."
+msgstr "配有凸齿车轮、超声波桅杆和 LED 前灯的探测车。"
+
+msgid "An eight-servo robot dog that crawls on four rubber feet."
+msgstr "由八个舵机驱动，靠四只橡胶脚爬行的机器狗。"
+
+msgid "A rotating crane with a counterweighted boom that moves a ball into a cup."
+msgstr "带配重吊臂的旋转起重机，可夹起球并放入杯中。"
+
+msgid "A three-wheel racer that steers using two line sensors."
+msgstr "用两个循线传感器转向的三轮赛车。"
+
+msgid "Load a copy of %s? Save a snapshot first to keep your current assembly and code."
+msgstr "载入 %s 的副本吗？如需保留当前组装和代码，请先保存快照。"
+
+msgid "Light the Rover's eye"
+msgstr "点亮探测车的眼睛"
+
+msgid "Connect the battery to light the Rover's LED eye."
+msgstr "连接电池，点亮探测车的 LED 眼睛。"
+
+msgid "Raise the gripper"
+msgstr "抬起夹爪"
+
+msgid "Raise the gripper to the green line."
+msgstr "把夹爪抬到绿线。"
+
+msgid "Change the shoulder angle to raise the gripper."
+msgstr "调整肩关节角度，抬起夹爪。"
+
+msgid "Press “Run” and hold the gripper at the green line for one second."
+msgstr "按“运行”，让夹爪在绿线处保持一秒。"
+
+msgid "Gripper height"
+msgstr "夹爪高度"
+
+msgid "Open Code and use this program to raise the gripper."
+msgstr "打开代码页，使用此程序抬起夹爪。"
+
+msgid "The Rover reads distance from its mast. Use a condition block to stop 5 to 10 cm from the wall."
+msgstr "探测车用桅杆上的传感器测距。用条件积木让它停在距墙 5 到 10 厘米处。"
+
+msgid "Build a wheeled robot from the parts tray."
+msgstr "从零件托盘中取零件，组装一台轮式机器人。"
+
+msgid "Start from the Rover you powered in stage 2. Remember the battery."
+msgstr "参考第 2 关接通电源的探测车。记得装上电池。"
+
+msgid "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code."
+msgstr "关闭指南后试做一步，再点书本图标继续。\n\n打开“帮助 → 载入示例”。选择 SSOK Pup 试走，或选择 SSOK Arm 查看舵机代码。"
+
+msgid "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands."
+msgstr "载入 SSOK Pup。在“帮助 → 操控”中选择“用键盘操控”，然后点击 3D 视图。\n\n用 W/S 前进或后退，用 A/D 转向。按住 Shift 切换为小跑。手柄摇杆也可发送相同指令。"
+
+msgid "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose."
+msgstr "载入 SSOK Arm，在代码页查看程序。按“运行”后，程序会通过接线引脚控制舵机。\n\n按“停止”结束程序，返回编辑模式会恢复初始姿势。"
+
+msgid "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it."
+msgstr "打开“帮助 → 实验 → 研究机器人”，选择人形机器人。用 W/S 行走，按住 Shift 试跑。靠近箱子后按 E 拾取或放下。"
+
+msgid "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent."
+msgstr "打开“帮助 → 实验 → 研究机器人”，选择拼装套件人形机器人。打开 AI 动作实验室进行本地抓取试验，或连接 Luna。应用前请保存测量结果并重放。付费调用需明确同意。"
+
+msgid "Load Biped under Experiments > Research robots, configure the bridge, then check the connection."
+msgstr "在“实验 → 研究机器人”中载入双足机器人，配置桥接服务后检查连接。"
+
+msgid "Turntable bench plate"
+msgstr "转台底板"
+
+msgid "Four-wheel deck plate"
+msgstr "四轮底盘板"
+
+msgid "Compact leg frame plate"
+msgstr "紧凑型腿部框架板"
+
+msgid "Low racer deck plate"
+msgstr "低重心赛车底板"
+
+msgid "Compact sixteen-channel controller"
+msgstr "紧凑型十六通道控制器"
+
+msgid "Low-profile reflectance sensor"
+msgstr "低矮型反射传感器"
+
+msgid "Free-rolling wheel bearing"
+msgstr "自由转动轮轴承"
+
+msgid "Stage guide"
+msgstr "关卡指南"
+
+msgid "Guide %d/%d"
+msgstr "指南 %d/%d"
+
+msgid "How it works"
+msgstr "原理"
+
+msgid "Previous step"
+msgstr "上一步"
+
+msgid "Next step"
+msgstr "下一步"
+
+msgid "Skip this step"
+msgstr "跳过此步"
+
+msgid "Back to the current step"
+msgstr "返回当前步骤"
+
+msgid "Collapse guide"
+msgstr "收起指南"
+
+msgid "Open guide"
+msgstr "展开指南"
+
+msgid "Here"
+msgstr "这里"
+
+msgid "Every step is done!"
+msgstr "所有步骤都完成了！"
+
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "在 3D 视图中依次点击“%s”和“%s”，也可以在接线面板中连接。"
+
+msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
+msgstr "装到别的孔上了。按 Ctrl+Z 撤销，再装到绿色孔上。"
+
+msgid "The code uses pin 0. Disconnect this wire and use Pin 0."
+msgstr "代码用的是引脚 0。删掉这根线，改接引脚 0。"
+
+msgid "Not yet? Press “Try again” and check the red ports in Wiring."
+msgstr "还没成功？点“再试一次”，检查接线页里的红色端口。"
+
+msgid "Parts to attach"
+msgstr "需要安装的零件"
+
+msgid "Signal wires to add"
+msgstr "需要添加的信号线"
+
+msgid "(attach first)"
+msgstr "（先安装）"
+
+
+msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
+msgstr "把零件库里的“指示 LED”卡片拖到桅杆前方的绿色孔上。"
+
+msgid "An LED on the mast becomes the Rover's eye."
+msgstr "装在桅杆上的 LED 就是漫游车的眼睛。"
+
+msgid "The board sends an “on” signal through Pin 0. The code also uses pin0."
+msgstr "主板通过引脚 0 发出“点亮”信号，代码里用的也是 pin0。"
+
+msgid "Electricity flows from the battery into the board. Thick orange wires carry power."
+msgstr "电从电池流进主板。粗橙色线是电源线。"
+
+msgid "Open the “Blocks” tab and find “Connect LED” and “Turn LED on”."
+msgstr "打开“积木”标签页，找到“连接 LED”和“点亮 LED”。"
+
+msgid "The program turns pin 0 on, then waits 3000 ms so the LED stays lit."
+msgstr "程序打开引脚 0，再等待 3000 ms，LED 就会一直亮着。"
+
+msgid "Press “Run” at the top right."
+msgstr "点击右上角的“运行”。"
+
+msgid "Run starts the physics, and the code runs line by line."
+msgstr "运行后开始物理模拟，代码一行一行执行。"
+
+msgid "Watch the LED stay lit for 1 second."
+msgstr "看 LED 能否亮满 1 秒。"
+
+msgid "The goal shows the measured LED brightness (at least 50%)."
+msgstr "目标显示的是实测 LED 亮度（至少 50%）。"
+
+msgid "Drag “Grouser wheel 90 mm” onto a green motor shaft at the back. Do both sides (%d/2)."
+msgstr "把“履齿轮 90 mm”拖到后方电机的绿色轴上，两边都装（%d/2）。"
+
+msgid "The motor turns its shaft, and the wheel turns with it. The front wheels just roll."
+msgstr "电机转动轴，车轮跟着转。前轮只是跟着滚。"
+
+msgid "Motors need strong current, so the battery feeds the motor driver first."
+msgstr "电机需要大电流，所以电池先接到电机驱动板。"
+
+msgid "The board gets power through the driver and tells it “turn” through pins 0, 8, 12 and 16."
+msgstr "主板经驱动板取电，再通过引脚 0、8、12、16 告诉它“转起来”。"
+
+msgid "Press “Run” and watch how far the Rover drives."
+msgstr "点“运行”，看看漫游车能走多远。"
+
+msgid "While the code waits, the driver turns the wheels with battery power."
+msgstr "代码等待期间，驱动板用电池的电让车轮转动。"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”."
+msgstr "没过线？点“再试一次”，在积木里把“等待”调长，点“将积木应用到代码”，再“运行”。"
+
+msgid "Motors keep turning while the program waits. A longer wait drives farther."
+msgstr "程序等待时电机一直转。等得越久，走得越远。"
+
+msgid "Drag “Gripper carriage” onto the green hole at the tip of the servo link. Jaws are optional."
+msgstr "把“夹爪基座”拖到舵机连杆末端的绿色孔上。夹爪片可装可不装。"
+
+msgid "When the servo turns the link, the gripper at its tip rises with it."
+msgstr "舵机转动连杆时，末端的夹爪也跟着抬起。"
+
+msgid "The power wire gives the servo strength. The signal wire on pin 0 tells it the angle."
+msgstr "电源线给舵机力气，引脚 0 的信号线告诉它角度。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”."
+msgstr "在积木里把“设置相对角度”的 0 改大，再点“将积木应用到代码”。"
+
+msgid "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher."
+msgstr "舵机按给定角度转轴。角度越大，手臂抬得越高。"
+
+msgid "Press “Run” and hold the gripper at the green line for 1 second."
+msgstr "点“运行”，让夹爪在绿线处停 1 秒。"
+
+msgid "The board sends a pulse on pin 0, and the pulse length sets the servo angle."
+msgstr "主板在引脚 0 发出脉冲，脉冲宽度决定舵机角度。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”."
+msgstr "太低？点“再试一次”，在积木里加大角度并应用，再“运行”。"
+
+msgid "Change one number at a time and compare the measured height."
+msgstr "一次只改一个数字，对比测得的高度。"
+
+msgid "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery."
+msgstr "把 LED 眼睛装到漫游车桅杆上，接到主板，再接上电池。"
+
+msgid "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run."
+msgstr "把后轮装到电机上，给驱动板和主板接电，再调整电机转动的时间。"
+
+msgid "Attach the gripper, power the arm, then raise it with Blocks or Code."
+msgstr "装上夹爪，给手臂接电，再用积木或代码把它抬起。"
+
+msgid "Servo arm and the Code tab"
+msgstr "舵机臂和代码标签页"
+
+msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
+msgstr "这个姿势会卡住。按 F 翻面或按 R 旋转，再试着装到绿色孔上。"
+
+msgid "Front"
+msgstr "前"
+
+msgid "Side"
+msgstr "侧"
+
+msgid "Top"
+msgstr "顶"
+
+msgid "Orbit left 45°"
+msgstr "向左旋转 45°"
+
+msgid "Orbit right 45°"
+msgstr "向右旋转 45°"
+
+msgid "Zoom in"
+msgstr "放大"
+
+msgid "Zoom out"
+msgstr "缩小"
+
+msgid "Front view (1)"
+msgstr "正视图 (1)"
+
+msgid "Side view (3)"
+msgstr "侧视图 (3)"
+
+msgid "Top view (7)"
+msgstr "俯视图 (7)"
+
+msgid "Rotate R"
+msgstr "旋转 R"
+
+msgid "Flip F"
+msgstr "翻转 F"
+
+msgid "Change hole Tab"
+msgstr "更换孔位 Tab"
+
+msgid "Cancel Esc"
+msgstr "取消 Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "完成编辑后再接线。"
+
+msgid "Choose an electrical port."
+msgstr "请选择电气端口。"
+
+msgid "Choose a port on another part."
+msgstr "请选择另一个零件上的端口。"
+
+msgid "This port already has a wire."
+msgstr "这个端口已经接线了。"
+
+msgid "Power and signal ports connect separately."
+msgstr "电源端口和信号端口要分别连接。"
+
+msgid "These ports do not match."
+msgstr "请选择相匹配的端口。"
+
+msgid "This project has reached its wire limit."
+msgstr "此项目的连接数量已达上限。"
+
+msgid "① Click here"
+msgstr "① 点这里"
+
+msgid "② Connect here"
+msgstr "② 接到这里"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "按住鼠标右键拖动，或按右下角的向右旋转按钮来转动视角。"
+
+msgid "Browse community robots"
+msgstr "逛逛社区机器人"
+
+msgid "Robot library"
+msgstr "机器人库"
+
+msgid "Community robots · %d"
+msgstr "大家的机器人 · %d"
+
+msgid "Featured robots 5"
+msgstr "推荐机器人 5"
+
+msgid "Open and play"
+msgstr "打开试玩"
+
+msgid "Open in Free building"
+msgstr "在自由搭建中打开"
+
+msgid "Upload my robot"
+msgstr "上传我的机器人"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "无错误运行一次后就能上传。"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "会打开一个副本。点击“运行”才会执行代码。"
+
+msgid "No robots have been uploaded yet"
+msgstr "还没有人上传机器人"
+
+msgid "Be the first to upload a robot!"
+msgstr "来上传第一台机器人吧！"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "目前无法连接在线机器人库。推荐机器人仍可打开。"
+
+msgid "Open a copy?"
+msgstr "打开副本吗？"
+
+msgid "Open copy"
+msgstr "打开副本"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "要打开 %s 的副本吗？若要保留当前作品，请先保存。"
+
+msgid "Project files"
+msgstr "项目文件"
+
+msgid "Export to file"
+msgstr "导出到文件"
+
+msgid "Import from file"
+msgstr "从文件导入"
+
+msgid "Project file exported."
+msgstr "已导出项目文件。"
+
+msgid "Could not write the project file."
+msgstr "无法写入项目文件。"
+
+msgid "%d/%d"
+msgstr "%d月%d日"
+
+msgid "Just now · %s"
+msgstr "刚刚 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d 分钟前 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d 小时前 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d 天前 · %s"
+
+msgid "Connect somewhere else"
+msgstr "连接到其他位置"
+
+msgid "No compatible port available"
+msgstr "没有可连接的端口"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Power on"
+msgstr "电源已开"
+
+msgid "Power off"
+msgstr "电源已关"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "在接线列表中连接“%s”和“%s”。"
+
+msgid "Block options"
+msgstr "积木选项"
+
+msgid "You edited the code directly."
+msgstr "你在代码页直接修改了内容。"
+
+msgid "Replace code with blocks"
+msgstr "用积木覆盖代码"
+
+msgid "Keep code"
+msgstr "保留代码"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "编辑积木时会同步更新代码。点击“运行”启动机器人。"
+
+msgid "Flow"
+msgstr "流程"
+
+msgid "Trigger pin"
+msgstr "触发引脚"
+
+msgid "Echo pin"
+msgstr "回波引脚"
+
+msgid "Angle (°)"
+msgstr "角度（°）"
+
+msgid "Wait (ms)"
+msgstr "等待（ms）"
+
+msgid "Wait (s)"
+msgstr "等待（秒）"
+
+msgid "Decrease value"
+msgstr "减小数值"
+
+msgid "Increase value"
+msgstr "增大数值"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "还没越过终点线吗？点击“重试”，在积木中延长“等待”，再点击“运行”。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "在积木中，把“设定相对角度”的 0 改成更大的角度。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "高度不够吗？点击“重试”，增大积木中的角度，再点击“运行”。"
+
+msgid "No saved projects yet."
+msgstr "还没有已保存的机器人。"
+
+msgid "Workshop tools"
+msgstr "制作工具"
+
+msgid "Pin drawer"
+msgstr "固定抽屉"
+
+msgid "Why does this work?"
+msgstr "为什么会这样？"
+
+msgid "About 3 minutes"
+msgstr "约 3 分钟"
+
+msgid "Start assembling"
+msgstr "先试试组装"
+
+msgid "Assembly done! Let’s connect the wires."
+msgstr "组装完成啦！接着连线吧。"
+
+msgid "Wiring done! Let’s try the blocks."
+msgstr "连线完成啦！接着试试积木。"
+
+msgid "Code ready! Press Run to see what happens."
+msgstr "代码准备好啦！点运行看看吧。"
+
+msgid "Run complete!"
+msgstr "运行完成啦！"
+
+msgid "Move selected part"
+msgstr "移动所选部件"
+
+msgid "Rotate selected part"
+msgstr "旋转所选部件"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "%s %s"
+msgstr "%s %s"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Up one folder"
+msgstr "返回上一级文件夹"
+
+msgid "Project file name"
+msgstr "项目文件名"
+
+msgid "Replace this project file?"
+msgstr "要替换这个项目文件吗？"
+
+msgid "Saving here will replace the existing file."
+msgstr "保存会覆盖现有文件。"
+
+msgid "Attached"
+msgstr "已固定"
+
+msgid "Not attached"
+msgstr "未固定"
+
+msgid "Attached to %s"
+msgstr "固定到 %s"
+
+msgid "%s has no mechanical connection."
+msgstr "%s 没有与其他零件固定在一起。"
+
+msgid "Attachment preview"
+msgstr "固定预览"
+
+msgid "Click or release to attach to %s."
+msgstr "点击或松开，即可固定到 %s。"
+
+msgid "Floor placement preview"
+msgstr "台面摆放预览"
+
+msgid "This will place the part without attaching it. Aim at an open hole to attach."
+msgstr "零件会放在台面上，不会固定。要固定，请对准空孔。"
+
+msgid "Placed on the floor. Not attached."
+msgstr "已放在台面上，未固定。"
+
+msgid "This hole is already in use. Try an open hole."
+msgstr "这个孔已被占用。请试试其他空孔。"
+
+msgid "These holes do not fit together. Try a different hole or part."
+msgstr "这两个孔不匹配。请试试其他孔或零件。"
+
+msgid "The project has reached its connection limit. Remove a connection or place the part on the floor."
+msgstr "连接数已达到上限。请拆掉一个连接，或把零件放在台面上。"
+
+msgid "Elementary"
+msgstr "小学"
+
+msgid "Middle school"
+msgstr "初中"
+
+msgid "High school"
+msgstr "高中"
+
+msgid "Classic course"
+msgstr "经典课程"
+
+msgid "Clear the previous mission"
+msgstr "请先完成上一项任务"
+
+msgid "Press “Run” and watch the mission."
+msgstr "按“运行”，观察任务的结果。"
+
+msgid "Observatory after dark"
+msgstr "天文台夜间开放"
+
+msgid "Puppet theatre"
+msgstr "木偶剧场"
+
+msgid "Mail depot"
+msgstr "邮件集散站"
+
+msgid "Lighthouse signal room"
+msgstr "灯塔信号室"
+
+msgid "Windmill repair shop"
+msgstr "风车维修站"
+
+msgid "Railway crossing"
+msgstr "铁路道口"
+
+msgid "Neighbourhood bakery"
+msgstr "街角面包店"
+
+msgid "Swimming pool starting block"
+msgstr "泳池出发台"
+
+msgid "Model mine entrance"
+msgstr "矿井模型入口"
+
+msgid "Gym finish photo"
+msgstr "体育馆终点合影"
+
+msgid "Botanical greenhouse"
+msgstr "植物园温室"
+
+msgid "Festival information desk"
+msgstr "节日服务台"
+
+msgid "Rotating stage"
+msgstr "旋转舞台"
+
+msgid "Rare book display"
+msgstr "古籍陈列室"
+
+msgid "Mineral showcase"
+msgstr "矿物展柜"
+
+msgid "Hillside overlook"
+msgstr "山坡观景台"
+
+msgid "Exhibition ribbon"
+msgstr "展馆黑色丝带路线"
+
+msgid "Follow the ribbon through the curve to the exit."
+msgstr "沿着弯曲的丝带路线驶向出口。"
+
+msgid "Use the back face of the sensor mount. Flip it before attaching."
+msgstr "使用传感器安装孔的背面。安装前可以翻转。"
+
+msgid "Push the moon fully into the cup, then back away."
+msgstr "把月球模型完全推入杯中，然后后退。"
+
+msgid "Fold the antenna to pass the tunnel, then raise it."
+msgstr "折叠天线穿过隧道，再将天线升起。"
+
+msgid "Follow each ticket colour to its booth. Stop and light the lamp."
+msgstr "按照票面颜色驶向对应的窗口。停下并点亮信号灯。"
+
+msgid "Mount two downward sensors. Wire left to P1, right to P2, and power both."
+msgstr "安装两个朝下的传感器。左侧接 P1，右侧接 P2，并为两者供电。"
+
+msgid "Build the low fork from two spacers and three beams. Connect the driver's power and both motor outputs."
+msgstr "用两个隔柱和三根梁搭起低位推叉。连接驱动器电源和两个电机输出。"
+
+msgid "Mount the servo and antenna on the rover. Connect the servo to P1 and board power."
+msgstr "在漫游车上安装舵机和天线。把舵机接到 P1 和板载电源。"
+
+msgid "Build and wire the drive and caster. Wire the downward sensor to P1 and power, and the lamp to P13."
+msgstr "组装驱动机构和脚轮，并给驱动机构接线。朝下传感器接 P1 和电源，信号灯接 P13。"
+
+msgid "If only one eye sees black, slow its wheel and check again after 25 ms."
+msgstr "只有一侧传感器看到黑色时，降低同侧车轮速度，25 ms 后再次读取。"
+
+msgid "Drive the moon into the cup, back the fork away, then stop."
+msgstr "将月球模型推入杯中，倒车移开推叉，然后停车。"
+
+msgid "Fold at the height gauge. Drive past the far stripe, stop, then raise the antenna."
+msgstr "在高度标尺前折叠天线。驶过出口线后停下，再升起天线。"
+
+msgid "Save the first reading. Turn left for black or right for white, then stop and light the lamp."
+msgstr "记住第一次读数。黑色左转，白色右转，到达后停下并点灯。"
+
+msgid "Attach and power both downward sensors, then check P1 and P2."
+msgstr "固定两个朝下的传感器并供电，然后检查 P1 和 P2。"
+
+msgid "The Dash left the ribbon corridor. Check which wheel slows when an eye sees black."
+msgstr "冲刺车驶出了丝带路线。检查传感器看到黑色时哪一侧车轮会减速。"
+
+msgid "The moon rolled out of the exhibit. Centre the fork on the ball."
+msgstr "月球模型滚出了展区。将推叉的中心对准球。"
+
+msgid "Attach a working antenna to the servo output. Check its P1 and power wires."
+msgstr "将可动天线装在舵机输出轴上，检查 P1 和电源线。"
+
+msgid "The rover hit the tunnel. Fold the antenna before entry and wait until the whole rover is outside to raise it."
+msgstr "漫游车撞到了隧道。进入前折叠天线，等整辆车出去后再升起。"
+
+msgid "Fold the antenna below the height gauge before entering."
+msgstr "进入前请把天线折到高度标尺以下。"
+
+msgid "The rover missed the tunnel lane. Keep it between the side walls."
+msgstr "漫游车偏离了隧道通道。让车辆保持在两侧墙之间。"
+
+msgid "Attach the downward sensor and lamp, then check the P1 and P13 wires."
+msgstr "安装朝下传感器和信号灯，并检查 P1 和 P13 的接线。"
+
+msgid "The Dash took the other lane. Save the ticket reading before leaving the pad."
+msgstr "冲刺车走错了通道。离开出发板前先记住票面的读数。"
+
+msgid "Use the same build and program in both layouts. Start the trial pair again."
+msgstr "两种布局必须使用相同的组装和程序。请从第一轮重新测试。"
+
+msgid "The moon entered the cup. Back the fork away and stop while the moon stays inside."
+msgstr "月球模型已进入杯中。倒车移开推叉后停车，让模型留在杯内。"
+
+msgid "The moon did not fit completely inside the cup. Check the fork alignment and push a little farther."
+msgstr "月球模型还没有完全进入杯中。检查推叉方向，再向前推一点。"
+
+msgid "Rolling moon exhibit"
+msgstr "滚动月球展台"
+
+msgid "Third archive shelf"
+msgstr "库房第三个书架"
+
+msgid "Silent doorbell"
+msgstr "无声门铃"
+
+msgid "Darkroom"
+msgstr "摄影暗房"
+
+msgid "Miniature tunnel"
+msgstr "微型隧道"
+
+msgid "Model railway siding"
+msgstr "模型铁路会车站"
+
+msgid "Mobile ticket booth"
+msgstr "流动售票亭"
+
+msgid "Clock tower reducer"
+msgstr "钟楼减速箱"
+
+msgid "Geology sample cabinet"
+msgstr "地层样本柜"
+
+msgid "Letterpress shop"
+msgstr "活字印刷工坊"
+
+msgid "Foggy pier"
+msgstr "雾中码头"
+
+msgid "Greenhouse vent"
+msgstr "温室通风窗"
+
+msgid "Ceramics carrier"
+msgstr "陶瓷运输台"
+
+msgid "Record archive"
+msgstr "唱片档案室"
+
+msgid "Harbour mooring"
+msgstr "港口停泊区"
+
+msgid "Broken guide line"
+msgstr "断开的引导线"
+
+msgid "Night garage"
+msgstr "夜间车库"
+
+msgid "Mobile relay station"
+msgstr "移动中继站"
+
+msgid "Antarctic receiving dock"
+msgstr "南极样本接收码头"
+
+msgid "Light the rooftop beacon."
+msgstr "点亮屋顶的红色指示灯。"
+
+msgid "Run the prepared blocks to light the rooftop beacon."
+msgstr "运行准备好的积木程序，点亮屋顶指示灯。"
+
+msgid "Lift the puppet above the stage line."
+msgstr "把手偶抬到舞台线以上。"
+
+msgid "Attach the puppet carrier to the end of the arm."
+msgstr "把手偶托架装到机械臂末端的孔上。"
+
+msgid "Drive the whole mail cart beyond the shutter."
+msgstr "让邮车连同所有车轮越过闸门。"
+
+msgid "Connect the battery to the motor driver."
+msgstr "将电池的电源线连到电机驱动器。"
+
+msgid "Show one long light, then turn it off."
+msgstr "让灯长亮一次，再把它关掉。"
+
+msgid "Add a block to turn the LED off after the wait."
+msgstr "在等待积木后面加一个关闭 LED 的积木。"
+
+msgid "Spin the marked wheel, then let it stop."
+msgstr "让标记过的车轮转动，然后停下。"
+
+msgid "Attach the wheel and connect the left motor."
+msgstr "安装车轮并连接左侧电机。"
+
+msgid "Lower the barrier for the train, then raise it."
+msgstr "放下栏杆让火车通过，再抬起来。"
+
+msgid "Connect the shoulder signal before testing the barrier."
+msgstr "连接肩部舵机的信号线，再试运行栏杆。"
+
+msgid "Park the delivery cart at the counter."
+msgstr "把送货车停在柜台前。"
+
+msgid "Attach the left rear wheel and connect the missing control wire."
+msgstr "装上左后轮，并接好缺少的控制线。"
+
+msgid "Flash the starting light exactly three times."
+msgstr "让出发信号灯正好闪三次。"
+
+msgid "Attach the LED to the mast and connect its signal."
+msgstr "把 LED 装到支架上并接好信号线。"
+
+msgid "Brake near the wall without touching it."
+msgstr "在墙边停下，但不要碰到墙。"
+
+msgid "Add the forward distance sensor and connect power and signals."
+msgstr "装上前向测距传感器，并接好电源线和信号线。"
+
+msgid "Stop with the sensor over the black mat."
+msgstr "让车停下时传感器正好在黑色垫子上。"
+
+msgid "Mount the downward sensor and wire it to the board."
+msgstr "安装朝下的传感器，并接到控制板上。"
+
+msgid "Stop at the pot and only then turn on the light."
+msgstr "停到花盆前，再点亮位置灯。"
+
+msgid "Wire the distance sensor and position light."
+msgstr "接好测距传感器和位置灯。"
+
+msgid "Turn in place to face the audience."
+msgstr "原地旋转，面向观众席。"
+
+msgid "Install and wire the right drive. Turn the wheels in opposite directions."
+msgstr "装好右侧驱动并接线，让两侧车轮反向转动。"
+
+msgid "Stop and light up on the third floor strip."
+msgstr "在第三条地面标线上停下并点灯。"
+
+msgid "Count each light-to-dark change once."
+msgstr "每次由亮转暗时只计一次。"
+
+msgid "Expose both heights in order, with the light off during travel."
+msgstr "依次在两个高度曝光，移动时关灯。"
+
+msgid "Wire the light and set two different arm heights."
+msgstr "接好灯，并设置机械臂的两个高度。"
+
+msgid "Reach the stopping distance from both sides."
+msgstr "从近处和远处出发，都停到目标距离。"
+
+msgid "Use the distance sensor to choose forward, reverse, or stop."
+msgstr "根据测距传感器的读数决定前进、后退或停车。"
+
+msgid "Lift the sample over the divider and release it into the cup."
+msgstr "把样本举过隔板，再放入杯中。"
+
+msgid "Build the boom and jaws, then wire the three servos."
+msgstr "装好摇臂和夹爪，再连接三个舵机。"
+
+msgid "Observatory"
+msgstr "天文台"
+
+msgid "Theatre stage"
+msgstr "木偶舞台"
+
+msgid "Mail shutter"
+msgstr "邮车闸门"
+
+msgid "Reset mission build"
+msgstr "恢复任务的初始组装"
+
+msgid "Restore the mission's supplied build and starter code?"
+msgstr "要恢复任务提供的装配和起始代码吗？"
+
+msgid "Start behind the line or below the target, then move there during the run."
+msgstr "从标线后方或目标下方出发，运行后再到达目标。"
+
+msgid "Campaign terrain is not included in portable challenges."
+msgstr "可移植任务不包含战役地形。"
+
+msgid "Trial %d of %d"
+msgstr "测试 %d / %d"
+
+msgid "Trial %d of %d did not pass. %s"
+msgstr "测试 %d / %d 未通过。%s"
+
+msgid "Completed light signals"
+msgstr "完成的灯光信号"
+
+msgid "Seconds dark"
+msgstr "熄灯时间（秒）"
+
+msgid "Checkpoints passed"
+msgstr "通过的检查区"
+
+msgid "Inside parking zone"
+msgstr "是否在停车区内"
+
+msgid "Wheel rotation"
+msgstr "车轮转角"
+
+msgid "Wheel speed"
+msgstr "车轮转速"
+
+msgid "Steps observed"
+msgstr "已观测步骤"
+
+msgid "Sensor inside marked zone"
+msgstr "传感器在标记区内"
+
+msgid "Distinct strips crossed"
+msgstr "经过的不同地面标线"
+
+msgid "Turn angle"
+msgstr "旋转角度"
+
+msgid "Distance from start"
+msgstr "距起点的距离"
+
+msgid "Tool inside target"
+msgstr "工具在目标内"
+
+msgid "Light matches the surface"
+msgstr "灯光与表面匹配"
+
+msgid "Object rise"
+msgstr "物体抬升高度"
+
+msgid "Safe final approach"
+msgstr "最后一段安全接近"
+
+msgid "Measured gear ratio"
+msgstr "实测传动比"
+
+msgid "Reach the marked point inside the display."
+msgstr "让机械臂够到展柜内的标记点。"
+
+msgid "Choose a link and adjust the arm angle."
+msgstr "选择连杆，再调整机械臂的角度。"
+
+msgid "Pass the dark smudge and stop at the true printing line."
+msgstr "越过深色污迹，在真正的印刷线处停车。"
+
+msgid "Count consecutive dark readings to tell a smudge from a line."
+msgstr "数一数连续读到深色的次数，区分污迹和印刷线。"
+
+msgid "Climb the slope and stop on the platform."
+msgstr "爬上斜坡，在平台上停稳。"
+
+msgid "Install the wheels and wire both drive channels."
+msgstr "装上车轮，接好左右两个驱动通道。"
+
+msgid "Press the ticket plate, light up, then return to the start."
+msgstr "按下验票板点亮灯，再回到起点。"
+
+msgid "Build the drive and mount the button in front of the bumper."
+msgstr "组装驱动装置，把按钮装在保险杠前方。"
+
+msgid "Light the entrance only while the button is pressed."
+msgstr "只在按钮按住时点亮入口灯。"
+
+msgid "Mount the button where it touches the wall before the bumper."
+msgstr "安装按钮，让它比保险杠先碰到墙。"
+
+msgid "Light the exhibit on black, and leave it dark on white."
+msgstr "在黑色底座上点亮灯，在白色底座上保持熄灭。"
+
+msgid "Wire a downward sensor and use its reading to switch the light."
+msgstr "接好朝下的传感器，用读数控制灯光。"
+
+msgid "Make the output turn backwards at one third of the input speed."
+msgstr "让输出轴以输入轴三分之一的速度反向转动。"
+
+msgid "Mount the gearbox housing and build the input and output shafts."
+msgstr "固定减速箱外壳并组装输入轴和输出轴。"
+
+msgid "Approach quickly, then slow down to dock safely."
+msgstr "先快速接近，在最后一段减速并安全停靠。"
+
+msgid "Wire distance sensing and use several approach speeds."
+msgstr "接好测距传感器，按距离选择不同的速度。"
+
+msgid "Reverse entirely into the bay and leave the aisle clear."
+msgstr "倒车让整辆车进入车位，留出通道。"
+
+msgid "Mount a rear-facing sensor and test your approach angle."
+msgstr "装上朝后的传感器，测试进入车位的角度。"
+
+msgid "The light stayed on without the button touching the plate."
+msgstr "按钮没有碰到面板时，灯仍然亮着。"
+
+msgid "Use the same build and program in both layouts. Start the trial pair again."
+msgstr "两种布局须使用同一装配和程序，请从头开始这组试验。"
+
+msgid "Locked"
+msgstr "未解锁"
+
+msgid "Bay alignment"
+msgstr "车位方向误差"
+
+msgid "Rear distance"
+msgstr "后方距离"
+
+msgid "All wheels on platform"
+msgstr "所有车轮都在平台上"
+
+msgid "Sample in cup"
+msgstr "杯中的样本"
+
+msgid "Button contact"
+msgstr "按钮接触"
+msgid "Pass the short gap, then stop and light up before the safety line."
+msgstr "驶过短缺口，在安全线前停下并亮灯。"
+
+msgid "Mount the sonar sideways. Wire P1, P2, power and the LED at P13. A reading of 401 cm means no echo."
+msgstr "将超声波传感器朝侧面安装，接上 P1、P2 和电源，LED 接 P13。401 cm 表示没有回波。"
+
+msgid "Open for the near box, hold through the wobble, and close when it leaves."
+msgstr "箱子靠近时开窗，来回晃动时保持，远离时关窗。"
+
+msgid "Mount and wire the sonar at P1 and P2 with power. Open below 18 cm and close above 24 cm."
+msgstr "安装超声波传感器并接上 P1、P2 和电源。低于 18 cm 时打开，高于 24 cm 时关闭。"
+
+msgid "Bring the sample to the drying rack without dropping it."
+msgstr "将样品运到晾干架，不要让它掉下来。"
+
+msgid "Add the missing side rail and wire P8 and P16. Ramp up and down in smaller speed steps."
+msgstr "装上缺失的侧挡条，接好 P8 和 P16。分小步加速和减速。"
+
+msgid "Visit each card's shelf and return to centre with the same program."
+msgstr "用同一程序指向每张卡片对应的展架，再回到中央。"
+
+msgid "Attach the needle. Wire the servo to 2 and the reflectance sensor to 3. Read the card before turning."
+msgstr "装上指针，舵机接 2 号，反射传感器接 3 号。转动前先读取卡片。"
+
+msgid "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+msgstr "回波还没有持续消失，车灯就亮了。数连续丢失的次数，收到回波时清零。"
+
+msgid "The rover crossed the pier boundary. Brake before the safety line."
+msgstr "车辆越过了码头边界。请在安全线前制动。"
+
+msgid "The vent did not open at the near stop. Check the sonar and open threshold."
+msgstr "箱子在近处停留时窗没有打开。检查超声波传感器和开窗设定距离。"
+
+msgid "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+msgstr "箱子仍在两个设定距离之间，窗已经落下。处于这个区间时应保留上一次的位置。"
+
+msgid "The sonar lost the test target. Check the sensor direction."
+msgstr "超声波传感器丢失了测试目标。检查传感器朝向。"
+
+msgid "The sample left the tray. Check the side supports and ease into acceleration or braking."
+msgstr "样品离开了托盘。检查侧挡条，并更平缓地加速或制动。"
+
+msgid "The carrier overshot the drying rack. Begin braking earlier."
+msgstr "小车驶过了晾干架。请更早开始制动。"
+
+msgid "The needle reached the opposite shelf. Check the card reading and the rotation sign."
+msgstr "指针到了对面的展架。检查卡片读数和旋转角度的正负。"
+
+msgid "No echo"
+msgstr "无回波"
+
+msgid "Echo %s · End gap %.2f s"
+msgstr "回波 %s · 末端无回波 %.2f 秒"
+
+msgid "Echo %.0f cm · Vent %.1f cm"
+msgstr "回波 %.0f cm · 窗高 %.1f cm"
+
+msgid "Drying rack %.1f cm away"
+msgstr "距晾干架 %.1f cm"
+
+msgid "Shelf %.1f cm · Centre %.1f cm"
+msgstr "距展架 %.1f cm · 距中央 %.1f cm"
+
+msgid "Sonar standoff"
+msgstr "超声波传感器支座"
+
+msgid "The robot left the corridor or drove backward. Check the search direction."
+msgstr "机器人驶出了走廊或倒退了。请检查搜索方向。"
+
+msgid "The robot found the line, then lost it again."
+msgstr "机器人找到了引导线，但又丢失了。"
+
+msgid "Find the line after the gap and follow it for 30 cm."
+msgstr "越过缺口后重新找到引导线，并沿线行驶 30 cm。"
+
+msgid "The robot touched the gate. Fold the antenna earlier."
+msgstr "机器人碰到了门框。请提前收起天线。"
+
+msgid "Clear the gate, then stop and raise the antenna at the second strip."
+msgstr "完全通过门框后，在第二条标带处停下并升起天线。"
+
+msgid "The sample reached the wrong pocket. Check the starting mark."
+msgstr "样本进入了错误的收纳槽。请检查起点标记。"
+
+msgid "The sample did not stay in the pocket."
+msgstr "样本未能留在收纳槽内。"
+
+msgid "The button did not reach the marked dock. Check the branch and approach."
+msgstr "按钮未触及指定的靠泊板。请检查分支选择和接近路线。"
+
+msgid "The sample is in place. Back the whole robot out of the 12 cm unloading zone."
+msgstr "样本已就位。请倒车，让整台机器人退出 12 cm 的卸货区。"
+
+msgid "Wait for the sample to settle before backing away."
+msgstr "请等样本稳定后再倒车。"

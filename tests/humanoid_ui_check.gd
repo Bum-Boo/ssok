@@ -16,9 +16,9 @@ func _run() -> void:
 	await process_frame
 	var modular: bool = "--modular" in OS.get_cmdline_user_args()
 	if modular:
-		_main.modular_button.pressed.emit()
+		_main._on_modular_pressed()
 	else:
-		_main.humanoid_button.pressed.emit()
+		_main._on_humanoid_pressed()
 	_check(_main.motion_program is HumanoidMotion, "humanoid preset selects its own joint program")
 	_check((_main.assembly.graph.parts.size() > 38 and _main.motion_program is KitHumanoidMotion) if modular else _main.assembly.graph.parts.size() == 14, "preset includes physical humanoid and cargo")
 	_check(not _main.motion_lab_button.disabled, "humanoid pickup AI family is available")
@@ -39,18 +39,18 @@ func _run() -> void:
 			"Humanoid needs all ten joints and unambiguous wiring. Reload the humanoid preset to reset.",
 			"Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet.",
 			"Humanoid experiment: W/S walk, Shift running experiment (unstable), E pick/release. The gripper needs contact with both hands. AI lab: parallel pickup search; no GPT weight training.",
-			_main.humanoid_button.text,
+			"Humanoid",
 		]:
 			_check(not pack.get_message(message).is_empty(), locale + " humanoid status translated")
 		await process_frame
 		await process_frame
-		_check(_main.humanoid_button.get_global_rect().end.y < root.size.y, locale + " starter remains reachable")
+		_check(_main.examples_menu.get_global_rect().end.y < root.size.y, locale + " starter remains reachable")
 		_check(not _main._movement_instructions.visible, locale + " unsupported turning instructions hidden")
 		await _capture(locale + "-edit")
 		_main.tutorial_button.pressed.emit()
 		_main.tutorial.show_step(TutorialPanel.STEPS.size() - 1)
 		await process_frame
-		await _capture(locale + "-tutorial", _main.tutorial)
+		await _capture(locale + "-tutorial", root)
 		_main.tutorial.close_button.pressed.emit()
 	SsokLocale.select_locale("ko", false)
 	var settle_frames: int = 180
@@ -93,10 +93,10 @@ func _run() -> void:
 	_check(not _main.manual_controller.is_enabled(), "closing tutorial does not silently resume")
 	_main.mode_button.button_pressed = false
 	_check(not _main.run_mode.is_built(), "edit mode tears down physics")
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	if _main._replace_dialog.visible:
 		_main._replace_dialog.confirmed.emit()
-		_main._replace_dialog.hide()
+		_main._replace_dialog.close()
 	_check(_main.motion_program is BipedMotion and not _main.motion_lab_button.disabled, "original biped and AI remain available")
 	_main.free()
 	await process_frame
