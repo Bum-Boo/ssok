@@ -73,6 +73,7 @@ func _run() -> void:
 	await _settle()
 	_check(timed._overview == null and timed.coach.is_visible_in_tree(), "wall-clock expiry hands the view to the coach")
 	timed.free()
+	await _check_selection_tools_yield_to_wiring()
 	var lab: Node3D = _workshop("")
 	await _settle()
 	_check(not lab.work_drawer.visible, "Lab waits for manual drawer selection")
@@ -91,6 +92,32 @@ func _run() -> void:
 	SsokLocale.select_locale("en", false)
 	print("workshop_drawer_modal_check: %d checks, %d failures" % [_checks, _failures])
 	quit(int(_failures > 0))
+
+
+## The move, rotate and delete buttons float beside the selected part, where the wiring
+## view draws its port rings and guide. Wiring hides them without dropping the selection.
+func _check_selection_tools_yield_to_wiring() -> void:
+	var main: Node3D = _workshop("light-on")
+	await _settle()
+	main._show_drawer(0)
+	var tools: Control = main._selection_tools
+	var assembly: AssemblyMode = main.assembly
+	var part: PartNode = null
+	for candidate: PartNode in assembly._part_nodes:
+		assembly.select_part(candidate)
+		await _settle()
+		if tools.visible:
+			part = candidate
+			break
+	_check(part != null, "Parts shows the selected-part tools beside a selected part")
+	main._show_drawer(1)
+	await _settle()
+	_check(main.work_drawer.tabs.current_tab == 1 and assembly.selected_part == part, "opening Wiring keeps the selection")
+	_check(not tools.visible, "Wiring hides the selected-part tools")
+	main._show_drawer(2)
+	await _settle()
+	_check(tools.visible, "leaving Wiring shows the selected-part tools again")
+	main.free()
 
 
 func _workshop(id: String) -> Node3D:
