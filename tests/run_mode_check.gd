@@ -13,7 +13,7 @@ func _init() -> void:
 
 
 func _setup() -> void:
-	var graph := ServoArmPreset.build()
+	var graph := LegacyProjectFixture.arm()
 	_run_mode.build(graph)
 	_check(_run_mode.bodies.size() == 4, "4 bodies, got %d" % _run_mode.bodies.size())
 	_check(_run_mode.servos.size() == 1, "1 servo drive, got %d" % _run_mode.servos.size())
@@ -43,7 +43,7 @@ func _after_write() -> void:
 	_check(absf(angle - 90.0) < 15.0, "arm at ~90 deg from up after write(90), got %.1f" % angle)
 	_check(absf(servo.global_position.y - 0.085) < 0.005, "servo stayed mounted (y=%.3f)" % servo.global_position.y)
 	_run_mode.teardown()
-	_run_mode.build(ServoArmPreset.build())
+	_run_mode.build(LegacyProjectFixture.arm())
 	_run_mode.teardown()
 	_check(_run_mode.get_child_count() == 0, "teardown leaves no nodes")
 	_finish()

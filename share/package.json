@@ -1,0 +1,12 @@
+{
+  "name": "ssok-share",
+  "private": true,
+  "type": "module",
+  "description": "Share-card pages for the ssok robot library (Vercel function, no dependencies).",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/page_check.mjs && node test/handler_check.mjs"
+  }
+}

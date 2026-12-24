@@ -12,7 +12,7 @@ var _preferences: InterfacePreferences
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = SsokTheme.build()
+	refresh_theme()
 	var background := ColorRect.new()
 	background.name = "Background"
 	background.color = SsokTheme.BG_SUNKEN
@@ -27,8 +27,7 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
+	Kit.spacing(margin, SsokTokens.S6)
 	scroll.add_child(margin)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -36,11 +35,18 @@ func _ready() -> void:
 	margin.add_child(center)
 	content = VBoxContainer.new()
 	content.custom_minimum_size.x = minf(980.0, maxf(320.0, get_viewport_rect().size.x - 64.0))
-	content.add_theme_constant_override("separation", 18)
+	Kit.spacing(content, SsokTokens.S4)
 	center.add_child(content)
 	_preferences = get_node_or_null("/root/Preferences") as InterfacePreferences
 	build()
 	get_viewport().size_changed.connect(_resize)
+
+
+func refresh_theme() -> void:
+	theme = SsokTheme.build()
+	var background: ColorRect = get_node_or_null("Background") as ColorRect
+	if background != null:
+		background.color = SsokTheme.BG_SUNKEN
 
 
 ## Subclasses add their widgets to `content` here.
@@ -61,7 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func header(title: String, subtitle: String = "", with_back: bool = true) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	Kit.spacing(row, SsokTokens.S4)
 	content.add_child(row)
 	if with_back:
 		var back: Button = SsokTheme.button("Back", "arrow-left")
@@ -76,14 +82,13 @@ func header(title: String, subtitle: String = "", with_back: bool = true) -> voi
 	row.add_child(titles)
 	var heading := Label.new()
 	heading.text = title
-	heading.add_theme_font_size_override("font_size", SsokTheme.font_size(30))
-	heading.add_theme_color_override("font_color", SsokTheme.ACCENT)
+	heading.theme_type_variation = &"BrandDisplay"
 	titles.add_child(heading)
 	if not subtitle.is_empty():
 		var detail := Label.new()
 		detail.text = subtitle
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		detail.label_settings = SsokTheme.dim_settings()
+		detail.theme_type_variation = &"TypeCaption"
 		titles.add_child(detail)
 
 
@@ -91,15 +96,9 @@ static func card(minimum_width: float = 280.0) -> Array:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = minimum_width
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = SsokTheme.BG_RAISED
-	style.border_color = SsokTheme.BORDER
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(18)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme_type_variation = &"Card"
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	Kit.spacing(box, SsokTokens.S2)
 	panel.add_child(box)
 	return [panel, box]
 
@@ -108,16 +107,11 @@ static func text(parent: Control, value: String, size: int = 15, dim: bool = fal
 	var label := Label.new()
 	label.text = value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", SsokTheme.font_size(size))
-	if dim:
-		label.add_theme_color_override("font_color", SsokTheme.TEXT_DIM)
-	elif color.a > 0.0:
-		label.add_theme_color_override("font_color", color)
+	label.theme_type_variation = &"TypeCaption" if dim else (&"AccentCaption" if color.a > 0.0 else (&"TypeTitle" if size >= 20 else &"TypeBody"))
 	parent.add_child(label)
 	return label
 
 
 static func primary(button: Button) -> Button:
 	button.theme_type_variation = &"PrimaryButton"
-	button.add_theme_color_override("icon_normal_color", SsokTheme.BG_SUNKEN)
 	return button

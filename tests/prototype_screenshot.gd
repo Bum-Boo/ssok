@@ -21,7 +21,7 @@ func _tick() -> void:
 		0:
 			if _frames > 10:
 				_shot("empty")
-				_main.answer_button.pressed.emit()
+				_main._load_example_id(0)
 				_step = 10
 				_frames = 0
 		10:

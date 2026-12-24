@@ -13,11 +13,15 @@ python3 tools/ci/install_godot.py --templates
 python3 -m venv build/venv
 build/venv/bin/python -m pip install -r tools/ci/requirements-lock.txt
 build/venv/bin/python tools/ci/verify.py --godot "$PWD/build/toolchain/godot"
-build/venv/bin/python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --version 0.1.0
+build/venv/bin/python -m pip install SCons==4.10.1
+build/venv/bin/python tools/ci/build_web_template.py
+build/venv/bin/python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --web-template build/web-toolchain/web_nothreads_release.zip --version "$(git rev-parse HEAD)"
 build/venv/bin/python -m playwright install chromium
 build/venv/bin/python tools/ci/browser_smoke.py
 build/venv/bin/python tools/ci/browser_authoring.py
 build/venv/bin/python tools/ci/browser_physics.py
+build/venv/bin/python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
+build/venv/bin/python tools/ci/browser_workshop_pack.py
 ```
 
 On a minimal Linux image, use `python -m playwright install --with-deps chromium` to install
@@ -42,6 +46,8 @@ The build creates:
   screenshots of project controls, blocks and the compact desktop layout.
 - `build/browser-physics/` with the actual WebAssembly walking/release measurements, source
   fingerprints and browser screenshots.
+- `build/browser-learning/` with all five course starters, measured outcomes, the downloaded
+  challenge and the stopped-loop capture.
 
 The export resource audit rejects developer tools, tests, documentation, Blender source files
 and environment files in the application pack. The project license, third-party notices, README
@@ -51,6 +57,67 @@ also bundled at their original relative paths, so those links work offline. They
 the application pack; development and training still use a complete source checkout.
 The Web preset explicitly disables threads, extensions, PWA service workers and simulated
 cross-origin headers. It runs on a normal static host, including GitHub Pages.
+CI builds a smaller Web template from the same pinned Godot source and Emscripten 4.0.20
+([ADR 0055](adr/0055-web-title-first-loading.md)). It leaves out the modules, subsystems and
+classes ssok does not reach and compiles a GLES3 shader variant, including the default scene
+shader, when it is first bound ([ADR 0056](adr/0056-web-route-warm-up.md)). The
+compiler flags, source pins, source patches and checksums are recorded in
+`build/web-toolchain/web_nothreads_release.json`. `--web-template` uses an isolated template
+directory and does not touch the installed editor or desktop templates. Omitting it uses the
+installed standard Web template for local diagnosis. The editor's direct Web export is monolithic.
+
+The left-out classes are listed in `tools/ci/web_template.build`. A script, scene or resource
+that names one fails only in the Web export, so the test suite runs
+`python tools/ci/web_build_profile.py --check`. To use such a class, regenerate the list with
+`--write --godot <editor>` and rebuild the template.
+
+The packaging step splits the exported resources. `index.pck` opens the title: its scripts and
+scenes, its messages in every language, glyph subsets of the UI fonts and ICU data without the
+word dictionaries. `content-<hash>.pck` holds everything else and `workshop-<hash>.pck` the
+geometry. The page downloads both once the engine has arrived, and the game mounts them behind
+the title; the stage list waits for the content pack and the other routes for both, on the
+loading screen. While the title is up the game compiles the routes' scripts a few at a time
+(`web_warm.txt` in the content pack) and the page prebuilds the first missions' WebGL programs
+from `shaders-<hash>.json` ([ADR 0056](adr/0056-web-route-warm-up.md)). A worker downloads and
+compiles `index.wasm` while the page opens WebGL and audio. Deploy the contents of `build/web`
+together, including the hashed packs, the shader list and `.nojekyll`. A failed download is
+recoverable from the title or the stage list. The browser pack gate checks that the title starts
+with the deferred packs held back, one fetch per pack, elementary/middle/high mission entry and
+return, and recovery in all four locales.
+
+The shader list `tools/ci/web_shaders.json` must match the programs the build links. CI captures
+them again with `python tools/ci/web_shader_warmup.py --directory build/web --check`. After a
+change to materials, shaders, environments or the mission scenes, build the Web export and run:
+
+```sh
+build/venv/bin/python tools/ci/web_shader_warmup.py --directory build/web --write
+```
+
+Then build the Web export again so it ships the new list.
+
+After changing text that the title, Settings or the loading screen can show, regenerate the
+boot fonts and import them (`fontTools` comes with `tools/ci/requirements-lock.txt`):
+
+```sh
+build/venv/bin/python tools/ci/web_boot.py fonts --write
+"$PWD/build/toolchain/godot" --headless --path . --import --quit
+```
+
+`docs/evidence/web_load_perf_2026-12-11/README.md` records the cold-load timing;
+`docs/evidence/web_load_perf_2026-12-10/README.md` the Pages root rollout/rollback.
+
+The layout capture first follows the default router through all Stage sessions and Lab.
+The smoke gate opens the default title, selects the Arm gripper stage, confirms Show solution,
+then uses Run and Reset robot. Current route anchors use `game_*` and `lab_*`;
+legacy unprefixed anchors remain for the opt-in `ssok_workshop`/`ssok_verify` tools.
+The learning gate sets `?ssok_verify=1&ssok_workshop=0` to observe the course from the title.
+It follows Next stage, loads answers through Hint or Show solution, and checks tier 1 power
+connections and physics measurements. It opens the standalone challenge panel separately to
+verify the portable wall challenge download and Stop a running loop.
+The removed opening briefing has no `game_start_*` anchors; native verification now confirms
+the solution and opens the Code workflow chip. Layout failures exit nonzero, with a 90-second
+script deadline and a 105-second build-process deadline. Regenerate anchors from the exact source
+and isolated user data; saved projects must not leak into capture.
 
 ## Verification and failure reporting
 
@@ -62,8 +129,34 @@ HTTP bridge remains alive for the Godot transport tests. Actual OpenAI calls are
 
 Godot user data/config/cache are redirected to a temporary directory. Personal saved projects,
 language settings and learning scenarios are not modified.
+Windows also redirects `APPDATA` and `LOCALAPPDATA`; timeout cleanup reaps the owned child tree.
+The camera and goal checks run both their headless rejection path and actual rendered path.
+The camera-rest and scoped-Stop bridge regressions require rendering. The full suite never
+replaces those with headless smoke checks: on a Linux host without a display, run
+`xvfb-run -a -s "-screen 0 1600x1000x24" python tools/ci/verify.py --godot /absolute/godot`.
+CI installs Xvfb/Mesa and runs the same full inventory. Tokens are ephemeral fixture credentials.
+The rendered idle-drift check uses normal desktop frame pacing so 600 physics ticks measure
+ten seconds under the real decision watchdog. The rendered drive/Stop lifecycle case also
+exercises slower simulation under the suite's fixed 60 FPS setting.
 The checks share that temporary root; a test that changes a persisted language or preference
 must restore the original bytes (or remove a newly created file) before returning.
+On Windows with a legacy default code page, use inherited UTF8 for Python child suites.
+The parent interpreter's `-X utf8` does not propagate to a separately launched interpreter.
+Set `PYTHONUTF8` only for this invocation and restore its prior value:
+
+```powershell
+$ssokPreviousPythonUtf8 = $env:PYTHONUTF8
+try {
+    $env:PYTHONUTF8 = '1'
+    & '.\build\venv-native\Scripts\python.exe' tools/ci/verify.py --godot '.\build\toolchain-windows\Godot_v4.7.2-stable_win64.exe' --output build/verification-native
+} finally {
+    $env:PYTHONUTF8 = $ssokPreviousPythonUtf8
+}
+```
+
+The [r7 observed recovery](evidence/agent_camera_2026-10-10/completion/release-current-ui-r7/README.md)
+retains the initial81/2 and focused2/0 separately; this process setting does not change the app.
+
 Each check has a timeout; a failure does not skip later checks. `results.json`, `junit.xml`, `SUMMARY.md` and individual logs retain
 every result. Any failed check returns a failing exit status. The running and new-kit acceptance
 checks are included; known limitations are not silently marked as expected passes.
@@ -80,7 +173,8 @@ browser context pastes synthetic JSON through the clipboard and Ctrl+V into the 
 DOM text insertion does not enter these fields. Browser checks are independent CI gates;
 each runs after a successful export/setup even if another browser check fails, and screenshots
 and partial results are uploaded on failure.
-Each CI browser command has a ten-minute overall deadline as well as its individual waits.
+CI allows 10 minutes each for smoke and physics and 20 minutes each for authoring and learning.
+The 80-minute build job also covers setup, export and artifact uploads.
 Screenshots capture Chromium's actual view through CDP; Godot draws its own fonts, so these
 captures do not wait for DOM-font stabilization. Stages and partial results are written as work proceeds.
 The Web-only `WebClipboard` bridge preserves a trusted browser paste before Godot's native text
@@ -172,12 +266,13 @@ candidate may require the operating system's explicit Open Anyway flow. See Appl
 No certificate, developer subscription or credentials are provisioned by this build.
 The exported Mac app must receive its own real-device interaction check before claiming
 verified macOS behavior; Linux structure/signature checks do not establish that result.
-Private project code is not sent to the shared lab Mac.
+The owner authorized shared `ai-macmini` on2026-10-11 for allowlisted ssok game/test/app bytes only. Never transfer the private vault, task/handoff state, backups, credentials, cookies or actor transcripts. Preserve original app/package bytes; source/editor and exported-executable verification remain distinct.
 
 The native Windows verifier is developer tooling. Run `tools/ci/windows/verify_installer.ps1`
 from a PowerShell STA session with `-Installer`, `-Work` (a new path) and `-Layout` pointing to
 that exact build's `export-logs/browser-layout.json`. It refuses an existing ssok install,
-uses native Windows mouse/keyboard input to clear and export all three Stage solutions,
+uses native Windows mouse/keyboard input from the default title and stage map to confirm
+each author solution, enter reference programs and clear all three stages, checking fresh isolated progress records,
 captures only the foreground task app and restores the clipboard, and tests per-user installation, shortcuts, registration,
 uninstallation and preservation of an extra synthetic user file.
 
@@ -191,8 +286,23 @@ Windows builds use an existing NSIS 3 compiler or automatically download SHA256-
 Debian NSIS 3.08 tools into the isolated output directory without administrator access.
 `--makensis /path/to/makensis` selects an existing compiler, and a rootless extracted NSIS uses
 `NSISDIR=/path/to/usr/share/nsis`. Default builds export all four targets. Every target's
-PCK is audited for development-only resources. Windows runtime verification runs separately
-on native Windows; Mac validation status is recorded separately rather than inferred.
+PCK is audited for development-only resources and the bundled workshop font. The Web preset
+also excludes construction-kit and modular-humanoid source OBJ directories, whose baked mesh
+resources stay in the pack. Windows runtime verification runs separately on native Windows;
+Mac validation status is recorded separately rather than inferred.
+
+## Optional foreground AI operator
+
+The operator is a separate developer ZIP, with its own version and source identity;
+the Godot application, Python, Codex CLI and existing ChatGPT login remain external.
+From a clean checkout run `python -m tools.ci.operator_package --out build/ssok-operator.zip`.
+The explicit allowlist contains eight camera/operator modules, Windows local-setup
+and foreground-launch commands, pinned MCP requirements, license, instructions and
+module identity hashes. The launcher checks preparation before polling the app;
+explicit setup installs into the archive's own `.operator-venv`, with no global install.
+It includes no checkout, credentials, environments, evaluator or private session files.
+See [operator setup and limits](../tools/app_control/OPERATOR.md). No Git installation
+is needed in the extracted archive. This local draft is not a public release.
 
 ## GitHub Actions and release
 
@@ -208,6 +318,17 @@ to that existing release.
 Existing release assets are not silently overwritten. A tag or a build alone is not evidence of
 a successful public deployment: open the final URL anonymously and run the browser smoke with
 `--url https://OWNER.github.io/ssok/` after publication.
+
+## Preview deployment
+
+Push a `feat/**` or `ci/**` branch containing `.github/workflows/preview.yml` to export Web only.
+The workflow summary links to `https://bum-boo.github.io/ssok/preview/<branch-slug>/`.
+A preview is built with the commit id as its version and leaves out `docs/evidence` to stay within the Pages size limit.
+Slugs replace non-alphanumeric runs in the lowercase branch with `-` and keep up to 80 characters,
+then append `-` and the first 12 SHA-256 hex characters of the original name; pushes replace that preview.
+Rerun the latest branch run with **Actions → Preview ssok on the web → Re-run all jobs**;
+or use **Run workflow** on that branch once the workflow is present on the default branch.
+Pages must still serve `gh-pages` at `/`; root/release files are preserved and a Pages build is requested.
 
 ## Upstream references
 
@@ -233,3 +354,8 @@ when changing the board block catalog: the authoring check uses its semantic Wai
 [ADR0027](adr/0027-current-workshop-public-release.md) uses frozen v0.2.0 source `af1973b` and all four exports. Private preparation hit GitHub artifact quota; public native/browser result uploads subsequently succeeded. The selected delivery still commits the exact verified Web payload to `gh-pages` with `.nojekyll`, and Pages serves its root. Final archives, Windows setup, `release.json` and `SHA256SUMS` are attached directly to the versioned GitHub Release. No old artifacts are deleted and billing is unchanged.
 
 This branch deployment is explicit; ordinary main pushes do not publish new application bytes. Match deployed payload hashes to the frozen build and exercise the anonymous URL after Pages completes. When attaching verified assets directly, inspect and cancel only that release's duplicate `release` event run before it tries to attach a separate rebuild. Keep the source verification run and all previous artifacts. [Publication evidence](evidence/public_release_2026-09-30/README.md) records the actual public URL, source, hashes, interactions and failed attempts. This change adds no application text or language-pack keys.
+
+
+## Owner-authorized latest publication on 2026-10-11
+
+The owner approved publishing the reviewed latest version. [Release0.3.1](evidence/public_release_2026-10-11/README.md) freezes the isolated release branch containing the Title and sanitized CLI diagnostic updates. Existing gh-pages branch-root and direct GitHub Release delivery remain. Main integration is a separate human step; a published source tag identifies the exact application commit. Full native and exact browser gates precede publication. No new Windows native window is launched; Mac source/PCK/editor/native-Title evidence remains explicitly separated. Download metadata, original rights and prior artifacts are preserved.

@@ -290,11 +290,7 @@ func request_pickup() -> bool:
 
 
 func release_box() -> void:
-	for grip: PinJoint3D in _grips:
-		if is_instance_valid(grip):
-			grip.get_parent().remove_child(grip)
-			grip.queue_free()
-	_grips.clear()
+	ContactGripper.release_pair(_grips)
 	grasped = false
 	pickup_state = "idle"
 
@@ -351,21 +347,16 @@ func interact() -> void:
 
 func _try_grasp() -> void:
 	var box: RigidBody3D = _hardware.bodies[_box_part]
-	for side: String in ["left", "right"]:
-		var hand: RigidBody3D = _hardware.bodies[role_parts[side + "_elbow"]]
-		if box not in hand.get_colliding_bodies():
-			return
+	var left: RigidBody3D = _hardware.bodies[role_parts["left_elbow"]]
+	var right: RigidBody3D = _hardware.bodies[role_parts["right_elbow"]]
+	if box not in left.get_colliding_bodies() or box not in right.get_colliding_bodies():
+		return
 	pickup_contact_confirmed.emit()
-	for side: String in ["left", "right"]:
-		var hand: RigidBody3D = _hardware.bodies[role_parts[side + "_elbow"]]
-		var tip: Vector3 = _grip_tip(side)
-		var local_point: Vector3 = box.to_local(tip).clamp(Vector3(-0.17, -0.10, -0.10), Vector3(0.17, 0.10, 0.10))
-		var joint := PinJoint3D.new()
-		_hardware.add_child(joint)
-		joint.global_position = box.to_global(local_point)
-		joint.node_a = hand.get_path()
-		joint.node_b = box.get_path()
-		_grips.append(joint)
+	var minimum := Vector3(-0.17, -0.10, -0.10)
+	var maximum := Vector3(0.17, 0.10, 0.10)
+	var left_anchor: Vector3 = box.to_global(box.to_local(_grip_tip("left")).clamp(minimum, maximum))
+	var right_anchor: Vector3 = box.to_global(box.to_local(_grip_tip("right")).clamp(minimum, maximum))
+	ContactGripper.attach_pair(_hardware, left, right, box, left_anchor, right_anchor, _grips)
 	grasped = true
 	pickup_state = "lifting"
 	_pickup_time = 0.0

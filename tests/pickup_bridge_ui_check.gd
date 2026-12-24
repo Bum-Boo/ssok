@@ -14,7 +14,7 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.modular_button.pressed.emit()
+	_main._on_modular_pressed()
 	_main.motion_lab_button.pressed.emit()
 	_panel = _main.pickup_lab
 	_panel.source.select(1)

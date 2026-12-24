@@ -36,8 +36,10 @@ jobs:
           key: godot-4.7.2-linux-editor-cadd3204
       - run: python tools/ci/install_godot.py
       - run: python -m pip install -r tools/ci/requirements-lock.txt
+      - name: Provide software-rendered desktop for actual camera checks
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
       - name: Run all checks, including mock HTTP and MCP transport
-        run: python tools/ci/verify.py --godot "$PWD/build/toolchain/godot"
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" python tools/ci/verify.py --godot "$PWD/build/toolchain/godot"
       - name: Preserve every result and failure
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -50,9 +52,8 @@ jobs:
         run: test ! -f build/verification/SUMMARY.md || cat build/verification/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
 
   build:
-    needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -63,11 +64,15 @@ jobs:
           path: build/toolchain/downloads
           key: godot-4.7.2-linux-and-templates-f298490b
       - run: python tools/ci/install_godot.py --templates
+      - name: Build the pinned, optimized Web template
+        run: |
+          python -m pip install SCons==4.10.1
+          python tools/ci/build_web_template.py
       - name: Export and audit both platforms
         id: export
         env:
           BUILD_VERSION: ${{ github.event_name == 'release' && github.ref_name || github.sha }}
-        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --version "$BUILD_VERSION"
+        run: python tools/ci/build.py --godot "$PWD/build/toolchain/godot" --web-template build/web-toolchain/web_nothreads_release.zip --version "$BUILD_VERSION"
       - name: Install the pinned browser test environment
         id: browser_setup
         run: |
@@ -78,13 +83,22 @@ jobs:
         run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_smoke.py
       - name: Verify browser project persistence and import safety
         if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
-        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_authoring.py
+        run: timeout --signal=INT --kill-after=20s 20m python tools/ci/browser_authoring.py
       - name: Measure real WebAssembly learned walking and stopping
         if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
         run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_physics.py
       - name: Verify learning stages, challenge download and loop cancellation
         if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
-        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
+        run: timeout --signal=INT --kill-after=20s 20m python tools/ci/browser_learning.py --directory build/web --output build/browser-learning
+      - name: Verify browser settings and persistence
+        if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
+        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_settings.py --directory build/web --output build/browser-settings
+      - name: Verify deferred Web assets and all three campaign routes
+        if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
+        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/browser_workshop_pack.py
+      - name: Check the Web shader prebuild list against the build
+        if: ${{ !cancelled() && steps.export.outcome == 'success' && steps.browser_setup.outcome == 'success' }}
+        run: timeout --signal=INT --kill-after=20s 10m python tools/ci/web_shader_warmup.py --directory build/web --check
       - name: Retain real browser screenshots and console output
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -95,6 +109,8 @@ jobs:
             build/browser-authoring/
             build/browser-physics/
             build/browser-learning/
+            build/browser-settings/
+            build/browser-workshop-pack/
           if-no-files-found: warn
       - name: Save downloadable builds and manifests
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -104,6 +120,7 @@ jobs:
             build/ssok-*.zip
             build/SHA256SUMS
             build/release.json
+            build/web-toolchain/web_nothreads_release.json
             build/export-logs/
           if-no-files-found: error
       - name: Prepare Pages artifact
@@ -113,7 +130,7 @@ jobs:
 
   pages:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -128,7 +145,7 @@ jobs:
 
   release-assets:
     if: github.event_name == 'release'
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

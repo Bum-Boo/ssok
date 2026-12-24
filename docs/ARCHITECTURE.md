@@ -10,6 +10,10 @@
 
 테마·화면/코드 글자·효과음은 그래프나 프로젝트와 분리한 로컬 설정으로 저장해요. 공유 Theme와 기존 컨트롤을 갱신해 학습자 초안과 실행 VM을 보존해요. 진입점·저장 계약·검증 갱신 규칙은 [설정 문서](INTERFACE_PREFERENCES.md)와 [ADR 0026](adr/0026-interface-preferences.md)에 있어요.
 
+## 로봇 라이브러리와 편집 도구
+
+타이틀은 로컬 추천 이미지 세 장만 구성하고, 전용 라이브러리 화면을 열 때 공개 목록을 조회해요. 스테이지에서 사본을 선택하면 진행을 저장한 뒤 자유 제작으로 가요. 배선 목록과 3D 포트 연결은 같은 그래프를 편집하고, 블록은 마지막으로 읽은 코드와 충돌이 없을 때만 자동 반영해요. [ADR 0050](adr/0050-robot-library-discovery.md) · [ADR 0053](adr/0053-block-auto-apply-and-checklist.md).
+
 ## 비전
 
 마우스 드래그앤드롭으로 메쉬(로봇 파츠)를 연결·조립하고, 실제 기판/상용 제품 기반 코드로 구동하는
@@ -74,16 +78,20 @@ ID와 강체 변환만 읽으며, 불러오기는 편집 모드로 돌아가고 
 ### 편집·조종 입력 (2026-09-15)
 
 사용자 요청에 따라 오른쪽 버튼 비행 카메라를 `BlenderCamera`의 가운데 버튼 회전/패닝으로
-교체한다. `AssemblyMode`의 G/R 변환은 취소·Undo 시 그래프 위치와 연결을 함께 복구한다.
+교체한다. [ADR 0052](adr/0052-viewport-gestures-and-direct-wiring.md)은 오른쪽 버튼 궤도 회전과
+빈 바닥 드래그, 트랙패드와 카메라 패드를 추가한다. `AssemblyMode`의 G/R 변환은
+취소·Undo 시 그래프 위치와 연결을 함께 복구한다.
 ADR 0007이 기존 ADR 0002의 "자유 배치 후순위" 범위만 변경하며, 포트·그래프 정본 규칙은 유지한다.
 ADR 0022에 따라 `WiringPanel`은 실제 ELEC 포트와 호환 핀을 그래프에서 읽고 위치를 바꾸지 않고
-연결·해제한다. 변환은 기계 링크만 해제하고 배선은 유지한다. 삭제·Undo·저장은 동일한 그래프를 쓴다.
+연결·해제한다. `PortWireController`도 같은 연결 명령을 써서 3D 포트 클릭을 처리한다.
+변환은 기계 링크만 해제하고 배선은 유지한다. 삭제·Undo·저장은 동일한 그래프를 쓴다.
 
 실행 중 WASD/패드 입력은 `ManualController`의 이동 명령이며, `RobotMotionProgram`에
 미리 작성된 관절 동작 코드가 이를 소비한다. 입력 자체가 개별 관절이나 고정 핀을 선택하지 않는다.
 예제 `BipedMotion`은 그래프에서 2족 관절 역할과 배선을 해석한다. `MiniRuntime` 코드와 이동
 프로그램은 명령 권한을 동시에 갖지 않으며, 모드 변경 전에 `MiniRuntime.stop()`으로 이전
 비동기 실행을 무효화한다. 세부 조작법과 교체 지점은 [CONTROLS.md](CONTROLS.md) 참고.
+4족 체인, 접촉 그리퍼, 키트 카메라의 그래프·배선 계약은 [로봇 라인업 런타임](ROBOT_LINEUP_RUNTIME.md) 참고.
 
 ### 선택적 AI 동작 탐색 (2026-09-15)
 
@@ -175,8 +183,8 @@ GPT 가중치 훈련·자율적인 임의 코드 실행·손가락 마찰 파지
 ### 실물 기반 모듈 (issue #9 보강, 치수는 공식 도면 기준)
 
 `tools/godot/make_part_defs.gd`가 이 표의 원본이고 `assets/parts/*.tres`를 재생성한다. 메쉬는
-`tools/blender/make_parts.py`(Blender 5.2.1), 검증은 `tools/blender/check_obj.py`. 팔레트(`scenes/main.gd`)는
-`assets/parts/*.tres`를 스캔하므로 파츠 파일만 추가하면 버튼이 생긴다.
+`tools/blender/make_parts.py`(Blender 5.2.1), 검증은 `tools/blender/check_obj.py`. 전체 카탈로그는
+리소스를 스캔하지만 현재 팔레트(`scenes/main.gd`)는 ADR 0039의 `PartTray` 허용 목록만 노출한다.
 
 | 파츠 | 실물 / 출처 | 포트 | kind | 위치 / 법선 | tag | accepts |
 |---|---|---|---|---|---|---|
@@ -242,6 +250,42 @@ Godot은 외부 `StandardMaterial3D`와 128px 미세 노멀 맵 3장을 사용�
 조립/실행 양쪽이 같은 재질을 사용한다. 포트·질량·충돌·런타임 구조는 변경하지 않는다.
 UV 없는 기존 메쉬에 로컬 트라이플래너 매핑을 사용하며, 런타임 텍스처 생성이나 스레드는 없다.
 상세 워크플로는 `assets/materials/README.md` 참고.
+
+### 미니어처 공작실 부품 (2026-11-26)
+
+micro:bit, 모터 드라이버 두 종, 볼 캐스터와 깃발은 기존 PartDef를 읽어
+[`make_hardware_meshes.gd`](../tools/godot/make_hardware_meshes.gd)로 시각 메시를 구워요.
+[`make_functional_parts.gd`](../tools/godot/make_functional_parts.gd)는 같은 상세 메시 빌더로
+LED, 키트 휠 두 종과 기어 두 종을 만들고, 두 램프의 평면 사이에는 크리즈를 둬요.
+마운팅 구멍은 기존 `kit_m4` 포트 중심에 두고, 원본 메시의 AABB와 PartDef 설정을
+보존해요. 메시 교체 뒤에는 [트레이 썸네일](../tools/blender/README.md)도 같은 리소스에서 다시 렌더링해요.
+절차형 하드웨어를 재생성해서 대조할 때 정점은 10 µm, 노멀 벡터는 0.0001 이내 차이를 허용해요.
+Godot이 자동 생성하는 탄젠트는 패킹 반올림을 고려해 방향 벡터의 0.00025 이내 차이를 허용하고
+손잡이 방향은 정확히 비교해요. 표면 수·형식·인덱스·나머지
+속성과 AABB는 정확히 대조하고, OBJ에서 복제한 메시의 배열 비교도 그대로 정확히 대조해요.
+키트 휠 두 종의 고무 표면은 트레드 끝면의 삼각 분할을 고정하고, 실수 좌표·노멀의 정확 일치에
+의존하는 정점 병합을 생략해 같은 순서의 삼각형을 만들어요.
+
+`kit_contact_button`은 기존 장착판과 커넥터에 Atech 접촉 스위치의 케이스·베젤·누름면을
+끼워요. 생성기가 외부 OBJ를 원래 접점 상자에 맞추고 공용 재질을 연결해요. 누름면은 +Z,
+두 M4 구멍은 20 mm 피치를 유지해요. 작업대 뒤쪽 책상에는 조절 렌치 한 개와 M4 너트
+두 개를 메시로 배치해요. 소품은 충돌체 없이 로봇 관측 카메라가 제외하는 20번 레이어를 써요.
+세 원본과 변경 내역은 [서드파티 고지](../THIRD_PARTY_NOTICES.md)에 있어요.
+
+### 작업실 룩 (2026-11-26, ADR 0045)
+
+카탈로그 재질은 그대로 정본이다. 화면에서는 `WorkshopMaterials`가 지원 가능한 재질(불투명,
+픽셀 단위, 트라이플래너 노멀 맵 이하)을 공용 셰이더 `assets/shaders/workshop_part.gdshader`로
+바꿔 인스턴스별 표면 재정의로만 적용한다. 직접광·그림자는 Godot이, 주변광 대신 스튜디오 반구
+반사·Fresnel은 셰이더가 맡아 GL Compatibility에서 금속이 검게 죽지 않는다. 조명·배경·팔레트는
+`WorkshopLook`, 커팅매트·책상은 `WorkbenchSurface`와 `cutting_mat`/`workbench_desk` 셰이더,
+실행 모드 LED 후광·초음파 콘은 `LEDDevice`·`SonarBeam`이 맡는다. 모두 WebGL2에서 쓰는
+기능(방향광·그림자 맵·색 주변광·톤매핑·unshaded 알파/additive)만 사용한다. 전후 렌더는
+`tools/lookdev/capture_look.gd`로 같은 카메라에서 찍는다.
+
+배선 탭의 X-ray는 구조 부품에 반투명 `material_override`를 적용해 표면 셰이더보다 우선한다.
+토글을 끄거나 탭을 떠나면 기존 표면 셰이더가 다시 드러난다. 포트 선택·호버·미전원 표시는
+`WireVisuals`의 별도 메시여서 부품 재질을 바꾸지 않는다.
 
 - 첫 타겟 보드 (Arduino / ESP32 / 특정 상용 키트)
 - Jolt Physics 채택 여부 (웹 export 지원 확인 필요)

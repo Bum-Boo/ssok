@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_wheel_grouser_90.res" id="1_nvakt"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_7dcdb"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_rjnlx"]
+
+[sub_resource type="Resource" id="Resource_o4dl2"]
+script = ExtResource("2_7dcdb")
+id = &"hub"
+local_position = Vector3(0, 0, -0.01)
+local_normal = Vector3(0, 0, -1)
+tag = &"wheel_hub"
+accepts = Array[StringName]([&"motor_shaft"])
+
+[sub_resource type="Resource" id="Resource_jqkfe"]
+script = ExtResource("2_7dcdb")
+id = &"kit_hub"
+local_position = Vector3(0, 0, 0.01)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_axle_8"
+accepts = Array[StringName]([&"kit_shaft_8", &"kit_axle_8"])
+
+[resource]
+script = ExtResource("3_rjnlx")
+id = &"kit_wheel_grouser_90"
+display_name = "Grouser wheel 90 mm"
+mesh = ExtResource("1_nvakt")
+ports = Array[ExtResource("2_7dcdb")]([SubResource("Resource_o4dl2"), SubResource("Resource_jqkfe")])
+mass_kg = 0.061
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+wheel_radius = 0.045
+wheel_width = 0.02
+collision_points = PackedVector3Array()

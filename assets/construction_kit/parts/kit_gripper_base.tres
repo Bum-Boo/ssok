@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_gripper_base.res" id="1_andef"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_rqu3f"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_0sarl"]
+
+[sub_resource type="Resource" id="Resource_mdoja"]
+script = ExtResource("2_rqu3f")
+id = &"mount_0_front"
+local_position = Vector3(-0.01, -0.011, 0.006)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_mtwb7"]
+script = ExtResource("2_rqu3f")
+id = &"mount_0_back"
+local_position = Vector3(-0.01, -0.011, -0.006)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_qbyuj"]
+script = ExtResource("2_rqu3f")
+id = &"mount_1_front"
+local_position = Vector3(0.01, -0.011, 0.006)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_d8lf4"]
+script = ExtResource("2_rqu3f")
+id = &"mount_1_back"
+local_position = Vector3(0.01, -0.011, -0.006)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_1r717"]
+script = ExtResource("2_rqu3f")
+id = &"pivot_left"
+local_position = Vector3(-0.017, 0.008, 0.009)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_shaft_8"
+accepts = Array[StringName]([&"kit_axle_8"])
+
+[sub_resource type="Resource" id="Resource_83tbw"]
+script = ExtResource("2_rqu3f")
+id = &"pivot_right"
+local_position = Vector3(0.017, 0.008, 0.009)
+local_normal = Vector3(0, 0, 1)
+tag = &"kit_shaft_8"
+accepts = Array[StringName]([&"kit_axle_8"])
+
+[sub_resource type="Resource" id="Resource_3t611"]
+script = ExtResource("2_rqu3f")
+id = &"servo_mount_left"
+local_position = Vector3(-0.003, 0, 0.003)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_0b07a"]
+script = ExtResource("2_rqu3f")
+id = &"servo_mount_right"
+local_position = Vector3(0.037, 0, 0.003)
+local_normal = Vector3(0, 0, -1)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_0sarl")
+id = &"kit_gripper_base"
+display_name = "Gripper carriage"
+mesh = ExtResource("1_andef")
+ports = Array[ExtResource("2_rqu3f")]([SubResource("Resource_mdoja"), SubResource("Resource_mtwb7"), SubResource("Resource_qbyuj"), SubResource("Resource_d8lf4"), SubResource("Resource_1r717"), SubResource("Resource_83tbw"), SubResource("Resource_3t611"), SubResource("Resource_0b07a")])
+mass_kg = 0.024
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.023, -0.0165, -0.006, 0.046, 0.017, 0.012), AABB(-0.028, -0.0019999994, -0.006, 0.056, 0.018, 0.012)])
+collision_points = PackedVector3Array()

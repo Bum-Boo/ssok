@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/construction_kit/meshes/kit_turntable_120.res" id="1_yg1ix"]
+[ext_resource type="Script" path="res://src/core/port.gd" id="2_n0tg7"]
+[ext_resource type="Script" path="res://src/core/part_def.gd" id="3_c1rl1"]
+
+[sub_resource type="Resource" id="Resource_4l8xe"]
+script = ExtResource("2_n0tg7")
+id = &"hub"
+local_position = Vector3(0, -0.009, 0)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_axle_8"
+accepts = Array[StringName]([&"kit_shaft_8", &"kit_axle_8"])
+
+[sub_resource type="Resource" id="Resource_fs1bb"]
+script = ExtResource("2_n0tg7")
+id = &"mount_0_front"
+local_position = Vector3(-0.02, 0.009, -0.02)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_115tt"]
+script = ExtResource("2_n0tg7")
+id = &"mount_0_back"
+local_position = Vector3(-0.02, 0.003, -0.02)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_qrpws"]
+script = ExtResource("2_n0tg7")
+id = &"mount_1_front"
+local_position = Vector3(0.02, 0.009, -0.02)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_cymc0"]
+script = ExtResource("2_n0tg7")
+id = &"mount_1_back"
+local_position = Vector3(0.02, 0.003, -0.02)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_kwf0c"]
+script = ExtResource("2_n0tg7")
+id = &"mount_2_front"
+local_position = Vector3(-0.02, 0.009, 0.02)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_mg5wa"]
+script = ExtResource("2_n0tg7")
+id = &"mount_2_back"
+local_position = Vector3(-0.02, 0.003, 0.02)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_6qahx"]
+script = ExtResource("2_n0tg7")
+id = &"mount_3_front"
+local_position = Vector3(0.02, 0.009, 0.02)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_varlv"]
+script = ExtResource("2_n0tg7")
+id = &"mount_3_back"
+local_position = Vector3(0.02, 0.003, 0.02)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_vqfac"]
+script = ExtResource("2_n0tg7")
+id = &"mount_4_front"
+local_position = Vector3(-0.01, 0.009, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_4cv5o"]
+script = ExtResource("2_n0tg7")
+id = &"mount_4_back"
+local_position = Vector3(-0.01, 0.003, 0)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_0nv7y"]
+script = ExtResource("2_n0tg7")
+id = &"mount_5_front"
+local_position = Vector3(0.01, 0.009, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[sub_resource type="Resource" id="Resource_ac3u3"]
+script = ExtResource("2_n0tg7")
+id = &"mount_5_back"
+local_position = Vector3(0.01, 0.003, 0)
+local_normal = Vector3(0, -1, 0)
+tag = &"kit_m4"
+accepts = Array[StringName]([&"kit_m4"])
+
+[resource]
+script = ExtResource("3_c1rl1")
+id = &"kit_turntable_120"
+display_name = "Turntable 120 mm"
+mesh = ExtResource("1_yg1ix")
+ports = Array[ExtResource("2_n0tg7")]([SubResource("Resource_4l8xe"), SubResource("Resource_fs1bb"), SubResource("Resource_115tt"), SubResource("Resource_qrpws"), SubResource("Resource_cymc0"), SubResource("Resource_kwf0c"), SubResource("Resource_mg5wa"), SubResource("Resource_6qahx"), SubResource("Resource_varlv"), SubResource("Resource_vqfac"), SubResource("Resource_4cv5o"), SubResource("Resource_0nv7y"), SubResource("Resource_ac3u3")])
+mass_kg = 0.085
+actuator_min_deg = -140.0
+actuator_max_deg = 140.0
+merge_fixed_connections = true
+collision_boxes = Array[AABB]([AABB(-0.045, -0.007999999, -0.045, 0.09, 0.006, 0.09), AABB(-0.042, -0.0019999999, -0.042, 0.084, 0.01, 0.084)])
+collision_points = PackedVector3Array()

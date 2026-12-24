@@ -19,7 +19,7 @@ func _run() -> void:
 	_main = load("res://scenes/main.tscn").instantiate() as Node3D
 	root.add_child(_main)
 	await process_frame
-	_main.biped_button.pressed.emit()
+	_main._on_biped_pressed()
 	root.gui_release_focus()
 	await _save("edit")
 	_main.control_source.select(_main.CONTROL_MANUAL)

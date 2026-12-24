@@ -123,7 +123,12 @@ def main():
     assert catalog["standard"]["hole_diameter_m"] == .004
     assert catalog["standard"]["commercial_compatibility"] is False
     total_triangles, total_holes = 0, 0
-    for part in catalog["parts"]:
+    # Functional v1 meshes without a Blender source are baked and ray-tested in
+    # Godot by construction_kit_check.gd. Only audit existing Blender stock here.
+    parts = [p for p in catalog["parts"] if p["geometry"]["type"] != "functional_v1" or p.get("visual_source")]
+    if "--lineup-only" in sys.argv:
+        parts = [p for p in parts if p["geometry"]["type"] == "lineup" or p.get("visual_source")]
+    for part in parts:
         path = ROOT / "assets/construction_kit/obj" / (part["id"] + ".obj")
         mesh = load_obj(path)
         assert 8 <= len(mesh.faces) < 5000, (part["id"], "triangle budget", len(mesh.faces))
@@ -132,9 +137,17 @@ def main():
             assert len(indices) == 3 and len(set(indices)) == 3
             assert material in materials and material != "Temporary_cutter", (part["id"], material)
         minimum, maximum = bounds(mesh.vertices)
+        size, center = part["size"], part["center"]
+        if part["geometry"]["type"] == "functional_v1" and part.get("visual_source"):
+            blocks = part["collision_boxes"]
+            low = [min(b["position"][i] - b["size"][i]/2 for b in blocks) for i in range(3)]
+            high = [max(b["position"][i] + b["size"][i]/2 for b in blocks) for i in range(3)]
+            size = [b-a for a,b in zip(low,high)]
+            center = [(b+a)/2 for a,b in zip(low,high)]
+        assert len(mesh.faces) <= part["geometry"].get("triangle_limit", 5000)
         for axis in range(3):
-            expected_min = part["center"][axis] - part["size"][axis] / 2
-            expected_max = part["center"][axis] + part["size"][axis] / 2
+            expected_min = center[axis] - size[axis] / 2
+            expected_max = center[axis] + size[axis] / 2
             assert abs(minimum[axis] - expected_min) < .0006, (part["id"], "AABB min", axis, minimum, part["center"], part["size"])
             assert abs(maximum[axis] - expected_max) < .0006, (part["id"], "AABB max", axis, maximum, part["center"], part["size"])
         if part["kind"] in ("beam", "plate", "bracket", "spacer", "coupler", "fastener", "pad"):
@@ -160,7 +173,7 @@ def main():
             total_holes += 1
         total_triangles += len(mesh.faces)
         print(f"{part['id']}: {len(mesh.faces)} triangles; {len(part['holes'])} open physical holes; correct surface ports")
-    print(f"check_construction_kit: {len(catalog['parts'])} reusable parts, {total_holes} holes, {total_triangles} triangles; all checks passed")
+    print(f"check_construction_kit: {len(parts)} Blender-authored parts, {total_holes} holes, {total_triangles} triangles; all checks passed")
     check_blender_scenes(catalog)
 
 

@@ -20,7 +20,7 @@ class DocumentationCheckTest(unittest.TestCase):
         for name in ("AGENTS.md", "docs/START_HERE.md", "docs/STATUS.md", "docs/DATA_MODEL.md"):
             (self.root / name).write_text("# Start\n", encoding="utf-8")
         self.source = self.root / "src/core/item.gd"
-        self.source.write_text("class_name Item\nextends Resource\n\nfunc value() -> int:\n\treturn 1\n", encoding="utf-8")
+        self.source.write_text("class_name Item\nextends Resource\n\nfunc value() -> int:\n\treturn 1\n", encoding="utf-8", newline="\n")
         (self.root / "docs/contract.md").write_text("# Contract\n[Source](../src/core/item.gd)\n", encoding="utf-8")
         (self.root / "docs/adr/0000-policy.md").write_text(
             "# 0000 — Policy\n\n- Status: accepted; partially superseded\n- Date: 2026-09-30\n"
@@ -57,6 +57,14 @@ class DocumentationCheckTest(unittest.TestCase):
         self.assertTrue(any("--review storage" in error for error in self.errors()))
         data = maintain.read_registry(self.root)
         maintain.review(self.root, data, ["storage"])
+        self.assertEqual([], self.errors())
+
+    def test_crlf_checkout_does_not_change_the_reviewed_source(self) -> None:
+        original = self.source.read_bytes()
+        self.source.write_bytes(original.replace(b"\n", b"\r\n"))
+        self.assertEqual([], self.errors())
+        maintain.review(self.root, self.data, ["storage"])
+        self.source.write_bytes(original)
         self.assertEqual([], self.errors())
 
     def test_removed_source_reports_both_routes_and_links(self) -> None:

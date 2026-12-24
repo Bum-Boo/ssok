@@ -83,7 +83,7 @@ kind = 1
 local_position = Vector3(0.04, -0.028, -0.012)
 local_normal = Vector3(0, 0, -1)
 tag = &"board_digital_pwm"
-accepts = Array[StringName]([&"pwm_signal"])
+accepts = Array[StringName]([&"pwm_signal", &"digital_io"])
 
 [sub_resource type="Resource" id="Resource_kyevg"]
 script = ExtResource("2_agxtm")
@@ -92,7 +92,7 @@ kind = 1
 local_position = Vector3(0.04, -0.02, -0.012)
 local_normal = Vector3(0, 0, -1)
 tag = &"board_digital_pwm"
-accepts = Array[StringName]([&"pwm_signal"])
+accepts = Array[StringName]([&"pwm_signal", &"digital_io"])
 
 [sub_resource type="Resource" id="Resource_uklv1"]
 script = ExtResource("2_agxtm")
@@ -212,15 +212,117 @@ local_normal = Vector3(0, 0, -1)
 tag = &"kit_m4"
 accepts = Array[StringName]([&"kit_m4"])
 
+[sub_resource type="Resource" id="Resource_rnche"]
+script = ExtResource("2_agxtm")
+id = &"power_in"
+kind = 1
+local_position = Vector3(-0.05, -0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_sink"
+accepts = Array[StringName]([&"power_source"])
+
+[sub_resource type="Resource" id="Resource_v0ld4"]
+script = ExtResource("2_agxtm")
+id = &"power_out_1"
+kind = 1
+local_position = Vector3(-0.045, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_pbe6u"]
+script = ExtResource("2_agxtm")
+id = &"power_out_2"
+kind = 1
+local_position = Vector3(-0.035, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_qtavp"]
+script = ExtResource("2_agxtm")
+id = &"power_out_3"
+kind = 1
+local_position = Vector3(-0.025, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_4ejtd"]
+script = ExtResource("2_agxtm")
+id = &"power_out_4"
+kind = 1
+local_position = Vector3(-0.015, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_a1d8i"]
+script = ExtResource("2_agxtm")
+id = &"power_out_5"
+kind = 1
+local_position = Vector3(-0.005, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_mr84j"]
+script = ExtResource("2_agxtm")
+id = &"power_out_6"
+kind = 1
+local_position = Vector3(0.005, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_cuf6e"]
+script = ExtResource("2_agxtm")
+id = &"power_out_7"
+kind = 1
+local_position = Vector3(0.015, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_xceu5"]
+script = ExtResource("2_agxtm")
+id = &"power_out_8"
+kind = 1
+local_position = Vector3(0.025, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_3st7v"]
+script = ExtResource("2_agxtm")
+id = &"power_out_9"
+kind = 1
+local_position = Vector3(0.035, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
+[sub_resource type="Resource" id="Resource_hqafc"]
+script = ExtResource("2_agxtm")
+id = &"power_out_10"
+kind = 1
+local_position = Vector3(0.045, 0.03, -0.012)
+local_normal = Vector3(0, 0, -1)
+tag = &"power_source"
+accepts = Array[StringName]([&"power_sink"])
+
 [resource]
 script = ExtResource("3_wvkee")
 id = &"kit_controller_16"
 display_name = "Sixteen-channel controller"
 mesh = ExtResource("1_imkfg")
-ports = Array[ExtResource("2_agxtm")]([SubResource("Resource_8mv84"), SubResource("Resource_s81pw"), SubResource("Resource_m4gci"), SubResource("Resource_pg6wi"), SubResource("Resource_l4fmp"), SubResource("Resource_7r34k"), SubResource("Resource_8no8d"), SubResource("Resource_8pgd2"), SubResource("Resource_0fc5x"), SubResource("Resource_kyevg"), SubResource("Resource_uklv1"), SubResource("Resource_a6x50"), SubResource("Resource_la6k6"), SubResource("Resource_34nhb"), SubResource("Resource_kjd2t"), SubResource("Resource_xjxhe"), SubResource("Resource_r75gw"), SubResource("Resource_uw166"), SubResource("Resource_e4qtf"), SubResource("Resource_qohra"), SubResource("Resource_nivra"), SubResource("Resource_ax2jr"), SubResource("Resource_b8gap"), SubResource("Resource_e4fo7")])
+ports = Array[ExtResource("2_agxtm")]([SubResource("Resource_8mv84"), SubResource("Resource_s81pw"), SubResource("Resource_m4gci"), SubResource("Resource_pg6wi"), SubResource("Resource_l4fmp"), SubResource("Resource_7r34k"), SubResource("Resource_8no8d"), SubResource("Resource_8pgd2"), SubResource("Resource_0fc5x"), SubResource("Resource_kyevg"), SubResource("Resource_uklv1"), SubResource("Resource_a6x50"), SubResource("Resource_la6k6"), SubResource("Resource_34nhb"), SubResource("Resource_kjd2t"), SubResource("Resource_xjxhe"), SubResource("Resource_r75gw"), SubResource("Resource_uw166"), SubResource("Resource_e4qtf"), SubResource("Resource_qohra"), SubResource("Resource_nivra"), SubResource("Resource_ax2jr"), SubResource("Resource_b8gap"), SubResource("Resource_e4fo7"), SubResource("Resource_rnche"), SubResource("Resource_v0ld4"), SubResource("Resource_pbe6u"), SubResource("Resource_qtavp"), SubResource("Resource_4ejtd"), SubResource("Resource_a1d8i"), SubResource("Resource_mr84j"), SubResource("Resource_cuf6e"), SubResource("Resource_xceu5"), SubResource("Resource_3st7v"), SubResource("Resource_hqafc")])
 mass_kg = 0.11
 actuator_min_deg = -140.0
 actuator_max_deg = 140.0
 merge_fixed_connections = true
 physics_frame_priority = 100
 collision_boxes = Array[AABB]([AABB(-0.06, -0.04, -0.016199999, 0.12, 0.08, 0.0202)])
+board_profile_id = "generic-servo"
+needs_power = true
+collision_points = PackedVector3Array()

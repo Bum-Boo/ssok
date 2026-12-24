@@ -31,7 +31,10 @@ class Check:
 
 
 def checks(godot: str, python: str) -> list[Check]:
-    base = [godot, "--headless", "--path", str(PROJECT), "--language", "en", "--fixed-fps", "60"]
+    # Rendering is required, but these acceptance checks do not test hardware audio.
+    common = ["--audio-driver", "Dummy", "--path", str(PROJECT), "--language", "en"]
+    base = [godot, "--headless", *common, "--fixed-fps", "60"]
+    rendered = [godot, *common, "--fixed-fps", "60"]
     result = [Check("import", [godot, "--headless", "--path", str(PROJECT), "--editor", "--import", "--quit"], 300),
               Check("scene-load", base + ["--quit-after", "5"], 60)]
     variants = {
@@ -42,10 +45,27 @@ def checks(godot: str, python: str) -> list[Check]:
         "humanoid_ui_check": [[], ["--modular"]],
     }
     for path in sorted((PROJECT / "tests").glob("*_check.gd")):
+        if path.stem == "camera_evaluator_lifecycle_check":
+            for mode in ("normal_stop", "drive_stop", "teardown", "mode_off",
+                         "app_free", "rebuild", "new_episode", "driving_stop",
+                         "driving_rebuild", "driving_app_free", "driving_new_episode",
+                         "driving_teardown", "driving_mode_off"):
+                result.append(Check(path.stem + "-" + mode,
+                                    rendered + ["--script", str(path), "--", "--lifecycle-mode", mode]))
+            continue
+        if path.stem in {"bridge_stop_owner_check", "agent_camera_rest_check"}:
+            # The idle hold measures ten seconds of physics under a real 60-second decision
+            # watchdog. Use the desktop scheduler so one slow draw can serve several ticks.
+            command = [godot, *common] if path.stem == "agent_camera_rest_check" else rendered
+            result.append(Check(path.stem, command + ["--script", str(path), "--", "--ssok-agent-bridge"]))
+            continue
         for arguments in variants.get(path.stem, [[]]):
             suffix = "-" + "-".join(a.removeprefix("--") for a in arguments) if arguments else ""
             command = base + ["--script", str(path)] + (["--", *arguments] if arguments else [])
             result.append(Check(path.stem + suffix, command))
+        if path.stem in {"agent_camera_loop_check", "agent_goal_ui_check"}:
+            result.append(Check(path.stem + "-rendered", rendered + ["--script", str(path), "--",
+                                                                 "--ssok-agent-bridge", "--screenshots"]))
     python_files = set((PROJECT / "tests").glob("test_*.py"))
     python_files.update((PROJECT / "tests").glob("*_check.py"))
     python_files.update((PROJECT / "tools").rglob("test_*.py"))
@@ -53,7 +73,7 @@ def checks(godot: str, python: str) -> list[Check]:
         if any(part in {"runs", "__pycache__", ".venv", "node_modules"} for part in path.parts):
             continue
         relative = path.relative_to(PROJECT)
-        result.append(Check(str(relative).replace("/", "-"), [python, "-m", "unittest", str(relative), "-v"]))
+        result.append(Check(relative.as_posix().replace("/", "-"), [python, "-m", "unittest", str(relative), "-v"]))
     return result
 
 
@@ -69,11 +89,19 @@ def run(check: Check, output: Path, environment: dict[str, str]) -> dict:
             code = process.wait(timeout=check.timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            os.killpg(process.pid, signal.SIGTERM)
+            if os.name == 'nt':
+                # Kill only this owned tree; retain the failure and reap the child.
+                subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                os.killpg(process.pid, signal.SIGTERM)
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+                if os.name == 'nt':
+                    process.kill()
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
             code = 124
             log.write(f"\nTIMEOUT after {check.timeout} seconds\n")
@@ -113,9 +141,14 @@ def main() -> int:
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--output", type=Path, default=PROJECT / "build/verification")
     parser.add_argument("--match", help="Run selected check names (regular expression); not a full release check")
+    parser.add_argument("--headless-only", action="store_true", help="Skip Godot checks that require a rendered desktop")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
-    selected = [c for c in checks(args.godot, args.python) if not args.match or re.search(args.match, c.name)]
+    selected = [
+        check for check in checks(args.godot, args.python)
+        if (not args.match or re.search(args.match, check.name))
+        and (not args.headless_only or check.command[0] != args.godot or "--headless" in check.command)
+    ]
     if args.list:
         for check in selected:
             print(check.name)
@@ -136,6 +169,9 @@ def main() -> int:
             os.environ.pop(key, None)
         for key in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             os.environ[key] = str(Path(temporary) / key.lower())
+        if os.name == 'nt':
+            os.environ['APPDATA'] = str(Path(temporary) / 'appdata')
+            os.environ['LOCALAPPDATA'] = str(Path(temporary) / 'localappdata')
         os.environ["GODOT"] = args.godot
         os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
         from tools.motion_lab.server import make_server
@@ -145,7 +181,8 @@ def main() -> int:
         server = make_server(service, token, port=0)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        environment = dict(os.environ, SSOK_UI_TEST_URL=f"http://127.0.0.1:{server.server_address[1]}", SSOK_UI_TEST_TOKEN=token)
+        environment = dict(os.environ, SSOK_UI_TEST_URL=f"http://127.0.0.1:{server.server_address[1]}",
+                           SSOK_UI_TEST_TOKEN=token, SSOK_AGENT_TOKEN=secrets.token_urlsafe(32))
         results = []
         try:
             for check in selected:

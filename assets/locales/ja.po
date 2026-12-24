@@ -22,8 +22,7 @@ msgstr "操作：WASD / ゲームパッド移動"
 msgid "Control: Learner code"
 msgstr "操作：自分のコード"
 
-msgid "Run code"
-msgstr "コードを実行"
+
 
 msgid "Stop input / code"
 msgstr "操作 / コードを停止"
@@ -36,12 +35,6 @@ msgstr "パーツ"
 
 msgid "Delete selected"
 msgstr "選択パーツを削除"
-
-msgid "Answer: servo arm"
-msgstr "作例：サーボアーム"
-
-msgid "Answer: biped"
-msgstr "作例：二足ロボット"
 
 msgid "Delete selected part?"
 msgstr "選択したパーツを削除しますか？"
@@ -124,8 +117,8 @@ msgstr "先に削除するパーツをクリックしてください。"
 msgid "answer loaded - the finished servo arm"
 msgstr "作例を読み込みました：完成したサーボアーム"
 
-msgid "Biped loaded - Run mode for WASD / stick movement, or Run code for the stepping example"
-msgstr "二足ロボットを読み込みました：実行モードで WASD / スティック操作、コード実行で足踏みの作例"
+msgid "Biped loaded - Run mode for WASD / stick movement, or “Run” for the stepping example"
+msgstr "二足ロボットを読み込みました：実行モードで WASD / スティック操作、「実行」で足踏みの作例"
 
 msgid "Edit mode - G move / R rotate / X,Y,Z constrain / Esc cancel"
 msgstr "編集モード：G 移動 / R 回転 / X,Y,Z 軸制限 / Esc 取消"
@@ -133,8 +126,8 @@ msgstr "編集モード：G 移動 / R 回転 / X,Y,Z 軸制限 / Esc 取消"
 msgid "W/S forward/back · A/D turn · left stick · Space stop"
 msgstr "W/S 前進・後退 · A/D 旋回 · 左スティック · Space 停止"
 
-msgid "Code control - press Run code; movement inputs are disabled"
-msgstr "コード操作：コード実行を押してください。移動入力は無効です。"
+msgid "Code control - press “Run”; movement inputs are disabled"
+msgstr "コード操作：「実行」を押してください。移動入力は無効です。"
 
 msgid "Input stopped - servos hold their last targets; return to edit mode to reset the robot"
 msgstr "入力停止：サーボは最後の目標を保持します。編集モードに戻るとロボットをリセットします。"
@@ -157,17 +150,14 @@ msgstr "左クリック：選択 · G 移動 / R 回転 · X/Y/Z 軸 · 数値�
 msgid "W/S forward/back · A/D turn · left stick · Space/gamepad A brake · Esc stop input"
 msgstr "W/S 前進・後退 · A/D 旋回 · 左スティック · Space/パッド A ブレーキ · Esc 入力停止"
 
-msgid "Code control · Run code to start · Stop input / code to cancel · Esc stops"
-msgstr "コード操作 · コード実行で開始 · 操作 / コードを停止で取消 · Esc 停止"
+msgid "Code control · “Run” to start · Stop input / code to cancel · Esc stops"
+msgstr "コード操作 · 「実行」で開始 · 操作 / コードを停止で取消 · Esc 停止"
 
 msgid "Choose a control source, then enter Run mode.\nPart dimensions are fixed; G uses mm and R uses degrees."
 msgstr "操作方法を選んで実行モードに入ります。\nパーツの寸法は固定です。G は mm、R は度単位です。"
 
 msgid "Code owns the motors. Keyboard/gamepad control is off."
 msgstr "コードがモーターを制御します。キーボード/ゲームパッド操作は無効です。"
-
-msgid "Load Answer: biped for the movement example."
-msgstr "移動を試すには「作例：二足ロボット」を読み込んでください。"
 
 msgid "Keyboard ready · no gamepad detected"
 msgstr "キーボード準備完了 · ゲームパッド未検出"
@@ -249,9 +239,6 @@ msgstr "探索開始"
 
 msgid "Cancel search"
 msgstr "探索中止"
-
-msgid "Load Answer: biped, configure the bridge, then check the connection."
-msgstr "二足ロボットの作例を読み込み、ブリッジを設定して接続を確認してください。"
 
 msgid "Evaluation history appears here (baseline, then candidates)."
 msgstr "評価履歴がここに表示されます（基準、次に候補）。"
@@ -697,26 +684,17 @@ msgstr "「ロボットにフォーカス」を使うと全体が見えるよ。
 msgid "Drive with WASD"
 msgstr "WASD で操作しよう"
 
-msgid "Load the biped example, choose Control: WASD / gamepad movement on the right, then enable Run mode at the top. Click the 3D view before driving.\n\nW / S moves forward / backward; A / D turns. A gamepad's left stick sends the same commands. Space brakes; Esc or Stop disables input. The experimental biped gait can be slow or drift; other robots need their own joint program."
-msgstr "二足ロボットのサンプルを読み込み、右側で WASD / ゲームパッド移動を選んで、上部の実行モードをオンにしよう。操作の前に 3D ビューをクリックしてね。\n\nW / S で前進・後退、A / D で旋回。ゲームパッドの左スティックも同じ指令を送るよ。Space でブレーキ、Esc または停止で入力を無効化。二足歩行は実験用なので、遅かったり方向がずれたりするよ。別のロボットには専用の関節プログラムが必要だよ。"
-
 msgid "Opening this guide stops code and movement input, not physics. After closing, select WASD control again or toggle Run mode to resume."
 msgstr "このガイドを開くとコードと移動入力は止まるけれど、物理演算は続くよ。閉じた後、WASD 操作を選び直すか実行モードを切り替えると再開できるよ。"
 
 msgid "Run your own servo code"
 msgstr "自分のサーボコードを実行しよう"
 
-msgid "For a first code exercise, load the servo arm example and inspect its program in the Code tab. Run code enables physics and gives your program control of the wired servos.\n\nCode and WASD never drive the robot at the same time. Typing in an editor does not move the robot. Stop cancels the program; return to edit mode to restore the assembled pose."
-msgstr "初めてのコーディング練習にはサーボアームのサンプルを読み込み、コードタブでプログラムを見てみよう。「コード実行」で物理演算がオンになり、プログラムが配線されたサーボを制御するよ。\n\nコードと WASD が同時にロボットを動かすことはないよ。エディタで文字を入力してもロボットは動かないよ。停止でプログラムを中止し、編集モードに戻ると組み立て時の姿勢に戻るよ。"
-
 msgid "The editor supports a small Python-style servo language, not the full Python runtime. Loading an example replaces your current code."
 msgstr "エディタは小さな Python 風サーボ言語に対応しているけれど、完全な Python 実行環境ではないよ。サンプルを読み込むと現在のコードが置き換わるよ。"
 
 msgid "Explore the AI motion lab"
 msgstr "AI 動作ラボを見てみよう"
-
-msgid "Open AI motion lab: Connect checks the optional external bridge; Search sets a goal and trial count; Results compares measured trials. Start with the bridge's mock mode without paid model calls.\n\nLive GPT calls require a server-side API key, model access and explicit paid consent. This searches bounded gait parameters, not model training. Apply a valid best result only in edit mode with the same robot assembly."
-msgstr "AI 動作ラボを開いてみよう。接続で任意の外部ブリッジを確認し、探索で目標と試行回数を設定、結果で測定値を比較するよ。まずは有料モデル呼び出しのないブリッジの mock モードから始めよう。\n\n実際の GPT 呼び出しにはサーバー側の API キー、モデルへのアクセス権、明示的な有料呼び出しへの同意が必要だよ。モデルの訓練ではなく、制限された歩行パラメータの探索だよ。同じロボットの組み立てを保った編集モードでのみ、有効な最良結果を適用できるよ。"
 
 msgid "This guide never connects to a service, starts a trial or grants paid consent. Close it when you are ready to explore."
 msgstr "このガイドがサービスに接続したり、試行を開始したり、有料呼び出しに同意したりすることはないよ。準備ができたら閉じて試してみよう。"
@@ -769,9 +747,6 @@ msgstr "箱を持っているよ。E で離せるよ。停止でも手を離す�
 msgid "Box released under gravity."
 msgstr "箱を離したよ。重力で落下するよ。"
 
-msgid "Answer: humanoid (experimental)"
-msgstr "作例：人型ロボット（実験用）"
-
 msgid "Humanoid loaded. W/S walk, Shift sprint trial, E pick up or release. A/D turning is not supported yet."
 msgstr "人型ロボットを読み込んだよ。W/S で歩行、Shift で走行実験、E で持ち上げ・解放。A/D の旋回はまだ非対応だよ。"
 
@@ -783,9 +758,6 @@ msgstr "人型の物理プロトタイプ\nW/S：歩行 · Shift：走行実験\
 
 msgid "Try the physics humanoid"
 msgstr "物理ベースの人型ロボットを試そう"
-
-msgid "Choose Answer: humanoid (experimental), enable Run mode and click the 3D view. W/S walks; hold Shift for a sprint trial. Gamepad B requests sprint and X interacts. A/D turning is not supported yet.\n\nStand close to the box and press E. The robot crouches, reaches with both arms and grips only after both hands contact the box. Press E again to release it under gravity."
-msgstr "「作例：人型ロボット（実験用）」を選び、実行モードをオンにして 3D ビューをクリックしてね。W/S で歩行、Shift を押しながら走行実験。ゲームパッドの B で走行、X で操作できるよ。A/D の旋回はまだ非対応だよ。\n\n箱の近くで E を押してみよう。ロボットがしゃがんで両腕を伸ばし、両手が箱に触れてからつかむよ。もう一度 E を押すと離し、箱は重力で落下するよ。"
 
 msgid "This is a simplified ten-joint physics prototype, not trained human motion. Sprinting is not stable yet and can fall. Stop, code control or opening this guide releases the box. Reset in edit mode after a fall. AI search still supports only the four-servo biped."
 msgstr "関節 10 個の簡略化した物理プロトタイプで、人の動きを学習したモデルではないよ。走行はまだ不安定で転倒することがあるよ。停止・コード操作への切り替え・ガイド表示で箱を離すよ。転倒後は編集モードでリセットしてね。AI 探索は 4 サーボの二足ロボットのみ対応だよ。"
@@ -1169,7 +1141,7 @@ msgid "Hex nut 4 mm"
 msgstr "六角ナット 4 mm"
 
 msgid "Grip pad 60 × 40 mm"
-msgstr "グリップパッド 60 × 40 mm"
+msgstr "ゴムパッド 60 × 40 mm"
 
 msgid "Servo motor 35 Nm"
 msgstr "サーボモーター 35 Nm"
@@ -1182,12 +1154,6 @@ msgstr "10 チャンネルコントローラー"
 
 msgid "Optical sensor module"
 msgstr "光学センサーモジュール"
-
-msgid "Answer: construction-kit humanoid"
-msgstr "お手本：組立キットのヒューマノイド"
-
-msgid "Answer: kit bridge"
-msgstr "お手本：キットの橋"
 
 msgid "Construction kit"
 msgstr "組立キット"
@@ -1288,8 +1254,8 @@ msgstr "スナップショットを削除しました。"
 msgid "Could not delete this snapshot."
 msgstr "スナップショットを削除できませんでした。"
 
-msgid "Project opened. Code runs only when you press Run code."
-msgstr "プロジェクトを開きました。「コードを実行」を押すまで実行されません。"
+msgid "Project opened. Code runs only when you press “Run”."
+msgstr "プロジェクトを開きました。「実行」を押すまで実行されません。"
 
 msgid "Blocks"
 msgstr "ブロック"
@@ -1348,11 +1314,11 @@ msgstr "このコマンドはボードAPIの範囲外です。コードは変更
 msgid "A block contains an invalid value. Your code is unchanged."
 msgstr "ブロックに無効な値があります。コードは変更されていません。"
 
-msgid "Blocks are ready. Apply them to update the code; Run code starts the robot."
-msgstr "ブロックを用意しました。コードに反映し、「コードを実行」でロボットを動かせます。"
+msgid "Blocks are ready. Apply them to update the code; “Run” starts the robot."
+msgstr "ブロックを用意しました。コードに反映し、「実行」でロボットを動かせます。"
 
-msgid "Code updated. Run code to try your program."
-msgstr "コードを更新しました。実行してプログラムを試してください。"
+msgid "Code updated. Press “Run” to try your program."
+msgstr "コードを更新しました。「実行」を押してプログラムを試してください。"
 
 msgid "Code changed after these blocks were loaded. Read from code before applying."
 msgstr "ブロックの読み込み後にコードが変更されました。反映する前にコードから読み直してください。"
@@ -1390,8 +1356,8 @@ msgstr "Escでコードエディターを離れ、Tabでコントロール間を
 msgid "Build a program from blocks"
 msgstr "ブロックからプログラムを作る"
 
-msgid "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. Run code starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact."
-msgstr "ブロックを開き、コードから読み込むを選びます。角度を変えるか待つブロックを追加し、コードに反映します。コードを実行するとロボットが動きます。反映だけでは自動実行されません。\n\n保存や書き出しには有効な未反映ブロックも含まれます。コードとブロックを別々に編集した場合は競合を解消してから保存してください。未対応のコードはそのまま保持されます。"
+msgid "Open Blocks and choose Read from code. Change an angle or add a Wait block, then Apply blocks to code. “Run” starts the robot; applying blocks never starts it automatically.\n\nSaving or exporting also includes valid unapplied blocks. If code and blocks were edited independently, resolve the conflict before saving. Unsupported code is kept intact."
+msgstr "ブロックを開き、コードから読み込むを選びます。角度を変えるか待つブロックを追加し、コードに反映します。「実行」するとロボットが動きます。反映だけでは自動実行されません。\n\n保存や書き出しには有効な未反映ブロックも含まれます。コードとブロックを別々に編集した場合は競合を解消してから保存してください。未対応のコードはそのまま保持されます。"
 
 msgid "Use Tab and Shift + Tab to move between controls. Esc leaves the code editor and closes dialogs. Robot controls pause while a UI control has focus."
 msgstr "TabとShift + Tabでコントロール間を移動します。Escでコードエディターを離れるかダイアログを閉じます。UIにフォーカスがある間、ロボット操作は停止します。"
@@ -1416,9 +1382,6 @@ msgstr "トルク制限マイクロサーボ"
 
 msgid "Sixteen-channel controller"
 msgstr "16チャンネルコントローラー"
-
-msgid "Answer: learned biped"
-msgstr "例：学習済み二足歩行"
 
 msgid "Learned biped loaded. Choose Run mode, then hold W to walk forward."
 msgstr "歩行学習済み二足ロボットを読み込みました。実行モードで W を押し続けると前進します。"
@@ -1476,50 +1439,11 @@ msgstr "各軸の部品座標は作業スペースの原点から100 m以内に�
 msgid "Raise the flag"
 msgstr "旗を上げよう"
 
-msgid "Try the flag mission"
-msgstr "旗を上げてみる"
-
-msgid "Connect the arm to the servo. You can start with the finished example."
-msgstr "アームをサーボにつなぎましょう。完成例から始めてもかまいません。"
-
-msgid "Load servo arm"
-msgstr "サーボアームを読み込む"
-
-msgid "Connect the servo to a board pin. The program uses your actual wiring."
-msgstr "サーボをボードのピンにつなぎましょう。プログラムは実際の配線に従って動きます。"
-
-msgid "Run the code. Watch the flag move down and return to its mark."
-msgstr "コードを実行し、旗が下がってから目標の高さに戻るか見ましょう。"
-
-msgid "The flag is moving. The real arm position decides success."
-msgstr "旗が動いています。実際のアームの位置で成功を判定します。"
-
-msgid "The flag reached its mark and stayed there. Change one angle and try again."
-msgstr "旗が目標の高さに達し、その位置を保ちました。角度を一つ変えて、もう一度試しましょう。"
-
 msgid "Try again"
 msgstr "もう一度試す"
 
-msgid "Build a small robot, wire its motor, and raise the flag."
-msgstr "小さなロボットを作り、モーターをつないで旗を上げましょう。"
-
-msgid "The flag has not reached its mark. Change an angle and try again."
-msgstr "旗がまだ目標の高さに届いていません。角度を変えて、もう一度試しましょう。"
-
-msgid "Raise a flag with your robot."
-msgstr "ロボットで旗を上げよう。"
-
-msgid "Start with the servo arm, or build your own from the parts library."
-msgstr "サーボアームから始めるか、パーツ一覧から選んで自分で組み立てましょう。"
-
-msgid "Try the servo arm"
-msgstr "サーボアームで始める"
-
 msgid "Add ':' after the condition."
 msgstr "条件の後にコロン（:）を付けてください。"
-
-msgid "Build this arm yourself"
-msgstr "自分でアームを組み立てる"
 
 msgid "Build your own solution. Success uses measured results."
 msgstr "自分の方法で解いてみましょう。実際の動きで成功を判定します。"
@@ -1842,26 +1766,14 @@ msgstr "試行を停止しました。組み立てとコードは保持されて
 msgid "Servo angle"
 msgstr "サーボの角度"
 
-msgid "Raise the flag up to the green line."
-msgstr "旗を緑の線まで上げよう。"
-
-msgid "The castle flag is lying down. Turn the servo so the arm lifts the flag up to the green line."
-msgstr "お城の旗が倒れています。サーボを回して、アームで旗を緑の線まで持ち上げよう。"
-
 msgid "Change the angle in the servo block."
 msgstr "サーボのブロックの角度を変えよう。"
 
-msgid "Press Run code."
-msgstr "「コードを実行」を押そう。"
-
-msgid "Keep the flag on the green line for one second."
-msgstr "旗を緑の線に1秒とどめよう。"
+msgid "Press “Run”."
+msgstr "「実行」を押そう。"
 
 msgid "0 degrees keeps the arm down. Try a bigger angle, like 90."
 msgstr "0度だとアームは下がったままです。90のような大きい角度を試そう。"
-
-msgid "Flag height"
-msgstr "旗の高さ"
 
 msgid "Motor power and time"
 msgstr "モーターの力と時間"
@@ -1965,20 +1877,11 @@ msgstr "課題をひとつずつクリアしよう。"
 msgid "Free building"
 msgstr "自由に作る"
 
-msgid "Build anything with every part. You can turn it into a challenge."
-msgstr "すべての部品で自由に作れます。作品を課題にもできます。"
+msgid "Build anything with every part. Open saved projects and examples from Help."
+msgstr "すべての部品で自由に作れます。保存したプロジェクトと作例は「ヘルプ」から開けます。"
 
-msgid "Explore examples"
-msgstr "作例を見る"
-
-msgid "Try finished robots: arms, walkers and humanoids."
-msgstr "完成したロボットを動かしてみよう。アーム、歩くロボット、人型ロボットがあります。"
-
-msgid "Open my project"
-msgstr "マイプロジェクトを開く"
-
-msgid "Continue a saved build."
-msgstr "保存した作品の続きを作ろう。"
+msgid "AI camera"
+msgstr "AI カメラ"
 
 msgid "Pick a stage. Each one has its own place, goal and robot."
 msgstr "ステージを選ぼう。ステージごとに場所と目標、ロボットが違います。"
@@ -2004,53 +1907,14 @@ msgstr "準備中のステージ"
 msgid "This stage is not ready yet."
 msgstr "このステージはまだ準備中です。"
 
-msgid "Examples"
-msgstr "作例"
-
-msgid "Open a finished robot, run it, then change it."
-msgstr "完成したロボットを開いて動かし、変えてみよう。"
-
-msgid "Servo arm"
-msgstr "サーボアーム"
-
-msgid "One servo lifts an arm. The simplest robot to read."
-msgstr "サーボ1つでアームを持ち上げます。いちばん読みやすいロボットです。"
-
-msgid "Biped"
-msgstr "二足ロボット"
-
-msgid "Two legs, four servos. Drive it with WASD."
-msgstr "脚2本とサーボ4つ。WASDで動かします。"
-
-msgid "Humanoid (experimental)"
-msgstr "人型ロボット（実験用）"
-
-msgid "Walks and picks up a box. Movement is still unstable."
-msgstr "歩いて箱を拾います。動きはまだ不安定です。"
-
 msgid "Construction-kit humanoid"
 msgstr "組み立てキットの人型ロボット"
 
-msgid "Built only from kit beams, plates and fasteners."
-msgstr "キットの梁と板、留め具だけで作りました。"
-
-msgid "Kit bridge"
-msgstr "キットの橋"
-
-msgid "The same kit parts, assembled into a bridge."
-msgstr "同じキット部品で橋を組み立てました。"
-
-msgid "Learned biped"
-msgstr "学習した二足ロボット"
-
-msgid "Walks with a learned policy. Hold W."
-msgstr "学習した動きで歩きます。Wを押し続けよう。"
-
-msgid "Open"
-msgstr "開く"
-
 msgid "Loading..."
 msgstr "読み込み中..."
+
+msgid "Could not load the workshop. Check your connection and try again."
+msgstr "作業室を読み込めませんでした。インターネット接続を確認して、もう一度お試しください。"
 
 msgid "Hint"
 msgstr "ヒント"
@@ -2058,8 +1922,8 @@ msgstr "ヒント"
 msgid "Show the mission again"
 msgstr "ミッションをもう一度見る"
 
-msgid "Press Run code to try it."
-msgstr "「コードを実行」を押して試そう。"
+msgid "Press “Run” to try it."
+msgstr "「実行」を押して試そう。"
 
 msgid "Start"
 msgstr "スタート"
@@ -2103,14 +1967,14 @@ msgstr "ステージ一覧に戻る"
 msgid "Read the mission, then change the program."
 msgstr "ミッションを読んで、プログラムを変えてみよう。"
 
-msgid "Change the program, then press Run code."
-msgstr "プログラムを変えてから「コードを実行」を押そう。"
+msgid "Change the program, then press “Run”."
+msgstr "プログラムを変えてから「実行」を押そう。"
 
 msgid "Free building: add parts from the library, wire them, then program your robot."
 msgstr "自由制作: 部品を出して配線し、ロボットのプログラムを作ろう。"
 
-msgid "Robot reset. Change the program, then press Run code."
-msgstr "ロボットを元に戻しました。プログラムを変えてから「コードを実行」を押そう。"
+msgid "Robot reset. Change the program, then press “Run”."
+msgstr "ロボットを元に戻しました。プログラムを変えてから「実行」を押そう。"
 
 msgid "Stage cleared, but progress could not be saved."
 msgstr "ステージはクリアしましたが、記録を保存できませんでした。"
@@ -2123,3 +1987,2318 @@ msgstr "目標に届く前にプログラムが終わりました。変えても
 
 msgid "Reset robot"
 msgstr "最初に戻す"
+
+
+msgid "AI"
+msgstr "AI"
+
+msgid "Stop the robot now."
+msgstr "ロボットを今すぐ止めます。"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Enable"
+msgstr "有効化"
+
+msgid "Mount the virtual camera on the current robot."
+msgstr "今のロボットに仮想カメラを取り付けます。"
+
+msgid "Capture"
+msgstr "撮影"
+
+msgid "Capture one camera frame."
+msgstr "カメラ画像を1枚撮影します。"
+
+msgid "Forward"
+msgstr "前進"
+
+msgid "Drive forward 20 ticks, then stop."
+msgstr "20ティック前進して止まります。"
+
+msgid "Camera"
+msgstr "カメラ"
+
+msgid "Virtual sensor fixture on the robot, not a catalog part."
+msgstr "ロボットに付けた仮想センサーです。部品カタログの部品ではありません。"
+
+msgid "Image SHA-256"
+msgstr "画像 SHA-256"
+
+msgid "Agent summary"
+msgstr "エージェントの要約"
+
+msgid "Written by the agent, not an observed result."
+msgstr "エージェントが書いた文章で、観測した結果ではありません。"
+
+msgid "Last tool call"
+msgstr "最後のツール呼び出し"
+
+msgid "Recent events, newest first"
+msgstr "最近のイベント（新しい順）"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Settling"
+msgstr "安定待ち"
+
+msgid "Ready"
+msgstr "準備完了"
+
+msgid "Driving"
+msgstr "走行中"
+
+msgid "Capturing"
+msgstr "撮影中"
+
+msgid "Stopped"
+msgstr "停止済み"
+
+msgid "Fault"
+msgstr "異常"
+
+msgid "Unknown state: %s"
+msgstr "不明な状態: %s"
+
+msgid "Desktop only. The AI camera is not available on Web."
+msgstr "デスクトップ版のみです。Web では AI カメラを使えません。"
+
+msgid "Fault. Enable again to retry."
+msgstr "異常が起きました。有効化し直すと再試行できます。"
+
+msgid "Fault: %s. Enable again to retry."
+msgstr "異常: %s。有効化し直すと再試行できます。"
+
+msgid "Needs a robot with two wired DC wheels."
+msgstr "配線済みの DC ホイールが2つあるロボットが必要です。"
+
+msgid "Enable to mount the virtual camera on the current robot."
+msgstr "有効化すると今のロボットに仮想カメラを取り付けます。"
+
+msgid "Settling. Wait for the robot to rest."
+msgstr "安定待ちです。ロボットが静止するまで待ちます。"
+
+msgid "Capturing a frame."
+msgstr "画像を撮影中です。"
+
+msgid "Driving forward. Stop is always available."
+msgstr "前進中です。停止はいつでも押せます。"
+
+msgid "Ready. Forward drives %d ticks, then stops."
+msgstr "準備完了です。前進は %d ティック進んで止まります。"
+
+msgid "Capture a frame before moving."
+msgstr "動かす前に画像を撮影してください。"
+
+msgid "Stopped. Capture a frame or Enable again."
+msgstr "停止しました。撮影するか、もう一度有効化します。"
+
+msgid "External agent bridge: listening on this computer."
+msgstr "外部エージェントブリッジ: このコンピューターで待機中です。"
+
+msgid "External agent bridge: off. The camera works without it."
+msgstr "外部エージェントブリッジ: オフ。カメラはブリッジなしでも使えます。"
+
+msgid "No frame yet. Capture to see the robot camera."
+msgstr "まだ画像がありません。撮影するとロボットのカメラが見えます。"
+
+msgid "Frame %s could not be decoded."
+msgstr "フレーム %s を読み込めませんでした。"
+
+msgid "Captured frame %s at tick %s"
+msgstr "フレーム %s（%s ティック目に撮影）"
+
+msgid "Frame bytes do not match the reported hash."
+msgstr "画像データが報告されたハッシュと一致しません。"
+
+msgid "No agent decision yet."
+msgstr "エージェントの判断はまだありません。"
+
+msgid "No tool call yet."
+msgstr "ツール呼び出しはまだありません。"
+
+msgid "No events yet."
+msgstr "イベントはまだありません。"
+
+
+msgid "Reported receipt from %s: no image"
+msgstr "%s からの受信報告: 画像なし"
+
+msgid "Reported receipt from %s: image %s matches the frame shown. This does not prove it was sent or read."
+msgstr "%s からの受信報告: 画像 %s は表示中のフレームと一致します。送信や読み取りを証明するものではありません。"
+
+msgid "Reported receipt from %s: image %s does not match the frame shown"
+msgstr "%s からの受信報告: 画像 %s は表示中のフレームと一致しません"
+
+msgid "No summary was reported."
+msgstr "要約は報告されていません。"
+
+msgid "Goal"
+msgstr "目標"
+
+msgid "Run with AI"
+msgstr "AIで実行"
+
+msgid "Send this goal to the connected AI operator."
+msgstr "この目標を接続中のAIオペレーターに送信します。"
+
+msgid "Per run: up to %d actions, %d camera frames and %d seconds. Usage counts toward that ChatGPT account; the CLI sets no fixed cost or request cap."
+msgstr "1回の実行につき最大%d回の動作、%d枚のカメラ画像、%d秒までです。使用量はそのChatGPTアカウントに計上され、CLIには固定の費用やリクエスト上限はありません。"
+
+msgid "Goal sent. Waiting for the operator."
+msgstr "目標を送信しました。オペレーターを待っています。"
+
+msgid "Running the goal. Stop is always available."
+msgstr "目標を実行中です。停止はいつでも使えます。"
+
+msgid "AI operator: connected."
+msgstr "AIオペレーター：接続中"
+
+msgid "AI operator: not connected."
+msgstr "AIオペレーター：未接続"
+
+msgid "Goal run ended. Check the camera frame for the result."
+msgstr "目標の実行が終わりました。結果はカメラ画像で確認してください。"
+
+msgid "Goal run stopped."
+msgstr "目標の実行を停止しました。"
+
+msgid "Goal run reached its limit and stopped."
+msgstr "目標の実行が上限に達して停止しました。"
+
+msgid "Goal run failed. Check the recent events."
+msgstr "目標の実行に失敗しました。最近のイベントを確認してください。"
+
+msgid "Operator disconnected during the run."
+msgstr "実行中にオペレーターとの接続が切れました。"
+
+msgid "Run with AI sends this goal to the connected operator, which requests %s from OpenAI with its existing Codex ChatGPT login. Sent: the goal, camera PNGs, public frame context, short visual summaries and tool results."
+msgstr "「AIで実行」はこの目標を接続済みのオペレーターに送り、オペレーターは既存の Codex ChatGPT ログインで OpenAI に %s を要求します。送信内容：目標、カメラ PNG、公開フレーム情報、簡潔な視覚要約、ツール結果。"
+
+msgid "Run with AI asks the connected operator to request %s from OpenAI with its existing Codex ChatGPT login. Sent: the goal, camera PNGs, public frame context, short summaries and tool results."
+msgstr "AIで実行すると、接続中のオペレーターが既存の Codex ChatGPT ログインで OpenAI に %s をリクエストします。送信内容: 目標、カメラ PNG、公開フレーム情報、短い要約、ツール結果。"
+
+msgid "Per run: up to %d actions, %d images and %d seconds. Usage counts toward that ChatGPT account, with no fixed cost or model-request cap."
+msgstr "1回の実行: 最大 %d 回の操作、%d 枚の画像、%d 秒。使用量はその ChatGPT アカウントに計上され、固定費用やモデルリクエストの上限はありません。"
+
+msgid "Assemble"
+msgstr "組み立て"
+
+msgid "Wire"
+msgstr "配線"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Place parts on the workbench."
+msgstr "作業台にパーツを置こう。"
+
+msgid "Connect the motors to board pins."
+msgstr "モーターをボードのピンにつなごう。"
+
+msgid "Edit the blocks or code."
+msgstr "ブロックやコードを変えよう。"
+
+msgid "Press “Run” and watch the goal marker."
+msgstr "「実行」を押して目標マーカーを見よう。"
+
+msgid "Help"
+msgstr "ヘルプ"
+
+msgid "Press “Run” to measure the goal."
+msgstr "「実行」を押すと目標値を測定します。"
+
+msgid "Measurement unavailable"
+msgstr "測定できません"
+
+msgid "%s: %s; hold %.1f / %.1f s"
+msgstr "%s: %s、保持 %.1f / %.1f 秒"
+
+msgid "Remaining: %.2f m"
+msgstr "残り: %.2f m"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Wall contact"
+msgstr "壁との接触"
+
+msgid "Beginner"
+msgstr "初級"
+
+msgid "Intermediate"
+msgstr "中級"
+
+msgid "Advanced"
+msgstr "上級"
+
+msgid "Free building (Lab)"
+msgstr "自由制作 (Lab)"
+
+msgid "Build, wire and program your own robot."
+msgstr "自分のロボットを組み立て、配線してプログラムしよう。"
+
+msgid "Open Lab"
+msgstr "Labを開く"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Now"
+msgstr "いまやること"
+
+msgid "Target: at least %.3f m"
+msgstr "目標: %.3f m以上"
+
+msgid "Target: %.3f–%.3f m"
+msgstr "目標: %.3f–%.3f m"
+
+msgid "Assembly height: %.3f m"
+msgstr "組み立て時の高さ: %.3f m"
+
+msgid "Link sensor"
+msgstr "センサー接続"
+
+msgid "Drive motor"
+msgstr "モーター駆動"
+
+msgid "%s: %s / Target: %s"
+msgstr "%s: %s / 目標: %s"
+
+msgid "Hold: %.1f / %.1f s"
+msgstr "維持: %.1f / %.1f 秒"
+
+msgid "Target: %s (%s)"
+msgstr "目標: %s（%s）"
+
+msgid "%s / Target: %s"
+msgstr "%s / 目標: %s"
+# Functional parts and block names (work B).
+msgid "Repeat range"
+msgstr "回数を指定して繰り返す"
+
+# Functional parts and block names (work B).
+msgid "Break loop"
+msgstr "繰り返しを抜ける"
+
+# Functional parts and block names (work B).
+msgid "Motor forward"
+msgstr "モーター前進"
+
+# Functional parts and block names (work B).
+msgid "Motor backward"
+msgstr "モーター後退"
+
+# Functional parts and block names (work B).
+msgid "Sensor value"
+msgstr "センサー値"
+
+# Functional parts and block names (work B).
+msgid "Passive hinge"
+msgstr "受動ヒンジ"
+
+# Functional parts and block names (work B).
+msgid "Wheel 40 mm"
+msgstr "車輪 40 mm"
+
+# Functional parts and block names (work B).
+msgid "Wheel 90 mm"
+msgstr "車輪 90 mm"
+
+# Functional parts and block names (work B).
+msgid "Weight 100 g"
+msgstr "おもり 100 g"
+
+# Functional parts and block names (work B).
+msgid "Weight 300 g"
+msgstr "おもり 300 g"
+
+msgid "Task flag"
+msgstr "課題の旗"
+
+msgid "Show solution"
+msgstr "解答を見る"
+
+msgid "Build from scratch"
+msgstr "最初から作る"
+
+msgid "Cleared with solution"
+msgstr "解答でクリア"
+
+msgid "Replace your assembly and code with the author solution?"
+msgstr "今の組み立てとコードを解答に置き換えますか？"
+
+msgid "Clear this stage's assembly and code and start from an empty workbench?"
+msgstr "このステージの組み立てとコードを消して、空の作業台から始めますか？"
+
+msgid "Look at the environment, choose parts and build a robot to solve the challenge."
+msgstr "環境を見て部品を選び、ロボットを作って課題を解こう。"
+
+msgid "Author solution loaded. Try it, then build your own."
+msgstr "解答を読み込みました。試してから自分のロボットを作ろう。"
+
+msgid "Could not save this stage. Your build is kept here. Try again before leaving."
+msgstr "ステージを保存できませんでした。組み立ては残っています。出る前にもう一度保存してください。"
+
+msgid "Build a robot and attach the task flag. Raise it to the green line using your own mechanism."
+msgstr "ロボットを作って課題の旗を取り付けよう。自分の仕組みで緑の線まで上げよう。"
+
+msgid "Attach a board, servo, arm and task flag, or design another mechanism."
+msgstr "ボード・サーボ・アーム・旗を取り付けよう。別の仕組みでも大丈夫。"
+
+msgid "Wire the servo to a board pin, then use that pin in Servo(...). Try changing its angle."
+msgstr "サーボをボードのピンに配線し、Servo(...)で同じピンを使って角度を変えよう。"
+
+msgid "Move every part of your robot past the checkered finish line."
+msgstr "ロボットの全部品を市松模様のゴールラインの先へ動かそう。"
+
+msgid "Build your own moving robot. Every part must cross the finish line; tipping over is allowed."
+msgstr "動くロボットを作ろう。全部品がゴールを越えれば、倒れても大丈夫。"
+
+msgid "Attach a board, motor driver, motors and wheels to a chassis."
+msgstr "車体にボード・モータードライバー・モーター・車輪を取り付けよう。"
+
+msgid "Wire board pins to the driver and the driver to the motors. Use those pins in your code."
+msgstr "ボードのピンをドライバーへ、ドライバーをモーターへ配線し、コードでも同じピンを使おう。"
+
+msgid "Build a robot that stops 5 to 10 cm from the wall. Any mechanism works; touching the wall does not count."
+msgstr "壁の5〜10 cm手前で止まるロボットを作ろう。仕組みは自由。壁に触れるとクリアできないよ。"
+
+msgid "Build a moving robot; add a distance sensor if you want."
+msgstr "動くロボットを作ろう。距離センサーを付けてもいいよ。"
+
+msgid "A wired distance sensor can help. The goal measures your nearest part, not the sensor reading."
+msgstr "距離センサーを配線すると便利。判定はセンサー値ではなく壁に一番近い部品で行うよ。"
+
+msgid "Wire the actuator to board pins."
+msgstr "動かす部品をボードのピンに配線しよう。"
+
+msgid "Write code using your wired pins, then press “Run”."
+msgstr "配線したピンでコードを書き、「実行」を押そう。"
+
+msgid "Press “Run” and keep the flag on the green line for one second."
+msgstr "「実行」を押して、旗を緑の線より上で1秒間保とう。"
+
+msgid "Press “Run” and move every part past the checkered line."
+msgstr "「実行」を押して、全部品を市松模様の線の先へ動かそう。"
+
+msgid "Press “Run” and stay still inside the yellow zone."
+msgstr "「実行」を押して、黄色いゾーンで止まろう。"
+
+msgid "Pick a stage. Build your own robot to reach its goal."
+msgstr "ステージを選び、自分のロボットで目標を達成しよう。"
+
+msgid "Robot reset. Change your build or code, then press “Run”."
+msgstr "ロボットを戻しました。組み立てやコードを変えて「実行」を押そう。"
+
+msgid "Gear reducer 1:2"
+msgstr "減速ギア 1:2"
+
+msgid "Gear reducer 1:3"
+msgstr "減速ギア 1:3"
+
+msgid "Axle 8 × 40 mm"
+msgstr "車軸 8 × 40 mm"
+
+msgid "Reflectance line sensor"
+msgstr "反射型ラインセンサー"
+
+msgid "Environment: black line straight"
+msgstr "環境: 黒い直線"
+
+msgid "Environment: black line corner"
+msgstr "環境: 黒い曲がり角"
+
+msgid "Workbench objects"
+msgstr "作業台の物"
+
+msgid "Connect line sensor"
+msgstr "ラインセンサーを接続"
+
+msgid "Read reflected light"
+msgstr "反射光を読む"
+
+msgid "Detect dark line"
+msgstr "黒い線を検出"
+
+msgid "Contact button"
+msgstr "接触ボタン"
+
+msgid "Connect contact button"
+msgstr "接触ボタンを接続"
+
+msgid "Read button contact"
+msgstr "ボタンの接触を読む"
+
+msgid "Signal LED"
+msgstr "表示 LED"
+
+msgid "Connect LED"
+msgstr "LED を接続"
+
+msgid "Turn LED on"
+msgstr "LED を点灯"
+
+msgid "Turn LED off"
+msgstr "LED を消灯"
+
+msgid "Set LED brightness"
+msgstr "LED の明るさを設定"
+
+msgid "Use LED brightness from 0 to 1."
+msgstr "LED の明るさは 0～1 で入力してください。"
+
+msgid "Environment: ramp 10°"
+msgstr "環境: スロープ 10°"
+
+msgid "Environment: ramp 20°"
+msgstr "環境: スロープ 20°"
+
+msgid "Environment: ball 40 mm"
+msgstr "環境: ボール 40 mm"
+
+msgid "Environment: cup"
+msgstr "環境: カップ"
+
+msgid "Environment"
+msgstr "環境"
+
+msgid "Drag a part onto a hole to attach it"
+msgstr "部品を穴へドラッグして取り付けましょう"
+
+msgid "Line up a hole and click to attach. R rotates, Tab picks another hole."
+msgstr "穴を合わせてクリックすると取り付けられます。R で回転し、Tab で別の穴を選びます。"
+
+msgid "Place it on the floor, or move it over a part to attach."
+msgstr "床に置くか、別の部品の上へ動かして取り付けましょう。"
+
+msgid "This spot is blocked. Try another hole."
+msgstr "ここには取り付けられません。別の穴を試しましょう。"
+
+msgid "This part has no matching hole here. Try the floor or another part."
+msgstr "この部品には合う穴がありません。床か別の部品に置きましょう。"
+
+msgid "Attached at %d holes."
+msgstr "%d か所の穴に取り付けました。"
+
+msgid "Placed on the floor."
+msgstr "床に置きました。"
+
+msgid "Moving %s. Pick a hole to attach it again."
+msgstr "%s を移動しています。穴を選んで取り付け直しましょう。"
+
+msgid "Placement cancelled."
+msgstr "取り付けをキャンセルしました。"
+
+msgid "Place and turn parts"
+msgstr "部品を取り付けて回す"
+
+msgid "Start in Lab with an empty workbench. Drag a plate from the tray onto the floor, then drag a beam onto one of its holes. The same 20 mm-pitch beams, plates and brackets can form many different structures."
+msgstr "Lab の空の作業台で始めましょう。トレイからプレートを床へドラッグし、梁をプレートの穴へドラッグします。同じ 20 mm 穴ピッチの梁、プレート、ブラケットから、さまざまな構造を作れます。"
+
+msgid "In edit mode, find a part in the tray and drag it onto a hole. You can also click a tray part, then click the 3D view to place it. A preview shows where it will attach.\n\nMechanical connections hold parts together. Electrical connections map servos to board pins; code must use the pins actually wired in your robot."
+msgstr "編集モードでトレイの部品を見つけ、穴へドラッグしましょう。トレイの部品をクリックしてから 3D ビューをクリックして置くこともできます。取り付け位置はプレビューで確認できます。\n\n機械接続は部品を固定します。電気接続はサーボとボードのピンをつなぎます。コードでは実際に配線したピンを使いましょう。"
+
+msgid "While placing, R or the wheel turns the part by 90 degrees. Shift + R turns the other way. Tab picks another anchor hole; F flips to the other face. Click to attach. Esc or right-click cancels.\n\nDrag a placed part to attach it somewhere else. Cancelling restores its original position and connections."
+msgstr "取り付け中は R またはホイールで部品を 90 度ずつ回します。Shift + R で逆方向に回します。Tab で別の基準穴を選び、F で反対の面に切り替えます。クリックで取り付け、Esc または右クリックでキャンセルします。\n\n置いた部品をドラッグして別の場所に取り付け直せます。キャンセルすると元の位置と接続に戻ります。"
+
+msgid "Construction-kit humanoid loaded. Select a part to inspect its holes."
+msgstr "組立キットのヒューマノイドを読み込みました。部品を選んで穴を確認しましょう。"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Motion"
+msgstr "動き"
+
+msgid "Sensors"
+msgstr "センサー"
+
+msgid "Beam 60 mm"
+msgstr "梁 60 mm"
+
+msgid "Beam 100 mm"
+msgstr "梁 100 mm"
+
+msgid "Beam 140 mm"
+msgstr "梁 140 mm"
+
+msgid "Beam 180 mm"
+msgstr "梁 180 mm"
+
+msgid "Beam 240 mm"
+msgstr "梁 240 mm"
+
+msgid "Beam 260 mm"
+msgstr "梁 260 mm"
+
+msgid "Plate 60 × 40 mm"
+msgstr "板 60 × 40 mm"
+
+msgid "Plate 60 × 60 mm"
+msgstr "板 60 × 60 mm"
+
+msgid "Plate 80 × 60 mm"
+msgstr "板 80 × 60 mm"
+
+msgid "Plate 120 × 80 mm"
+msgstr "板 120 × 80 mm"
+
+msgid "Plate 160 × 60 mm"
+msgstr "板 160 × 60 mm"
+
+msgid "Plate 220 × 120 mm"
+msgstr "板 220 × 120 mm"
+
+msgid "L bracket 60 × 40 mm"
+msgstr "L 金具 60 × 40 mm"
+
+msgid "Ball 40 mm"
+msgstr "環境: ボール 40 mm"
+
+msgid "Battery Holder 4xAA (switch)"
+msgstr "電池ホルダー 単3×4（スイッチ付き）"
+
+msgid "Battery switch on"
+msgstr "電池スイッチ オン"
+
+msgid "There is no battery. Add a battery holder and connect it to the board."
+msgstr "電池がありません。電池ホルダーを置いてボードにつなぎましょう。"
+
+msgid "The battery switch is off. Turn it on in the Wiring tab."
+msgstr "電池スイッチがオフです。配線タブでオンにしましょう。"
+
+msgid "%s has no power. Connect its power port to the battery or to a powered part."
+msgstr "%sに電源が届いていません。電源ポートを電池か、電源が入っている部品につなぎましょう。"
+
+msgid "%s gets no power because the part feeding it has none."
+msgstr "%sに電源を送る部品に電源がありません。先にその部品を電池につなぎましょう。"
+
+msgid "Hide panels"
+msgstr "パネルを隠す"
+
+msgid "Show panels"
+msgstr "パネルを表示"
+
+msgid "Connect what still needs a wire"
+msgstr "まだつないでいないポートをつなぎます"
+
+msgid "Pick a port, then where it connects. Wiring keeps your parts in place."
+msgstr "ポートを選び、つなぐ先を選びます。配線しても部品の位置は変わりません。"
+
+msgid "Port to connect"
+msgstr "つなぐポート"
+
+msgid "Connects to"
+msgstr "つなぐ先"
+
+msgid "No power yet: %s"
+msgstr "まだ電源がありません: %s"
+
+msgid "Power"
+msgstr "電源"
+
+msgid "Motor power"
+msgstr "モーター電源"
+
+msgid "Power out %s"
+msgstr "電源出力 %s"
+
+msgid "Power out"
+msgstr "電源出力"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "Trigger"
+msgstr "トリガー"
+
+msgid "Echo"
+msgstr "エコー"
+
+msgid "Pin %s"
+msgstr "ピン %s"
+
+msgid "Input %s"
+msgstr "入力 %s"
+
+msgid "Motor output %s"
+msgstr "モーター出力 %s"
+
+msgid "Everything is connected"
+msgstr "すべてつなぎました"
+
+msgid "Real part: %s"
+msgstr "実際の部品: %s"
+
+msgid "Source: %s"
+msgstr "出典: %s"
+
+msgid "Input voltage"
+msgstr "入力電圧"
+
+msgid "PWM pins"
+msgstr "PWMピン"
+
+msgid "Analog inputs"
+msgstr "アナログ入力"
+
+msgid "Supply voltage"
+msgstr "電源電圧"
+
+msgid "Logic level"
+msgstr "信号電圧"
+
+msgid "Power for accessories"
+msgstr "外部に出せる電流"
+
+msgid "Motor supply"
+msgstr "モーター電源"
+
+msgid "Logic supply"
+msgstr "ロジック電源"
+
+msgid "Continuous current"
+msgstr "連続電流"
+
+msgid "Peak current"
+msgstr "ピーク電流"
+
+msgid "No-load current"
+msgstr "無負荷電流"
+
+msgid "Stall current"
+msgstr "ストール電流"
+
+msgid "No-load speed"
+msgstr "無負荷回転数"
+
+msgid "Current"
+msgstr "電流"
+
+msgid "Range"
+msgstr "測定距離"
+
+msgid "Forward voltage"
+msgstr "順方向電圧"
+
+msgid "Maximum LED current"
+msgstr "LED最大電流"
+
+msgid "Nominal voltage"
+msgstr "公称電圧"
+
+msgid "Current per I/O pin"
+msgstr "I/O ピンあたりの電流"
+
+msgid "3.3 V pin maximum current"
+msgstr "3.3 V ピンの最大電流"
+
+msgid "Alkaline pack nominal voltage"
+msgstr "アルカリ電池パックの公称電圧"
+
+msgid "NiMH pack nominal voltage"
+msgstr "NiMH 電池パックの公称電圧"
+
+msgid "See-through frame"
+msgstr "フレームを透かす"
+
+msgid "Make beams and plates see-through while this tab is open"
+msgstr "このタブを開いている間、ビームとプレートを半透明にします"
+
+msgid "Thick orange wires carry power. Thin blue wires carry signals. Red marks a port with a problem."
+msgstr "太いオレンジの線は電源、細い青の線は信号を運びます。赤い印は問題のあるポートです。"
+
+msgid "Battery, board and LED"
+msgstr "電池・ボード・LED"
+
+msgid "Motors and wheels"
+msgstr "モーターと車輪"
+
+msgid "Distance sensor and condition blocks"
+msgstr "距離センサーと条件ブロック"
+
+msgid "Every beginner part, with building, wiring and code together"
+msgstr "初級のすべての部品、組み立て・配線・コードを一緒に"
+
+msgid "Closing a circuit"
+msgstr "回路をつなぐ"
+
+msgid "Open the Wiring tab."
+msgstr "配線タブを開こう。"
+
+msgid "Connect the battery to the board's power input."
+msgstr "電池をボードの電源入力につなごう。"
+
+msgid "Check that the battery switch is on."
+msgstr "電池のスイッチがオンか確かめよう。"
+
+msgid "Press “Run” and keep the LED lit for one second."
+msgstr "「実行」を押して LED を 1 秒間光らせよう。"
+
+msgid "Power flows from the battery to the board. Connect them in the Wiring tab."
+msgstr "電気は電池からボードへ流れるよ。配線タブでつなごう。"
+
+msgid "LED brightness"
+msgstr "LED の明るさ"
+
+msgid "Motors need power"
+msgstr "モーターにも電源が必要"
+
+msgid "Connect the battery to the motor driver, then the driver to the board."
+msgstr "電池をモータードライバーに、ドライバーをボードにつなごう。"
+
+msgid "Motors get power through the motor driver. Connect battery → driver → board."
+msgstr "モーターはモータードライバーから電源をもらうよ。電池 → ドライバー → ボードの順につなごう。"
+
+msgid "Connect the battery to the board and the board to the servo."
+msgstr "電池をボードに、ボードをサーボにつなごう。"
+
+msgid "Open Blocks or Code."
+msgstr "ブロックかコードを開こう。"
+
+msgid "Power the driver, the board and the distance sensor."
+msgstr "ドライバー、ボード、距離センサーに電源を入れよう。"
+
+msgid "Read the sensor in Blocks or Code."
+msgstr "ブロックかコードでセンサーの値を読もう。"
+
+msgid "Repeat while the wall is far, then stop."
+msgstr "壁が遠いあいだ繰り返して、それから止まろう。"
+
+msgid "Use “Repeat while” with the sensor's distance. The goal measures your nearest part."
+msgstr "センサーの距離と「〜のあいだ繰り返す」を使おう。ゴールは一番近い部品で測るよ。"
+
+msgid "My first robot"
+msgstr "はじめてのロボット"
+
+msgid "Build, wire and code"
+msgstr "組み立て・配線・コード"
+
+msgid "Build a robot from scratch and drive it past the finish line."
+msgstr "ロボットを一から作って、ゴールラインの先まで走らせよう。"
+
+msgid "An empty workbench this time. Use everything you learned: build, wire power and signals, then write the program."
+msgstr "今回は空の作業台だよ。学んだことを全部使おう。組み立てて、電源と信号を配線して、プログラムを書こう。"
+
+msgid "Wire power and the motor signals."
+msgstr "電源とモーターの信号を配線しよう。"
+
+msgid "Write code using your wired pins."
+msgstr "配線したピンを使ってコードを書こう。"
+
+msgid "Next stage unlocks: %s"
+msgstr "次のステージで使えるもの: %s"
+
+msgid "%s: %d%% (goal: at least %d%%)"
+msgstr "%s: %d%%（目標: %d%% 以上）"
+
+msgid "The robot is almost ready. Connect the power in the Wiring tab."
+msgstr "ロボットはほぼ完成だよ。配線タブで電源をつなごう。"
+
+msgid "In Wiring, pick the input under “Port to connect” and the output under “Connects to”. Then press “Connect wire”."
+msgstr "「配線」タブの「つなぐポート」で入力を、「つなぐ先」で出力を選び、「配線をつなぐ」を押します。"
+
+msgid "Power wires to add"
+msgstr "追加する電源線"
+
+msgid "Wires already connected at the start"
+msgstr "最初からつながっている配線"
+
+msgid "Turn on the battery switch, then press “Run”."
+msgstr "電池のスイッチを入れて、「実行」を押しましょう。"
+
+msgid "Load answer"
+msgstr "お手本を読み込む"
+
+msgid "Load"
+msgstr "読み込み"
+
+msgid "Library"
+msgstr "ライブラリ"
+
+msgid "My robots"
+msgstr "マイロボット"
+
+msgid "Code · JSON"
+msgstr "コード・JSON"
+
+msgid "Share to the library"
+msgstr "ライブラリに共有"
+
+msgid "Share this robot"
+msgstr "このロボットを共有"
+
+msgid "Share"
+msgstr "共有"
+
+msgid "Sharing..."
+msgstr "共有しています..."
+
+msgid "Shared! Others can now find your robot."
+msgstr "共有しました！ほかの人もあなたのロボットを見つけられます。"
+
+msgid "Shared to the library"
+msgstr "ライブラリに共有したロボット"
+
+msgid "Run your robot once without errors to share it."
+msgstr "エラーなしで一度実行したロボットだけを共有できます。"
+
+msgid "The online robot library is not set up in this version. Your projects stay on this device."
+msgstr "このバージョンではオンラインのロボットライブラリが設定されていません。プロジェクトはこの端末にだけ保存されます。"
+
+msgid "Search titles or nicknames"
+msgstr "タイトルかニックネームで検索"
+
+msgid "Newest"
+msgstr "新しい順"
+
+msgid "Popular"
+msgstr "人気順"
+
+msgid "Sort"
+msgstr "並べ替え"
+
+msgid "Tag"
+msgstr "タグ"
+
+msgid "All tags"
+msgstr "すべてのタグ"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Have a share code?"
+msgstr "共有コードがありますか？"
+
+msgid "Load by code"
+msgstr "コードで読み込む"
+
+msgid "Show more"
+msgstr "もっと見る"
+
+msgid "Back to the library"
+msgstr "ライブラリに戻る"
+
+msgid "Load a copy"
+msgstr "コピーを読み込む"
+
+msgid "Like"
+msgstr "いいね"
+
+msgid "Unlike"
+msgstr "いいねを取り消す"
+
+msgid "Copy code and link"
+msgstr "コードとリンクをコピー"
+
+msgid "Report"
+msgstr "報告"
+
+msgid "Inappropriate"
+msgstr "不適切な内容"
+
+msgid "Personal information"
+msgstr "個人情報"
+
+msgid "Spam"
+msgstr "スパム"
+
+msgid "Something else"
+msgstr "その他"
+
+msgid "Delete from the library"
+msgstr "ライブラリから削除"
+
+msgid "Loading makes a copy in My robots. Its code runs only when you press “Run”."
+msgstr "読み込むとマイロボットにコピーが作られます。コードは「実行」を押したときだけ動きます。"
+
+msgid "Remixes of this robot"
+msgstr "このロボットのリミックス"
+
+msgid "Remix of “%s” by %s"
+msgstr "リミックス元：「%s」（%s）"
+
+msgid "by %s · shared %s"
+msgstr "作者 %s・共有 %s"
+
+msgid "Share code: %s"
+msgstr "共有コード：%s"
+
+msgid "Loading robots..."
+msgstr "ロボットを読み込んでいます..."
+
+msgid "Showing %d shared robots."
+msgstr "共有されたロボットを %d 件表示しています。"
+
+msgid "Could not load the library."
+msgstr "ライブラリを読み込めませんでした。"
+
+msgid "No robots match. Try another search or tag."
+msgstr "合うロボットがありません。別の検索語かタグを試してください。"
+
+msgid "No robots have been shared yet. Run one of yours and share it!"
+msgstr "まだ共有されたロボットはありません。自分のロボットを実行して共有してみよう！"
+
+msgid "Share codes look like K7Q-29M: six letters and digits."
+msgstr "共有コードは K7Q-29M のような英数字6文字です。"
+
+msgid "Looking up %s..."
+msgstr "%s を探しています..."
+
+msgid "No shared robot uses the code %s. It may have been deleted or hidden."
+msgstr "コード %s の共有ロボットはありません。削除されたか非表示になった可能性があります。"
+
+msgid "Opening the robot..."
+msgstr "ロボットを開いています..."
+
+msgid "This robot is no longer in the library."
+msgstr "このロボットはもうライブラリにありません。"
+
+msgid "You already reported this robot."
+msgstr "このロボットはすでに報告済みです。"
+
+msgid "Thanks. Robots with several reports are hidden for review."
+msgstr "ありがとう。何度も報告されたロボットは確認のため非表示になります。"
+
+msgid "This shared robot cannot be opened here. It may need a newer version of ssok."
+msgstr "この共有ロボットはここでは開けません。新しいバージョンの ssok が必要かもしれません。"
+
+msgid "Copied %s and its link."
+msgstr "%s とリンクをコピーしました。"
+
+msgid "Deleted from the library."
+msgstr "ライブラリから削除しました。"
+
+msgid "Your earlier library ID expired. Robots you shared before can no longer be deleted from this device."
+msgstr "以前のライブラリIDが期限切れになりました。前に共有したロボットはこの端末から削除できなくなりました。"
+
+msgid "This robot was shared with a library ID this device no longer has, so it cannot be deleted here."
+msgstr "このロボットはこの端末にもうないライブラリIDで共有されたため、ここでは削除できません。"
+
+msgid "Load a copy of “%s” by %s? It replaces the current assembly and code (save a snapshot first to keep them). Its code runs only when you press “Run”."
+msgstr "「%s」（%s）のコピーを読み込みますか？今の組み立てとコードは置き換わります（残すには先にスナップショットを保存してください）。コードは「実行」を押したときだけ動きます。"
+
+msgid "Delete “%s” from the public library? Copies other people already loaded are kept."
+msgstr "公開ライブラリから「%s」を削除しますか？ほかの人がすでに読み込んだコピーは残ります。"
+
+msgid "from %s (%s)"
+msgstr "%s さんの作品（%s）"
+
+msgid "hidden after reports"
+msgstr "報告により非表示"
+
+msgid "Your anonymous library ID is kept on this device or browser. If it is cleared, you can no longer delete robots you shared."
+msgstr "匿名のライブラリIDはこの端末かブラウザーにだけ保存されます。消えると、共有したロボットを削除できなくなります。"
+
+msgid "Retake picture"
+msgstr "写真を撮り直す"
+
+msgid "Robot title"
+msgstr "ロボットのタイトル"
+
+msgid "Nickname"
+msgstr "ニックネーム"
+
+msgid "Do not use your real name, school, phone number or e-mail in the title or nickname."
+msgstr "タイトルやニックネームに本名、学校、電話番号、メールアドレスを使わないでください。"
+
+msgid "Pick 1-3 tags"
+msgstr "タグを1〜3個選んでください"
+
+msgid "Tags from your parts: %s"
+msgstr "部品から付いたタグ：%s"
+
+msgid "This is a remix of “%s” by %s. The library links back to it."
+msgstr "「%s」（%s）のリミックスです。ライブラリに元の作品へのリンクが表示されます。"
+
+msgid "Shared robots are public right away: anyone can see the title, nickname, picture, parts and code."
+msgstr "共有したロボットはすぐに公開されます。だれでもタイトル、ニックネーム、写真、部品、コードを見られます。"
+
+msgid "No account is needed. An anonymous library ID is kept on this device or browser; if it is cleared, you can no longer delete what you shared."
+msgstr "アカウントは不要です。匿名のライブラリIDがこの端末かブラウザーに保存されます。消えると共有したものを削除できなくなります。"
+
+msgid "Take a picture of your robot first."
+msgstr "先にロボットの写真を撮ってください。"
+
+msgid "Give your robot a title of 1-40 characters."
+msgstr "ロボットのタイトルを1〜40文字で付けてください。"
+
+msgid "Choose a nickname of 1-20 characters."
+msgstr "ニックネームを1〜20文字で決めてください。"
+
+msgid "Please choose different words. Titles and nicknames are shown to everyone."
+msgstr "別の言葉を選んでください。タイトルとニックネームはみんなに見えます。"
+
+msgid "Leave out e-mail addresses and phone numbers."
+msgstr "メールアドレスや電話番号は入れないでください。"
+
+msgid "This robot cannot be shared: the project is empty, invalid or too large."
+msgstr "このロボットは共有できません。プロジェクトが空か、正しくないか、大きすぎます。"
+
+msgid "Pick 1-3 tags."
+msgstr "タグを1〜3個選んでください。"
+
+msgid "You reached today's sharing limit. Try again tomorrow."
+msgstr "今日共有できる回数に達しました。明日また試してください。"
+
+msgid "Could not reach the robot library. Check your connection and try again."
+msgstr "ロボットライブラリに接続できませんでした。接続を確認して、もう一度試してください。"
+
+msgid "The robot library is busy. Try again in a moment."
+msgstr "ロボットライブラリが混み合っています。少したってから試してください。"
+
+msgid "Could not start your anonymous library ID. Try again later."
+msgstr "匿名のライブラリIDを作れませんでした。あとでもう一度試してください。"
+
+msgid "The robot library could not do that. Try again later."
+msgstr "ロボットライブラリでその操作ができませんでした。あとでもう一度試してください。"
+
+msgid "Run finished"
+msgstr "実行終了"
+
+msgid "Your robot ran without errors. Share it so others can load and remix it?"
+msgstr "ロボットはエラーなしで動きました。ほかの人が読み込んでリミックスできるように共有しますか？"
+
+msgid "Keep building"
+msgstr "作り続ける"
+
+msgid "Wheels"
+msgstr "車輪"
+
+msgid "Legs"
+msgstr "脚"
+
+msgid "Arm"
+msgstr "アーム"
+
+msgid "Lights"
+msgstr "ライト"
+
+msgid "Gears"
+msgstr "ギア"
+
+msgid "micro:bit"
+msgstr "micro:bit"
+
+msgid "Arduino"
+msgstr "Arduino"
+
+msgid "Racing"
+msgstr "レース"
+
+msgid "Carrying"
+msgstr "運ぶ"
+
+msgid "Dancing"
+msgstr "ダンス"
+
+msgid "Mission"
+msgstr "ミッション"
+
+msgid "Free play"
+msgstr "自由あそび"
+
+msgid "Pushing"
+msgstr "押す"
+
+msgid "Art"
+msgstr "アート"
+
+msgid "Like · %d"
+msgstr "いいね · %d"
+
+msgid "Liked · %d"
+msgstr "いいね済み · %d"
+
+msgid "%d likes"
+msgstr "いいね %d"
+
+msgid "Desk servo 2.5 Nm"
+msgstr "卓上サーボ 2.5 Nm"
+
+msgid "Servo link 80 mm"
+msgstr "サーボリンク 80 mm"
+
+msgid "Servo link 100 mm"
+msgstr "サーボリンク 100 mm"
+
+msgid "Turntable 120 mm"
+msgstr "ターンテーブル 120 mm"
+
+msgid "Gripper carriage"
+msgstr "グリッパー本体"
+
+msgid "Reversible gripper jaw"
+msgstr "両面グリッパージョー"
+
+msgid "Domed rubber foot"
+msgstr "ドーム型ゴム足"
+
+msgid "Grouser wheel 90 mm"
+msgstr "グローサーホイール 90 mm"
+
+msgid "Sensor mast"
+msgstr "センサーマスト"
+
+msgid "Rover deck cover"
+msgstr "ローバーデッキカバー"
+
+msgid "Pup back cover"
+msgstr "パップ背面カバー"
+
+msgid "Pup face cover"
+msgstr "パップフェイスカバー"
+
+msgid "Dash nose fairing"
+msgstr "ダッシュノーズカウル"
+
+msgid "Turntable cable cover"
+msgstr "ターンテーブル配線カバー"
+
+msgid "Mass"
+msgstr "質量"
+
+msgid "Torque"
+msgstr "トルク"
+
+msgid "Angle range"
+msgstr "回転範囲"
+
+msgid "Featured robots"
+msgstr "おすすめロボット"
+
+msgid "Shared robots"
+msgstr "共有ロボット"
+
+msgid "Research robots"
+msgstr "研究用ロボット"
+
+msgid "Biped"
+msgstr "二足歩行ロボット"
+
+msgid "Learned biped"
+msgstr "学習済み二足歩行ロボット"
+
+msgid "Humanoid"
+msgstr "ヒューマノイド"
+
+msgid "Kit bridge"
+msgstr "キットの橋"
+
+msgid "Covers"
+msgstr "カバー"
+
+msgid "Start with SSOK Arm"
+msgstr "SSOK Arm から始める"
+
+msgid "Load a robot to inspect its parts, wiring and code."
+msgstr "ロボットを読み込んで、部品、配線、コードを確認しましょう。"
+
+msgid "Load SSOK Arm"
+msgstr "SSOK Arm を読み込む"
+
+msgid "Example loaded."
+msgstr "お手本を読み込みました。"
+
+msgid "Drive with keyboard"
+msgstr "キーボードで操作する"
+
+msgid "Load SSOK Pup for the walking example."
+msgstr "歩行のお手本は SSOK Pup を読み込んでください。"
+
+msgid "A desktop arm with a turntable, articulated links and a powered gripper."
+msgstr "回転台、関節リンク、電動グリッパーを備えた卓上ロボットアームです。"
+
+msgid "An exploration rover with grouser wheels, an ultrasonic mast and an LED headlight."
+msgstr "突起付き車輪、超音波センサーマスト、LED ヘッドライトを備えた探査ローバーです。"
+
+msgid "An eight-servo robot dog that crawls on four rubber feet."
+msgstr "8 個のサーボで四つのゴム足を動かして歩くロボット犬です。"
+
+msgid "A rotating crane with a counterweighted boom that moves a ball into a cup."
+msgstr "カウンターウェイト付きのブームでボールをつかみ、カップに入れる旋回クレーンです。"
+
+msgid "A three-wheel racer that steers using two line sensors."
+msgstr "二つのラインセンサーで進路を調整する三輪レーサーです。"
+
+msgid "Load a copy of %s? Save a snapshot first to keep your current assembly and code."
+msgstr "%s のコピーを読み込みますか？現在の組立とコードを残すには先にスナップショットを保存してください。"
+
+msgid "Light the Rover's eye"
+msgstr "ローバーの目を光らせる"
+
+msgid "Connect the battery to light the Rover's LED eye."
+msgstr "バッテリーをつないで、ローバーの LED の目を光らせましょう。"
+
+msgid "Raise the gripper"
+msgstr "グリッパーを持ち上げる"
+
+msgid "Raise the gripper to the green line."
+msgstr "グリッパーを緑のラインまで持ち上げましょう。"
+
+msgid "Change the shoulder angle to raise the gripper."
+msgstr "肩関節の角度を変えてグリッパーを持ち上げましょう。"
+
+msgid "Press “Run” and hold the gripper at the green line for one second."
+msgstr "「実行」を押し、グリッパーを緑のラインに 1 秒間保ちましょう。"
+
+msgid "Gripper height"
+msgstr "グリッパーの高さ"
+
+msgid "Open Code and use this program to raise the gripper."
+msgstr "コードを開き、このプログラムでグリッパーを持ち上げましょう。"
+
+msgid "The Rover reads distance from its mast. Use a condition block to stop 5 to 10 cm from the wall."
+msgstr "ローバーはマストのセンサーで距離を測ります。条件ブロックを使い、壁から 5〜10 cm の場所で止めましょう。"
+
+msgid "Build a wheeled robot from the parts tray."
+msgstr "部品トレイの部品で車輪付きロボットを組み立てましょう。"
+
+msgid "Start from the Rover you powered in stage 2. Remember the battery."
+msgstr "ステージ 2 で電源をつないだローバーを参考にしましょう。バッテリーも忘れずに。"
+
+msgid "Close this guide to try a step, then reopen the book icon to continue.\n\nOpen Help → Load an example. Choose SSOK Pup to try walking, or SSOK Arm to see servo code."
+msgstr "ガイドを閉じて試し、本のアイコンから続きを開けます。\n\n「ヘルプ → お手本を読み込む」を開きます。歩行は SSOK Pup、サーボのコードは SSOK Arm で試せます。"
+
+msgid "Load SSOK Pup. In Help → Controls, choose Drive with keyboard and click the 3D view.\n\nUse W/S to walk forward or backward and A/D to turn. Hold Shift for a trot. The gamepad stick sends the same movement commands."
+msgstr "SSOK Pup を読み込みます。「ヘルプ → 操作」で「キーボードで操作する」を選び、3D ビューをクリックします。\n\nW/S で前進・後退、A/D で旋回。Shift を押している間は速歩になります。ゲームパッドのスティックでも操作できます。"
+
+msgid "Load SSOK Arm and inspect its program in Code. Press Run to move the servos through their wired pins.\n\nStop ends the program. Returning to edit mode restores the starting pose."
+msgstr "SSOK Arm を読み込み、コード画面でプログラムを確認します。「実行」を押すと配線したピンを通じてサーボが動きます。\n\n「停止」でプログラムが終了します。編集モードに戻ると初期姿勢に戻ります。"
+
+msgid "Open Help → Experiments → Research robots and choose Humanoid. Use W/S to walk and hold Shift for the sprint trial. Stand close to the box and press E to pick it up or release it."
+msgstr "「ヘルプ → 実験 → 研究用ロボット」でヒューマノイドを選びます。W/S で歩き、Shift を押して走行を試せます。箱の近くで E を押すと持ち上げたり放したりできます。"
+
+msgid "Open Help → Experiments → Research robots and choose Construction-kit humanoid. Open AI motion lab to run local pickup trials or connect Luna. Save a measured trial and replay it before applying. Paid calls require explicit consent."
+msgstr "「ヘルプ → 実験 → 研究用ロボット」で組立キットのヒューマノイドを選びます。AI 動作ラボでローカルのつかみ試験を行うか、Luna に接続します。計測結果を保存し、再試行してから適用してください。有料の呼び出しには明示的な同意が必要です。"
+
+msgid "Load Biped under Experiments > Research robots, configure the bridge, then check the connection."
+msgstr "「実験 → 研究用ロボット」で二足歩行ロボットを読み込み、ブリッジを設定して接続を確認します。"
+
+msgid "Turntable bench plate"
+msgstr "ターンテーブル台座プレート"
+
+msgid "Four-wheel deck plate"
+msgstr "四輪デッキプレート"
+
+msgid "Compact leg frame plate"
+msgstr "小型脚部フレームプレート"
+
+msgid "Low racer deck plate"
+msgstr "低床レーサーデッキプレート"
+
+msgid "Compact sixteen-channel controller"
+msgstr "小型16チャンネルコントローラー"
+
+msgid "Low-profile reflectance sensor"
+msgstr "薄型反射センサー"
+
+msgid "Free-rolling wheel bearing"
+msgstr "自由回転ホイールベアリング"
+
+msgid "Stage guide"
+msgstr "ステージガイド"
+
+msgid "Guide %d/%d"
+msgstr "ガイド %d/%d"
+
+msgid "How it works"
+msgstr "しくみ"
+
+msgid "Previous step"
+msgstr "前のステップ"
+
+msgid "Next step"
+msgstr "次のステップ"
+
+msgid "Skip this step"
+msgstr "このステップを飛ばす"
+
+msgid "Back to the current step"
+msgstr "現在の手順に戻る"
+
+msgid "Collapse guide"
+msgstr "ガイドを折りたたむ"
+
+msgid "Open guide"
+msgstr "ガイドを開く"
+
+msgid "Here"
+msgstr "ここ"
+
+msgid "Every step is done!"
+msgstr "ぜんぶのステップができたよ！"
+
+msgid "Click “%s” and then “%s” in 3D, or connect them in Wiring."
+msgstr "3D画面で「%s」、次に「%s」を押します。配線タブからもつなげます。"
+
+msgid "It is attached to another hole. Press Ctrl+Z, then use the green hole."
+msgstr "別の穴に付いたよ。Ctrl+Z で戻して、緑の穴に付け直そう。"
+
+msgid "The code uses pin 0. Disconnect this wire and use Pin 0."
+msgstr "コードはピン0を使うよ。この線を外してピン0につなごう。"
+
+msgid "Not yet? Press “Try again” and check the red ports in Wiring."
+msgstr "まだなら「もう一度試す」を押して、配線タブの赤いポートを確かめよう。"
+
+msgid "Parts to attach"
+msgstr "取り付ける部品"
+
+msgid "Signal wires to add"
+msgstr "追加する信号線"
+
+msgid "(attach first)"
+msgstr "（先に取り付け）"
+
+
+msgid "Drag the “Signal LED” card from the parts library onto the green hole at the front of the mast."
+msgstr "パーツライブラリの「表示 LED」カードを、マスト前の緑の穴へドラッグしよう。"
+
+msgid "An LED on the mast becomes the Rover's eye."
+msgstr "マストに付けた LED がローバーの目になるよ。"
+
+msgid "The board sends an “on” signal through Pin 0. The code also uses pin0."
+msgstr "ボードはピン0から「つけて」の信号を送るよ。コードも pin0 を使うよ。"
+
+msgid "Electricity flows from the battery into the board. Thick orange wires carry power."
+msgstr "電気は電池からボードへ流れこむよ。太いオレンジの線が電源線だよ。"
+
+msgid "Open the “Blocks” tab and find “Connect LED” and “Turn LED on”."
+msgstr "「ブロック」タブを開いて「LED を接続」と「LED を点灯」を見つけよう。"
+
+msgid "The program turns pin 0 on, then waits 3000 ms so the LED stays lit."
+msgstr "プログラムがピン0をオンにして 3000 ms 待つから、LED がついたままになるよ。"
+
+msgid "Press “Run” at the top right."
+msgstr "右上の「実行」を押そう。"
+
+msgid "Run starts the physics, and the code runs line by line."
+msgstr "実行すると物理シミュレーションが始まり、コードが1行ずつ動くよ。"
+
+msgid "Watch the LED stay lit for 1 second."
+msgstr "LED が1秒ついているか見よう。"
+
+msgid "The goal shows the measured LED brightness (at least 50%)."
+msgstr "目標表示に、実際に測った LED の明るさ（50%以上）が出るよ。"
+
+msgid "Drag “Grouser wheel 90 mm” onto a green motor shaft at the back. Do both sides (%d/2)."
+msgstr "「グローサーホイール 90 mm」を後ろのモーターの緑の軸へドラッグしよう。左右両方（%d/2）。"
+
+msgid "The motor turns its shaft, and the wheel turns with it. The front wheels just roll."
+msgstr "モーターが軸を回すと車輪もいっしょに回るよ。前輪は転がるだけ。"
+
+msgid "Motors need strong current, so the battery feeds the motor driver first."
+msgstr "モーターには強い電気が必要だから、電池はまずモータードライバーにつなぐよ。"
+
+msgid "The board gets power through the driver and tells it “turn” through pins 0, 8, 12 and 16."
+msgstr "ボードはドライバー経由で電気をもらい、ピン0・8・12・16で「回して」と伝えるよ。"
+
+msgid "Press “Run” and watch how far the Rover drives."
+msgstr "「実行」を押して、ローバーがどこまで進むか見よう。"
+
+msgid "While the code waits, the driver turns the wheels with battery power."
+msgstr "コードが待っているあいだ、ドライバーが電池の電気で車輪を回すよ。"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, apply, then “Run”."
+msgstr "線まで届かなかったら「もう一度試す」→ブロックの「待つ」を長くして「ブロックをコードに反映」→「実行」。"
+
+msgid "Motors keep turning while the program waits. A longer wait drives farther."
+msgstr "プログラムが待つあいだモーターは回り続けるよ。長く待つほど遠くへ進むよ。"
+
+msgid "Drag “Gripper carriage” onto the green hole at the tip of the servo link. Jaws are optional."
+msgstr "「グリッパー本体」をサーボリンク先の緑の穴へドラッグしよう。ツメは付けなくてもいいよ。"
+
+msgid "When the servo turns the link, the gripper at its tip rises with it."
+msgstr "サーボがリンクを回すと、先に付けたグリッパーもいっしょに上がるよ。"
+
+msgid "The power wire gives the servo strength. The signal wire on pin 0 tells it the angle."
+msgstr "電源線はサーボに力を、ピン0の信号線は角度を伝えるよ。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle, then press “Apply blocks to code”."
+msgstr "ブロックの「相対角度を設定」の 0 を大きくして、「ブロックをコードに反映」を押そう。"
+
+msgid "A servo turns its shaft by the angle you give. A bigger angle lifts the arm higher."
+msgstr "サーボは指定した角度だけ軸を回すよ。角度が大きいほど腕が高く上がるよ。"
+
+msgid "Press “Run” and hold the gripper at the green line for 1 second."
+msgstr "「実行」を押して、グリッパーが緑の線で1秒止まるか見よう。"
+
+msgid "The board sends a pulse on pin 0, and the pulse length sets the servo angle."
+msgstr "ボードがピン0にパルスを送り、その長さでサーボの角度が決まるよ。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, apply, then “Run”."
+msgstr "低かったら「もう一度試す」→ブロックで角度を大きくして反映→「実行」。"
+
+msgid "Change one number at a time and compare the measured height."
+msgstr "数字を1つずつ変えて、測った高さを比べよう。"
+
+msgid "Attach the LED eye to the Rover's mast, wire it to the board, then connect the battery."
+msgstr "ローバーのマストに LED の目を付けてボードとつなぎ、電池をつなごう。"
+
+msgid "Put the rear wheels on the motors, power the driver and the board, then tune how long the motors run."
+msgstr "後輪をモーターに付け、ドライバーとボードに電源をつないでから、モーターが回る時間を調整しよう。"
+
+msgid "Attach the gripper, power the arm, then raise it with Blocks or Code."
+msgstr "グリッパーを付けて腕に電源を入れ、ブロックかコードで上げよう。"
+
+msgid "Servo arm and the Code tab"
+msgstr "サーボアームとコードタブ"
+
+msgid "This spot is blocked. Press F to flip or R to rotate, then try the green hole again."
+msgstr "この向きではぶつかるよ。F で裏返すか R で回して、緑の穴にもう一度付けよう。"
+
+msgid "Front"
+msgstr "正面"
+
+msgid "Side"
+msgstr "側面"
+
+msgid "Top"
+msgstr "上面"
+
+msgid "Orbit left 45°"
+msgstr "左に45°回す"
+
+msgid "Orbit right 45°"
+msgstr "右に45°回す"
+
+msgid "Zoom in"
+msgstr "拡大"
+
+msgid "Zoom out"
+msgstr "縮小"
+
+msgid "Front view (1)"
+msgstr "正面から見る (1)"
+
+msgid "Side view (3)"
+msgstr "側面から見る (3)"
+
+msgid "Top view (7)"
+msgstr "上から見る (7)"
+
+msgid "Rotate R"
+msgstr "回す R"
+
+msgid "Flip F"
+msgstr "反転 F"
+
+msgid "Change hole Tab"
+msgstr "穴を変える Tab"
+
+msgid "Cancel Esc"
+msgstr "キャンセル Esc"
+
+msgid "Finish editing before connecting wires."
+msgstr "編集を終えてから線をつなぎましょう。"
+
+msgid "Choose an electrical port."
+msgstr "電気ポートを選びましょう。"
+
+msgid "Choose a port on another part."
+msgstr "別の部品のポートを選びましょう。"
+
+msgid "This port already has a wire."
+msgstr "このポートにはすでに線がつながっています。"
+
+msgid "Power and signal ports connect separately."
+msgstr "電源ポート同士、信号ポート同士をつなぎましょう。"
+
+msgid "These ports do not match."
+msgstr "対応するポートを選びましょう。"
+
+msgid "This project has reached its wire limit."
+msgstr "このプロジェクトの配線数が上限に達しました。"
+
+msgid "① Click here"
+msgstr "① ここを押す"
+
+msgid "② Connect here"
+msgstr "② ここにつなぐ"
+
+msgid "Drag with the right mouse button or press Orbit right at the bottom right to turn the view."
+msgstr "マウスの右ボタンでドラッグするか、右下の「右に回す」ボタンで視点を回せます。"
+
+msgid "Browse community robots"
+msgstr "みんなのロボットを見る"
+
+msgid "Robot library"
+msgstr "ロボットライブラリ"
+
+msgid "Community robots · %d"
+msgstr "みんなのロボット · %d"
+
+msgid "Featured robots 5"
+msgstr "おすすめロボット 5"
+
+msgid "Open and play"
+msgstr "開いて遊ぶ"
+
+msgid "Open in Free building"
+msgstr "自由制作で開く"
+
+msgid "Upload my robot"
+msgstr "自分のロボットを投稿"
+
+msgid "Run your robot once without errors before uploading."
+msgstr "エラーなく一度動かすと投稿できます。"
+
+msgid "Opens as a copy. Code runs when you press “Run”."
+msgstr "コピーとして開きます。「実行」を押すとコードが動きます。"
+
+msgid "No robots have been uploaded yet"
+msgstr "まだ投稿されたロボットはありません"
+
+msgid "Be the first to upload a robot!"
+msgstr "最初のロボットを投稿してみましょう！"
+
+msgid "The online library is offline. You can still open featured robots."
+msgstr "今はオンラインライブラリに接続できません。おすすめのロボットは開けます。"
+
+msgid "Open a copy?"
+msgstr "コピーを開きますか？"
+
+msgid "Open copy"
+msgstr "コピーを開く"
+
+msgid "Open a copy of %s? Save your current work first if you want to keep it."
+msgstr "%s のコピーを開きますか？今の作業を残すには先に保存してください。"
+
+msgid "Project files"
+msgstr "プロジェクトファイル"
+
+msgid "Export to file"
+msgstr "ファイルに書き出す"
+
+msgid "Import from file"
+msgstr "ファイルから読み込む"
+
+msgid "Project file exported."
+msgstr "プロジェクトファイルを書き出しました。"
+
+msgid "Could not write the project file."
+msgstr "プロジェクトファイルを保存できませんでした。"
+
+msgid "%d/%d"
+msgstr "%d月%d日"
+
+msgid "Just now · %s"
+msgstr "たった今 · %s"
+
+msgid "%d min ago · %s"
+msgstr "%d 分前 · %s"
+
+msgid "%d hr ago · %s"
+msgstr "%d 時間前 · %s"
+
+msgid "%d days ago · %s"
+msgstr "%d 日前 · %s"
+
+msgid "Connect somewhere else"
+msgstr "別の場所につなぐ"
+
+msgid "No compatible port available"
+msgstr "つなげられる端子がありません"
+
+msgid "Connect"
+msgstr "接続"
+
+msgid "Power on"
+msgstr "電源オン"
+
+msgid "Power off"
+msgstr "電源オフ"
+
+msgid "%s %d"
+msgstr "%s %d"
+
+msgid "Connect “%s” to “%s” using the Wiring checklist."
+msgstr "配線一覧で「%s」と「%s」をつなぎます。"
+
+msgid "Block options"
+msgstr "ブロックのオプション"
+
+msgid "You edited the code directly."
+msgstr "コードタブで直接編集した内容があります。"
+
+msgid "Replace code with blocks"
+msgstr "ブロックで上書き"
+
+msgid "Keep code"
+msgstr "コードを保持"
+
+msgid "Blocks update the code as you edit. Press “Run” to start the robot."
+msgstr "ブロックを変えるとコードが更新されます。「実行」でロボットが動きます。"
+
+msgid "Flow"
+msgstr "制御"
+
+msgid "Trigger pin"
+msgstr "トリガーピン"
+
+msgid "Echo pin"
+msgstr "エコーピン"
+
+msgid "Angle (°)"
+msgstr "角度（°）"
+
+msgid "Wait (ms)"
+msgstr "待つ（ms）"
+
+msgid "Wait (s)"
+msgstr "待つ（秒）"
+
+msgid "Decrease value"
+msgstr "値を減らす"
+
+msgid "Increase value"
+msgstr "値を増やす"
+
+msgid "Not past the line? Press “Try again”, make “Wait” longer in Blocks, then press “Run”."
+msgstr "ゴール線を越えなかったら「もう一度」を押し、ブロックの「待つ」を長くして「実行」を押しましょう。"
+
+msgid "In Blocks, change 0 in “Set relative angle” to a bigger angle."
+msgstr "ブロックの「相対角度を設定」の 0 を大きな角度に変えましょう。"
+
+msgid "Too low? Press “Try again”, raise the angle in Blocks, then press “Run”."
+msgstr "高さが足りなければ「もう一度」を押し、ブロックの角度を大きくして「実行」を押しましょう。"
+
+msgid "No saved projects yet."
+msgstr "保存したロボットはまだありません。"
+
+msgid "Workshop tools"
+msgstr "制作ツール"
+
+msgid "Pin drawer"
+msgstr "引き出しを固定"
+
+msgid "Why does this work?"
+msgstr "なぜこうなるの？"
+
+msgid "About 3 minutes"
+msgstr "約3分"
+
+msgid "Start assembling"
+msgstr "組み立てから試す"
+
+msgid "Assembly done! Let’s connect the wires."
+msgstr "組み立てができました！次は配線しましょう。"
+
+msgid "Wiring done! Let’s try the blocks."
+msgstr "配線ができました！次はブロックを試しましょう。"
+
+msgid "Code ready! Press Run to see what happens."
+msgstr "コードの準備ができました！実行して確かめましょう。"
+
+msgid "Run complete!"
+msgstr "実行が完了しました！"
+
+msgid "Move selected part"
+msgstr "選んだ部品を移動"
+
+msgid "Rotate selected part"
+msgstr "選んだ部品を回転"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "%s %s"
+msgstr "%s %s"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Up one folder"
+msgstr "上のフォルダーへ"
+
+msgid "Project file name"
+msgstr "プロジェクトのファイル名"
+
+msgid "Replace this project file?"
+msgstr "このプロジェクトファイルを置き換えますか？"
+
+msgid "Saving here will replace the existing file."
+msgstr "保存すると既存のファイルが置き換わります。"
+
+msgid "Attached"
+msgstr "固定済み"
+
+msgid "Not attached"
+msgstr "未固定"
+
+msgid "Attached to %s"
+msgstr "固定先：%s"
+
+msgid "%s has no mechanical connection."
+msgstr "%s はほかの部品に固定されていません。"
+
+msgid "Attachment preview"
+msgstr "固定のプレビュー"
+
+msgid "Click or release to attach to %s."
+msgstr "クリックするか離すと、%s に固定できます。"
+
+msgid "Floor placement preview"
+msgstr "作業台に置くプレビュー"
+
+msgid "This will place the part without attaching it. Aim at an open hole to attach."
+msgstr "部品は作業台に置かれ、固定されません。固定するには空いている穴に合わせます。"
+
+msgid "Placed on the floor. Not attached."
+msgstr "作業台に置きました。固定されていません。"
+
+msgid "This hole is already in use. Try an open hole."
+msgstr "この穴は使用中です。空いている穴を試してください。"
+
+msgid "These holes do not fit together. Try a different hole or part."
+msgstr "穴の形が合いません。別の穴か部品を試してください。"
+
+msgid "The project has reached its connection limit. Remove a connection or place the part on the floor."
+msgstr "接続数の上限に達しました。接続を一つ外すか、部品を作業台に置いてください。"
+
+msgid "Elementary"
+msgstr "小学校"
+
+msgid "Middle school"
+msgstr "中学校"
+
+msgid "High school"
+msgstr "高校"
+
+msgid "Classic course"
+msgstr "従来の入門コース"
+
+msgid "Clear the previous mission"
+msgstr "前のミッションをクリアしてください"
+
+msgid "Press “Run” and watch the mission."
+msgstr "「実行」を押して、ミッションの結果を観察しましょう。"
+
+msgid "Observatory after dark"
+msgstr "天文台の夜間開館"
+
+msgid "Puppet theatre"
+msgstr "人形劇場"
+
+msgid "Mail depot"
+msgstr "郵便集配所"
+
+msgid "Lighthouse signal room"
+msgstr "灯台の信号室"
+
+msgid "Windmill repair shop"
+msgstr "風車の修理所"
+
+msgid "Railway crossing"
+msgstr "踏切"
+
+msgid "Neighbourhood bakery"
+msgstr "町のパン屋"
+
+msgid "Swimming pool starting block"
+msgstr "プールのスタート台"
+
+msgid "Model mine entrance"
+msgstr "鉱山模型の入口"
+
+msgid "Gym finish photo"
+msgstr "体育館のゴール写真"
+
+msgid "Botanical greenhouse"
+msgstr "植物園の温室"
+
+msgid "Festival information desk"
+msgstr "お祭り案内所"
+
+msgid "Rotating stage"
+msgstr "回転舞台"
+
+msgid "Rare book display"
+msgstr "古書の展示室"
+
+msgid "Mineral showcase"
+msgstr "鉱物の展示台"
+
+msgid "Hillside overlook"
+msgstr "山の展望台"
+
+msgid "Exhibition ribbon"
+msgstr "展示館の黒いリボン道"
+
+msgid "Follow the ribbon through the curve to the exit."
+msgstr "曲がったリボンに沿って出口まで進もう。"
+
+msgid "Use the back face of the sensor mount. Flip it before attaching."
+msgstr "センサーの取り付け穴は裏面を使おう。取り付け前に反転できるよ。"
+
+msgid "Push the moon fully into the cup, then back away."
+msgstr "月の模型をカップに完全に入れてから後退しよう。"
+
+msgid "Fold the antenna to pass the tunnel, then raise it."
+msgstr "アンテナを畳んでトンネルを抜け、もう一度立てよう。"
+
+msgid "Follow each ticket colour to its booth. Stop and light the lamp."
+msgstr "券の色に合う窓口へ進もう。停止してランプを点灯しよう。"
+
+msgid "Mount two downward sensors. Wire left to P1, right to P2, and power both."
+msgstr "下向きセンサーを2つ取り付けよう。左をP1、右をP2につなぎ、両方に電源をつなごう。"
+
+msgid "Build the low fork from two spacers and three beams. Connect the driver's power and both motor outputs."
+msgstr "スペーサー2個とビーム3本で低いフォークを作ろう。ドライバーの電源と2つのモーター出力をつなごう。"
+
+msgid "Mount the servo and antenna on the rover. Connect the servo to P1 and board power."
+msgstr "ローバーにサーボとアンテナを取り付けよう。サーボをP1と基板の電源につなごう。"
+
+msgid "Build and wire the drive and caster. Wire the downward sensor to P1 and power, and the lamp to P13."
+msgstr "駆動部とキャスターを組み付け、駆動部を配線しよう。下向きセンサーはP1と電源に、ランプはP13につなごう。"
+
+msgid "If only one eye sees black, slow its wheel and check again after 25 ms."
+msgstr "片方のセンサーだけが黒を検出したら、同じ側の車輪を遅くし、25 ms 後にもう一度読もう。"
+
+msgid "Drive the moon into the cup, back the fork away, then stop."
+msgstr "月の模型をカップに押し入れ、後退してフォークを離してから止まろう。"
+
+msgid "Fold at the height gauge. Drive past the far stripe, stop, then raise the antenna."
+msgstr "高さゲージの手前で畳もう。出口の線を越えて止まり、アンテナを立てよう。"
+
+msgid "Save the first reading. Turn left for black or right for white, then stop and light the lamp."
+msgstr "最初の読み取り値を覚えよう。黒なら左、白なら右へ進み、停止してランプを点灯しよう。"
+
+msgid "Attach and power both downward sensors, then check P1 and P2."
+msgstr "下向きセンサーを2つ取り付けて電源をつなぎ、P1とP2を確認しよう。"
+
+msgid "The Dash left the ribbon corridor. Check which wheel slows when an eye sees black."
+msgstr "ダッシュがリボンのコースを外れたよ。黒を検出したときにどちらの車輪が遅くなるか確認しよう。"
+
+msgid "The moon rolled out of the exhibit. Centre the fork on the ball."
+msgstr "月の模型が展示台から外れたよ。フォークの中央をボールに合わせよう。"
+
+msgid "Attach a working antenna to the servo output. Check its P1 and power wires."
+msgstr "動くアンテナをサーボの出力軸に取り付けよう。P1と電源の配線を確認しよう。"
+
+msgid "The rover hit the tunnel. Fold the antenna before entry and wait until the whole rover is outside to raise it."
+msgstr "ローバーがトンネルに当たったよ。入る前に畳み、車体が全部出てから立てよう。"
+
+msgid "Fold the antenna below the height gauge before entering."
+msgstr "入る前にアンテナを高さゲージより低く畳もう。"
+
+msgid "The rover missed the tunnel lane. Keep it between the side walls."
+msgstr "ローバーが通路を外れたよ。左右の壁の間を走ろう。"
+
+msgid "Attach the downward sensor and lamp, then check the P1 and P13 wires."
+msgstr "下向きセンサーとランプを取り付けて、P1とP13の配線を確認しよう。"
+
+msgid "The Dash took the other lane. Save the ticket reading before leaving the pad."
+msgstr "ダッシュが反対の通路へ進んだよ。出発台を離れる前に券の読み取り値を覚えよう。"
+
+msgid "Use the same build and program in both layouts. Start the trial pair again."
+msgstr "2つの配置で同じ組み立てとプログラムを使おう。最初の試行からやり直そう。"
+
+msgid "The moon entered the cup. Back the fork away and stop while the moon stays inside."
+msgstr "月の模型がカップに入ったよ。模型をカップに残したままフォークを後退させて止まろう。"
+
+msgid "The moon did not fit completely inside the cup. Check the fork alignment and push a little farther."
+msgstr "月の模型がカップに入りきっていないよ。フォークの向きを確認し、もう少し押そう。"
+
+msgid "Rolling moon exhibit"
+msgstr "転がる月の展示"
+
+msgid "Third archive shelf"
+msgstr "収蔵庫の三番目の棚"
+
+msgid "Silent doorbell"
+msgstr "音のしない呼び鈴"
+
+msgid "Darkroom"
+msgstr "写真の暗室"
+
+msgid "Miniature tunnel"
+msgstr "ミニトンネル"
+
+msgid "Model railway siding"
+msgstr "模型列車の待避線"
+
+msgid "Mobile ticket booth"
+msgstr "移動式の切符売り場"
+
+msgid "Clock tower reducer"
+msgstr "時計塔の減速機"
+
+msgid "Geology sample cabinet"
+msgstr "地層標本の保管棚"
+
+msgid "Letterpress shop"
+msgstr "活版印刷所"
+
+msgid "Foggy pier"
+msgstr "霧の波止場"
+
+msgid "Greenhouse vent"
+msgstr "温室の換気窓"
+
+msgid "Ceramics carrier"
+msgstr "陶器の運搬台"
+
+msgid "Record archive"
+msgstr "レコードの保管室"
+
+msgid "Harbour mooring"
+msgstr "港の係留場"
+
+msgid "Broken guide line"
+msgstr "途切れた誘導線"
+
+msgid "Night garage"
+msgstr "夜の車庫"
+
+msgid "Mobile relay station"
+msgstr "移動中継局"
+
+msgid "Antarctic receiving dock"
+msgstr "南極の標本受け入れ場"
+
+msgid "Light the rooftop beacon."
+msgstr "屋上の赤い案内灯をつけましょう。"
+
+msgid "Run the prepared blocks to light the rooftop beacon."
+msgstr "用意されたブロックを実行して、屋上の案内灯をつけましょう。"
+
+msgid "Lift the puppet above the stage line."
+msgstr "人形を舞台の線より上に持ち上げましょう。"
+
+msgid "Attach the puppet carrier to the end of the arm."
+msgstr "アーム先端の穴に人形の台を取り付けましょう。"
+
+msgid "Drive the whole mail cart beyond the shutter."
+msgstr "郵便車を車輪ごとシャッターの向こうへ走らせましょう。"
+
+msgid "Connect the battery to the motor driver."
+msgstr "バッテリーからモータードライバーへ電源線をつなぎましょう。"
+
+msgid "Show one long light, then turn it off."
+msgstr "一度長く点灯させてから消しましょう。"
+
+msgid "Add a block to turn the LED off after the wait."
+msgstr "待つブロックの後ろに LED を消すブロックをつなぎましょう。"
+
+msgid "Spin the marked wheel, then let it stop."
+msgstr "印のある車輪を回してから止めましょう。"
+
+msgid "Attach the wheel and connect the left motor."
+msgstr "車輪を取り付け、左のモーターをつなぎましょう。"
+
+msgid "Lower the barrier for the train, then raise it."
+msgstr "列車が通る間は遮断機を下げ、その後で上げましょう。"
+
+msgid "Connect the shoulder signal before testing the barrier."
+msgstr "肩のサーボ信号線をつなぎ、遮断機を試しましょう。"
+
+msgid "Park the delivery cart at the counter."
+msgstr "配達車をカウンターの前に止めましょう。"
+
+msgid "Attach the left rear wheel and connect the missing control wire."
+msgstr "左後輪を付け、足りない制御線をつなぎましょう。"
+
+msgid "Flash the starting light exactly three times."
+msgstr "スタートの合図をちょうど三回点滅させましょう。"
+
+msgid "Attach the LED to the mast and connect its signal."
+msgstr "マストに LED を付け、信号線をつなぎましょう。"
+
+msgid "Brake near the wall without touching it."
+msgstr "壁に触れないよう、その手前で止めましょう。"
+
+msgid "Add the forward distance sensor and connect power and signals."
+msgstr "前向きの距離センサーを付け、電源線と信号線をつなぎましょう。"
+
+msgid "Stop with the sensor over the black mat."
+msgstr "センサーが黒いマットの上に来たところで止めましょう。"
+
+msgid "Mount the downward sensor and wire it to the board."
+msgstr "下向きのセンサーを付け、ボードにつなぎましょう。"
+
+msgid "Stop at the pot and only then turn on the light."
+msgstr "植木鉢の前に止まってから位置灯をつけましょう。"
+
+msgid "Wire the distance sensor and position light."
+msgstr "距離センサーと位置灯を配線しましょう。"
+
+msgid "Turn in place to face the audience."
+msgstr "その場で回り、客席の方を向きましょう。"
+
+msgid "Install and wire the right drive. Turn the wheels in opposite directions."
+msgstr "右の駆動部を取り付けて配線し、左右の車輪を逆方向に回しましょう。"
+
+msgid "Stop and light up on the third floor strip."
+msgstr "床の三本目の帯で止まり、ライトをつけましょう。"
+
+msgid "Count each light-to-dark change once."
+msgstr "明るい状態から暗い状態に変わるたび、一回だけ数えましょう。"
+
+msgid "Expose both heights in order, with the light off during travel."
+msgstr "二つの高さで順に光を当て、移動中は消灯しましょう。"
+
+msgid "Wire the light and set two different arm heights."
+msgstr "ライトを配線し、アームを二つの高さに設定しましょう。"
+
+msgid "Reach the stopping distance from both sides."
+msgstr "近い位置と遠い位置の両方から目標の距離で止めましょう。"
+
+msgid "Use the distance sensor to choose forward, reverse, or stop."
+msgstr "距離センサーの値で前進、後退、停止を選びましょう。"
+
+msgid "Lift the sample over the divider and release it into the cup."
+msgstr "標本を仕切りの上まで持ち上げ、カップに入れましょう。"
+
+msgid "Build the boom and jaws, then wire the three servos."
+msgstr "アームとつかみ具を組み立て、三つのサーボを配線しましょう。"
+
+msgid "Observatory"
+msgstr "天文台"
+
+msgid "Theatre stage"
+msgstr "人形の舞台"
+
+msgid "Mail shutter"
+msgstr "郵便車のシャッター"
+
+msgid "Reset mission build"
+msgstr "ミッションの初期組み立てに戻す"
+
+msgid "Restore the mission's supplied build and starter code?"
+msgstr "支給された組み立てと最初のコードに戻しますか？"
+
+msgid "Start behind the line or below the target, then move there during the run."
+msgstr "線の手前か目標より低い位置から始め、実行中に到達してください。"
+
+msgid "Campaign terrain is not included in portable challenges."
+msgstr "持ち運びできる課題にはキャンペーン地形が含まれません。"
+
+msgid "Trial %d of %d"
+msgstr "試験 %d / %d"
+
+msgid "Trial %d of %d did not pass. %s"
+msgstr "試験 %d / %d が未達成です。%s"
+
+msgid "Completed light signals"
+msgstr "完了した光の合図"
+
+msgid "Seconds dark"
+msgstr "消灯時間（秒）"
+
+msgid "Checkpoints passed"
+msgstr "通過した区画"
+
+msgid "Inside parking zone"
+msgstr "駐車区画の内側"
+
+msgid "Wheel rotation"
+msgstr "車輪の回転量"
+
+msgid "Wheel speed"
+msgstr "車輪の回転速度"
+
+msgid "Steps observed"
+msgstr "確認した手順"
+
+msgid "Sensor inside marked zone"
+msgstr "センサーが指定区画内"
+
+msgid "Distinct strips crossed"
+msgstr "通過した床の帯"
+
+msgid "Turn angle"
+msgstr "回転角度"
+
+msgid "Distance from start"
+msgstr "出発点からの距離"
+
+msgid "Tool inside target"
+msgstr "道具が目標の内側"
+
+msgid "Light matches the surface"
+msgstr "表面に合った点灯"
+
+msgid "Object rise"
+msgstr "物体を持ち上げた高さ"
+
+msgid "Safe final approach"
+msgstr "最後の区間の安全な接近"
+
+msgid "Measured gear ratio"
+msgstr "実測ギア比"
+
+msgid "Reach the marked point inside the display."
+msgstr "アームを展示ケース内の目印まで届かせよう。"
+
+msgid "Choose a link and adjust the arm angle."
+msgstr "リンクを選び、アームの角度を調整しよう。"
+
+msgid "Pass the dark smudge and stop at the true printing line."
+msgstr "黒い汚れは通り過ぎ、本物の印刷線で止まろう。"
+
+msgid "Count consecutive dark readings to tell a smudge from a line."
+msgstr "暗い値が何回続くか数えて、汚れと印刷線を見分けよう。"
+
+msgid "Climb the slope and stop on the platform."
+msgstr "坂を上り、展望台の上で止まろう。"
+
+msgid "Install the wheels and wire both drive channels."
+msgstr "車輪を取り付け、左右の駆動チャンネルを両方配線しよう。"
+
+msgid "Press the ticket plate, light up, then return to the start."
+msgstr "切符確認プレートを押して点灯し、出発点に戻ろう。"
+
+msgid "Build the drive and mount the button in front of the bumper."
+msgstr "駆動部を組み立て、バンパーの前にボタンを付けよう。"
+
+msgid "Light the entrance only while the button is pressed."
+msgstr "ボタンを押している間だけ入口を照らそう。"
+
+msgid "Mount the button where it touches the wall before the bumper."
+msgstr "バンパーより先に壁に触れる位置にボタンを付けよう。"
+
+msgid "Light the exhibit on black, and leave it dark on white."
+msgstr "黒い台では点灯し、白い台では消灯しましょう。"
+
+msgid "Wire a downward sensor and use its reading to switch the light."
+msgstr "下向きのセンサーを配線し、その値でライトを切り替えましょう。"
+
+msgid "Make the output turn backwards at one third of the input speed."
+msgstr "出力軸を入力軸の三分の一の速さで逆向きに回しましょう。"
+
+msgid "Mount the gearbox housing and build the input and output shafts."
+msgstr "減速機のケースを固定し、入力軸と出力軸を組み立てましょう。"
+
+msgid "Approach quickly, then slow down to dock safely."
+msgstr "素早く近づき、最後は速度を落として安全に停めましょう。"
+
+msgid "Wire distance sensing and use several approach speeds."
+msgstr "距離センサーを配線し、距離に合わせて速度を切り替えましょう。"
+
+msgid "Reverse entirely into the bay and leave the aisle clear."
+msgstr "後退して車体全体を駐車枠に入れ、通路を空けましょう。"
+
+msgid "Mount a rear-facing sensor and test your approach angle."
+msgstr "後向きのセンサーを付け、入庫する角度を試しましょう。"
+
+msgid "The light stayed on without the button touching the plate."
+msgstr "ボタンがパネルに触れていない間もライトが点灯していました。"
+
+msgid "Use the same build and program in both layouts. Start the trial pair again."
+msgstr "二つの配置で同じ組み立てとプログラムを使い、試験を最初からやり直してください。"
+
+msgid "Locked"
+msgstr "未解放"
+
+msgid "Bay alignment"
+msgstr "駐車枠との角度差"
+
+msgid "Rear distance"
+msgstr "後方の距離"
+
+msgid "All wheels on platform"
+msgstr "すべての車輪が台の上"
+
+msgid "Sample in cup"
+msgstr "カップ内の標本"
+
+msgid "Button contact"
+msgstr "ボタンの接触"
+msgid "Pass the short gap, then stop and light up before the safety line."
+msgstr "短い切れ目を通り過ぎ、安全線の手前で止まって点灯しよう。"
+
+msgid "Mount the sonar sideways. Wire P1, P2, power and the LED at P13. A reading of 401 cm means no echo."
+msgstr "超音波センサーを横向きに取り付け、P1・P2と電源につなぐ。LEDはP13へ。401 cmは反響なし。"
+
+msgid "Open for the near box, hold through the wobble, and close when it leaves."
+msgstr "箱が近づいたら窓を開け、揺れている間はそのまま、遠ざかったら閉じよう。"
+
+msgid "Mount and wire the sonar at P1 and P2 with power. Open below 18 cm and close above 24 cm."
+msgstr "超音波センサーを取り付け、P1・P2と電源につなぐ。18 cm未満で開き、24 cmを超えたら閉じよう。"
+
+msgid "Bring the sample to the drying rack without dropping it."
+msgstr "試料を落とさず乾燥台まで運ぼう。"
+
+msgid "Add the missing side rail and wire P8 and P16. Ramp up and down in smaller speed steps."
+msgstr "足りない側面の柵を取り付け、P8とP16を配線する。速度は少しずつ上げ下げしよう。"
+
+msgid "Visit each card's shelf and return to centre with the same program."
+msgstr "同じプログラムで、各カードの棚を指して中央へ戻ろう。"
+
+msgid "Attach the needle. Wire the servo to 2 and the reflectance sensor to 3. Read the card before turning."
+msgstr "針を取り付け、サーボは2番、反射センサーは3番へ。回す前にカードを読もう。"
+
+msgid "The rover signalled before a sustained loss of echo. Count consecutive misses and reset the count on a valid echo."
+msgstr "反響が途切れ続ける前にランプが点いたよ。連続で反響がない回数を数え、反響が戻れば0に戻そう。"
+
+msgid "The rover crossed the pier boundary. Brake before the safety line."
+msgstr "ローバーが桟橋の境界を越えたよ。安全線の手前で止めよう。"
+
+msgid "The vent did not open at the near stop. Check the sonar and open threshold."
+msgstr "箱が近くに来ても窓が開かなかったよ。超音波センサーと開く距離を確認しよう。"
+
+msgid "The vent dropped while the target was between thresholds. Keep the previous position in this range."
+msgstr "箱が二つのしきい値の間にあるのに窓が下がったよ。この範囲では直前の位置を保とう。"
+
+msgid "The sonar lost the test target. Check the sensor direction."
+msgstr "超音波センサーが試験の箱を見失ったよ。センサーの向きを確認しよう。"
+
+msgid "The sample left the tray. Check the side supports and ease into acceleration or braking."
+msgstr "試料がトレーから外れたよ。側面の支えを確認し、加速やブレーキを緩やかにしよう。"
+
+msgid "The carrier overshot the drying rack. Begin braking earlier."
+msgstr "台車が乾燥台を通り過ぎたよ。もう少し早く減速しよう。"
+
+msgid "The needle reached the opposite shelf. Check the card reading and the rotation sign."
+msgstr "針が反対の棚に着いたよ。カードの読み取りと回転角度の正負を確認しよう。"
+
+msgid "No echo"
+msgstr "反響なし"
+
+msgid "Echo %s · End gap %.2f s"
+msgstr "反響 %s · 末端の反響なし %.2f秒"
+
+msgid "Echo %.0f cm · Vent %.1f cm"
+msgstr "反響 %.0f cm · 窓の高さ %.1f cm"
+
+msgid "Drying rack %.1f cm away"
+msgstr "乾燥台まで %.1f cm"
+
+msgid "Shelf %.1f cm · Centre %.1f cm"
+msgstr "棚まで %.1f cm · 中央まで %.1f cm"
+
+msgid "Sonar standoff"
+msgstr "超音波センサー台座"
+
+msgid "The robot left the corridor or drove backward. Check the search direction."
+msgstr "ロボットが通路を外れたか、後退しました。探索方向を確認してください。"
+
+msgid "The robot found the line, then lost it again."
+msgstr "ロボットは線を見つけましたが、また見失いました。"
+
+msgid "Find the line after the gap and follow it for 30 cm."
+msgstr "途切れた先で線を見つけ、さらに 30 cm 進んでください。"
+
+msgid "The robot touched the gate. Fold the antenna earlier."
+msgstr "ロボットがゲートに触れました。もっと早くアンテナをたたんでください。"
+
+msgid "Clear the gate, then stop and raise the antenna at the second strip."
+msgstr "ゲートを完全に通過し、2 本目の帯で停止してアンテナを立ててください。"
+
+msgid "The sample reached the wrong pocket. Check the starting mark."
+msgstr "試料が別の受け皿に入りました。出発時のマークを確認してください。"
+
+msgid "The sample did not stay in the pocket."
+msgstr "試料が受け皿にとどまりませんでした。"
+
+msgid "The button did not reach the marked dock. Check the branch and approach."
+msgstr "ボタンが指定のドック板に届きませんでした。分岐と進入経路を確認してください。"
+
+msgid "The sample is in place. Back the whole robot out of the 12 cm unloading zone."
+msgstr "試料は収まりました。後退して、ロボット全体を 12 cm の荷下ろし区画から出してください。"
+
+msgid "Wait for the sample to settle before backing away."
+msgstr "試料が落ち着いてから後退してください。"

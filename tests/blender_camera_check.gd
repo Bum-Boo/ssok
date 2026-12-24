@@ -4,6 +4,7 @@ var _failed: bool = false
 var _camera: Camera3D
 var _navigation: BlenderCamera
 var _editor: CodeEdit
+var _pointer := Vector2(450, 250)
 var _selected_bounds: AABB = AABB(Vector3(-0.01, 0.02, -0.03), Vector3(0.04, 0.08, 0.06))
 var _scene_bounds: AABB = AABB(Vector3(-0.3, 0.0, -0.2), Vector3(0.6, 0.5, 0.4))
 
@@ -30,6 +31,7 @@ func _run_check() -> void:
 	_check_views_and_framing()
 	_check_reserved_framing()
 	_check_focus_and_modal_guards()
+	await _check_assembly_input()
 	print("blender_camera_check: %s" % ("FAIL" if _failed else "PASS"))
 	quit(1 if _failed else 0)
 
@@ -61,10 +63,42 @@ func _check_mouse_navigation() -> void:
 	_assert(is_equal_approx(_camera.global_position.distance_to(_navigation.pivot), distance_before), "inverse wheel steps must restore distance")
 	original = _camera.global_transform
 	_mouse_button(MOUSE_BUTTON_RIGHT, true)
-	_mouse_motion(Vector2(70.0, 40.0))
+	_mouse_motion(Vector2(4.0, 0.0))
+	_assert(_camera.global_transform.is_equal_approx(original), "four pixels still count as a click")
+	_mouse_motion(Vector2(30.0, 0.0))
+	_assert(not is_equal_approx(_camera.global_basis.z.x, original.basis.z.x), "RMB drag must change yaw")
+	original = _camera.global_transform
 	_key(KEY_W)
-	_mouse_button(MOUSE_BUTTON_RIGHT, false)
-	_assert(_camera.global_transform.is_equal_approx(original), "RMB and WASD must remain free of fly navigation")
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(_camera.global_transform.is_equal_approx(original), "WASD remains free of fly navigation")
+	_mouse_button(MOUSE_BUTTON_LEFT, true, _pointer, true)
+	_mouse_motion(Vector2(30, 0))
+	_mouse_button(MOUSE_BUTTON_LEFT, false, _pointer, true)
+	_assert(not is_equal_approx(_camera.global_basis.z.x, original.basis.z.x), "Alt+left drag must change yaw")
+	original = _camera.global_transform
+	var pan := InputEventPanGesture.new()
+	pan.position = _pointer
+	pan.delta = Vector2(2.0, 0.0)
+	root.push_input(pan)
+	_assert(not is_equal_approx(_camera.global_basis.z.x, original.basis.z.x), "two-finger swipe must change yaw")
+	pivot_before = _navigation.pivot
+	basis_before = _camera.global_basis
+	pan.shift_pressed = true
+	root.push_input(pan)
+	_assert(not _navigation.pivot.is_equal_approx(pivot_before) and _camera.global_basis.is_equal_approx(basis_before),
+		"Shift+swipe pans without rotating")
+	pivot_before = _navigation.pivot
+	_mouse_button(MOUSE_BUTTON_RIGHT, true)
+	_mouse_motion(Vector2(30, 0), true)
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(not _navigation.pivot.is_equal_approx(pivot_before) and _camera.global_basis.is_equal_approx(basis_before),
+		"Shift+RMB pans without rotating")
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.position = _pointer
+	pinch.factor = 1.2
+	distance_before = _camera.global_position.distance_to(_navigation.pivot)
+	root.push_input(pinch)
+	_assert(_camera.global_position.distance_to(_navigation.pivot) < distance_before, "pinch must zoom")
 
 
 func _check_views_and_framing() -> void:
@@ -74,6 +108,9 @@ func _check_views_and_framing() -> void:
 		_assert(_camera.global_basis.z.is_equal_approx(entry[1]), "numpad axis must face the expected direction")
 		_key(entry[0], true)
 		_assert(_camera.global_basis.z.is_equal_approx(-entry[1]), "Ctrl+numpad must show opposite axis")
+	for entry: Array in [[KEY_1, Vector3.BACK], [KEY_3, Vector3.RIGHT], [KEY_7, Vector3.UP]]:
+		_key(entry[0])
+		_assert(_camera.global_basis.z.is_equal_approx(entry[1]), "number row must select the expected axis")
 	_key(KEY_KP_5)
 	_assert(_camera.projection == Camera3D.PROJECTION_PERSPECTIVE, "Numpad5 must toggle perspective")
 	_key(KEY_KP_5)
@@ -103,6 +140,7 @@ func _check_focus_and_modal_guards() -> void:
 	_editor.grab_focus()
 	var original: Transform3D = _camera.global_transform
 	_key(KEY_KP_1)
+	_key(KEY_7)
 	_key(KEY_HOME)
 	_assert(_camera.global_transform.is_equal_approx(original), "focused text editor must keep camera shortcuts")
 	_mouse_button(MOUSE_BUTTON_WHEEL_UP, true, Vector2(1000, 100))
@@ -130,6 +168,91 @@ func _check_focus_and_modal_guards() -> void:
 	_mouse_button(MOUSE_BUTTON_MIDDLE, false)
 	_key(KEY_KP_1)
 	_assert(_camera.global_basis.z.is_equal_approx(Vector3.BACK), "navigation must recover after modal editing")
+
+
+func _check_assembly_input() -> void:
+	var assembly := AssemblyMode.new()
+	assembly.navigation = _navigation
+	root.add_child(assembly)
+	var definition: PartDef = load("res://assets/construction_kit/parts/kit_plate_120_80.tres")
+	var part: PartNode = assembly.spawn_part(definition, Transform3D.IDENTITY)
+	assembly.select_part(part)
+	await physics_frame
+	await process_frame
+	var empty := Vector2(50, 600)
+	var before: Basis = _camera.global_basis
+	_mouse_button(MOUSE_BUTTON_LEFT, true, empty)
+	_mouse_motion(Vector2(30, 0))
+	_mouse_button(MOUSE_BUTTON_LEFT, false, _pointer)
+	_assert(not is_equal_approx(_camera.global_basis.z.x, before.z.x) and assembly.selected_part == part,
+		"empty-floor drag changes yaw without clearing selection")
+	_mouse_button(MOUSE_BUTTON_LEFT, true, empty)
+	_mouse_motion(Vector2(4, 0))
+	_mouse_button(MOUSE_BUTTON_LEFT, false, _pointer)
+	_assert(assembly.selected_part == null, "empty-floor movement of four pixels still deselects")
+	assembly.begin_place(definition)
+	var twist: int = assembly.placement_state().twist
+	var distance: float = _camera.global_position.distance_to(_navigation.pivot)
+	_mouse_button(MOUSE_BUTTON_WHEEL_UP, true, empty, false, true)
+	_assert(_camera.global_position.distance_to(_navigation.pivot) < distance and assembly.placement_state().twist == twist,
+		"Ctrl+wheel while placing zooms without turning the part")
+	before = _camera.global_basis
+	_mouse_button(MOUSE_BUTTON_RIGHT, true, empty)
+	_mouse_motion(Vector2(25, 0))
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(assembly.placement_active and not _camera.global_basis.is_equal_approx(before), "right drag while placing orbits")
+	_mouse_button(MOUSE_BUTTON_RIGHT, true, empty)
+	OS.delay_msec(210)
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, empty)
+	_assert(assembly.placement_active, "holding RMB beyond 200 ms does not cancel placement")
+	_mouse_button(MOUSE_BUTTON_RIGHT, true, empty)
+	_mouse_motion(Vector2(4, 0))
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(not assembly.placement_active, "short RMB release cancels placement")
+
+	assembly.select_part(part)
+	_assert(assembly.begin_transform(&"translate", empty), "advanced transform begins")
+	before = _camera.global_basis
+	var pose: Transform3D = part.global_transform
+	_mouse_button(MOUSE_BUTTON_RIGHT, true, empty)
+	_mouse_motion(Vector2(25, 0))
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(assembly.transform_active and not _camera.global_basis.is_equal_approx(before)
+		and part.global_transform.is_equal_approx(pose), "right drag orbits without changing an active transform")
+	_mouse_button(MOUSE_BUTTON_RIGHT, true, _pointer)
+	_mouse_button(MOUSE_BUTTON_RIGHT, false, _pointer)
+	_assert(not assembly.transform_active, "short right click cancels advanced transform")
+	_check_snap_extent(assembly)
+	assembly.free()
+
+
+func _check_snap_extent(assembly: AssemblyMode) -> void:
+	assembly.load_graph(ConnectionGraph.new())
+	var plate := PartDef.new()
+	plate.id = &"snap_radius_fixture"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.08, 0.02, 0.08)
+	plate.mesh = mesh
+	var hole := Port.new()
+	hole.id = &"center"
+	hole.local_position = Vector3(0, 0.01, 0)
+	hole.tag = &"radius_fixture"
+	hole.accepts = [&"radius_fixture"]
+	plate.ports = [hole]
+	var part: PartNode = assembly.spawn_part(plate, Transform3D.IDENTITY)
+	_navigation.show_axis(0.0, PI * 0.5)
+	_navigation.frame_bounds(part.global_transform * mesh.get_aabb())
+	var center: Vector3 = part.get_port_global_position(hole.id)
+	var screen: Vector2 = _camera.unproject_position(center)
+	assembly.begin_place(plate)
+	assembly.update_place_cursor(screen + Vector2(23, 0))
+	_assert(assembly.placement_state().target_port == hole.id, "placement targets a compatible hole within 24 screen pixels")
+	assembly.update_place_cursor(screen + Vector2(25, 0))
+	_assert(assembly.placement_state().target_part == -1, "placement does not snap beyond 24 screen pixels")
+	var halo_radius: float = PortIndicators.world_radius_at(_camera, center, 12.0)
+	_assert(is_equal_approx(_camera.unproject_position(center + _camera.global_basis.x * halo_radius).distance_to(screen), 12.0),
+		"the halo's world radius projects to a 24-pixel diameter")
+	assembly.cancel_place()
 
 
 func _check_reserved_framing() -> void:
@@ -170,16 +293,16 @@ func _assert_bounds_visible(bounds: AABB) -> void:
 		_assert(viewport_rect.has_point(_camera.unproject_position(corner)), "framed corners must fit the viewport")
 
 
-func _mouse_button(button: MouseButton, pressed: bool, position: Vector2 = Vector2(450, 250)) -> void:
-	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
-	motion.position = position
-	motion.global_position = position
-	root.push_input(motion)
+func _mouse_button(button: MouseButton, pressed: bool, position: Vector2 = Vector2(450, 250), alt: bool = false, ctrl: bool = false) -> void:
+	if pressed:
+		_mouse_motion(position - _pointer)
 	var event: InputEventMouseButton = InputEventMouseButton.new()
 	event.button_index = button
 	event.pressed = pressed
 	event.position = position
 	event.global_position = position
+	event.alt_pressed = alt
+	event.ctrl_pressed = ctrl
 	root.push_input(event)
 	if button == MOUSE_BUTTON_WHEEL_UP or button == MOUSE_BUTTON_WHEEL_DOWN:
 		event.pressed = false
@@ -188,7 +311,9 @@ func _mouse_button(button: MouseButton, pressed: bool, position: Vector2 = Vecto
 
 func _mouse_motion(relative: Vector2, shift: bool = false, ctrl: bool = false) -> void:
 	var event: InputEventMouseMotion = InputEventMouseMotion.new()
-	event.position = Vector2(450, 250)
+	_pointer += relative
+	event.position = _pointer
+	event.global_position = _pointer
 	event.relative = relative
 	event.shift_pressed = shift
 	event.ctrl_pressed = ctrl
