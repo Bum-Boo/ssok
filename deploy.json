@@ -1,14 +1,14 @@
 {
-  "version": "campaign-36-web-route-warmup-42d3315",
+  "version": "campaign-36-web-wiring-tools-c3f657c",
   "app_version": "0.3.1",
   "channel": "official-web",
-  "source_commit": "42d33155cd5ba6b513560e880a9b1a99c8bda4a9",
+  "source_commit": "c3f657c203546be9bdb939a3689c7999682e3b57",
   "source_tag": null,
-  "evidence_commit": "42d33155cd5ba6b513560e880a9b1a99c8bda4a9",
+  "evidence_commit": "c3f657c203546be9bdb939a3689c7999682e3b57",
   "artifact": {
-    "name": "ssok-42d33155cd5ba6b513560e880a9b1a99c8bda4a9-web.zip",
-    "bytes": 35849261,
-    "sha256": "c2a19fefadab934f783d0fad5530565fcc00540ca7938613e8aa076b788ea5de"
+    "name": "ssok-c3f657c203546be9bdb939a3689c7999682e3b57-web.zip",
+    "bytes": 35849657,
+    "sha256": "46e670519616e48186b6b1259ec3e4bfd7ffb277fe89181d8442edfcb4310dd0"
   },
   "godot": "4.7.2.stable.official.ed1daf0bf",
   "web_template": {
@@ -18,9 +18,9 @@
     "wasm_sha256": "51fef24a7d560bb5d090fc4446f153ce2f005f00530e58905e97c1f1e5f6adda"
   },
   "threaded": false,
-  "previous_pages_commit": "d564ef780c7ee9ae6872053c4d7877a649c1ffb7",
-  "ci_run": null,
-  "verification_basis": "Owner-approved on 2026-12-11. Built locally from the recorded source commit and verified in headless Chromium with software and hardware WebGL; no CI artifact used. One browser gate (browser_learning.py) times out on this build and on the two previous builds; the evidence commit records it.",
+  "previous_pages_commit": "e91e46dbc23151c024ed77edb338eb65aa9e1349",
+  "ci_run": "https://github.com/Bum-Boo/ssok/actions/runs/51580648659",
+  "verification_basis": "Owner-approved on 2026-12-24. Built locally from the recorded source commit with the same Web template as the previous deployment and verified in headless Chromium with software WebGL; the GitHub Actions run in ci_run passed verify and build on the same commit. Only index.html and the content pack differ from the previous deployment. All eight local browser gates passed, including browser_learning.py, which timed out locally on the three previous builds.",
   "release_scope": "Web runtime only. The previous Pages documentation, previews, share and ancillary files are retained from the base.",
   "retained_ancillary_source_commit": "de173416211f5173e35be205be5707e504180e4b",
   "post_export_edits": [
@@ -28,11 +28,11 @@
     "og.jpg: preserve the existing link preview image without modification."
   ],
   "artifact_web_files": {
-    "content-40f7323075cc98b2.pck": "40f7323075cc98b2b79a10f28bedd44376904871e9c0b386394b42c77ef0729c",
+    "content-b65251be3385dd29.pck": "b65251be3385dd29e090ef1a26036436f67a5e627ab023c5f518214ecef1ef21",
     "index.apple-touch-icon.png": "f32e02cf2bf20e001b6abffad467e88e04e2f87caca74be6e9814446f380a544",
     "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
     "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
-    "index.html": "e814a61da4e4d1e0ff21f259eb2bece9beddb6456f17810f9497193cd279057f",
+    "index.html": "9a5088eb31293ff7014b039bab866a38c9e7f48eb3b05ac447da1a42595d2778",
     "index.icon.png": "d88050ff76a991b8e660bf45025673066072b1b44c1ae654df384953539f7ef3",
     "index.js": "f2ac1715d12f1627bf549df029191dbe43e5168d8c09d8d718c64434ceeb2f84",
     "index.pck": "f17a6e668bac63eb130ad019105c8e569e36bf3647cd7eb9ac4b40ba2fa837e6",
@@ -59,6 +59,7 @@
     "assets/modular_humanoid/README.md": "9061e2714b6fee954b3b7bb8a820941a26bf0bdd9baa39b0e4828db3a2472d7a",
     "content-40f7323075cc98b2.pck": "40f7323075cc98b2b79a10f28bedd44376904871e9c0b386394b42c77ef0729c",
     "content-901185b66a69c116.pck": "901185b66a69c1167cf7ab1c6b2517dc67c247d017346d4bf940248da3543a87",
+    "content-b65251be3385dd29.pck": "b65251be3385dd29e090ef1a26036436f67a5e627ab023c5f518214ecef1ef21",
     "docs/.gdignore": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/APP_CONTROL_API.md": "52093f73a398e7f809620a00a0b019cd4d5fbb5de34f633e972420ead6fc6785",
     "docs/ARCHITECTURE.md": "baad145a4875dcd61300a293ef42f90c8f74a24c5e96f3ab9d8477f0e7a67682",
@@ -226,7 +227,7 @@
     "index.apple-touch-icon.png": "f32e02cf2bf20e001b6abffad467e88e04e2f87caca74be6e9814446f380a544",
     "index.audio.position.worklet.js": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
     "index.audio.worklet.js": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
-    "index.html": "f4b15cf13efe99e1dd86d0b5e0e2c2a72a1949d0ac91071db877527b9d9f2b3a",
+    "index.html": "8c5217f3c1edd2e2ef9cb0da1c2d58bde72013f6854eeb707dc3af3b0b863770",
     "index.icon.png": "d88050ff76a991b8e660bf45025673066072b1b44c1ae654df384953539f7ef3",
     "index.js": "f2ac1715d12f1627bf549df029191dbe43e5168d8c09d8d718c64434ceeb2f84",
     "index.pck": "f17a6e668bac63eb130ad019105c8e569e36bf3647cd7eb9ac4b40ba2fa837e6",
